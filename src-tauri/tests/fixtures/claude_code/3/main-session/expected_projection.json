@@ -1,0 +1,7 @@
+{
+  "title": "configuration fixture",
+  "messageTypeList": ["system", "system", "text", "thinking", "tool_call", "error", "thinking", "text", "system"],
+  "requestCount": 2,
+  "inputTokens": 6,
+  "outputTokens": 2
+}

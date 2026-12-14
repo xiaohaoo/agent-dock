@@ -1,0 +1,17 @@
+验证日期：2026-10-16
+
+范围：会话消息全文检索、SQLite 迁移和索引一致性。
+
+实现位置：
+- `src-tauri/migrations/0005_add_session_message_fts.sql`：新增 FTS5 外部内容索引、初始化回填，以及消息新增、修改、删除触发器；使用 trigram tokenizer 支持英文和中文片段。
+- `src-tauri/src/repository/database.rs`：数据库版本从 4 升级到 5；启动时检测 `ENABLE_FTS5`，无该能力时跳过可选索引迁移并保留主表可用。
+- `src-tauri/src/repository/session_repository.rs`：三字符及以上消息查询使用 FTS5，短中文查询使用受限 `instr` 兼容路径；无 FTS5 时返回稳定 `unsupported_version`，不执行无界 `LIKE`。
+- `src-tauri/src/application/session_index_service.rs`：单条消息内容超过 1 MiB 时拒绝索引。
+
+验证结果：
+- `cargo test --offline --lib`：260 项通过，4 项按既有约定忽略，0 项失败；覆盖数据库迁移、FTS 新增/修改/删除同步、中文短词检索、超大消息拒绝和搜索条件控制字符拒绝。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+边界：未进行不同系统 SQLite 编译选项下的实机验证；未核实的外部工具原生日志契约仍保持稳定拒绝，不将通用 FTS5 能力描述为 Claude Code、Codex 或 Gemini CLI 原生日志支持。

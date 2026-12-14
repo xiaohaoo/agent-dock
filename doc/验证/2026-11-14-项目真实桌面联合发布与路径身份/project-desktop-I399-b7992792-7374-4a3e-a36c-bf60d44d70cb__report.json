@@ -1,0 +1,68 @@
+{
+  "increment": "I399",
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-desktop-I399-b7992792-7374-4a3e-a36c-bf60d44d70cb",
+  "startedAt": "2026-11-14T04:11:46.581Z",
+  "executableSha256": "67aaea4bcae731867d45ddbbe2a536449d5fa7420fa5123b141ce428eb9dd16a",
+  "artifactList": [
+    {
+      "name": "codex.exe",
+      "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+      "bytes": 333479728,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-command-runner.exe",
+      "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+      "bytes": 8209704,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-windows-sandbox-setup.exe",
+      "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+      "bytes": 17723696,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+    }
+  ],
+  "debugPort": 61946,
+  "modelPort": 61944,
+  "realTauri": true,
+  "embeddedFrontend": true,
+  "apiReplacement": false,
+  "businessRowsSeeded": false,
+  "remoteAccountUsed": false,
+  "cases": [
+    {
+      "name": "真实release窗口就绪，SQLite位于该程序旁config",
+      "processId": 20176
+    },
+    {
+      "name": "起点对象经真实IPC创建，凭据安全上传至系统密钥链，无业务表植入"
+    }
+  ],
+  "launches": [
+    {
+      "processId": 20176,
+      "startedAt": "2026-11-14T04:11:48.221Z",
+      "exitCode": null,
+      "finishedAt": "2026-11-14T04:13:23.516Z"
+    }
+  ],
+  "ipcEvents": [],
+  "errors": [],
+  "nativeSharedRootAbsent": true,
+  "passed": false,
+  "failure": "TimeoutError: locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: '离开当前页面', exact: true }).getByRole('button', { name: '继续编辑', exact: true })\u001b[22m\n",
+  "body": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n已连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / 项目\n\n项目\n本地已连接\n刷新\n\n新增项目快照\n\n保存当前工具的 Provider、MCP、Skills 与 Prompt 绑定，供项目切换时审查。\n\n返回项目\n新增项目快照\n将当前工具的连接与资源绑定加入草稿，确认内容后保存。\n项目名称\n目录标识\n使用相对目录，例如 projects/demo。\n采集工具\nCodex\nClaude Code\nClaude Desktop\nCodex\nGemini CLI\nGrok Build\nOpenCode\nOpenClaw\nHermes\nPi\nMiniMax Code\n读取并加入快照\n\n读取 Agent Dock 已保存的工具绑定，包括已禁用项。工具尚未配置时会提示原因。\n\n尚未加入工具配置。可先保存项目信息，稍后补充快照。\n取消\n保存快照\n丢弃未保存修改\n\n当前修改尚未保存，继续会丢弃草稿。\n\n取消\n确认\n关闭",
+  "forcedFixtureExit": true,
+  "audit": {
+    "integrity": "ok",
+    "pendingCount": 0,
+    "referenceCount": 3,
+    "encryptedBackupCount": 2,
+    "databaseUnchanged": true,
+    "allReferencesAbsent": true,
+    "originalConfigDecryptedMatch": true
+  },
+  "requestList": [],
+  "finishedAt": "2026-11-14T04:13:23.739Z"
+}

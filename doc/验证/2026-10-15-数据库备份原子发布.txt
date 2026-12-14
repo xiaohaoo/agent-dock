@@ -1,0 +1,18 @@
+# 数据库备份原子发布验证
+
+日期：2026-10-15
+
+## 实现与验证
+
+- SQLite Online Backup 写入按操作 ID 排他创建的受保护暂存库。
+- 暂存库使用 `journal_mode=DELETE` 和 `synchronous=FULL`；关闭写连接后执行 `sync_all`、`integrity_check` 和 SHA-256 校验。
+- 通过 `FilePublishPlan` 不覆盖发布最终 `.db` 文件；索引仅在发布成功后提交。
+- operation 记录保存备份 ID、暂存相对路径和发布阶段；发布状态不确定时标记 `recovery_required`。
+- operation 同时保存发布前预期哈希/大小；启动恢复会对已发布文件做哈希/大小匹配，对登记暂存库清理 SQLite 辅助文件后继续发布，并幂等补交索引。
+- `cargo test --offline --lib backup`：17 项通过；覆盖最终文件可读、SQLite 完整性为 `ok`、暂存/辅助文件清理、索引补交、暂存续发布、损坏文件保留和清理中断恢复。
+- `cargo fmt --all -- --check`、`git diff --check`：通过。
+
+## 未完成
+
+- 主数据库本身不可读时的独立备份候选发现与替换仍受 I23 约束；当前只恢复主库可打开时的备份 operation。
+- Windows/macOS/Linux 的断电持久性和文件系统行为尚未分别实测；T13 仍未完成。

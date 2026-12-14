@@ -1,0 +1,15 @@
+# 固定目录可写性探针
+
+日期：2026-10-17
+
+## 实现
+
+`AppPaths::from_root` 在固定 `config`、备份、恢复、锁、日志、Skills 和会话目录创建或校验后，使用随机临时文件执行写入与 `sync_all`，随后立即删除。任一步骤失败都返回 `permission_denied`，不会回退到用户主目录；探针文件不会作为应用数据保留。
+
+## 验证
+
+- 新增 `writable_probe_is_removed_after_success`，确认探针成功后目录中无残留。
+- `cargo test --offline --lib --quiet`：337 项测试，333 通过、4 忽略、0 失败。
+- `cargo fmt --all -- --check`、`npm run build`、`git diff --check` 通过。
+
+真实只读安装目录、磁盘耗尽和跨平台权限差异仍需在对应桌面环境验证。

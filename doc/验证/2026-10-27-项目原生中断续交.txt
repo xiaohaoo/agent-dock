@@ -1,0 +1,64 @@
+Agent Dock I303：项目原生中断续交（2026-10-27）
+
+关联需求：P6/P7/P13/P14/M3/M4/M8/M15/T14。唯一验收入口：需求开发§9.2；设计：实现方案§12.4 I303、§20.2 I303及既有§9/22。
+本文件为局部交付证据，不代表整项需求或77项全部完成。
+
+实现位置
+- application/project_projection_service/recovery.rs：生产目标/CLI解析、锁顺序、密文原文重建、重组、全部暂存、逐文件原子发布与联合提交。
+- application/project_service.rs：后端resume_publication入口；没有新增Tauri命令或前端按钮。
+- application/project_projection_service.rs：联合提交按目标身份匹配重组结果；续交在事务前后复核生产授权。
+- repository/project_repository/publication/recovery.rs：恢复资格、索引/完整意图复核、专用恢复授权事务。
+- repository/project_repository/publication/completion.rs：复用恢复点校验，核实固定密文路径/信封版本，原ID完成重放不读取当前目标或旧来源。
+- repository/config_operation_repository.rs：rolling_back同事务永久保存configRecoveryDirection=rollback；启动/失败分类保持方向。
+- repository/project_repository/publication.rs：只有新登记原生项目操作带projectResumeContract=1和publish方向；旧操作继续只允许明确回滚。
+- application/cli_service.rs及repository/cli_activation_repository.rs：复用同一选用快照读取，允许在现有提交事务内核实CLI选用，避免递归取得数据库锁。
+- tests/project_snapshot/project_projection/recovery.rs：新增10项测试，多场景覆盖真实临时文件、ADBK、SQLite重开及内存凭据。
+
+输入/输出和安全行为
+输入仅原UUID v4、confirm和取消令牌；不接受前端路径、正文、归属或新意图。完成返回既有ProjectApplyResult。
+新操作恢复方向必须为publish且状态为recovery_required。旧操作、已开始回滚、持久取消请求均拒绝续交；显式通用回滚保持可用。
+按编译契约重新解析当前生产路径与精确CLI身份；同工具只持有一个CLI选用/安装锁和租约。Windows以外生产直连范围仍未核实，保持UnsupportedVersion。既有显式资源目录、文件存在、工具版本和Skills目录门禁不放宽。
+持凭据锁、备份锁和按规范路径排序的全部目标锁；实际文件只能等于原before/after。恢复点必须已封存、索引逐字段匹配，密文实际解密且路径/原哈希/存在状态匹配；较早首写恢复点可保留其自己的源哈希，原文只能取本操作的回滚点。
+未变化文件使用经哈希核实的当前原字节；原文累计64MiB，目标预算沿用I301。已存在暂存先检查私有权限及原after哈希；未知/残缺暂存整组拒绝，不覆盖清理。
+同凭据锁内从真实冻结来源重组，完整原计划及before/after必须完全一致。来源、认证值、CLI、路径、外部文件或备份漂移失败关闭，不改原意图，不进行猜测重算。
+专用事务重新核对证据后授权publishing；全部剩余正文先准备/fsync，发布前再核全组哈希。已为after的目标不重写；单文件原子发布后读回，再复用I302更新绑定/文件快照/归属/结果及删除pending的联合事务。
+取消仅发布前生效，保留pending和恢复点；开始原子发布后不强行中断。SQL、真实外层COMMIT、发布后读回失败均保留现场，可再次重启续交或明确回滚。
+完成重放只校验原持久意图/完成摘要/结果身份；旧来源变化、密钥链已清空、原目标变成目录时也不再次写文件或绑定。
+没有新增迁移、依赖、IPC、前端结构或兼容范围。
+
+真实执行结果
+1. cargo test --offline --manifest-path src-tauri/Cargo.toml --lib project_snapshot -- --nocapture
+   134通过，0失败，0忽略，69.58秒。包含当时9项续交测试及已有125项项目相关测试。
+   原始输出：2026-10-27-项目中断续交-最终项目回归原始输出.txt。
+2. 补齐回滚授权事务失败用例及恢复点预算场景后：
+   cargo test --offline --manifest-path src-tauri/Cargo.toml --lib project_resume -- --nocapture
+   10通过，0失败，0忽略，16.00秒。与第1项重叠，不将两组数量相加。
+   原始输出：2026-10-27-项目中断续交-最终专项原始输出.txt。
+3. cargo test --offline --manifest-path src-tauri/Cargo.toml --lib config_operation -- --nocapture
+   32通过，0失败，0忽略，10.77秒。
+   原始输出：2026-10-27-项目中断续交-配置恢复回归原始输出.txt。
+4. cargo test --offline --manifest-path src-tauri/Cargo.toml --lib cli_activation -- --nocapture
+   16通过，0失败，1忽略，4.50秒。忽略项要求verify-cli-managed.mjs提供显式隔离PATH、别名和真实Node进程；本轮未执行，不作为通过。
+   原始输出：2026-10-27-项目中断续交-CLI回归原始输出.txt。
+5. cargo check --offline --manifest-path src-tauri/Cargo.toml：通过，13.10秒，87条dead_code警告保留。生产首次编排和IPC未接通，不隐藏未使用入口。
+   原始输出：2026-10-27-项目中断续交-Rust检查原始输出.txt。
+6. 定向rustfmt --check和git diff --check通过；需求§9.2稳定编号77项、无重复，本增量9项映射追加I303设计与证据，整项状态不提升。
+
+主要验收样例
+- Claude/Codex/Gemini零、部分和全部真实文件发布后，SQLite重开分类，原ID续交完成；旧阶段未写published也按真实哈希核实。
+- Claude+Codex五文件组合，部分已发布、其余已有私有暂存，重开后一次联合提交五份快照、两工具MCP/Prompt归属和一份完成结果。
+- 重复项目发布沿用较早首写恢复点，本操作回滚点解密生成原文，不覆盖首次原始恢复点。
+- 来源正文、Provider密钥、密文、解密密钥、索引verified_at/路径、恢复点超预算、外改/缺失目标、未知暂存、旧恢复合同、取消请求及CLI授权不匹配均拒绝，不留下新绑定或完成收据。
+- 续交授权/联合提交分别注入SQL语句失败及DEFERRABLE外键导致的真实外层COMMIT失败；现场/pending/恢复点保留，重启后重试完成。
+- 发布前取消目标保持原字节，重启后可续交或回滚；发布后触发取消仍完成不可中断提交。发布后读回故障留下部分真实发布，重启核实后完成。
+- 回滚恢复方向在首次文件恢复前提交；回滚中断并重启不能改为续交。回滚授权事务失败时方向一起回滚，仍允许原发布续交。
+- 已完成原ID重放不要求旧来源、密钥链或目标文件，后续用户文件/绑定保持原状；缺少确认始终拒绝。
+
+失败与修正留痕
+- 首轮测试编译缺少ProjectApplyResult导入，已修正；原始输出保留在项目中断续交-专项首轮.txt。
+- 首次扩大项目回归132通过/1失败；失败为夹具第二次调用旧publish helper再次创建ToolFirstWrite，导致“仅保留原操作首写点”断言不成立。改为本操作只创建OperationRollback后最终项目134通过；失败输出保留在项目中断续交-项目回归原始输出.txt。
+- 本轮未重复Rust全量、前端构建或浏览器替身验证；没有前端变更。
+
+未验证与未完成
+本轮运行在Windows隔离目录与真实SQLite，使用真实文件锁/密文/原子发布，凭据存储为内存实现；生产CLI解析/路径授权代码已接恢复入口，但未用真实CLI/系统密钥链/用户目录/Tauri/多进程/非协作外部竞争或macOS/Linux联合验收。
+生产首次全组发布、Tauri IPC和恢复界面仍未接通；原project_apply继续返回native_projection_pending。Skills目录联合字节、历史正文与跨设备关联仍待实现或待核实。上述边界不计为已完成业务闭环，不提升P6/P7/P13/P14/M3/M4/M8/M15/T14及全部77项整项状态。

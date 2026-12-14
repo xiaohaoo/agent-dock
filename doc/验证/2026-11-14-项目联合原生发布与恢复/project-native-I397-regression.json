@@ -1,0 +1,71 @@
+{
+  "phase": "regression",
+  "startedAt": "2026-11-14T02:53:41.5518261Z",
+  "finishedAt": "2026-11-14T03:00:20.5804339Z",
+  "exitCode": 0,
+  "sourceList": [
+    {
+      "path": "src-tauri/src/application/project_projection_service.rs",
+      "sha256": "6f27cf577964523a0ed6ece10005ca98b639846fc9fd8646642e3c50f80c785a"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+      "sha256": "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/publication.rs",
+      "sha256": "ffeb444ab1baef5a9c398634490de237fa91b1eb8f31fc21b852f09872667826"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/recovery.rs",
+      "sha256": "e0aa4d2b03457f983411b6a777917341824321f0466d5f6f768668bc160e817b"
+    },
+    {
+      "path": "src-tauri/src/application/project_service.rs",
+      "sha256": "82332141c1c84202b811b365def85fdd96c52523c709d7bb6cfc3be58fa9b1b2"
+    },
+    {
+      "path": "src-tauri/src/application/mcp_tool_projection.rs",
+      "sha256": "2a6d33035f2f409d47440f063136037c8dfd5c1638047708a44d5d176945a69b"
+    },
+    {
+      "path": "src-tauri/src/repository/project_repository/publication.rs",
+      "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection.rs",
+      "sha256": "8c24e4644aa90a0cbb6b4487049d382a629e229f1c6f095c91277623d8cc5845"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs",
+      "sha256": "eca620a61fb8b4a35b9fe08f8875396b2dff525110ccbf85cdd42dcab7daae10"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/publication.rs",
+      "sha256": "e75da485d9b00b6e6310c7f5eff7288ea4714081b47dc0cac865f42cc32a6441"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/publication/mcp_rebase.rs",
+      "sha256": "ba2340239baa9a3dfc9548c677cfa61c9d76defa2099ca621bc6c5af093937d5"
+    },
+    {
+      "path": "src-tauri/src/platform/filesystem.rs",
+      "sha256": "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460"
+    },
+    {
+      "path": "src-tauri/src/platform/credential.rs",
+      "sha256": "df1e6156bf309939af52f86c36af79c752ab44ba7dc5032de5d519293b2b7a5b"
+    },
+    {
+      "path": "scripts/verify-native-project.mjs",
+      "sha256": "eab637954dbf4e79a1f45c9f65d59e42ba483f1bc9562b638421092222b2cd13"
+    },
+    {
+      "path": ".playwright-mcp/project-native-I397-audit.py",
+      "sha256": "4aa9c19c39083dc823bea111842b2d42f8e80f46795c1a1ff347a9eb26543810"
+    }
+  ],
+  "sourceUnchangedDuringCheck": true,
+  "testCompilerOverrides": true,
+  "defaultTestConcurrency": true
+}

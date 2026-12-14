@@ -1,0 +1,17 @@
+# Rust 全量回归（恢复门禁后）
+
+## 验证命令
+
+```text
+cargo test --offline --lib --quiet
+```
+
+## 结果
+
+`src-tauri` 库测试：1263 项通过、39 项忽略、0 失败，耗时约 200 秒。覆盖恢复意图、原生重接管、项目应用回滚、路由队列/聚合、配置发布、便携快照、同步、会话和用量等既有夹具。
+
+保留既有编译警告：`src/platform/hermes.rs: write_memory is never used`。
+
+## 边界
+
+离线测试不等于真实 Tauri/WebView、工具原生文件、系统密钥链、外部账号、远端 WebDAV/S3、桌面读屏或 macOS/Linux 联合验收；关联需求仍按逐项状态记录。

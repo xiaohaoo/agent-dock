@@ -1,0 +1,12 @@
+工具配置只读详情验证
+
+实现位置：`src/App.tsx`、`src/api.ts`、`src-tauri/src/commands/tool.rs`、`src-tauri/src/config/reader.rs`
+
+验证范围：
+
+- 工具配置页可逐项调用 `tool_read_config`，展示路径标识、格式、配置哈希、只读原因和受管字段。
+- 字段按后端返回的 `redacted/present` 状态显示“已脱敏”“未设置”或非敏感值，不在前端读取原始文件或执行文件 I/O。
+- 未发现配置文件的工具禁用详情读取按钮；详情窗口明确标记只读，不提供写入入口。
+- `npm run build` 通过。
+
+边界：工具版本化契约、生产格式、Provider 投影、配置差异计算、原子写入和真实桌面交互仍未完成或验证，因此 P3/P6 继续保持未完成。

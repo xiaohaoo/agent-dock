@@ -1,0 +1,60 @@
+I109 会话单事件复制与 Markdown 下载出口安全，2026-10-18
+
+关联需求S6/S7；保持“未完成”，不提升全部77项验收状态。
+
+实际问题与实现
+- I108的完整会话/轮次复制已执行当前凭据核对，但旧单事件复制仍直接使用前端缓存正文；旧Markdown下载只做元数据脱敏，没有核对索引后新增/轮换的秘密。
+- session_export_markdown保留现有输入及Markdown格式，限定主窗口，调用SessionService时必须提供CredentialStore。服务通过ExportSafetyService持凭据锁、读取完整已索引快照、扫描产物并返回前复核；不保留未防护的公共导出服务旁路。
+- 新增session_copy_event：主窗口、deny_unknown_fields DTO，只传会话和消息UUID；Repository按两者联合查询当前单条事件，避免把其他会话消息当成本会话内容，不加载全部历史。
+- 正文Some("")仍复制空正文；只有None才生成脱敏元数据JSON。产物复用文件名/内容/字节数/哈希类型，超过16MiB明确拒绝，不截断。下载保留全部已索引内容，未将复制上限套用到下载。
+- 单事件与下载同样使用ExportSafetyService：受管凭据/账号、常见编码及认证语法检查，库存或秘密改变则ExternalModified，密钥链不可读则停止输出。未知秘密仍只能识别既有规则，不声称识别任意自由内容。
+- 既有元数据含authorization="<redacted>"等安全占位；原始语法检查会误拒绝。共享Guard先对原始字节查已知秘密，再仅将精确双引号JSON脱敏值替换为空值供语法扫描；结束须为JSON分隔/空白/末尾，前后缀、转义及其他认证材料不适用。结构化JSON同样仅接受精确占位值，随后递归检查原值；若占位符本身等于真实凭据仍拒绝。
+- 前端单事件不再携带正文；采用明确的session/turn/event类型目标。仅后端成功后写剪贴板，失败不回退旧缓存；复用I108同步busy和世代保护。下载在完整服务成功后才创建Blob/链接，过期返回不创建下载。
+- 仍使用现有独立会话路由中的第三方shadcn/ui组件、统一主题令牌；本轮修改事件处理，不新增布局/CSS或远端TypeUI调用。范围说明/焦点/44px基准沿用I108，未声称本轮重新验证全部主题/尺寸。
+
+源码位置
+src-tauri/src/domain/session.rs、domain/export_safety.rs、repository/session_repository.rs、application/session_service.rs、commands/session.rs、lib.rs。
+src/api.ts、src/components/session-viewer.tsx。
+新增tests/session_output.rs；扩展tests/export_safety.rs；三工具及既有会话测试导出调用均提供真实上下文的凭据存储。
+无数据库迁移、原生工具配置写入或生产路由能力开放。
+
+后端验证
+1. 首次cargo test --offline --lib session_output：3 passed、1 failed，83.34s。
+   失败为凭据复核测试的读取次数断言：预期2，实际3。portable_export夹具包含Provider与MCP两条凭据，而测试按单条库存计数。
+   改为初次完整读取全部库存、在返回前第一次复读模拟外部轮换；期望库存条数+1，未修改生产复核逻辑。
+2. 最终cargo test --offline --lib session -- --skip session_output_event_limit_and_credential_lock_do_not_create_partial_outputs：84 passed、4 ignored、0 failed、871 filtered out，12.17s。
+   四条需特定原生环境的测试保持条件忽略，不算通过；大产物用例单独执行，避免跟其余回归重复运行。
+   覆盖新单事件当前内容/空值/脱敏元数据、重复哈希、错会话/不存在/已删消息、nil ID、已知凭据与编码/认证语法、密钥链不可读、返回前轮换及锁释放；既有三工具索引/导出、分页、FTS、删除和I108复制回归也通过。
+3. cargo test --offline --lib export_safety：10 passed、0 failed、949 filtered out，2.54s。
+   包含新精确占位例外及前后缀/转义/相邻真实认证/已知秘密优先拒绝测试；Provider/MCP/Prompt/项目/快照格式及原有锁、pending、凭据不可读、编码和语法拒绝规则回归通过。
+4. 最终cargo test --offline --lib session_output_event_limit_and_credential_lock_do_not_create_partial_outputs：1 passed、0 failed、958 filtered out，82.22s。
+   锁忙时无产物、17MiB单事件拒绝、独立小事件不受其他大事件影响、完整Markdown仍含超限正文和后续事件。覆盖的是人工单长行边界样例，耗时不作为正式D15性能验收。
+最终会话相关共85项通过、4项条件忽略（分两次执行）；新增4项会话测试和1项共享检查测试均通过。
+未执行完整959项库套件，不将定向回归写成全量验证。既有3项编译警告保留。
+
+真实Windows三工具联合导出（随机隔离目录、本机合成上游、无真实账号）
+- Claude Code 2.1.220：.playwright-mcp/claude-native-ON6ub0；SHA256 af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231。
+  使用verify-claude-native.mjs --user-settings 空参数 --sessions --session-tools --session-test正式lib测试exe。9事件、2请求、输入6/输出2，含思考/工具调用和拒绝结果；新安全下载服务导出9408字节，退出0。重复来源拒绝，源/数据库凭据不落盘检查通过。
+- Codex 0.162.1：.playwright-mcp/codex-native-9whJkK；SHA256 dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+  使用verify-codex-native.mjs --sessions --session-resume --session-test正式lib测试exe。28原始事件展开30事件，2请求、输入12/输出6；新安全下载服务导出167117字节，完整/两轮复制回归通过。原生认证不变，重复来源拒绝，源/数据库凭据不落盘检查通过。
+- Gemini CLI 0.64.0：.playwright-mcp/gemini-native-Hd0P1b；官方隔离npm入口SHA256 ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f。
+  使用verify-gemini-native.mjs --sessions --session-resume --session-test正式lib测试exe。14原始记录展开21事件，2请求、输入12/输出10/缓存8；新安全下载服务导出9065字节，重复来源拒绝。
+  CLI首轮有一次50ms的Windows EPERM rename重试提示，脚本rawOutputMatches=false而规范化outputMatches=true，恢复轮原输出匹配；两轮退出均0。此为既有脚本显式规范化，不隐藏原始提示。
+各自session-index-report/session-ui/duplicate与report文件在隔离根保留。正式测试使用SystemCredentialStore但本次库存为空，不能当成真实密钥链读取验证；不可读/轮换场景由隔离测试覆盖。三工具原生联合本轮验证新下载服务；单事件服务用真实SQLite夹具和浏览器替身验证，未声称真实Tauri单事件IPC已通过。
+
+浏览器验证（正式SessionViewer，API/剪贴板/下载动作均为显式替身）
+夹具.playwright-mcp/session-copy-ui.html/.jsx扩展新单事件/下载API；仍使用正式索引生成的合成会话视图。
+脚本.playwright-mcp/session-output-ui-audit.js；结果session-output-ui-result.json，passed=true。
+- 事件只发送会话/消息ID，剪贴板内容来自后端产物，未复制页面已有正文。
+- 下载产物内容与agent-dock-session.md文件名正确；新建Blob/链接只发生在服务成功后。
+- 不存在/凭据冲突/密钥链不可读不产生复制或下载，也不显示成功，不回退缓存。
+- 事件与下载各自同步双击只请求一次，二者忙碌互斥。
+- event/download × 切换会话/卸载四场景，由Promise明确放行晚到返回，均无剪贴板、下载或成功提示副作用。
+- 不把此替身验证当作真实Tauri IPC、系统剪贴板或文件保存验收。
+
+构建与限制
+- npm run build通过：2104 modules、session-viewer分块21.16kB、Vite4.42s；既有主包601.31kB提示保留。
+- cargo fmt --all -- --check、git diff --check通过；后者只覆盖已跟踪内容。21个本轮源码/夹具/文档独立空白与冲突标记检查issueList=[]，证据链接缺失列表为空。
+- 稳定编号集合核对：requirementCount=77、acceptanceCount=77、duplicateCount=0、missingList=[]、extraList=[]。此结果只证明追踪集合完整，不代表各功能已验收。
+- 下载仍以内存整体构建并扫描；17MiB单长行debug样例暴露较长耗时。本轮不声称已完成大型产物的进度/取消、峰值内存或性能指标验收。
+- 真实桌面主窗口限制、系统密钥链/剪贴板/下载保存联合链、macOS/Linux、Claude/Gemini完整轮次和整体业务范围仍未完成或未验证。S6/S7不提升整项状态。

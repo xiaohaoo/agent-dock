@@ -1,0 +1,306 @@
+{
+  "nativePaths": {
+    "claude": "C:/Users/Yuwan/.local/bin/claude.exe",
+    "codex": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\session-native-I392-codex-bin\\codex.exe",
+    "gemini": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-cli-0.64.0\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js",
+    "node22": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\node22\\node-v22.21.1-win-x64\\node.exe"
+  },
+  "runList": [
+    {
+      "toolId": "claude_code",
+      "invocation": {
+        "executable": "C:\\Users\\Yuwan\\AppData\\Local\\JetBrains\\IntelliJIdea2026.3\\acp-agents\\.runtimes\\node\\24.22.1\\node.exe",
+        "argumentList": [
+          "scripts/verify-claude-native.mjs",
+          "C:/Users/Yuwan/.local/bin/claude.exe",
+          "--user-settings",
+          "",
+          "--sessions",
+          "--session-tools"
+        ],
+        "cwd": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock"
+      },
+      "exitCode": 0,
+      "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch",
+      "reportList": [
+        {
+          "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch",
+          "usesUserSettings": true,
+          "executableSha256": "af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231",
+          "exitCode": 0,
+          "outputMatches": true,
+          "stderrLength": 157,
+          "requestList": [
+            {
+              "pathname": "/api/hello",
+              "model": null,
+              "keyMatches": false,
+              "bearerPresent": false
+            },
+            {
+              "pathname": "/v1/messages",
+              "model": "agent-dock-native-fixture-model",
+              "keyMatches": true,
+              "bearerPresent": false
+            },
+            {
+              "pathname": "/v1/messages",
+              "model": "agent-dock-native-fixture-model",
+              "keyMatches": true,
+              "bearerPresent": false
+            }
+          ]
+        },
+        {
+          "sessionPathList": [
+            "projects\\C--Users-Yuwan-Documents-Codespace-agent-dock--playwright-mcp-claude-native-k6kxch\\d29edf7d-fbe2-424e-9170-9a2df58047c1.jsonl"
+          ]
+        }
+      ],
+      "log": ".playwright-mcp/session-native-I392-claude_code-generate.log",
+      "logSha256": "63004aea7ad0faa064c5cc9d7002b0645472a81515a6f454ae8567cb4c343258"
+    },
+    {
+      "toolId": "gemini_cli",
+      "invocation": {
+        "executable": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\node22\\node-v22.21.1-win-x64\\node.exe",
+        "argumentList": [
+          "scripts/verify-gemini-native.mjs",
+          "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-cli-0.64.0\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js",
+          "--sessions",
+          "--session-resume"
+        ],
+        "cwd": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock"
+      },
+      "exitCode": 0,
+      "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl",
+      "reportList": [
+        {
+          "sessionReport": {
+            "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\\chats\\session-2026-11-12T05-13-7b872ee7.jsonl",
+            "recordCount": 14,
+            "sessionId": "7b872ee7-8f08-4c44-b77a-0b58affa9eaa",
+            "requestCount": 2,
+            "resumedNonInteractive": true,
+            "credentialAbsent": true
+          }
+        },
+        {
+          "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl",
+          "observedVersion": "0.64.0",
+          "entrySha256": "ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f",
+          "phaseList": [
+            {
+              "phase": "user-env",
+              "exitCode": 0,
+              "outputMatches": true,
+              "rawOutputMatches": true,
+              "renameRetryNoticeList": [],
+              "stderrLength": 2129,
+              "requestCount": 1
+            },
+            {
+              "phase": "session-resume",
+              "exitCode": 0,
+              "outputMatches": true,
+              "rawOutputMatches": true,
+              "renameRetryNoticeList": [],
+              "stderrLength": 2129,
+              "requestCount": 1
+            }
+          ],
+          "requestList": [
+            {
+              "phase": "user-env",
+              "pathname": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+              "keyMatches": true,
+              "bearerPresent": false,
+              "toolCallsRequested": false
+            },
+            {
+              "phase": "session-resume",
+              "pathname": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+              "keyMatches": true,
+              "bearerPresent": false,
+              "toolCallsRequested": false
+            }
+          ]
+        }
+      ],
+      "log": ".playwright-mcp/session-native-I392-gemini_cli-generate.log",
+      "logSha256": "c36b7ab696d8775dbd14b352e942532243f4deb8fc7f8c868dc0332ec7729c12"
+    },
+    {
+      "toolId": "codex",
+      "invocation": {
+        "executable": "C:\\Users\\Yuwan\\AppData\\Local\\JetBrains\\IntelliJIdea2026.3\\acp-agents\\.runtimes\\node\\24.22.1\\node.exe",
+        "argumentList": [
+          "scripts/verify-codex-native.mjs",
+          "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\session-native-I392-codex-bin\\codex.exe",
+          "--sessions",
+          "--session-resume"
+        ]
+      },
+      "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7",
+      "reportList": [
+        {
+          "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7",
+          "managed": false
+        },
+        {
+          "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7",
+          "executableSha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+          "exitCode": 0,
+          "outputMatches": true,
+          "nativeAuthUnchanged": true,
+          "stderrLength": 621,
+          "requestList": [
+            {
+              "pathname": "/v1/responses",
+              "model": "agent-dock-native-fixture-model",
+              "bearerMatches": true,
+              "apiKeyPresent": false
+            }
+          ]
+        },
+        {
+          "sessionSource": {
+            "logPath": "2026\\11\\12\\rollout-2026-11-12T13-24-01-01a1ce36-845d-7ae0-b3d2-350b11d43551.jsonl",
+            "credentialAbsent": true,
+            "eventCount": 28,
+            "requestCount": 2,
+            "nativeAuthUnchanged": true,
+            "resumedNonInteractive": true
+          }
+        }
+      ],
+      "log": ".playwright-mcp/session-native-I392-codex-verified-generate.log",
+      "logSha256": "505092179c4359c1712488c58ce2316c42fbfc8b9f6d81a832057d224dd243e4",
+      "exitCode": 0
+    }
+  ],
+  "sourceList": [
+    {
+      "toolId": "claude_code",
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch\\projects\\C--Users-Yuwan-Documents-Codespace-agent-dock--playwright-mcp-claude-native-k6kxch\\d29edf7d-fbe2-424e-9170-9a2df58047c1.jsonl",
+      "sha256": "6424832d9933103ac46ef85e89c36b73411f3c78ff1a580ced5d9c0cc7c63afa",
+      "bytes": 5942
+    },
+    {
+      "toolId": "gemini_cli",
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\\chats\\session-2026-11-12T05-13-7b872ee7.jsonl",
+      "sha256": "585a484012a67eacdce0481d72a95bc67df17196e657c975dcbafd25eb10890d",
+      "bytes": 2633
+    },
+    {
+      "toolId": "codex",
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-24-01-01a1ce36-845d-7ae0-b3d2-350b11d43551.jsonl",
+      "sha256": "cc4b32b5df34c9b141795b4052b2b25b685aee75e9241442947dc28e60fa3c82",
+      "bytes": 70594
+    }
+  ],
+  "nativeHashList": [
+    {
+      "name": "claude",
+      "path": "C:/Users/Yuwan/.local/bin/claude.exe",
+      "sha256": "af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231"
+    },
+    {
+      "name": "codex",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\session-native-I392-codex-bin\\codex.exe",
+      "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a"
+    },
+    {
+      "name": "gemini",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-cli-0.64.0\\node_modules\\@google\\gemini-cli\\bundle\\gemini.js",
+      "sha256": "ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f"
+    },
+    {
+      "name": "node22",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\node22\\node-v22.21.1-win-x64\\node.exe",
+      "sha256": "471961cb355311c9a9dd8ba417eca8269ead32a2231653084112554cda52e8b3"
+    }
+  ],
+  "rejectedCodexRun": {
+    "toolId": "codex",
+    "invocation": {
+      "executable": "C:\\Users\\Yuwan\\AppData\\Local\\JetBrains\\IntelliJIdea2026.3\\acp-agents\\.runtimes\\node\\24.22.1\\node.exe",
+      "argumentList": [
+        "scripts/verify-codex-native.mjs",
+        "C:/Users/Yuwan/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe",
+        "--sessions",
+        "--session-resume"
+      ],
+      "cwd": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock"
+    },
+    "exitCode": 0,
+    "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8",
+    "reportList": [
+      {
+        "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8",
+        "managed": false
+      },
+      {
+        "fixtureRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8",
+        "executableSha256": "9d563ee4e0441ff9d59d612013e0460ddf8e5709735c2d9f6b98b7ef8ca4eb42",
+        "exitCode": 0,
+        "outputMatches": true,
+        "nativeAuthUnchanged": true,
+        "stderrLength": 621,
+        "requestList": [
+          {
+            "pathname": "/v1/responses",
+            "model": "agent-dock-native-fixture-model",
+            "bearerMatches": true,
+            "apiKeyPresent": false
+          }
+        ]
+      },
+      {
+        "sessionSource": {
+          "logPath": "2026\\11\\12\\rollout-2026-11-12T13-12-45-01a1ce2c-30a3-7ae0-8ace-f1d032ae625e.jsonl",
+          "credentialAbsent": true,
+          "eventCount": 28,
+          "requestCount": 2,
+          "nativeAuthUnchanged": true,
+          "resumedNonInteractive": true
+        }
+      }
+    ],
+    "log": ".playwright-mcp/session-native-I392-codex-generate.log",
+    "logSha256": "6f39ed23739acab14c206828e4546d0bedca245e1a0d7bbf4b1503f2e65a0afc",
+    "sourceList": [
+      {
+        "toolId": "codex",
+        "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-12-45-01a1ce2c-30a3-7ae0-8ace-f1d032ae625e.jsonl",
+        "sha256": "f28f9d3c90f01fccbc7f7e372fbfb126817dc97c21e67735a7faa27504e3ff3b",
+        "bytes": 71076
+      }
+    ],
+    "observedVersion": "0.166.0",
+    "unsupportedByCurrentContract": true
+  },
+  "verifiedCodexArtifacts": [
+    {
+      "name": "codex.exe",
+      "source": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\cli-session-UdfLjw\\dock\\config\\cli\\staging\\c0076746-0480-4484-8332-fb07c72aa102\\codex.exe",
+      "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+      "size": 333479728,
+      "assetURL": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-command-runner.exe",
+      "source": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\cli-session-UdfLjw\\dock\\config\\cli\\staging\\c0076746-0480-4484-8332-fb07c72aa102\\codex-command-runner.exe",
+      "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+      "size": 8209704,
+      "assetURL": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-windows-sandbox-setup.exe",
+      "source": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\cli-session-UdfLjw\\dock\\config\\cli\\staging\\c0076746-0480-4484-8332-fb07c72aa102\\codex-windows-sandbox-setup.exe",
+      "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+      "size": 17723696,
+      "assetURL": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+    }
+  ]
+}

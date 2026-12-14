@@ -1,0 +1,302 @@
+{
+  "offlineReadonly": true,
+  "applicationExited": true,
+  "sessions": 3,
+  "messages": 60,
+  "messageFieldsAfterExistingApiRedactionEqualInitialAudit": true,
+  "rawRowsEqualPreFinalRescan": true,
+  "rawRowHashMap": {
+    "messageRowsSha256": "735be7868447685049d8d2a581b5a00b7d79e293640489f4b5aed78cd68c687a",
+    "sessionRowsSha256": "511b7d5ed59c4e1e8bd143105c95695d68259ea33ce4a8697027a0489d22d7dc",
+    "requestRowsSha256": "915f1487cef21930f18cc442a833d84e85e8e9e363aea557d740086ee29f63e3",
+    "usageDedupRowsSha256": "3b384849798f298642d015c791079f30f468d5f3a74a28574825123f1bde2055"
+  },
+  "messageRowsSha256": "735be7868447685049d8d2a581b5a00b7d79e293640489f4b5aed78cd68c687a",
+  "requestLogCount": 6,
+  "usageDedupCount": 9,
+  "credentialCount": 0,
+  "totals": [
+    {
+      "tool_id": "claude_code",
+      "data_source": "claude_session",
+      "request_count": 2,
+      "input_tokens": 6,
+      "cache_read_tokens": 0,
+      "output_tokens": 2
+    },
+    {
+      "tool_id": "codex",
+      "data_source": "codex_session",
+      "request_count": 2,
+      "input_tokens": 12,
+      "cache_read_tokens": 8,
+      "output_tokens": 6
+    },
+    {
+      "tool_id": "gemini_cli",
+      "data_source": "gemini_session",
+      "request_count": 2,
+      "input_tokens": 12,
+      "cache_read_tokens": 8,
+      "output_tokens": 10
+    }
+  ],
+  "sourceFileRows": [
+    {
+      "file_path": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+      "tool_id": "claude_code",
+      "index_status": "indexed",
+      "byte_offset": 5942,
+      "file_size": 5942
+    },
+    {
+      "file_path": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+      "tool_id": "codex",
+      "index_status": "indexed",
+      "byte_offset": 70594,
+      "file_size": 70594
+    },
+    {
+      "file_path": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+      "tool_id": "gemini_cli",
+      "index_status": "indexed",
+      "byte_offset": 2633,
+      "file_size": 2633
+    }
+  ],
+  "sourceHashList": [
+    {
+      "toolId": "claude_code",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch\\projects\\C--Users-Yuwan-Documents-Codespace-agent-dock--playwright-mcp-claude-native-k6kxch\\d29edf7d-fbe2-424e-9170-9a2df58047c1.jsonl",
+      "sha256": "6424832d9933103ac46ef85e89c36b73411f3c78ff1a580ced5d9c0cc7c63afa",
+      "bytes": 5942
+    },
+    {
+      "toolId": "gemini_cli",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\\chats\\session-2026-11-12T05-13-7b872ee7.jsonl",
+      "sha256": "585a484012a67eacdce0481d72a95bc67df17196e657c975dcbafd25eb10890d",
+      "bytes": 2633
+    },
+    {
+      "toolId": "codex",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-24-01-01a1ce36-845d-7ae0-b3d2-350b11d43551.jsonl",
+      "sha256": "cc4b32b5df34c9b141795b4052b2b25b685aee75e9241442947dc28e60fa3c82",
+      "bytes": 70594
+    },
+    {
+      "toolId": "codex",
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-12-45-01a1ce2c-30a3-7ae0-8ace-f1d032ae625e.jsonl",
+      "sha256": "f28f9d3c90f01fccbc7f7e372fbfb126817dc97c21e67735a7faa27504e3ff3b",
+      "bytes": 71076
+    }
+  ],
+  "indexOperationCount": 12,
+  "operationList": [
+    {
+      "operationId": "6d55b0c5-44de-44da-bb62-465b235769b1",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+        "toolId": "claude_code",
+        "result": {
+          "byteOffset": 5942,
+          "errorOffset": null,
+          "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+          "hasMore": false,
+          "indexedMessageCount": 9,
+          "operationId": "6d55b0c5-44de-44da-bb62-465b235769b1",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "d2ea06fd-4e1a-4170-be4c-f8bd75f26319",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+        "toolId": "codex",
+        "result": {
+          "byteOffset": 70594,
+          "errorOffset": null,
+          "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+          "hasMore": false,
+          "indexedMessageCount": 30,
+          "operationId": "d2ea06fd-4e1a-4170-be4c-f8bd75f26319",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "4a7f231b-7660-4fa7-b94a-6289a9255dcd",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+        "toolId": "gemini_cli",
+        "result": {
+          "byteOffset": 2633,
+          "errorOffset": null,
+          "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+          "hasMore": false,
+          "indexedMessageCount": 23,
+          "operationId": "4a7f231b-7660-4fa7-b94a-6289a9255dcd",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "f8452128-23af-4ace-81c9-fe7e944f22b0",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+        "toolId": "claude_code",
+        "result": {
+          "byteOffset": 5942,
+          "errorOffset": null,
+          "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "f8452128-23af-4ace-81c9-fe7e944f22b0",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "c769b6af-fc88-47d4-b62e-0816325176e7",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+        "toolId": "codex",
+        "result": {
+          "byteOffset": 70594,
+          "errorOffset": null,
+          "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "c769b6af-fc88-47d4-b62e-0816325176e7",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "1f800839-da25-4a8f-97c8-9374d3d8375a",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+        "toolId": "gemini_cli",
+        "result": {
+          "byteOffset": 2633,
+          "errorOffset": null,
+          "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "1f800839-da25-4a8f-97c8-9374d3d8375a",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "da74bdba-da6d-49de-8468-2adc5d6a0fbd",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+        "toolId": "claude_code",
+        "result": {
+          "byteOffset": 5942,
+          "errorOffset": null,
+          "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "da74bdba-da6d-49de-8468-2adc5d6a0fbd",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "074f729f-586c-4e5e-9f86-38d25ce74a31",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+        "toolId": "codex",
+        "result": {
+          "byteOffset": 70594,
+          "errorOffset": null,
+          "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "074f729f-586c-4e5e-9f86-38d25ce74a31",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "fe41ea35-8f9d-4724-bbc9-26f3e93d80a1",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+        "toolId": "gemini_cli",
+        "result": {
+          "byteOffset": 2633,
+          "errorOffset": null,
+          "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "fe41ea35-8f9d-4724-bbc9-26f3e93d80a1",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "8fc50977-f43e-4e67-8630-2b6fac06dc26",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+        "toolId": "claude_code",
+        "result": {
+          "byteOffset": 5942,
+          "errorOffset": null,
+          "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "8fc50977-f43e-4e67-8630-2b6fac06dc26",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "df02ab23-ffa9-42fd-b441-4a8e48fde1ba",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+        "toolId": "codex",
+        "result": {
+          "byteOffset": 70594,
+          "errorOffset": null,
+          "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "df02ab23-ffa9-42fd-b441-4a8e48fde1ba",
+          "status": "indexed"
+        }
+      }
+    },
+    {
+      "operationId": "e8139705-2faf-4d9a-b377-a809c0b30f8f",
+      "status": "completed",
+      "cursor": {
+        "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+        "toolId": "gemini_cli",
+        "result": {
+          "byteOffset": 2633,
+          "errorOffset": null,
+          "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+          "hasMore": false,
+          "indexedMessageCount": 0,
+          "operationId": "e8139705-2faf-4d9a-b377-a809c0b30f8f",
+          "status": "indexed"
+        }
+      }
+    }
+  ],
+  "unsupportedVersionOperationAbsent": true,
+  "sourceAndExecutableHashesMatch": true
+}

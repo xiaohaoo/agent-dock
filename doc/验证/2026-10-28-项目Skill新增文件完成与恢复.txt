@@ -1,0 +1,39 @@
+# 项目 Skill 新增文件完成与恢复
+
+日期：2026-10-28
+
+## 实现
+
+项目发布完成链按 `before_exists` 判断是否需要加密恢复点。新增文件不创建首写点或操作回滚点，完成快照的 `restore_backup_id` 保持为空，但会记录实际写入时间；如果新增文件路径已经存在历史首写点，完成会返回 `backup_unavailable`。
+
+续交时缺失的新增目标按空正文和空哈希重建原输入，发布计划传入 `before_hash=None`，实际已经是 after 的目标不重复写入。核验阶段允许真正缺失的新增目标，仍拒绝外部创建的空文件和其他哈希冲突。通用回滚沿用 after 哈希删除新增文件的既有语义。
+
+## 验证
+
+```text
+cargo test --offline --lib project_snapshot::project_projection::publication::project_publish_new_prompt_file_commits_without_creating_restore_points -- --nocapture
+```
+
+结果：1 项通过，0 失败。测试先在恢复点发布完成、目标文件原子发布阶段注入中断，再按原 ID 续交；新增 Prompt 文件最终发布完成，未生成该文件恢复点，并核对 `last_written_at` 已记录。
+
+```text
+cargo test --offline --lib project_snapshot::project_projection --quiet
+```
+
+结果：42 项通过，0 失败，1429 项过滤。
+
+```text
+cargo test --offline --lib project_snapshot --quiet
+```
+
+结果：145 项通过，0 失败，1326 项过滤。
+
+```text
+cargo check --offline --lib
+```
+
+结果：通过；保留既有 `dead_code` 警告。
+
+## 范围
+
+证据覆盖新增文件完成快照、恢复点缺失语义和项目投影回归。项目 Skill 删除、禁用清理、目录形状转换、非 ASCII 文件名、默认路径、真实工具目录、Tauri/WebView、系统密钥链、跨进程竞争、macOS/Linux 及跨设备重关联仍未开放或未验证。

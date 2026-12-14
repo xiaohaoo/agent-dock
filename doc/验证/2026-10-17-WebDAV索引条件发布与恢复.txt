@@ -1,0 +1,48 @@
+验证日期：2026-10-17
+对应需求：T3（保持未完成）；共享索引格式不代表 T4/S3 传输已完成。
+设计合同：实现方案 §16.6 / I28，关联 §22.12。
+
+实现范围
+1. domain/remote_index.rs 定义 ADIX/1 索引、预览基线、不可变发布计划与阶段记录；固定字段、UUID v4、revision 链、大小、SHA-256、强 ETag 校验。拒绝未知/重复 JSON 字段，内容哈希按固定结构字段顺序的紧凑 JSON 计算，独立于 ETag。
+2. WebdavEtag 移到 Domain 并在原传输模块重导出，保持既有调用兼容，持久化反序列化也执行同一格式校验。
+3. repository/webdav_publication_repository.rs 复用 operations(sync)，不新建数据库或平行日志：登记计划与请求哈希，验证目标身份、revision、凭据 pending、操作占用与 WebDAV 类型；回读核对计划哈希、owner、目标、manifest 和操作 ID。正文、归档字节、凭据和设备路径不写入记录。
+4. 执行领取使用数据库状态 CAS 和 execution ID 租约，取消请求不释放正在执行任务的租约。每次阶段回写核对原记录与租约，写入意图只能前滚，不能重置。启动只将中断发布标记 recovery_required，旧租约失效，保留完整计划与收据。
+5. application/webdav_publication_service.rs 复用真实 WebDAV 传输：先重新读取索引核对基线内容及 ETag，核验/创建不可变归档，再条件发布索引。完成前回读索引和归档大小/SHA-256。连接端点/认证身份和归档大小/哈希须与登记计划一致。
+6. 恢复先读取：索引已等于拟发布内容时只核验归档并确认；仍是原基线时核验已有归档后继续条件请求；其他结果冲突停止。归档同 ID 不同内容不覆盖，412 和未知结果不盲目重发，不自动 DELETE。取消/冲突保留孤立归档和 cleanup_status 依据。
+7. 可取消阶段的事务回写会再次检查通用取消标记。已登记 PUT 使用独立、固定超时的网络等待，取消不能强行中断写请求；索引提交意图已经登记时必须核验，不能用取消终态代替未知结果。取消已上传归档但尚未提交索引时保留清理依据。
+8. 启动注册 recover_webdav_publications；完整 sync_preview/sync_execute 门禁仍保留，错误文案同步说明完整 ADSN/1、资源重关联与生产编排未完成。
+
+新增验证：src-tauri/src/tests/webdav_http/publication.rs，共 11 项。
+使用既有隔离 HTTP 夹具，并增加真实维护对象字节/ETag、检查条件请求的 Axum 内存对象存储服务。HTTP/loopback 能力仍仅 cfg(test) 编译。
+覆盖：
+- 首次创建与替换现有索引：归档 PUT 必须先于索引 PUT，If-None-Match / If-Match 和最终回读条件正确；完成后同 ID 重放零网络请求。
+- 归档上传已成功但缺少 ETag：转待核验；恢复 GET 到相同内容后不重复上传。
+- 索引已提交但无 ETag：先 GET 索引与归档确认，不重复 PUT。
+- 数据库完成状态触发器故障注入：保留 IndexPublished 与收据，数据库重开后只读核验完成，远端 PUT 数仍为 2。
+- 同 ETag 的索引内容被修改：写入前拒绝；归档上传后索引 CAS 412：保留冲突/孤立归档，无 DELETE，不宣称回滚远端。
+- 写入前和归档/索引之间取消：原子取消且不再发送请求；正在写入时通用 task_cancel 拒绝。
+- 取消状态下第二执行者不能领取原租约；启动恢复后旧租约不能回写；进行中操作阻止修改目标。
+- 错误载荷、连接身份不符、同 ID 归档内容不符及损坏持久计划在发送前/只读核验时拒绝，不覆盖远端。
+- 503 索引结果未知但远端仍为原基线：再次核验后继续带条件提交，归档不重复上传；索引已提交而归档暂不可见：保持待核验，再次读取确认。
+- JSON 未知/重复字段、非法版本/ID/哈希/大小、错误父哈希、复用快照 ID、弱基线 ETag 拒绝；重排/缩进后的合法索引规范化哈希相同。
+- 有状态 HTTP 服务在收到 PUT 时读取数据库，断言写前阶段已落库、取消已禁用；服务器实际存入归档/索引后丢失收据，恢复不会重发。另一个分支在索引 PUT 收到时触发取消 Token，仍保存正常 ETag 收据，再保留回读待核验状态，证明写入未被强行中断。
+
+验证命令与结果
+cargo test --offline --lib publication --quiet
+  11 passed; 0 failed; 0 ignored; 369 filtered out; finished in 1.23s
+cargo test --offline --lib --quiet
+  running 380 tests
+  376 passed; 0 failed; 4 ignored; finished in 30.22s
+忽略项保持原有原生/平台环境限制，不计为通过。
+cargo check --offline --lib
+  通过，14.93s；37 条 dead-code 警告，包括既有 backup/MCP/quota 和尚未接入生产命令的内部发布/对象传输方法。未隐藏这些警告。
+cargo fmt --all -- --check：通过。
+本轮无前端代码修改，未重复执行前端构建或浏览器验证；沿用上一轮页面证据，不将其写成本轮新增验证。
+
+边界和未完成项
+- 当前是内部条件发布协调器，未开放写入 IPC，也未调用它上传本地 ADSN 子集。
+- 测试载荷明确为 isolated publication payload，不是完整 ADSN/1 归档；manifest 哈希由上层完整验证器提供，协调器只核验归档大小/哈希与登记描述一致。
+- 完整 ADSN/1 DTO、资源实体、秘密排除、可重读归档持久化、跨设备关联、生产预览/执行/恢复入口与孤立对象清理仍待完成。传输计划存在不等于可从丢失的本地归档恢复。
+- S3 官方 SDK 与真实 S3 传输未实现；不能用该 WebDAV 证据宣称 S3 通过。
+- 真实公网 WebDAV 账号、TLS、外部 DNS、系统密钥链、Tauri IPC 与 macOS/Linux 未验证。
+- 项目整体保持未完成，T3/T4 状态不提升。

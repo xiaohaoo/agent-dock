@@ -1,0 +1,22 @@
+# 项目回滚工具模式门禁
+
+## 范围
+
+本证据覆盖 I273：项目应用回滚持久化工具回滚计划时，不得通过直接 SQL 更新绕过路由工具能力校验。
+
+## 实现位置
+
+- `src-tauri/src/repository/project_repository.rs` 的 `rollback_project_tools`。
+- Routing/Aggregation 调用 `routing_repository::validate_restore_intent_tool`；Direct 保持原项目回滚路径。
+
+## 验证命令与结果
+
+```text
+cargo test --offline --lib project_apply_ -- --nocapture
+```
+
+结果：7 项通过，0 失败，覆盖项目应用提交、Keep Local、回滚、重复回滚和版本冲突路径。
+
+## 边界
+
+真实损坏 SQLite、Tauri IPC、原生工具投影、桌面 WebView、macOS/Linux 和外部并发尚未验证；本证据不代表 P13/R3/A1/A3/A4/A7 整项完成。

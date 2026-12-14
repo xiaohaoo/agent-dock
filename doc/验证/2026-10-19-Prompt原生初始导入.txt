@@ -1,0 +1,108 @@
+Agent Dock I118：Prompt 原生初始导入与接管
+日期：2026-10-19
+关联需求：M8、M15、P8、T14；整项均保持未完成。
+设计：实现方案 §12.2、§20.2 I118；唯一验收入口为需求开发第 9 章。
+
+实现与限定范围
+仅 Windows / Claude Code 2.1.220 / 显式绝对 CLAUDE_CONFIG_DIR 中既有 CLAUDE.md。
+发现完整原生文件并预览；确认“导入并接管”后，整份原文迁入一个新的受管资源。
+新资源 UUID 为操作 UUID，启用目标绑定，排在该目标已有资源之后，原文只加载一次。
+保留开头 UTF-8 BOM；受管正文按既有 LF 规则投影。禁用会移除接管正文，UI 明确说明。
+后续使用普通编辑、工具同步、禁用及已知段落来源审查；不每次同步重复复制初始文件。
+只接受固定 selection、双摘要、CLI 修订、UUID v4 和确认，不接受前端正文或任意路径。
+目标必须无保留标记、无活动受管归属及本机来源；正文非空 UTF-8、至多 1 MiB。
+拒绝控制字符、认证材料、未知/截断标记；目标总量不超过 200 项和 8 MiB。
+凭据、备份、规范化目标锁及 CLI 租约复用现有管线；完整原文任何外改都停止，不能区外重算。
+首写与本操作原字节均由系统密钥链封装的 ADBK 加密恢复点保护。
+复用临时文件/fsync/原子发布及持久文件事实。pending 类型 prompt_native_import 不存正文。
+文件发布后同一 SQLite 事务创建资源、绑定、source_path/原始摘要、快照、归属及终态。
+SQL 或终态复核失败撤回全部新记录，保留原 ID、pending 和加密恢复依据；重开库按原 ID 回滚。
+专用状态接口核对 nativeImport 证明、manifest 工具/文件及终态配置收据。
+活动状态的文件返回固定标识；成功/回滚后 pending 文件行已删除，不伪造实际文件状态。
+独立 /prompts/import 复用第三方 shadcn/ui，包含预览、二次确认、持久阶段、草稿/关闭保护及恢复入口。
+
+主要代码位置
+src-tauri/src/domain/prompt_sync.rs
+src-tauri/src/config/prompt_markdown.rs
+src-tauri/src/application/prompt_native_import_service.rs
+src-tauri/src/application/prompt_sync_service.rs
+src-tauri/src/application/export_safety_service.rs
+src-tauri/src/repository/prompt_sync_repository.rs
+src-tauri/src/repository/config_operation_repository.rs
+src-tauri/src/commands/prompt.rs；src-tauri/src/lib.rs
+src-tauri/src/tests/prompt_native_import.rs；src-tauri/src/tests/prompt_sync.rs
+src/api.ts；src/routes.ts；src/components/prompt-native-import-page.tsx
+src/components/agent-dock-workspace.tsx；prompts-page.tsx；prompt-tool-sync-page.tsx；tools-page.tsx
+未新增依赖或数据库迁移；契约格式/既有普通同步请求摘要保持兼容。
+
+最终 Rust 验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast
+.playwright-mcp/prompt-native-full.txt
+1033 项：1008 passed；0 failed；25 ignored；0 filtered out；159.28 秒。
+新增 8 项普通测试在完整套件中均显式通过，不与全量重复相加：
+1. 初始导入/同 ID 重放/无变化同步/编辑/禁用闭环，原文一次、BOM 保留、密文可还原原字节、pending 无正文。
+2. INSERT 故障后无新资源/快照，文件已发布且 pending 保留；重开数据库后原 ID 回滚并幂等重放。
+3. 文件/本机来源过期拒绝；保留已有排序；改参或用普通同步复用初始导入 ID 拒绝。
+4. UTF-8、空/BOM-only、保留标记、控制字符与 1 MiB 边界。
+5. 认证语法/受管秘密/缺失凭据/未核实版本拒绝，不回显秘密。
+6. 现有 Prompt 占用操作 ID、200 项、8 MiB 和最大排序边界拒绝，不生成发布记录。
+7. 备份准备期间原文出现区外外改也停止，保留外改，无新资源。
+8. 终态第二次复核失败撤回资源/绑定/快照/成功收据；伪造证明不能通过专用状态查询。
+包含既有 Prompt、快照、配置发布/恢复、MCP、路由及云同步回归。3 条既有 warning 保留。
+25 项条件测试在普通套件中跳过，不计为已验证；下述新原生测试另行显式执行。
+
+真实 CLI / 正式服务 / Windows 系统密钥链联合验证
+node scripts/verify-claude-prompt.mjs C:/Users/Yuwan/.local/bin/claude.exe --initial-import
+.playwright-mcp/prompt-native-production-final.txt
+随机根：.playwright-mcp/claude-prompt-b032e5d2-640f-4ecf-acbe-89fbb03a44ca
+原始现场：native-test.txt、native-observation.json、production-report.json、report.json。
+显式 ignored 测试 prompt_native_import_real_claude_production_and_keychain：1 passed，0 failed。
+实际 Claude 版本 2.1.220；复制 exe 的 SHA256：
+af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231
+正式 preview/execute 从相同固定原生路径读写，专用状态查询核实 committed。
+三个真实 /v1/messages 请求分别观察到：原文标记恰好一次；编辑正文且无原文；禁用后两者均无。
+所有 messages 请求使用本次合成认证；/api/hello 不作为认证或正文验证样本。
+加密首写恢复点解密与原字节完全相等；快照 hash 与实际文件一致；pending=0。
+4 个仅本次创建的系统密钥链引用全部显式删除并回读不存在，Drop 保底；复制 exe 已删除。
+配置、项目、日志均在随机隔离根；唯一 PATH 只作用于子进程；上游为回环 HTTP，未用真实账号。
+
+前端验证
+npm run build：通过；.playwright-mcp/prompt-native-build-final.txt。
+正式 Workspace/Hash 路由与 shadcn/ui 组件；API/关闭事件显式替身，不作为 Tauri/原生证据。
+夹具：.playwright-mcp/prompt-native-ui.{html,jsx}
+交互脚本/结果：prompt-native-ui-audit.js、prompt-native-ui-result.json（同目录）。
+10 组检查通过：草稿导航、取消/回焦、忙碌导航与关闭/原 ID/持久阶段、成功刷新列表、
+四种坏预览、版本拒绝、无收据不报成功、错回执/归属/结果拒绝、原 ID 恢复及取消/确认回滚、独立入口路由。
+可访问性：prompt-native-accessibility-audit.js、prompt-native-accessibility-result.json。
+390/1280 × 浅色/深色，均无文档或内容横向溢出；按钮最小高度 44px。
+实测最小文本对比度：浅色 4.741667，深色 6.938930。
+TypeUI MCP 无可调用工具；本页沿用已读取的 TypeUI fundamentals 与现有第三方组件/主题令牌。
+
+保留过程失败与修正
+prompt-native-first.txt：中间版本 38 通过/1 忽略；未包含专用状态和后加边界测试。
+prompt-native-targeted.txt：测试误用缺失 params 宏及枚举 as_deref 导致编译失败，已修正测试。
+初次 TS 构建失败：phase 可空，补显式空值处理后构建通过；prompt-native-build.txt 已由修正后构建覆盖，初次错误仅在过程消息记录。
+prompt-native-targeted-final.txt、prompt-native-targeted-second.txt：均 37 通过/3 失败/2 忽略。
+专用状态误要求终态仍有 pending 文件行，已改为核对持久收据；活动文件标识先核实后转换。
+终态故障测试重入 ready 状态时漏复原文件 phase，补齐测试夹具后验证真实第二次回调。
+prompt-native-targeted-third.txt：修正后 40 通过/2 忽略；最终新增容量边界以完整套件为准。
+prompt-native-production.txt：Rust 原生测试本身通过，但脚本误要求请求含 HTML 标记。
+CLI 会去掉注释；改为核对实际正文出现次数。原失败根 a7563e4b-4ab3-43ae-a969-7e7b376a3776 留证，
+系统密钥链已清理；核对 UUID/原 exe 哈希后删除该次复制 exe，cleanup-report.json 留证。
+prompt-native-ui-result-timeout.json：完整回归并行时页面加载 30 秒超时；最终完整回归后相同脚本重跑通过。
+不将过程失败算作通过，最终以 full / production-final / ui-result / accessibility-result 为准。
+
+验收边界
+真实 Tauri 主窗口 IPC/WebView/关闭、真实用户账号、强杀进程恢复、macOS/Linux 尚未验证。
+恢复中断测试为持久状态重开数据库，不冒充实际断电；浏览器交互为明确 API 替身。
+其他工具/版本/平台、默认/新建/项目路径、已有区外片段的选择接管、Hermes 写入继续待开发或核实。
+不消除非协作外部进程在最终哈希检查之后的写入竞态；原子阶段不强制取消。
+共享内容检查不识别任意未登记的自由秘密；初始原文经明确确认接管后不再属于区外正文。
+全部 77 项验收仍逐项记录，本增量不提升 M8/M15/P8/T14 的整项状态。
+
+交付审计
+node .playwright-mcp/prompt-native-delivery-audit.mjs：通过。
+.playwright-mcp/prompt-native-delivery-audit.json：77/77 编号一致、无重复；751 条证据链接均存在。
+26 个本轮相关文件无行尾空白或冲突标记；四个受影响编号保持未完成。
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check：通过。
+git diff --check：通过，既有 LF/CRLF 提示保留。

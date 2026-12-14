@@ -1,0 +1,15 @@
+验证目标：确认会话 JSONL 索引中的 usage/usageMetadata 事件进入对应会话来源用量明细，并在源文件重写后通过稳定来源事件 ID 去重。
+
+实现位置：
+- `src-tauri/src/application/session_index_service.rs`：为完整行生成相对路径、字节偏移和内容哈希组成的 `source_event_id`；识别常见 input/output/cache Token 字段、请求 ID、模型和终态。
+- `src-tauri/src/domain/session.rs`：扩展索引事件的用量、来源事件和模型字段。
+- `src-tauri/src/repository/session_repository.rs`：在索引事务中写入 `usage_dedup`，首次事件写入 `request_logs`，同一来源事件不重复计量；数据源映射为 `claude_session`、`codex_session` 或 `gemini_session`。
+- `src-tauri/src/tests/session_index.rs`：`session_index_deduplicates_usage_events_after_source_rewrite` 覆盖源文件重写、去重记录和 UsageSummary 汇总。
+
+验证结果：
+- `cargo test --offline --lib session_index -- --nocapture`：21 项通过，包含累计 usage 快照更新。
+- `cargo test --offline --lib --quiet`：328 项测试，324 项通过、4 项按既有约定忽略、0 项失败。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：TypeScript 检查和 Vite 生产构建通过。
+
+限制：当前仍只在工具会话契约核实后开放正式索引命令；未知工具版本、完整原生日志事件语义和真实桌面扫描尚未验证，不据此宣称三种工具生产日志已全部兼容。

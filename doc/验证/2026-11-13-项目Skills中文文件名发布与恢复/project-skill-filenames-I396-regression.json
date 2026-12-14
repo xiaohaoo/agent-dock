@@ -1,0 +1,63 @@
+﻿{
+    "phase":  "regression",
+    "startedAt":  "2026-11-13T08:15:13.7870947Z",
+    "finishedAt":  "2026-11-13T08:32:35.9088064Z",
+    "exitCode":  0,
+    "sourceList":  [
+                       {
+                           "path":  "src-tauri/src/platform/lock.rs",
+                           "sha256":  "99a56964c730ba302486d63e62f76309c3e8dd1962a7f6bb1588c4d4abf32ef1"
+                       },
+                       {
+                           "path":  "src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories/filenames.rs",
+                           "sha256":  "fe3f2325621cf042b97f882f2939f954092c10782c07325750ec00ced0f8f1d2"
+                       },
+                       {
+                           "path":  "src-tauri/src/domain/project.rs",
+                           "sha256":  "d198c6baf46259105215d8f08d8d1d77357ddbbc22cf654b6abcaaf7e1e7b545"
+                       },
+                       {
+                           "path":  "src-tauri/src/domain/backup.rs",
+                           "sha256":  "60c30165332bc511a4b90ef1f39093f45a15d0d4df073470098274c14e50bb4c"
+                       },
+                       {
+                           "path":  "src-tauri/src/application/project_projection_service.rs",
+                           "sha256":  "0b4e5c62b007d9c07bca7f99044fbf445674c85d199f7f1e8be6e8410f29d921"
+                       },
+                       {
+                           "path":  "src-tauri/src/application/project_projection_service/authorization.rs",
+                           "sha256":  "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1"
+                       },
+                       {
+                           "path":  "src-tauri/src/repository/project_repository/publication.rs",
+                           "sha256":  "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+                       },
+                       {
+                           "path":  "src-tauri/src/platform/filesystem.rs",
+                           "sha256":  "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460"
+                       },
+                       {
+                           "path":  "src-tauri/src/tests/restore_point.rs",
+                           "sha256":  "8f85f897de015925bccc00407b66f9c65cfffa0b519559b4c51420bb71389f1e"
+                       },
+                       {
+                           "path":  "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+                           "sha256":  "efa064b890695ea1f492fed33f106abdf7e2e1f2cce3a1066392999c29935125"
+                       },
+                       {
+                           "path":  "src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs",
+                           "sha256":  "65f0f7342bcc4c607194ca6aee7c40358ab7939385ae8b05eda2d870ea519d27"
+                       },
+                       {
+                           "path":  "src-tauri/src/tests/target_lock.rs",
+                           "sha256":  "f3daa369ee7313375b5c80e18dd0dbee766da5d87b42fe38c31f1e65fc707039"
+                       },
+                       {
+                           "path":  "src-tauri/src/tests/file_publish/missing_parent.rs",
+                           "sha256":  "c848c7f873f87fcb382ceb0e6ac1d93f13789a05e5f18ce7fab66ddf1051ab59"
+                       }
+                   ],
+    "sourceUnchangedDuringCheck":  true,
+    "testCompilerOverrides":  true,
+    "defaultTestConcurrency":  true
+}

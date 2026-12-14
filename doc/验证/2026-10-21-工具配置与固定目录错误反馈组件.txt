@@ -1,0 +1,18 @@
+# 工具配置与固定目录错误反馈组件
+
+日期：2026-10-21
+范围：I191 / P6 / P8 / T15
+
+## 实现
+
+`src/components/agent-dock-workspace.tsx` 将通用工具配置对话框的差异预览失败、配置发布失败，以及设置页固定目录打开失败统一为第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`。原有哈希校验、CAS、加密恢复点、原子发布、目录命令和失败状态保持不变。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- Alert 组件提供 `role=alert`，错误正文支持换行；未进行真实 Tauri/WebView、文件管理器、屏幕阅读器和跨平台端到端验证。
+
+## 结论
+
+工具配置和固定目录操作的失败反馈已统一，不把失败状态显示为成功，也不扩大原生写入和跨平台能力范围。

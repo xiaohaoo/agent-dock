@@ -1,0 +1,23 @@
+# models.dev 价格导入状态反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/pricing-importer.tsx`
+- 关联需求：U4、U5、P1
+- 关联实现方案：§13.4、§20.2 I223
+
+## 实现证据
+
+1. 价格预览保存成功、原任务收据核对和取消登记使用普通 shadcn/ui `Alert` 展示，并保留原提示文本。
+2. 预览失败、导入失败和结果未知继续使用 destructive Alert；来源摘要、逐项选择、用户自定义价格保护和原操作 ID 未改变。
+3. Alert 只改善反馈层，不改变 models.dev 下载、价格校验、SQLite 导入和幂等重试边界。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 models.dev 网络、Tauri/WebView、SQLite 重开、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善价格导入状态反馈，不扩大价格来源或导入兼容范围；U4/U5/P1 仍按真实环境和既有契约逐项验收。

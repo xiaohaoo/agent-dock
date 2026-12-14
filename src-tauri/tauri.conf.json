@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tauri-app",
+  "productName": "Agent Dock",
   "version": "0.1.0",
   "identifier": "com.xiaohaoo.agent-dock",
   "build": {
@@ -12,13 +12,22 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-app",
-        "width": 800,
-        "height": 600
+        "title": "Agent Dock",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1024,
+        "minHeight": 680
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self'; img-src 'self' asset: https://asset.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["agent-dock"]
+      }
     }
   },
   "bundle": {

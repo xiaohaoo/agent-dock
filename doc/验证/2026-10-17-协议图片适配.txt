@@ -1,0 +1,17 @@
+# 协议图片输入适配验证（2026-10-17）
+
+## 实现
+
+- `src-tauri/src/router/protocols/adapters.rs` 支持 OpenAI Chat 消息中的 `image_url` data URL（仅 `data:image/*;base64,...`）。
+- Anthropic Messages 转换为 `image` + `source.type=base64`，Gemini Native 转换为 `inlineData`；文本块和已有 function call 映射保持不变。
+- 远程图片 URL、非图片 MIME、非 Base64、空数据、非法 Base64 和超过 16 MiB 的图片返回稳定格式错误，不发起额外网络请求。
+
+## 验证
+
+- `cargo fmt --all -- --check` 通过。
+- `cargo test --offline --lib adapters`：17 项通过、0 项失败。
+- 测试覆盖 Anthropic/Gemini 图片字段映射、远程 URL 拒绝，以及原有系统消息图片拒绝边界。
+
+## 边界
+
+当前只接受调用方已经提供的内联 Base64 图片，不下载远程图片；真实 Provider 账号、上游版本兼容性和桌面端到端传输仍需外部契约核实。

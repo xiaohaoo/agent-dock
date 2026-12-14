@@ -1,0 +1,22 @@
+# 保留原有用户注释与另外一个 Provider。
+'model' = 'previous-model' # 用户默认模型
+model_provider = "previous"
+model_reasoning_effort = "medium"
+approval_policy = "never"
+sandbox_mode = "read-only"
+
+[model_providers.previous]
+name = "Previous user provider"
+base_url = "http://127.0.0.1:1/v1"
+wire_api = "responses"
+experimental_bearer_token = "public-fixture-previous-key"
+
+[model_providers.agent_dock]
+name = "Previous Dock selection"
+base_url = "http://127.0.0.1:2/v1"
+wire_api = "responses"
+experimental_bearer_token = "public-fixture-old-dock-key"
+stream_idle_timeout_ms = 300000
+
+[features]
+multi_agent = false

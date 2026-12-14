@@ -1,0 +1,18 @@
+验证日期：2026-10-16
+
+范围：用量趋势查询在带小时/分钟边界的 UTC 时间范围内不得把整日归档数据误计入。
+
+实现位置：`src-tauri/src/repository/usage_repository.rs`、`src-tauri/src/tests.rs`
+
+变更：
+- 日汇总仅用于 UTC 整日边界查询；`fromUtc` 不是日开始或 `toUtc` 不是日结束时，趋势查询回退 `request_logs` 明细聚合。
+- 新增跨日内窗口回归测试，验证同一天窗口外的请求不会进入趋势结果。
+
+验证结果：
+- `cargo fmt --all -- --check`：通过；
+- `cargo test --offline --lib usage_trend_uses_request_details_for_partial_utc_days --quiet`：1 项通过；
+- `cargo test --offline --lib --quiet`：261 项通过、4 项忽略、0 项失败；
+- `npm run build`：通过；
+- `git diff --check`：通过。
+
+边界：未进行真实桌面窗口和大规模历史数据库性能验证；外部工具日志来源不影响本修正的本地聚合口径。

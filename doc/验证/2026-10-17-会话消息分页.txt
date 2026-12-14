@@ -1,0 +1,12 @@
+# 会话详情消息分页验证（2026-10-17）
+
+- `session_get` 现在只返回前 200 条消息，并返回 `messageNextCursor`；会话总数和 `hasMoreMessages` 保留完整语义。
+- 新增 `session_messages` 类型化命令，使用 `{ sessionId, cursor, limit }`，游标按消息 sequence 递进，单页限制 1～200；不存在会话、非法游标和超限参数返回稳定错误。
+- 消息分页复用既有元数据脱敏逻辑；导出 Markdown 改用完整历史读取，不受详情分页影响。
+- 前端 `SessionViewer` 增加“加载更多事件”，追加消息后保留当前筛选、分页和折叠状态；路由仍为独立 `/sessions/:sessionID` 页面并使用 shadcn/ui Button。
+- `session_message_page_uses_sequence_cursor_and_redacts_metadata` 通过；完整 Rust 回归为 320 项测试，316 项通过、4 项忽略、0 项失败；`cargo fmt --all -- --check`、`npm run build`、`git diff --check` 通过。
+- 该增量只验证固定 SQLite 夹具和前端构建，Claude Code、Codex、Gemini CLI 原生日志契约及真实 Tauri 桌面交互仍受 D03 门禁限制。
+- 边界回归补充：`session_get_bounds_large_message_history_but_complete_export_remains_available` 通过；最新完整 Rust 回归为 321 项测试，317 项通过、4 项忽略、0 项失败。
+- 会话列表卡片增加浏览器原生 `content-visibility:auto` 和固有尺寸提示，屏幕外卡片延迟布局；`npm run build` 通过，筛选、选择、分组和分页逻辑未改变。
+- 会话消息查询新增可选正文/脱敏元数据搜索条件；详情页输入搜索词后由 `session_messages` 在 SQLite 范围查询全部已索引事件，再按事件类型筛选，搜索结果也支持游标续读。分页搜索夹具验证后端结果，前端构建通过。
+- 搜索词长度达到 3 个字符时优先使用迁移 `0005_add_session_message_fts.sql` 创建的 FTS5 索引，并将搜索词作为转义短语绑定参数；数据库缺少该虚拟表时稳定返回 `unsupported_version`，短查询继续使用有界 `instr` 查询。FTS 参数回归与完整 Rust 测试通过。

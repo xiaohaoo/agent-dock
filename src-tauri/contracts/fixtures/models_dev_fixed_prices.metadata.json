@@ -1,0 +1,8 @@
+{
+  "sourceUrl": "https://models.dev/api.json",
+  "unitEvidenceUrl": "https://raw.githubusercontent.com/anomalyco/models.dev/dev/README.md",
+  "verifiedAt": "2026-10-15",
+  "sourceSha256": "849888f099231c54a13d5a478fa3f50e3246599d15db584ce721ac9d6bd0a23c",
+  "unit": "USD per million tokens",
+  "description": "真实公开目录中两个来源的同一模型，仅保留导入所需字段，用于验证来源冲突和精确换算。缺少 cache_write 不补零；不是完整目录或全部格式兼容声明。"
+}

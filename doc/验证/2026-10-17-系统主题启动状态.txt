@@ -1,0 +1,10 @@
+# 系统主题启动状态
+
+日期：2026-10-17
+
+- 在设置尚未从 Tauri 数据库读取的浏览器状态下模拟系统暗色，`document.documentElement` 保持 `dark` 类，CSS `color-scheme` 为 `dark`。
+- 切换为系统浅色后重新加载，`dark` 类被移除，CSS `color-scheme` 为 `light`。
+- 主题监听仍在设置加载后按 `system`、`light`、`dark` 选择更新，未改变设置保存和数据库语义。
+- `npm run build` 与 `git diff --check` 通过，控制台无 error/warn。
+
+真实 Tauri 设置读取、窗口主题切换和桌面系统主题变化仍未端到端验证。

@@ -1,0 +1,16 @@
+# Skills 同句柄源采集
+
+日期：2026-10-27
+
+## 变更
+
+原生 Skills 目录扫描改为通过同一已核实文件句柄读取正文，并在读取前后核对文件大小、修改时间和执行位。目录遍历仍拒绝符号链接、Windows 重解析点、特殊文件和超限正文；任一读取期间变化返回 `external_modified`，不生成新的同步计划。
+
+## 验证
+
+```text
+cargo test --manifest-path src-tauri/Cargo.toml --offline --lib skill_native_sync --quiet
+15 passed / 0 failed / 3 ignored
+```
+
+本次环境为 Windows，Unix 执行位专项按平台条件忽略。真实工具进程、系统密钥链、项目 Skills 联合发布和非 Windows 运行仍未验证。

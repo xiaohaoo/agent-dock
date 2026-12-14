@@ -1,0 +1,55 @@
+I380 项目准备与 Skills 扫描取消
+日期：2026-11-10；关联需求：P13/P14/M12/T14；设计：实现方案§12.4、§20.2 D09 I380。
+
+一、输入、输出和取消边界
+
+输入仍为原项目申请/完整预检摘要、原操作UUID、后端冻结来源、真实目标文件及显式续交确认，无新IPC、依赖或迁移。预检/首次发布准备使用调用方令牌；续交在真实生产CLI授权及凭据/备份串行锁内核对原意图后，仅开放原操作cancellable。仍保持recovery_required及原恢复方向，该标记不授予文件发布权限。
+
+源捕获、原生目标/精确暂存扫描、逐文件重组与恢复读文件/密文期间逐步检查；原生读取前后、源读取后、缺失/空结果返回均检查。不强制中断系统I/O或单个至多8MiB文件读取。命中运行令牌或持久取消返回Cancelled，无成功回执；原文件、已有暂存、加密恢复点与原意图保留。持久检查只读项目pending的取消元数据，不循环解码最多8MiB完整意图，不在发布事务内重新取得数据库锁。
+
+开放后任意准备失败沿既有待恢复登记关闭权限并保留取消位；启动关闭残留的待恢复核验权限，不自动发布、不清除恢复方向。正式发布事务和通用取消登记串行，取消先胜则停止，发布事务先胜则关闭权限。原子发布及联合提交不强行取消；完成时重组使用独立不可取消上下文。只取消运行令牌可重新确认续交，持久取消只能明确回滚。既有收据按原ID重放。
+
+前端在本次续交调用未返回时，即使状态仍为recovery_required也继续轮询，才能观察随后开放的权限；沿既有按钮和主题显示核验中/请求取消，发布后移除取消入口。首次预检/首次发布在完整意图登记前仍没有供界面取消的持久操作，本轮不宣称补齐该入口。
+
+二、实现位置
+
+src-tauri/src/application/project_projection_service.rs：私有ProjectPreparation共用令牌与可选原操作持久检查；compose_with_safety、project_tool、build_skill_projections传播同一准备上下文，移除组合内部丢弃调用方取消的新令牌。完成提交使用独立上下文。
+src-tauri/src/application/project_projection_service/authorization.rs：完整目标授权的源/目标扫描传递检查。
+src-tauri/src/application/project_projection_service/publication.rs：预检/首次发布向授权与组合传递调用方准备上下文。
+src-tauri/src/application/project_projection_service/recovery.rs：原意图核验后开放取消，目标锁/密文/源/目标扫描与重组复核持久取消；将准备也纳入原失败登记范围，失败关闭权限。
+src-tauri/src/repository/project_repository/publication.rs：轻量check_project_publication_cancel，仅查询原项目pending的取消标记；不存在返回RecoveryRequired。
+src-tauri/src/repository/project_repository/publication/recovery.rs：专用enable_project_publication_review_cancel核对原意图后只开放权限，原resume_project_publication事务仍负责发布授权与关闭取消。
+src-tauri/src/repository/config_operation_repository.rs：启动关闭中断的待恢复核验取消权限，返回真实分类计数。
+src-tauri/src/platform/native_skills.rs：普通/带暂存资格捕获共用目录扫描，支持检查回调；暂存仍按原UUID/完整描述实际核验，不放宽身份、预算、路径或链接门禁。
+src-tauri/src/platform/snapshot_resources.rs：既有源捕获增加父路径、文件读后和最终返回检查。
+src/components/project-native-publication-dialog.tsx：续交进行中持续轮询待恢复状态与核验提示，按钮权限沿后端状态。
+
+三、真实测试和中间失败
+
+新增6项Rust测试：
+- tests/skill_capture.rs 3项：缺失/空/嵌套目标捕获逐检查点取消且不修改目录/正文；精确自有暂存逐检查点取消并保留业务/暂存字节，非取消稳定错误原样传播；源捕获含读取后/最终结果逐检查点取消并可重复捕获。
+- tests/project_snapshot/project_projection/skills/cancellation.rs 3项：预检和首次发布在安全库存读取后、真实Provider组合读取时触发运行令牌取消，后续坏源不被扫描且零pending/零发布；准备SQL中断并重开后，真实通用取消API在组合中登记持久取消，新令牌不能解除，目标/暂存保留，重开原ID回滚及重复回滚；核验开放后重开关闭残留权限，坏源失败关闭权限、修复后原ID提交及回执重放，终态取消拒绝。
+上述生命周期用真实Windows隔离文件、SQLite及ADBK，凭据为内存替身；独立子进程设置显式CODEX_HOME，不能当作系统密钥链或生产CLI验收。触发取消不依赖计时竞争，也不将替身回执当作真实文件发布证据。
+
+首轮任务67da8c0b-8907-434d-a967-c8c3cbe1af23：编译3分02秒，定向3通过/1失败，exit101，1.89秒。失败断言是重开后cancellable应为true，实际为false，暴露原续交不能登记取消的状态缺口，未放宽断言假装通过；已先补§20.2决议，再实现专用权限开放/关闭和启动处理。日志.playwright-mcp/project-preparation-cancel-I380-targeted.log。
+
+第二次任务9a33ffc2-3335-40d6-8b20-9f5db2d442d8：rustc-LLVM out of memory，exit101，测试未运行。该阶段前端构建/开发服务器并行，不认定为业务失败或通过。日志.playwright-mcp/project-preparation-cancel-I380-targeted-final.log。
+
+停止开发服务器后单独重试任务c5cf544b-b153-4374-a91d-a2ad73884ae4：编译2分47秒，6通过/0失败/0忽略/1701过滤，2.82秒，completed/exit0。RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1；cargo test --offline -j 1 --lib -- project_skills_preparation_propagates project_skills_resume_observes_durable project_skills_resume_review_closes skill_capture_cancellation skill_capture_staging_cancellation skill_source_capture_observes --nocapture。1条既有write_memory未使用告警，日志.playwright-mcp/project-preparation-cancel-I380-targeted-retry.log。
+
+扩大相关回归：同一最终编译程序target/debug/deps/tauri_app_lib-93539bb6d483a727.exe执行project_snapshot application::project_projection_service tests::skill_capture tests::skill_native_sync tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point tests::portable_ platform::snapshot_resources tests::snapshot tests::prompt_sync tests::mcp_tool_sync --nocapture；不设置test-threads，不跳过大目录专项。任务80bed0f6-33fa-4950-bb56-db82c1a01894已completed/exit0，514通过/0失败/6忽略/1187过滤，458.42秒，日志.playwright-mcp/project-preparation-cancel-I380-regression.log。覆盖源捕获变动的便携导入/导出、项目、配置组、恢复点和资源同步，包括10000业务文件/20000条目、64MiB与实际40MiB业务加40MiB暂存SQL中断重开续交。6项忽略为3工具Skills、Claude MCP/Prompt及恢复点真实CLI/系统密钥链测试，不计外部验收；不累计定向/扩大回归的通过数量。
+
+四、生产与前端
+
+cargo check --offline -j 1 --lib：43.08秒通过，28条既有未使用告警；任务f90a0b82-efa0-4d96-b42b-e2d864fbb7f0，日志.playwright-mcp/project-preparation-cancel-I380-production-check.log。
+npm run build：TypeScript及Vite通过，Vite构建17.61秒，保留既有大chunk告警；任务d1a4ee58-babe-4afc-801e-4f1386d1c1d2已completed/exit0，日志.playwright-mcp/project-preparation-cancel-I380-frontend-build.log。未重建release/便携包。
+
+Playwright MCP调用返回Transport closed，未取得该工具运行结果。改为本机Chrome独立临时用户目录，加载正式ProjectNativePublicationDialog、真实React/shadcn组件，仅IPC显式替身。初次将浏览器缓存放在工作区导致Vite监视缓存并重复刷新，停止该审计；改用系统临时目录后完成8项检查：初始不可取消、核验中关闭保护、轮询发现延迟权限、通用取消一次、持久取消后无续交、二次确认回滚、发布后移除取消入口且保护提交、正常提交归属回执。任务1597cf9b-6773-41b3-82bf-a0e2def80a6b已completed/exit0；管道句柄释放调整后再次验证记录另列，不累计通过数。原生HTML以UTF-8保存，PowerShell重定向中文有既有编码显示差异，结构化结果另存JSON。该检查不代表真实Tauri/WebView/系统密钥链或工具验收。
+
+管道句柄释放后的最终浏览器任务84419b42-57ee-4514-ae11-7e5d1507cf92亦completed/exit0、8项通过；日志.playwright-mcp/project-preparation-cancel-I380-browser-completed.log，正式DOM为.playwright-mcp/project-preparation-cancel-I380-browser.html，结构化UTF-8结果为.playwright-mcp/project-preparation-cancel-I380-browser-result.json。输入为.playwright-mcp/project-preparation-cancel-I380-ui.jsx/html，驱动为project-preparation-cancel-I380-browser.mjs；首个被停止审计未记通过。两个开发服务器4696a0b8-8d58-45cf-8a6e-1fa0819afc46、7a262e24-9e25-4f35-acd2-a959568b6791均已显式停止，首次浏览器556b86d0-dbc5-4bde-92e9-485975e9cff8已停止，所有长任务有终态，无遗留运行任务。
+
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check和git diff --check均exit0，日志.playwright-mcp/project-preparation-cancel-I380-fmt.log、.playwright-mcp/project-preparation-cancel-I380-diff.log；既有CRLF提示保留，不作无关格式化。需求四项映射、实现方案合同/决议及交付记录已同步，77项稳定编号无缺失/额外/重复，251处本地证据链接全部存在；最终日志.playwright-mcp/project-preparation-cancel-I380-traceability.log。
+
+五、未完成与未验证
+
+首次预检/首次发布登记完整意图前的界面取消入口仍未完成。I378三项默认并发间歇失败原因仍未定位，本轮取消增量与它们没有已证实因果关系；不得由回归通过关闭该待决。真实账号/CLI、系统密钥链、Tauri/WebView、非协作跨进程竞争、macOS/Linux、其他业务及外部能力门禁保持。全部77项整项状态不提升；完整验收仍以需求§9为唯一入口。

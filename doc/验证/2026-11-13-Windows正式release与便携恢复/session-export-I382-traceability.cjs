@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const content = fs.readFileSync('doc/需求开发.md', 'utf8');
+const mapping = content.split('### 9.2 逐项验收映射')[1].split('### 9.3 验证记录')[0];
+const ids = [...mapping.matchAll(/^\|\s*([A-Z]\d+)\s*\|/gm)].map(match => match[1]);
+const expected = new Set([...content.split('## 9. 验收与需求追踪')[0].matchAll(/^\|\s*([A-Z]\d+)\s*\|/gm)].map(match => match[1]));
+const missing = [...expected].filter(id => !ids.includes(id));
+const extra = ids.filter(id => !expected.has(id));
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+const localLinks = [...mapping.matchAll(/\]\(([^)]+)\)/g)].map(match => match[1].replace(/^<|>$/g, '')).filter(link => !/^(?:[a-z]+:|#)/i.test(link));
+const missingLinks = localLinks.filter(link => !fs.existsSync(path.resolve('doc', decodeURIComponent(link.split('#')[0]))));
+const outcome = { expected: expected.size, actual: ids.length, missing, extra, duplicates, localLinkCount: localLinks.length, missingLinks };
+console.log(JSON.stringify(outcome, null, 2));
+if (expected.size !== 77 || ids.length !== 77 || missing.length || extra.length || duplicates.length || missingLinks.length) process.exitCode = 1;

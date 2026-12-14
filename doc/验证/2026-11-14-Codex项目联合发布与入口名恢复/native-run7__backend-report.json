@@ -1,0 +1,19 @@
+{
+  "keychainCleanedCount": 23,
+  "mcpId": "3108d5db-1bae-4ba1-8157-b3ea997c5411",
+  "originalConfigDecrypted": true,
+  "originalEnvelopeHash": "36f76a3a8458baad4bec006f101ad90512b29768099363b2a1e23413a1d58547",
+  "pendingCount": 0,
+  "phaseList": [
+    "enabled",
+    "updated",
+    "rolled_back",
+    "disabled",
+    "reenabled"
+  ],
+  "productionAuthorization": true,
+  "providerId": "f5c971e1-b414-4e49-8fbe-bc8dfe8bfb64",
+  "skillId": "9b765348-ba8f-4b66-9551-ced82b3d88ef",
+  "sqlResumeOperationId": "dec5783b-aa9a-4915-b77b-70fae4848677",
+  "sqlRollbackOperationId": "1b775381-fb1c-4a38-941d-bfa78ac7489c"
+}

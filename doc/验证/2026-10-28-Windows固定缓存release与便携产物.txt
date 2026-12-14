@@ -1,0 +1,43 @@
+I356 Windows 固定缓存 release 与便携产物
+日期：2026-10-28；关联需求 T1/T5（关闭联合复核关联 R10）；设计位置 实现方案§4 I356、§20.2 D01、§22.15。
+本增量对 I355 源码生成并复核真实 release，不新增产品代码、迁移、依赖或外部写入能力。
+
+正式构建：
+npm run tauri build -- --no-bundle
+exit 0，release 17m19s；TypeScript/Vite 正式构建通过。保留已知大 chunk 提示及 29 项 Rust 告警（含既有 dead-code 和链接器提示），没有因观察等待而重启构建。
+src-tauri/target/release/tauri-app.exe：29463040 bytes，2026-10-28 12:34:28 本机时间。
+SHA256：3d424cdf950af8bc8ec463991156fb43fad71ae3be894fa5d587ce5105259f3d。
+完整日志：.playwright-mcp/portable-I356-release-build.log。
+
+真实打包与隔离：
+npm run package:portable:windows -- -OutputDirectory dist-portable-windows-0.1.0-20261028-I356 -BinaryPath src-tauri/target/release/tauri-app.exe
+npm run package:portable:windows -- -OutputDirectory dist-portable-smoke-I356-20261028 -BinaryPath src-tauri/target/release/tauri-app.exe
+两次 exit 0，使用实际 PowerShell 5.1/npm 入口。
+发布目录仅含 Agent Dock.exe、README.txt、release-manifest.json、空 config；无 .incomplete。发布目录从未启动，实际桌面检查仅使用独立 smoke 目录。
+源、发布目标、清单中的二进制 SHA256 一致。manifest SHA256：77080680f1b2d54aae52067e2fddfe076020750b0df7b7f50eb52e17f39a6778。
+重复对发布目录运行相同打包入口，预期 exit 1；原二进制和清单哈希不变，config 仍为空，没有覆盖旧目录。
+保留 I353/I354 历史目录及原哈希。I354 机器证据添加 supersededBy 指向 I356，不篡改旧产物或旧验证结果。
+
+真实 release 桌面检查：
+- 使用 http://tauri.localhost、实际 Tauri IPC/SQLite，没有 API 替身。仅子进程设置回环 CDP 61066 参数；未设置 WEBVIEW2_USER_DATA_FOLDER。
+- PID 54068：实际 WebView2 子进程命令行核对使用 smoke 程序旁 config/webview。真实总览/设置连接本地数据库，app_initialize 返回该目录 config/config.db；无横向溢出。
+- runtime not_listening、activeTools=[]、restoreIntentPending=false、restoreError=null、日志失败/排队数 0。没有真实原生接管，因此不以此证明活动路由退出恢复。
+- 设置端口原值 15721，改为 15722 不保存。真实窗口 close 显示关闭确认；取消后窗口仍开、草稿仍为 15722。再次 close 后点击“确认”，页面关闭，OS 查询 PID 54068 已结束。没有预调用 prepareClose、直接 destroy 或强制终止。
+- 同目录重启 PID 20216：实际 WebView2 仍使用 config/webview；非敏感 localStorage 检查标记 keep-I356 保留，端口为 15721，证明缓存复用且未保存设置没有提交。无草稿真实 close 后页面关闭，OS 查询进程结束。
+- 页面初次切换设置路由后短暂显示加载状态；等待本地连接和实际字段就绪后才执行检查，不把加载中快照当作产品失败或成功。
+- 退出后 Node SQLite readOnly：user_version=10、integrity_check=ok，routing.listen_port 无持久行（使用默认 15721）。
+
+机器证据：
+.playwright-mcp/portable-I356-release-build.log
+.playwright-mcp/portable-I356-repeat-packaging.log
+.playwright-mcp/portable-I356-start.ps1
+.playwright-mcp/portable-I356-release-54068-launch.json
+.playwright-mcp/portable-I356-release-restart-20216-launch.json
+.playwright-mcp/portable-I356-desktop.json
+.playwright-mcp/portable-I356-artifact.json
+
+状态与限制：
+已完成且已验证（局部）：包含 I355 的正式 Windows release、真实打包、发布目录隔离/哈希/空 config、重复目标拒绝、产品默认缓存路径、真实 IPC/SQLite、草稿关闭取消/确认、缓存复用/重启、正常退出。
+本轮 I356/I357 的六个应用进程均已退出；无遗留构建或测试应用。I353 打包九项边界测试与 I355 路径/原生失败检查已有证据，产品源码及打包逻辑未变化，本轮不重复这些已通过检查。
+未完成或未验证：macOS/Linux、企业策略覆盖、真实只读卷和 Runtime 缺失环境、非协作外部目录竞态、签名/安装器、云盘跨设备及凭据恢复、活动 CLI/真实路由接管退出恢复联合。T1/T5/R10 及全部 77 项整体验收仍未完成。
+文档/产物终检：需求源表与§9验收映射各 77 项，无缺项、额外编号或重复；本轮证据文件均存在，发布 config 仍为空。git diff --check 通过，仅既有 CRLF 提示。

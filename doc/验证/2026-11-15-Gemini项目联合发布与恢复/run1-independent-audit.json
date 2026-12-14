@@ -1,0 +1,55 @@
+{
+  "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2",
+  "integrity": "ok",
+  "pendingCount": 0,
+  "encryptedBackupCount": 6,
+  "referenceCount": 7,
+  "allReferencesAbsent": true,
+  "databaseUnchanged": true,
+  "databaseSha256": "5499d4c4b0ffb5cfac8d493a8ed30a8ccb83709305acfed6683eef5d62dce92a",
+  "referenceList": [
+    {
+      "service": "agent-dock",
+      "account": "backup/6378b682-3f38-4133-af12-fa83c6126d58/373a61e2-ad35-46d2-83a9-3fd6f564e97b",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/83c2d65b-787a-4606-9ba8-348b3bdf5326/697364e0-11c6-4a55-8e7c-b5a13a165751",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/ab3f4be5-8ad0-4437-bdba-c43bd494433b/95f6478c-dc0a-4801-a7ca-a34a3e716aa4",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/d852b566-239d-4a2b-95e3-a801dd4fc566/6d891fd5-bf41-4141-a3f7-d404f8081bf9",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/d8d63801-5d7a-4999-83e4-e2ed79d497a9/d004869f-e703-408d-82a4-1ce071d75457",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/d96a0006-f3e6-4d33-9f2d-350cee21ee5f/f479446e-7b0a-4e6f-b758-03bf18c473e1",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "provider/9d7ad61a-4e8e-4657-a5d6-cf7749daf7fe/api_key/3976e1d6-f907-4263-9c82-b4d37dd42418",
+      "absent": true,
+      "errorCode": 1168
+    }
+  ],
+  "exactNativeMetadataName": true
+}

@@ -1,0 +1,48 @@
+Agent Dock I300：项目发布意图登记
+日期：2026-10-26
+关联需求：P13/P14/T14；唯一验收入口：doc/需求开发.md §9。
+设计：doc/实现方案.md §12.4 I300、§20.2 I300。
+
+本次改动
+1. Application 的 register_publication/publication_checkpoint 只供内部编排调用，无新增 IPC。
+2. repository/project_repository/publication.rs 持久化真实 ProjectApplyPlan 的原请求、实际项目版本、原/有效快照摘要、完整观察摘要和 publication source 摘要；来源正文、凭据引用只在进程内重读，不写发布意图。
+3. 文件计划明确真实工具、已声明逻辑路径、规范化实际路径、原/目标摘要、契约/精确观察版本和 CLI revision。全部有效工具集合必须匹配，最多8项；拒绝重复目标/逻辑路径、未知契约和同工具混合 CLI。
+4. 复用 I299 的 Project owner 和逐文件 pending，同事务复核真实来源后登记，不修改内部绑定/工具文件。同 ID 重试核对完整意图/逐文件计划，顺序不同可幂等；不能只信相同 requestHash。
+5. cursor/pending 同时绑定意图摘要、原请求和完整 fileOwnerList；恢复读取核对 pending 全部逐文件哈希/工具/暂存路径，数据库重开后重建来源计划且不复位 recovery_required。读取限额在 SQL 边界执行，意图8MiB、cursor额外512KiB、source JSON 4096字节，逐文件读取LIMIT 9用于检测额外目标。
+6. 复用 I296 原计划复核逻辑，保持内部提交原返回/幂等语义。初版意图固定原/目标文件哈希，通用rebase拒绝更改；未增加项目committed旁路。
+
+验证：实际隔离 SQLite/文件，不是测试计划
+- 首轮10项专项：10 passed、0 failed、1409 filtered，5.63秒。
+- 第二轮补充14项：13 passed、1 failed、1409 filtered，6.99秒。唯一失败发生在预约冲突夹具创建第二个项目时复用 projects/snapshot 唯一目录，尚未进入待测逻辑；修正为独立真实项目目录，不改变产品逻辑或约束。
+- 最终相关回归命令（src-tauri）：
+  cargo test --offline --lib --quiet -- project_ config_multi_tool_pending config_pending restore_point config_projection_group
+  running 172 tests；171 passed、0 failed、1 ignored、1251 filtered，48.98秒。
+  新增14项包含于171，不能累计；忽略项是已有真实环境专项，未伪称通过。
+- cargo check --offline --quiet：exit 0，50项dead_code；41既有+9新增分组，新增内部登记/恢复暂未被生产编排调用，如实保留。完整输出：2026-10-26-项目发布意图-Rust检查.txt。测试编译只有既有Hermes write_memory警告。
+- rustfmt --edition 2024 --check：project_repository.rs、project_repository/publication.rs、tests/project_snapshot/publication_intent.rs通过。
+- git -c core.safecrlf=false diff --check通过；新增源码/证据无行尾空白；需求§9.2仍为77个唯一稳定编号，P13/P14/T14的I300设计位置与证据链接核对通过。
+- 未重复Rust全量；未修改前端、未执行前端构建或浏览器替身检查。
+
+14项新增行为用例（tests/project_snapshot/publication_intent.rs）
+1. 真实双工具项目登记、原请求/全部摘要持久化、零来源正文/凭据引用、零工具/绑定/暂存写入、反序重试一次登记。
+2. SQLite实例关闭/重开后来源重建，原operation ID和recovery_required保留，publishing复位拒绝。
+3. 同ID改before/after/path/path_id/CLI revision拒绝，原记录不变。
+4. PreviewOnly、KeepLocal跳过全部有效工具拒绝；两个同ID不同原请求在准备后登记冲突。
+5. 缺工具、额外工具、重复规范目标、重复逻辑路径、相对路径、非法摘要、未知path_id/契约/版本、同工具混合CLI、9项文件预算拒绝。
+6. 登记前或登记后分别修改项目版本/快照正文、Prompt正文、Provider元数据、凭据引用、新路径绑定及最新归属；登记/恢复均拒绝，不泄露秘密或提交绑定。
+7. cursor/target/source/requestHash/父revision/project owner/逐文件哈希/工具/temp/额外fileOwnerList/缺文件/格式版本篡改拒绝，不自动修复原记录。
+8. 第二文件INSERT RAISE(ABORT)及DEFERRABLE外键真实外层COMMIT失败，操作/父/全部文件记录整组撤销，修复后同ID成功登记。
+9. 同计划并发登记一次；普通apply/apply_prepared被原pending阻止，通用committed保持unsupported_version，内部绑定未提交。
+10. 冻结意图发布到publishing后通用rebase稳定拒绝，原计划/尝试次数不变。
+11. 同项目不同ID、另一个真实项目同工具预约冲突，第二操作无残留。
+12. 已有其他种类操作ID和已终态原生结果不允许登记或重建pending。
+13. 损坏8MiB以上target JSON、未知intent version拒绝。
+14. 带真实业务意图的双工具文件：4份真实密文恢复点、两个暂存文件、仅首文件原子发布，SQLite关闭重开分类为恢复，来源意图可读；ToolService明确回滚恢复两个文件，重复回滚返回同终态，暂存清理，内部项目绑定保持原状。
+
+未完成与未验证
+- 文件身份登记仅保证有效工具集合，不证明每个资源已有对应投影或每工具所需文件完整；实际组合投影、资源覆盖、精确环境路径、实际CLI当前安装身份、密钥链投影授权须由下一步Application编排负责，不能直接用登记开通写入。
+- 尚无生产项目原生IPC/状态恢复UI，新增入口真实dead_code，不是假成功接口；ProjectService::apply继续只提交内部配置并明确native_projection_pending。
+- 文件/ownership/内部绑定/项目结果同一事务committed仍未接通；没有放宽通用项目committed门禁。
+- 初版意图不支持安全重算，稳定拒绝通用rebase且保留原恢复依据；须以专用意图修订事务继续开发。
+- 本轮合成文件内容是故障恢复夹具，非CLI可读取配置/协议兼容证据；凭据存储为MemoryCredentialStore，真实系统密钥链/Tauri/工具原生加载/外部非协作竞态/跨平台没有验证。
+- Skills目录字节、历史资源正文恢复及跨设备重关联未完成。P13/P14/T14及整体77项状态不提升。

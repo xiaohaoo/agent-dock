@@ -1,0 +1,75 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I60；需求 P3/P6/P7/P8/P9/P14/T13/T14 的部分范围。
+
+一、依据与兼容范围
+本次版本：codex-cli 0.162.1。
+原生可执行文件：C:\Users\Yuwan\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe
+SHA256：dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a
+PowerShell Get-AuthenticodeSignature：Valid；签名主体 CN="OpenAI OpCo, LLC", O="OpenAI OpCo, LLC", L=San Francisco, S=California, C=US。
+--version 和 exec --help 均使用该原生可执行文件读取，未执行用户配置操作。
+--help 确认 config.toml、--ephemeral、read-only、--ignore-rules、CODEX_HOME 和 profile 参数；具体投影字段以实际请求观察为依据。
+
+使用 OpenAI Docs 技能，先经 Context7 官方 OpenAI Developers 索引查询并尝试抓取官方页面：
+https://developers.openai.com/codex/config-file/config-reference
+https://developers.openai.com/codex/config-file/config-advanced
+https://developers.openai.com/codex/auth
+本地 Node fetch、web_fetch 及真实浏览器对前两个页面均返回 403，未把页面内容列为已核实证据。
+索引提供 experimental_bearer_token、env_key、wire_api=responses 等线索；索引片段不替代官方页面。
+本次精确版本结论基于有效签名的实际安装二进制、固定原生输入文件和可重放本地 HTTP/SSE 观察；不推断其他版本兼容。
+
+仅 Windows、精确 0.162.1、已有 CODEX_HOME/config.toml、OpenAI Responses + API Key 直连。
+CODEX_HOME 为非空绝对路径，未设置时解析 %USERPROFILE%/.codex；只处理真实现有父目录与普通配置文件。
+不新建原生配置文件，不读改现有用户 auth.json，不支持 Chat Completions/OAuth/订阅登录/路由/聚合或其他平台。
+固定选择 model_provider=agent_dock，协议 wire_api=responses，Provider 地址须包含服务需要的 API 前缀，例如 /v1；程序不自行补 /v1。
+实际 CLI 会在该地址后追加 /responses，本次观察完整路径为 /v1/responses。
+
+二、实现位置
+src-tauri/contracts/tools/codex.toml：正式契约 v2，精确版本、Windows 路径、六个受管字段、一个 API Key profile。
+受管字段：model、model_provider、model_providers.agent_dock 的 name/base_url/wire_api/experimental_bearer_token。
+凭据只由现有后端 CredentialService/ProviderSwitchService 从系统密钥链借用并投影到工具原生规定文件。
+Agent Dock 数据库仅保存凭据引用；通用补丁拒绝秘密和与固定值不一致的 model_provider/name/wire_api（含删除）。
+互斥字段：顶层 profile，以及 agent_dock 的 env_key/requires_openai_auth/auth/http_headers/env_http_headers/query_params/supports_websockets。
+存在即停止（空字符串、false、空表也不删除或忽略），每次重算再次核对，错误不包含正文。
+src-tauri/src/config/writer.rs：TOML 原位替换保留键格式、前置/行尾注释；相同值保留原有引号和字节表示。
+src-tauri/src/tests/codex_direct.rs；src-tauri/tests/fixtures/codex/0.162.1/config-before.toml；scripts/verify-codex-native.mjs。
+现有 provider_direct_preview/provider_direct_switch、类型化 API 与独立 /providers/switch shadcn/ui 页面直接复用，无新增前端文件操作。
+
+三、原生配置读取探测
+脚本在仓库 .playwright-mcp/codex-native-* 下生成隔离 CODEX_HOME，只向随机回环端口发送公开合成凭据。
+子进程环境白名单；不修改用户 PATH、HOME/USERPROFILE 或现有配置/登录文件。
+codex exec --ephemeral --skip-git-repo-check --sandbox read-only --ignore-rules --color never。
+本地服务只返回固定文本 SSE，不返回任何工具调用；未调用远程模型，不是委派开发工作。
+只记录路径/模型/认证布尔匹配，不保存请求正文、Header、完整 stdout/stderr；stderr 仅计长度。
+原始配置探测目录 codex-native-8tlWtQ：exit0，固定文本匹配，/v1/responses 模型匹配、bearerMatches=true、apiKeyPresent=false。
+补充原生登录保留探测目录 codex-native-5kmZtQ：携带旧合成 OPENAI_API_KEY 和隔离旧 auth.json，仍使用专用 Provider Bearer，nativeAuthUnchanged=true。
+
+四、生产发布联合验证
+node scripts/verify-codex-native.mjs <上述 codex.exe 绝对路径> <本次 Rust test exe 绝对路径>
+初次通过目录 codex-native-iK2K0X。
+真实生产入口链：ProviderService → CredentialInputStore/CredentialService → SystemCredentialStore → ProviderSwitchService::preview/execute。
+采用正式编译契约、唯一 PATH 来源和 CODEX_HOME 真实路径解析，不向生产入口注入契约/目标路径。
+先在隔离 PATH 添加第二个不可执行的发现候选：读取/预览只读，专用直连/通用发布均拒写，原文不变，无 pending/凭据创建。
+随后恢复唯一来源，原子发布 config.toml 并同事务提交绑定/快照/收据；committed，pendingCount=0。
+两个 ADBK 密文恢复点都用真实 Windows 系统密钥链解密为固定夹具原字节；DB/WAL 不含本次合成 Key。
+otherProviderPreserved=true；测试专属密钥删除后逐条读取确认不存在。
+紧接着同一原生 CLI 自动读取同一个已发布 config.toml，未传 -c/model/profile 覆盖：exit0、固定文本匹配、Bearer/模型匹配。
+隔离旧 auth.json 内容保持不变；继承的旧 OPENAI_API_KEY 没有替代专用 Provider 凭据。
+
+五、回归与修复记录
+新增普通测试覆盖已存在与不存在 agent_dock 表、六字段脱敏审查、24 种互斥存在变体、其他 Provider/权限/未知项/注释保留、精确版本和协议拒绝、固定字段与秘密通用入口拒写、历史收据不覆盖后续修改。
+首轮新夹具暴露了受管键注释丢失；已修复发布器，保留原断言，并扩充原 writer 测试验证前置/行尾注释、引号键、空白和无变化原字节。
+旧只读测试依赖生产 Codex 永远 unverified 的假设；已改为明确构造未核实能力，并继续验证只读/字段过滤/超大文件拒绝；未核实生产门禁测试使用未开放的 Claude Desktop，避免调用真实 Codex。
+最终 cargo test --offline --lib --quiet：723 tests，717 passed、0 failed、6 ignored，耗时 84.98 秒。
+最终显式 Codex 联合重验目录 codex-native-NNpC0v：系统密钥链生产发布/重复来源拒写通过；exit0，outputMatches=true，nativeAuthUnchanged=true，stderrLength=594；请求 /v1/responses 的模型匹配、bearerMatches=true、apiKeyPresent=false。
+同一最终测试二进制重验 Claude 原生链目录 claude-native-AiY609：生产发布/重复来源拒写通过；exit0，模型/API Key 匹配且未带 Bearer，防止正式目录新增工具影响已有适配。
+两个原生联合测试是默认 ignored 后显式执行通过，未执行的其余 ignored 项不视为通过。
+cargo check --offline：通过，保留既有 12 项 dead_code 提示；cargo fmt --all -- --check 与 git diff --check 通过，Git 有既有换行提示。
+需求追踪脚本：需求编号 77、记录 77，无缺失/重复/额外编号；14 项已完成但未验证、63 项未完成，未提升整体状态。
+本轮无前端代码/依赖变更，未重复前端构建或将既有浏览器组件测试扩展为 Tauri 验收。
+
+六、未验证范围
+真实 OpenAI/第三方账号、模型可用性、费用、交互登录、Tauri IPC/桌面操作和 macOS/Linux 未验证。
+CLI --model/profile、更高层配置与正在运行的会话仍遵循 Codex 自身优先级；本次用户文件提交不等于运行中会话切换。
+官方页面当前 403 的事实保留；不宣称已读取官方完整页面或已通过真实上游账号验收。
+本机默认 PATH 多来源继续拒写；只对子进程设置唯一已核实路径，没有更改用户 PATH 或其他工具配置。
+整体阶段 0 和全部需求仍未完成，状态不因这两个工具的直连子范围而提升。

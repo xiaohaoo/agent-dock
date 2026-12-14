@@ -1,0 +1,21 @@
+paths = []
+managed_fields = []
+tool_id = "open_code"
+contract_version = 1
+verified_versions = []
+verification_date = ""
+verification_sources = []
+config_format = "json"
+requires_restart = "unknown"
+capabilities = { direct = "unverified", routing = "unverified", aggregation = "unsupported", mcp = "unverified", prompt = "unverified", skills = "unverified", sessions = "unverified" }
+route_path_strategy = "unverified"
+route_base_url_template = "http://127.0.0.1:{port}/agent-dock/open_code"
+route_suffix_strategy = "tool_declared"
+route_suffix_template = ""
+route_auth = "header_token"
+route_auth_header = "X-Agent-Dock-Token"
+route_api_key_path = []
+route_token_slot = "route-token"
+replay_policy = "never"
+idempotency_header = ""
+redirect_policy = "reject"

@@ -1,0 +1,10 @@
+# Skill 同步全量回归
+
+日期：2026-10-16
+
+- `cargo test --offline --lib --quiet`：293 项测试，289 项通过，0 项失败，4 项忽略。
+- `npm run build`：通过。
+- `cargo fmt --all -- --check`：通过。
+- `git diff --check`：通过；仅报告既有 LF/CRLF 转换提示。
+
+本回归只证明本地类型化边界、命令注册和前端构建稳定；真实工具原生路径、文件同步与桌面端到端仍未验证。

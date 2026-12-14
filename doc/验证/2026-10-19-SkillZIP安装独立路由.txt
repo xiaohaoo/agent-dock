@@ -1,0 +1,54 @@
+I136：Skill ZIP 安装独立路由
+日期：2026-10-19
+状态：ZIP安装页面及操作查询子范围已实现且已验证；M10/M16整项仍未完成。
+
+先行合同：《实现方案》§12.3，编码前登记。不新增依赖、迁移或后端接口。
+页面 → 类型化api.installSkill/operationStatus/cancelOperation → 既有Tauri命令、
+Application、Repository和Platform ZIP校验/发布/恢复管线。
+
+实现位置：
+- src/routes.ts：/skills/install/zip；仅首次原位REPLACE、导航意图、双UUID v4及
+  其他查询完全保持时允许登记收据，已登记任务不能以此替换身份。
+- src/components/agent-dock-workspace.tsx：注册独立惰性路由、标题、Skills侧栏
+  归属和合法路由检查，移除ZIP弹窗状态/入口。成功清除草稿/提交锁并replace
+  返回/skills，正式列表重新读取。保留GitHub安装及其他独立编辑/同步入口。
+- src/components/skill-zip-installer.tsx：第三方shadcn/ui Card/Button/Input/Progress，
+  保留ZIP类型/大小、UTF8相对目录和内存SHA256/Base64处理。操作/Skill双ID原位
+  登记，提交防重复；刷新只读原状态，不存文件/草稿、不重发安装。加载/取消均核对
+  操作ID、skill_install、skill及Skill归属。失败/错归属清除旧可操作快照，显式重读；
+  迟到回调忽略。取消前重读状态和阶段，publishing/committing不显示取消；取消RPC
+  期间也保护导航。明确失败/取消可经草稿确认重新选择ZIP，新任务使用全新身份；
+  响应丢失按原状态核验，recovery_required保留地址并引导Skills既有恢复列表。
+
+验证：
+1. npm run build：最终成功，8.65秒；保留现有大chunk及构建耗时提示。
+   .playwright-mcp/skill-zip-route-build-final.txt。
+2. 21项正式工作区/路由/组件交互全部通过：
+   .playwright-mcp/skill-zip-route-interactions.js / interactions-final.json（同前缀）。
+   包括深链、侧栏、刷新/丢弃后不恢复文件、本地输入门禁、文件/目录草稿、返回/
+   历史/Hash/关闭、真实前端哈希编码、原位登记与提交锁定、发布取消门禁、取消前
+   阶段变化、取消回执、失败新任务、响应丢失及刷新不重传、恢复提示、非法选择、
+   错归属/离线/读取错误/迟到回调。API及关闭事件明确使用替身；上传内容明确为
+   浏览器交互夹具，不是后端ZIP发布验收，不访问用户工具配置或凭据。
+3. 10项独立导航守卫检查通过：node .playwright-mcp/skill-zip-route-navigation-check.mjs。
+   覆盖首次登记与已有身份、PUSH、导航意图、缺失/重复/非法ID、其他查询及路径变化。
+   .playwright-mcp/skill-zip-route-navigation-check.json。
+4. 18组布局全部通过：新增/运行/错误 ×390/768/1280px×浅暗主题，长中文文件名/
+   路径及操作ID无页面横向溢出，按钮最小44px，文字最低对比度4.58219。
+   .playwright-mcp/skill-zip-route-layout-check.js / skill-zip-route-layout.json。
+   截图已目视检查：2026-10-19-SkillZIP安装独立路由-浅色.png、同前缀-暗色窄屏.png。
+   沿用TypeUI fundamentals；本轮无可调用TypeUI MCP，没有声称MCP设计成功。
+5. Skills绑定独立编辑回归27项通过：
+   .playwright-mcp/skill-binding-editor-interactions.js；本轮结果
+   .playwright-mcp/skill-zip-route-binding-regression.json，同样使用API/关闭替身。
+6. 本轮未修改后端，不重复执行Rust全套。既有真实ZIP/SQLite/目录发布及恢复测试
+   在src-tauri/src/tests/skill_archive.rs、skill_recovery.rs；最近完整后端证据见
+   2026-10-19-Skills绑定独立编辑路由.txt（1086通过/34条件跳过）。该历史结果不
+   冒充本轮真实Tauri文件选择、原生窗口关闭或跨平台发布验收。
+
+回归过程：首轮发现工作区合法路由检查漏项，跳总览，已修复；未把失败轮计通过。
+旧浏览器原生beforeunload导致脚本提前返回，清理专用夹具页，改用应用内草稿守卫
+清理用例。另修订测试中未解除的暂停安装及React渲染等待；以最终报告终态为准。
+
+逐项映射：仅追加M10/M16设计/实现/证据，77项稳定编号和全部整项状态保持不变。
+真实Tauri IPC/文件输入/原生关闭、macOS/Linux仍未验证；其他既有缺口继续开发。

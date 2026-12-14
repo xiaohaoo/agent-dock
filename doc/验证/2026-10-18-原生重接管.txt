@@ -1,0 +1,38 @@
+# 原生重接管（I106）
+
+日期：2026-10-18
+需求：R10；整体保持未完成，不提升 R3/R11。
+
+实现：
+- domain/routing_takeover.rs：RoutingResumePlan。只保存恢复/旧接管身份、规定目标路径、下一次接管请求及哈希/修订；不保存凭据正文。
+- repository/routing_resume_repository.rs：直连恢复事务冻结新计划，在恢复操作完成游标保存相同计划；读取时交叉校验旧接管、恢复完成收据/请求摘要、当前直连绑定、令牌及快照。历史缺少计划或终态计划拒绝，不自动换 ID。
+- repository/routing_restore_repository.rs / routing_takeover_repository.rs：恢复计划与直连提交同事务；原生计划纳入接管来源摘要；新接管成功与恢复意图的身份/修订更新及计划消费同事务。
+- application/routing_takeover_service.rs：复用既有接管发布实现，启动监听后重核冻结计划；每轮发布及提交核对计划来源。无 pending 的失败停止本次新建监听；有 pending 的失败保留监听和原 ID 恢复依据。
+- application/app_service.rs：生产先检查正式契约门禁，保留 CLI 选用/版本租约至原生发布完成，比较规定路径；异步启动工作在阻塞任务执行，owned 控制锁随任务持有至监听和状态落盘完成，取消等待不提前解锁。
+
+验证内容：
+1. routing_resume_reprojects_after_database_reopen_and_repeated_start_does_not_publish_again：真实隔离文件接管→保存意图→原子直连恢复→释放实例锁→重开 SQLite→原子重新投影；新接管 request 等于冻结计划，文件哈希与收据一致。重复启动仍为同 ID/同文件/同备份数量，通用模式恢复幂等；再次正常关闭生成下一轮新计划；设备计划和物理路径不进入便携快照。
+2. routing_resume_rejects_changed_sources_without_publishing_or_losing_intent：文件、绑定、令牌修订、Provider 资格、成员禁用、端口、契约、版本、路径、计划、完成游标、快照、历史无计划、加密恢复点、上游密钥链条目和端口占用共 16 类拒绝；不写原文件、不新增 pending/备份，不遗留本次监听，保留意图。
+3. routing_resume_commit_failure_keeps_original_plan_listener_and_rollback_evidence：SQLite 提交触发器失败；原生路由文件已发布，但绑定/计划/活动状态的事务回滚，保留原 ID pending 和监听；重复调用拒绝；明确回滚恢复直连字节，终态计划不能自动换 ID 重试。
+4. routing_resume_plan_change_during_backup_stops_before_file_publication：加密恢复点登记后模拟原生计划变化，在发布边界拒绝，原文件字节不变，保留 pending 和监听；明确回滚后可停止服务。
+5. app_routing_startup_cancelled_waiter_keeps_control_until_worker_and_listener_finish：阻塞数据库审查后取消启动等待任务，控制锁仍持有；释放数据库锁后后台恢复完成、监听实际启动、恢复状态落盘，才释放控制锁。
+6. 扩展旧接管测试：新计划跨重开保留；通用内部恢复不能代替原生投影；正式未核实契约返回 UnsupportedVersion，原生文件、意图和计划保留。
+
+实际执行与失败历史：
+- 初步 cargo test --offline --lib routing_takeover：14 通过、0 失败，4.24 秒。
+- 新增测试首次 cargo test --offline --lib routing_resume：2 通过、1 失败，1.26 秒；拒绝场景使用了 CHECK 不允许的 route_eligibility='unverified'，已修正为现有枚举 unknown。未放宽数据库约束。
+- 修正后 cargo test --offline --lib routing_：97 项，96 通过、0 失败、1 忽略、852 filtered out，17.06 秒；这次尚未包含最后新增的取消等待回归与对应控制锁修正。
+- 最终 cargo test --offline --lib：950 项，929 通过、0 失败、21 忽略、0 filtered out，141.78 秒；包括最后的取消等待控制锁回归与对应实现。原始输出见[完整库回归日志](2026-10-18-原生重接管-库回归.log)。
+- cargo fmt --all -- --check：通过。
+- git diff --check：通过，仅已有 LF/CRLF 提示；未跟踪 Rust 文件由 rustfmt 检查。
+
+最终终态原文：
+test result: ok. 929 passed; 0 failed; 21 ignored; 0 measured; 0 filtered out; finished in 141.78s
+
+21 项 ignored 保持各自已有的显式执行条件；本次未显式执行，不计为通过。编译保留 3 项已有 warning：CliInstallRuntime 未使用、QuotaStatus 部分变体未构造、platform::cli::check_update 未使用。
+
+范围限制：
+- 使用 Windows 隔离文件、SQLite、MemoryCredentialStore、测试契约及临时回环监听，未使用真实账号或真实安装的 Codex。
+- 真实生产契约尚未核实，AppService 生产入口在解析 CLI 和启动服务前拒绝，不开放生产能力。测试契约不授予生产资格。
+- 正式 CLI/系统密钥链/Tauri 退出重启联合链、跨平台和 pending 产品交互仍未完成或未验证。
+- 本轮未改前端，未重复前端构建。整体 77 项未全部完成，不以本轮内部闭环代替逐项验收。

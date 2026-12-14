@@ -1,0 +1,20 @@
+# 用量趋势实时平均值整数舍入门禁
+
+## 变更
+
+- 实时明细趋势的延迟平均值和首字节延迟平均值不再经过 `f64` 再转换为 `u64`。
+- 使用整数商、余数和半数比较实现四舍五入；结果超出 `u64` 时返回数据库内部错误。
+
+## 验证命令
+
+```text
+cargo test --manifest-path src-tauri/Cargo.toml tests::usage_request --lib
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+git diff --check
+```
+
+结果：用量请求定向回归 14 passed、0 failed；格式检查和 diff 检查通过。
+
+## 覆盖范围
+
+测试在 Windows 隔离 SQLite 写入 `i64::MAX` 的实时延迟，确认趋势平均值仍为 `i64::MAX as u64`，没有浮点舍入到 `2^63` 或其他饱和值。未验证真实生产归档、Tauri/WebView、远端 Provider、系统密钥链及 macOS/Linux 联合环境。

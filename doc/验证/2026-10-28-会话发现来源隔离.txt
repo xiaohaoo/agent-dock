@@ -1,0 +1,43 @@
+I351 会话发现来源隔离
+日期：2026-10-28
+关联：U1/S1；唯一验收入口 doc/需求开发.md 第 9 章。
+设计：doc/实现方案.md §13.2 I351 编码前合同及 §22 命令表。
+
+实现：
+- domain/session.rs：固定来源枚举、SessionDiscoveryFailure/Report；failure 只含 source/errorCode，不含异常正文、根路径或凭据。
+- application/session_index_service/discovery.rs：从原服务迁入发现逻辑，分别处理内部目录和三种原生来源。失败来源丢弃本次候选，不把其历史记录误判为缺失；成功来源仍合并历史索引状态。候选共享上限 2000，超限来源整体失败。
+- 原 Platform 链接/硬链接、文件大小、名称与深度限制保持；只发现文件元信息，不解析正文。缺失根目录沿用成功空结果契约。
+- 数据库历史读取失败整次失败；原 session_discover 仍采用严格失败语义。
+- commands/session.rs、lib.rs：新增主窗口只读 session_discover_report，经 state.execute 调用 Service。
+- src/api.ts、agent-dock-workspace.tsx、session-file-discovery.tsx：首次加载/刷新消费报告；部分失败保留健康候选与索引入口，整体 IPC 失败或重读期间保留旧结果并禁用索引。部分成功空结果不冒充完整无日志。
+- 无新增依赖、迁移、正文扫描、上游请求、原生写入或凭据投影。
+
+验证：
+1. cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_discovery -- --test-threads=4
+   6 passed，0 failed，0 ignored，1513 filtered，2.21 秒；含新增 4 项。
+   新增覆盖：健康 Codex 与内部候选不受 Claude 根解析错误影响、失败历史不误报缺失、成功来源缺失记录仍返回、错误消息不输出路径/secret、只读无数据库变更、重试后历史状态恢复；四来源全失败与全成功空页区别；数据库负 file_size 损坏仍失败；2000 个内部候选后超限 Codex 来源完整丢弃。
+   原有固定目录发现及非目录根严格拒绝回归通过。
+2. cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_ -- --test-threads=4
+   94 passed，0 failed，1 ignored，1424 filtered，24.31 秒。
+   忽略项仍为需官方摘要核实 0.162.1 缓存和隔离 CODEX_HOME/PATH 的 cli_session_native 联合测试，未算通过。
+3. cargo test --manifest-path src-tauri/Cargo.toml --offline --lib native_discovery -- --test-threads=4
+   3 passed，0 failed，1516 filtered，0.71 秒；原 Claude/Codex 发现→索引→搜索/导出夹具链及 Codex 名称/硬链接边界保留。
+4. npx tsc --noEmit 通过。
+   补充 cargo test --manifest-path src-tauri/Cargo.toml --offline --lib gemini_native -- --test-threads=4：14 passed，0 failed，1 ignored，1504 filtered，2.90 秒；Gemini 发现/双轮增量/patch/rewind/取消/SQL 回滚等夹具回归通过，隔离 GEMINI_CLI_HOME 与唯一 npm 入口的真实 CLI 项按既有门禁忽略。
+5. npm run build 通过，Vite 8.60 秒；保留既有大于 500kB chunk 告警。
+6. cargo check --manifest-path src-tauri/Cargo.toml --offline --lib 通过（含等待测试构建目录锁共 1m32s），23 项既有 dead-code 告警；测试编译仅保留既有 write_memory 告警。
+7. cargo fmt --manifest-path src-tauri/Cargo.toml -- --check、git diff --check 通过。diff-check 只覆盖 Git 已跟踪 diff；未跟踪代码由编译和定向执行覆盖。
+
+浏览器（真实工作区/组件、显式 API 替身，不是真实 Tauri）：
+- 新夹具 .playwright-mcp/session-discovery-report-ui.html/.jsx，脚本 session-discovery-report-ui-audit.js，结果 session-discovery-report-ui-result.json：passed=true，fixtureOnly=true，realTauriVerified=false。
+- 失败 Claude 来源与健康 Codex 候选同时显示，健康候选可索引，工作区仍连接。
+- 双击重试只发一次读取，读取期间旧结果禁用索引；部分失败空列表不显示完整无日志；成功重试清理旧来源失败；整体 IPC 失败保留原列表并禁用索引。
+- 320/768/1280 明暗主题共 6 组无文档/卡片横向溢出，重试按钮 44px。
+- 原 session-discovery-ui-audit.js 重新执行通过，结果 session-discovery-report-legacy-regression.json：初次加载/失败、独立忙碌、刷新丢弃旧错误/成功/finally、键盘重试、卸载及 6 组明暗宽度回归保留。
+- 原 session-query-ui.jsx 仅增加新报告 API 对旧文件数组替身的适配，旧审计控制与断言不变。
+- 沿用已读 TypeUI Fundamentals 与现有 shadcn/主题规则，无远端 TypeUI MCP，不新增语义 CSS 类。
+
+未验证/未完成：
+真实 Tauri IPC、实际各工具根权限/网络盘故障、桌面读屏、macOS/Linux 未验证。隔离夹具与浏览器替身不覆盖这些环境。
+同一来源内部仍按既有 Platform 整源失败边界；逐文件故障细分尚未完成，不能以来源隔离替代 U1 全项。
+不扩大原生工具版本/路径/格式或 D03 兼容门禁；U1/S1 与全部 77 项整体验收状态保持未完成。

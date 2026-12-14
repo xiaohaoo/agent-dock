@@ -1,0 +1,14 @@
+验证标题：模型价格版本完整性门禁
+验证日期：2026-10-28
+关联需求：U9
+关联实现：实现方案 §5.3.4、§13.3、I326；`src-tauri/src/repository/pricing_repository.rs`；`src-tauri/src/tests/pricing.rs`
+
+固定夹具：隔离 SQLite 中创建全局模型价格记录，再在测试连接开启 `ignore_check_constraints` 后将 `model_pricing.revision` 写为 -1，通过价格读取 API 查询该模型。
+
+预期断言：读取必须返回内部错误，不能把负版本转换为 `revision = 0` 并继续返回价格视图。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --offline --lib pricing --quiet`
+
+结果：22 项通过、1 项忽略、0 项失败；新增回归 `pricing_read_rejects_negative_revision_instead_of_using_zero` 通过。`git diff --check` 通过。
+
+边界：该证据覆盖全局模型价格读取的负版本边界和隔离 SQLite；真实生产数据库损坏恢复、外部价格导入、Tauri/WebView、桌面无障碍及 macOS/Linux 联合仍未验证。U9 整项及全部 77 项验收状态不提升。

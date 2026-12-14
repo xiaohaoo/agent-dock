@@ -1,0 +1,1023 @@
+{
+  "increment": "I402",
+  "createdAt": "2026-11-16T02:08:43.612Z",
+  "goalComplete": false,
+  "productionBehaviorChanged": false,
+  "sourceCount": 682,
+  "changedSource": [
+    "scripts/verify-native-codex-routing.mjs",
+    "src-tauri/src/tests/routing_takeover.rs",
+    "src-tauri/src/tests/routing_takeover/native_codex.rs"
+  ],
+  "finalRun": {
+    "increment": "I402",
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e",
+    "startedAt": "2026-11-16T02:06:40.651Z",
+    "artifactList": [
+      {
+        "name": "codex.exe",
+        "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+        "bytes": 333479728,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "name": "codex-command-runner.exe",
+        "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+        "bytes": 8209704,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "name": "codex-windows-sandbox-setup.exe",
+        "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+        "bytes": 17723696,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+      }
+    ],
+    "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+    "testSha256": "0f84284115a3160f3358ac1d842084b32f7588ea12bad0dde9cb16525ff58d89",
+    "loopbackPort": 54826,
+    "remoteAccountUsed": false,
+    "testProcessId": 32568,
+    "exitCode": 0,
+    "requestList": [
+      {
+        "phase": "routed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "routed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_before_stop",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_before_stop",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "resumed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "resumed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_after_reopen",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_after_reopen",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      }
+    ],
+    "authUnchanged": true,
+    "cleanedReferenceCount": 9,
+    "originalConfigDecrypted": true,
+    "pendingCount": 0,
+    "phaseList": [
+      "routed",
+      "restored_before_stop",
+      "resumed",
+      "restored_after_reopen"
+    ],
+    "port": 58444,
+    "providerEligibilityIsFixture": true,
+    "providerId": "169ade74-2e8b-42ff-8245-0ba9a2e61534",
+    "realTauri": false,
+    "reopenResume": true,
+    "restoreBeforeStop": true,
+    "routeTokenAbsentFromApp": true,
+    "routingContractIsTestOverride": true,
+    "takeoverConfigDecrypted": true,
+    "tokenProjected": true,
+    "unmanagedConfigPreserved": true,
+    "wrongPathRejected": true,
+    "wrongTokenRejected": true,
+    "scannedFileCount": 18,
+    "syntheticProviderSecretFound": false,
+    "mcpCallCount": 4,
+    "passed": true,
+    "finishedAt": "2026-11-16T02:07:24.844Z"
+  },
+  "runList": [
+    {
+      "round": 1,
+      "log": ".playwright-mcp/routing-codex-I402-run1.log",
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302",
+      "report": {
+        "increment": "I402",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302",
+        "startedAt": "2026-11-16T01:53:17.548Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "73f50832062f081f49d0395b4acddf4ba6990e8aa9d6a74b6416d68ca23f0de7",
+        "loopbackPort": 64674,
+        "remoteAccountUsed": false,
+        "testProcessId": 38924,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "authUnchanged": true,
+        "cleanedReferenceCount": 9,
+        "originalConfigDecrypted": true,
+        "pendingCount": 0,
+        "phaseList": [
+          "routed",
+          "restored_before_stop",
+          "resumed",
+          "restored_after_reopen"
+        ],
+        "port": 59916,
+        "providerEligibilityIsFixture": true,
+        "providerId": "909e7f63-7c35-4f96-9cea-b8ec5a6e0766",
+        "realTauri": false,
+        "reopenResume": true,
+        "restoreBeforeStop": true,
+        "routingContractIsTestOverride": true,
+        "tokenProjected": true,
+        "unmanagedConfigPreserved": true,
+        "wrongPathRejected": true,
+        "wrongTokenRejected": true,
+        "scannedFileCount": 18,
+        "syntheticProviderSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-16T01:54:02.865Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "e1e7b7095ac5cf5d6ff7ee24bcdea32db12627bf0e1ba3c64b5dc59672aeae98",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/216d1fa9-b035-403a-a8ee-4d9d94fecd69/2e5a56bd-414f-4e0a-b8cd-c5a84d878f03",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/22543331-483e-4c21-b31c-9ed1bf818412/73a60efd-6321-451c-b2c8-6ef97aa654ca",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/cb739303-b8b2-4649-9201-09cbc518a8d8/8e41056a-be95-415e-9682-7391d9b00255",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/dba601af-d50c-486a-8bf0-1cfd7c3401a1/55921c69-5e4c-4572-9b8d-4ac82cfc1e18",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e6204de1-e498-4797-82ad-bb96deb86341/b4b0a7fc-57d0-499b-8b92-b5ef5d5aee22",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/f5a072e1-b5a6-4bcb-8249-30d4dff778e3/0fdf6bff-cd7c-4baf-8431-451f9fca4de6",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ff0b7cc0-1227-4eaf-bbe7-1402c0b56610/71171ab9-4ffb-441e-9ac3-38ca82df6e05",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/909e7f63-7c35-4f96-9cea-b8ec5a6e0766/api_key/0e3bbc93-591f-4de3-85d2-95b53eb081bd",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/c7f97a99-8895-4db9-b648-e070ef0cd964",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "log": ".playwright-mcp/routing-codex-I402-run2.log",
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd",
+      "report": {
+        "increment": "I402",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd",
+        "startedAt": "2026-11-16T02:00:36.446Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "8eff60f99658c03dbce3399456757c50ea05642f6b28f3c9d2a6b8f85cf7ed5a",
+        "loopbackPort": 53410,
+        "remoteAccountUsed": false,
+        "testProcessId": 81392,
+        "exitCode": 101,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "passed": false,
+        "failure": "原生路由联合测试失败：C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/backend-output.txt\n\n101 !== 0\n",
+        "finishedAt": "2026-11-16T02:01:20.499Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "f6594c7592806438b2c6dffb671f297a459d92ea9d9da56832d2f8cce751a9fc",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/148854c8-d748-4846-b537-6f122447f932/8ddb37bb-bab1-4b5f-a5b3-38edf6b92283",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/3b6be730-976e-4f20-8803-88a7cc0d3dbd/55c624b2-c51b-4650-877b-88fc847d0dde",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/613df98a-9945-4a21-ac3f-d9b4ee511110/15485583-75e5-4960-b02e-e9e75676bbeb",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/6d5cdf70-5ae3-495d-b160-1cf4d87cbef8/27a8f7f7-b00a-4bc5-a951-7e7b92501532",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/976fbcb3-81c6-48f5-bc3c-aa6151ff8686/4f39e5ef-996e-41d3-833f-8f6bb9e7c3f4",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ca874400-eb03-42b9-8777-e0b4032f598a/a5d0488d-cef3-494c-9b65-556637ed07fa",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ecf854ce-114c-43d8-b68f-8d25d486968e/bb554c34-c536-4eaa-bc9d-acbd3a708822",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/752fde74-6871-4b4f-930c-933479cd4b34/api_key/c667b9bf-7561-405f-83ed-3471aa8cb1f6",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/e681bdf0-0f80-4a72-8b11-faf4695effc1",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "log": ".playwright-mcp/routing-codex-I402-run3.log",
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e",
+      "report": {
+        "increment": "I402",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e",
+        "startedAt": "2026-11-16T02:06:40.651Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "0f84284115a3160f3358ac1d842084b32f7588ea12bad0dde9cb16525ff58d89",
+        "loopbackPort": 54826,
+        "remoteAccountUsed": false,
+        "testProcessId": 32568,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "authUnchanged": true,
+        "cleanedReferenceCount": 9,
+        "originalConfigDecrypted": true,
+        "pendingCount": 0,
+        "phaseList": [
+          "routed",
+          "restored_before_stop",
+          "resumed",
+          "restored_after_reopen"
+        ],
+        "port": 58444,
+        "providerEligibilityIsFixture": true,
+        "providerId": "169ade74-2e8b-42ff-8245-0ba9a2e61534",
+        "realTauri": false,
+        "reopenResume": true,
+        "restoreBeforeStop": true,
+        "routeTokenAbsentFromApp": true,
+        "routingContractIsTestOverride": true,
+        "takeoverConfigDecrypted": true,
+        "tokenProjected": true,
+        "unmanagedConfigPreserved": true,
+        "wrongPathRejected": true,
+        "wrongTokenRejected": true,
+        "scannedFileCount": 18,
+        "syntheticProviderSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-16T02:07:24.844Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "1ca800cbed4ac2a474426777fac43caf9688be3e4ad73e3ac9127d7b61e85669",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/4937e280-9c8e-4b10-b8ce-f6b05f3870a0/431f1fb4-2d21-4ee4-a326-933096fb6225",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/57b45b77-2f51-4eaa-a917-a97c70cfcd5b/80a7eaa5-cec5-46c4-a69d-2fe677416d72",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5e7fb36f-4d3f-4868-8a3f-da2787733085/f0432262-095d-4039-94dc-52ce9a9a618b",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/90192482-ab3f-458c-bc3c-89e87da74e38/cdf5ce3c-cf29-4aaf-873c-a98c254190bc",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a4e710de-0e89-40b0-a0a3-3375818726ec/83472b66-12d7-4161-9a60-880021e1e911",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e4f4f055-3167-4d6d-92b1-eeb7a5a159fe/3601ab12-4cc6-4f71-afd5-4ff636b45c89",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ecfbcb6e-122a-4275-9573-b59248a04b26/519d9116-3ff5-41b4-9774-e8f69958abc0",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/169ade74-2e8b-42ff-8245-0ba9a2e61534/api_key/a4929217-3bd1-41b6-9d4b-e0e7e3378956",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/60484209-ac26-478c-bbad-0e8202b93163",
+            "absent": true
+          }
+        ]
+      }
+    }
+  ],
+  "regression": {
+    "passed": 48,
+    "failed": 0,
+    "ignored": 2,
+    "seconds": 14.86,
+    "wholeSuite": false
+  },
+  "compilation": {
+    "startedAt": "2026-11-16T02:02:35.528Z",
+    "endedAt": "2026-11-16T02:05:48.461Z",
+    "pid": 33440,
+    "code": 0,
+    "signal": null,
+    "args": [
+      "rustc",
+      "--manifest-path",
+      "src-tauri/Cargo.toml",
+      "--offline",
+      "--lib",
+      "--profile",
+      "test",
+      "-j",
+      "1",
+      "--",
+      "-C",
+      "debuginfo=0",
+      "-C",
+      "codegen-units=256"
+    ]
+  },
+  "archiveList": [
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-report.json",
+      "sha256": "7fadbf62547d80c82a494bcc4b9aafde6f1304c7384fc9df30afe9bf079d7d8f",
+      "bytes": 4440
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-backend-output.txt",
+      "sha256": "6ce8759d96418a14d5eb25e0a2e2fa15d2d4ed2e7a613ca8be8b1d62b4b6368e",
+      "bytes": 234
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302/backend-report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-backend-report.json",
+      "sha256": "e2317581266cb8f6c09504b4771d036d8b8f79f4806e3a235505113062151f59",
+      "bytes": 570
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-independent-audit.json",
+      "sha256": "1ad3ac5d78258ecba94816066ee377aafebcd394b78fc751dc1c2e276fe91c23",
+      "bytes": 1935
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-references.json",
+      "sha256": "0fb90e7106bf9d0fe2e6e8225aad01d914ff606d09d18243577d1a55e790ba89",
+      "bytes": 1204
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-mcp-calls.jsonl",
+      "sha256": "223be50f516aaae224b943cbc41b8cd442705b9e0bf6e73e1997ab603795637e",
+      "bytes": 198
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-run1.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run1.log",
+      "sha256": "5f5231a4aec7aeaa8194c5343b59471017a5af154c9e65fd2d130593719adf56",
+      "bytes": 4747
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-report.json",
+      "sha256": "a5f5abb827ecf1cb62e6c1dcc300dc38371888ad082442952c89dacd1b5cb599",
+      "bytes": 3995
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-backend-output.txt",
+      "sha256": "578a126a76cc4c873311e3e69c0859eade139887e9a4e3b1b88caa401267172c",
+      "bytes": 794
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-independent-audit.json",
+      "sha256": "0b2b62e1231143c109282b04f3566ac9f6aff05aee7cf39610e4786745e9a91a",
+      "bytes": 1935
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-references.json",
+      "sha256": "d29b7495df0a3b56e6e9b6c6e922708edce43938ff357b94fae97ffafaee887f",
+      "bytes": 1204
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-mcp-calls.jsonl",
+      "sha256": "223be50f516aaae224b943cbc41b8cd442705b9e0bf6e73e1997ab603795637e",
+      "bytes": 198
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-run2.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run2.log",
+      "sha256": "1bccf35a85b0043ace5dabb3c6bed40f97f66301b700c5f71fac767ad8e0db8a",
+      "bytes": 4279
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-report.json",
+      "sha256": "7bde1c6a0606170dba03e9bea08ee8c35ce3dde213dee3d7d6fb1c2831198062",
+      "bytes": 4510
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-backend-output.txt",
+      "sha256": "690b9200d742cae32f466f94c41d1d2df4085722cbb5f4742bc1589fc1ae4f3b",
+      "bytes": 234
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e/backend-report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-backend-report.json",
+      "sha256": "82596f4d0d1ada7c25eaef78b5b37171169e7874d36b5c7cc35463cbcd2a4b36",
+      "bytes": 640
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-independent-audit.json",
+      "sha256": "0bba5c8b86fdcdf1d019e8dc8d21b0bf97c0753a819c103c267784a8f5368f82",
+      "bytes": 1935
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-references.json",
+      "sha256": "18ba939b2bad712dc8b8d3a63a250481a3ed71026b4c6b06f16b369ed803b845",
+      "bytes": 1204
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-395788cc-561d-4242-ba9d-9c83c1b0207e/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-mcp-calls.jsonl",
+      "sha256": "223be50f516aaae224b943cbc41b8cd442705b9e0bf6e73e1997ab603795637e",
+      "bytes": 198
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-run3.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/run3.log",
+      "sha256": "e93d84be0894ebf6315c8b5fc503df180c59798c63389007091dc8b2ab534473",
+      "bytes": 4819
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-audit.py",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-audit.py",
+      "sha256": "e0c8986a57b5f8622b698b3a8d0018e28fcdc57ff300171b34573d93d20375e6",
+      "bytes": 3037
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile.cjs",
+      "sha256": "c1b95e27a6bf6f7cea1389d1603945cdfe591c4cc3e77804ac031fedbea4d411",
+      "bytes": 837
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile1.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile1.json",
+      "sha256": "5889d468e0dbb63e765e8e2850133497c326dd89f352099cf2927ede38c12066",
+      "bytes": 365
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile1.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile1.log",
+      "sha256": "19b3f166019e25f1e7210ff3aab4efcadb1484156c0e0702280fa2419d863b07",
+      "bytes": 438
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile2.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile2.cjs",
+      "sha256": "6a064c57954faaaa66e3fdc0738003a0c463bee8aa732369a0be79a3cf2239d4",
+      "bytes": 837
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile2.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile2.json",
+      "sha256": "ee445a3309dd018cab74d476b3ed93b13e50c79e2d582084f40cfec2e26bd09e",
+      "bytes": 365
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile2.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile2.log",
+      "sha256": "2e1bc28e33328480b73b010b58d5b014d5c1268299846c24285236cc8d05a444",
+      "bytes": 438
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile3.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile3.cjs",
+      "sha256": "5f0668c2a33cbe600fc1a8e1b69a4ce2ea4d9d3359827502ea0754d70f885d3f",
+      "bytes": 837
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile3.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile3.json",
+      "sha256": "ae168c86e39d7bac8038aa811fbf84a18896b5e824c7f071ca78a92bccad77fc",
+      "bytes": 365
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-compile3.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile3.log",
+      "sha256": "c5c91b056bd649e88f1c9aef1d4c81bdba9cb594e774d8a98c13afade4f54689",
+      "bytes": 438
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-inventory.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-inventory.cjs",
+      "sha256": "e6982a248144d11160495cde23bca850a08dc9dfb034a8eb77f84dd661c5869d",
+      "bytes": 895
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-regression-final.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-regression-final.log",
+      "sha256": "3c2ee77cfcc1c9f841272b975f49e9864f59be1f092b77b3e065712085b9c6c9",
+      "bytes": 5774
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-regression.log",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-regression.log",
+      "sha256": "f7aa86933339dad3cb50ffe9500aea7bf56c1bc81606ce88e73a27984de35ae1",
+      "bytes": 5774
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I402-source.json",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-source.json",
+      "sha256": "46aa62fb3beb995686b21175613497ff75feb435fb674e785b84803156fdd533",
+      "bytes": 107039
+    },
+    {
+      "sourcePath": "scripts/verify-native-codex-routing.mjs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/scripts__verify-native-codex-routing.mjs",
+      "sha256": "bf43f5f619f855d3d92dcf372ba06771474bb1924586829d69a2b7daf122ebf6",
+      "bytes": 11929
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_takeover.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/src-tauri__src__tests__routing_takeover.rs",
+      "sha256": "1684245309acb3f10a0a2d3ba2716b18048dfd16de62c6276aec5f409784f65a",
+      "bytes": 39826
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_takeover/native_codex.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex原生路由与退出恢复/src-tauri__src__tests__routing_takeover__native_codex.rs",
+      "sha256": "6a17f3e48d31878bec35c1fa05373a7faaf0c054c2847f6bd27acf7810a7e4a9",
+      "bytes": 17719
+    }
+  ]
+}

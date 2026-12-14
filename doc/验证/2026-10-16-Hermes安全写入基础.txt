@@ -1,0 +1,44 @@
+# Hermes 安全写入基础验证
+
+日期：2026-10-16
+
+## 实现位置
+
+- `src-tauri/src/domain/hermes.rs`
+- `src-tauri/src/platform/hermes.rs`
+- `src-tauri/src/application/hermes_service.rs`
+- `src-tauri/src/commands/hermes.rs`
+- `src/App.tsx`
+
+## 已验证行为
+
+1. `write_file` 只接受固定 `MEMORY.md` / `USER.md` 文件，要求 UUID v4、明确确认和读取时 `expected_hash`；缺失文件与已有文件分别使用 `None` / 当前 SHA-256 做 CAS。
+2. 发布使用 `FilePublishPlan::new_with_lock`，经过私有临时文件、`sync_all`、临时文件哈希核对、目标哈希核对、原子发布和发布后读回校验；发布失败不自动删除现场。
+3. 相同正文返回 `unchanged`，旧哈希返回 `external_modified`，Hermes 目录不存在时返回 `not_found` 且不会自动创建目录。
+4. 正文允许 Markdown 常用换行、回车和制表符，拒绝 NUL、其他控制字符和超过 2 MiB 的正文。
+5. `hermes_memory_write` 已接入 Tauri 命令和前端编辑器，但 `HermesService` 在外部版本/整文件归属契约未核实时先返回 `unsupported_version`，不会实际覆盖用户文件。
+
+## 验证命令
+
+```text
+cargo test --offline --lib platform::hermes --quiet
+```
+
+结果：6 passed，0 failed；保留已有 `QuotaStatus` dead-code warning。
+
+```text
+npm run build
+```
+
+结果：TypeScript 检查和 Vite 构建通过。
+
+```text
+cargo test --offline --lib --quiet
+```
+
+结果：278 项，274 passed，0 failed，4 ignored。
+
+## 未覆盖范围
+
+- Hermes 真实版本、目标文件归属和整文件契约尚未取得外部证据。
+- 因此生产命令保持只读门禁；尚未接入工具恢复点、operations pending 持久化、跨进程重放和真实桌面写入验收。

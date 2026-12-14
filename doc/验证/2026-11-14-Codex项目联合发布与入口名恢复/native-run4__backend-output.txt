@@ -1,0 +1,6 @@
+
+running 1 test
+test tests::project_snapshot::project_projection::native_codex::project_native_codex_joint_publication_reopens_and_rolls_back_unicode_resources ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1761 filtered out; finished in 79.75s
+

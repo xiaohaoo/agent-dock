@@ -1,0 +1,9 @@
+验证对象：`src/components/agent-dock-workspace.tsx` 中的 Hermes `MEMORY.md` / `USER.md` 编辑器。
+
+编辑器正文、SHA-256 预期值和安全发布提示改为直接使用第三方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardContent`，保留外部修改哈希复核、忙碌锁定、未保存内容保护和安全发布 API。
+
+验证结果：
+
+- `npm run build` 通过。
+- `git diff --check` 通过；工作区既有换行符转换提示保持不变。
+- 未执行真实 Hermes 版本契约、桌面 Tauri IPC、外部文件冲突和屏幕阅读器端到端验证。

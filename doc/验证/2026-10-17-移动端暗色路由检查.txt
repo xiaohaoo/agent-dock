@@ -1,0 +1,9 @@
+# 移动端暗色路由检查
+
+日期：2026-10-17
+
+- 浏览器模拟 390×844、暗色主题、减少动画后打开 `/#/settings`。
+- 主导航在窄屏下保持横向可访问，设置页标题、刷新按钮、离线状态卡均可读取。
+- Lighthouse mobile 快照 Accessibility 与 Best Practices 均为 100，控制台无 error/warn。
+
+该检查使用 Vite 开发服务器，未覆盖真实 Tauri WebView、触控设备和屏幕阅读器。

@@ -1,0 +1,1055 @@
+{
+  "increment": "I400",
+  "createdAt": "2026-11-15T04:34:45.479Z",
+  "scope": "Windows / Gemini CLI 0.64.0 / Node 22.21.1 / explicit isolated home / loopback synthetic upstream / real system keychain / production application service",
+  "goalComplete": false,
+  "productionBehaviorChanged": false,
+  "finalRun": {
+    "increment": "I400",
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d",
+    "startedAt": "2026-11-15T04:24:36.648Z",
+    "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-dfb06fa5759292fc.exe",
+    "testSha256": "5c54ccde97b3d2b5f7a2fe28b3f623342160fb88018bbf71d9ee1170fd9b05a2",
+    "entrySha256": "ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f",
+    "nodeSha256": "471961cb355311c9a9dd8ba417eca8269ead32a2231653084112554cda52e8b3",
+    "nodeVersion": "v22.21.1",
+    "geminiVersion": "0.64.0",
+    "remoteAccountUsed": false,
+    "loopbackPort": 57231,
+    "testProcessId": 72212,
+    "exitCode": 0,
+    "requestList": [
+      {
+        "phase": "enabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": false,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "activate_skill"
+      },
+      {
+        "phase": "enabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+      },
+      {
+        "phase": "enabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": true,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": true,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "updated",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": false,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "activate_skill"
+      },
+      {
+        "phase": "updated",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+      },
+      {
+        "phase": "updated",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": true,
+        "mcpResultObserved": true,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "rolled_back",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": false,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "activate_skill"
+      },
+      {
+        "phase": "rolled_back",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+      },
+      {
+        "phase": "rolled_back",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": true,
+        "mcpResultObserved": true,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "disabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": false,
+        "descriptionObserved": false,
+        "bodyObserved": false,
+        "mcpDeclared": false,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "activate_skill"
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "reenabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": false,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "activate_skill"
+      },
+      {
+        "phase": "reenabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpResultObserved": false,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+      },
+      {
+        "phase": "reenabled",
+        "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+        "keyMatches": true,
+        "modelMatches": true,
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "mcpDeclared": true,
+        "activationOffered": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": true,
+        "mcpResultObserved": true,
+        "toolNameList": [
+          "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+          "activate_skill"
+        ],
+        "requestedTool": null
+      }
+    ],
+    "decryptedSourceList": [
+      "gemini_cli.config",
+      "gemini_cli.auth_settings"
+    ],
+    "keychainCleanedCount": 23,
+    "mcpId": "1be5ee3e-055e-47ff-ab50-9ef575636b73",
+    "nativeAliasRootAbsent": true,
+    "originalConfigDecrypted": true,
+    "pendingCount": 0,
+    "phaseList": [
+      "enabled",
+      "updated",
+      "rolled_back",
+      "disabled",
+      "reenabled"
+    ],
+    "postPreviewExternalChangeRejected": true,
+    "productionAuthorization": true,
+    "providerId": "ef1290bb-0396-4cc2-811b-d85b0530589b",
+    "skillId": "aec3cb65-1f5b-4d9a-bf62-bfd7af45a8fc",
+    "sqlResumeOperationId": "9d941c0d-ea30-489c-9957-a3fcead924b3",
+    "sqlRollbackOperationId": "97fa4dd5-77fa-49a6-9c54-9b1a03b77f83",
+    "unmanagedSettingsPreserved": true,
+    "scannedFileCount": 56,
+    "syntheticSecretFound": false,
+    "mcpCallCount": 4,
+    "passed": true,
+    "finishedAt": "2026-11-15T04:25:17.389Z"
+  },
+  "regression": {
+    "passed": 184,
+    "failed": 0,
+    "ignored": 3,
+    "seconds": 412.06,
+    "wholeSuite": false
+  },
+  "runList": [
+    {
+      "round": 1,
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2",
+      "log": ".playwright-mcp/project-gemini-I400-run1.log",
+      "passed": false,
+      "reason": "原生Gemini联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2/backend-output.txt\n\n101 !== 0\n",
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 6,
+        "referenceCount": 7,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "5499d4c4b0ffb5cfac8d493a8ed30a8ccb83709305acfed6683eef5d62dce92a",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/6378b682-3f38-4133-af12-fa83c6126d58/373a61e2-ad35-46d2-83a9-3fd6f564e97b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/83c2d65b-787a-4606-9ba8-348b3bdf5326/697364e0-11c6-4a55-8e7c-b5a13a165751",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ab3f4be5-8ad0-4437-bdba-c43bd494433b/95f6478c-dc0a-4801-a7ca-a34a3e716aa4",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d852b566-239d-4a2b-95e3-a801dd4fc566/6d891fd5-bf41-4141-a3f7-d404f8081bf9",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d8d63801-5d7a-4999-83e4-e2ed79d497a9/d004869f-e703-408d-82a4-1ce071d75457",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d96a0006-f3e6-4d33-9f2d-350cee21ee5f/f479446e-7b0a-4e6f-b758-03bf18c473e1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/9d7ad61a-4e8e-4657-a5d6-cf7749daf7fe/api_key/3976e1d6-f907-4263-9c82-b4d37dd42418",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "round": 2,
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a",
+      "log": ".playwright-mcp/project-gemini-I400-run2.log",
+      "passed": false,
+      "reason": "原生Gemini联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a/backend-output.txt\n\n101 !== 0\n",
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 6,
+        "referenceCount": 7,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "b21347e451c69e9f6d87813121333cee75a053f6d11b7a46e62efabd1dbc1116",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/115dc1f2-4b2d-4767-898a-578a67e5ec71/f6bb8fc0-9e77-4ded-a20e-5c76362b4f4b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/7bf94d57-8244-4e9d-b92b-b7db3bdc20c6/c3f7c549-4f58-4897-9150-e17486485cac",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/7f04fe47-e42c-4604-bde7-36ec2e16b2da/abff574a-95f1-4d19-bffb-d2d215ec24d4",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/98a05703-fa90-48e3-9fbd-5e3b70b1d977/35870e0d-0ec8-431d-aa6c-78dc52c35aca",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/fd8b0239-517e-4307-a65b-6808127e4ab2/1c1c077c-8deb-4638-a2ac-64ff15d1bbaa",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/fdbf37a9-71f6-44bc-a4dd-fe22c5ea4555/00626e4b-4162-4fee-b3c0-a0c93fd14159",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/7f23316e-49be-4f3d-97a2-1b423612ae13/api_key/ae55e835-3d35-48a7-b9b5-a8ca3a4416db",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "round": 3,
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab",
+      "log": ".playwright-mcp/project-gemini-I400-run3.log",
+      "passed": false,
+      "reason": "原生Gemini联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab/backend-output.txt\n\n101 !== 0\n",
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 6,
+        "referenceCount": 7,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "0634a188b8cb3d6bf59f0276031ff19a0c249d21d70aa76b53530ce7609b8404",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/0d894293-7931-4569-83cc-1bfdbb1af574/c4f17097-125b-43d7-bb3b-d7e489669a9e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/7ca4af81-9b9d-4540-a816-a7ab8448cf85/6adfd8f5-0fd3-41fe-9660-5419ba155c7e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/bdcbb854-ba83-4dea-91bc-ed213a1f0803/75fc2f99-51a4-4cf3-abee-be3bb698e769",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/c047ab7d-55de-4590-b55e-9ae8ea1c97cc/d1388542-6e18-4e83-ac14-73f279b6adb3",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/cebcdc2c-1336-4fda-b825-bc003942fb33/8d985d7b-deef-4d70-ba74-4502cb23c48e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d4bff1f4-b302-4e0a-ab74-698aa5fb965e/4780ec8d-3fb8-48bf-ada3-b5c6e7f766fc",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/f7d452ca-16ae-4420-a593-0ca4951d4fe3/api_key/2eb8bf3b-6cd8-4e01-85e6-ac1cd1901351",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "round": 4,
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d",
+      "log": ".playwright-mcp/project-gemini-I400-run4.log",
+      "passed": false,
+      "reason": "原生Gemini联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d/backend-output.txt\n\n101 !== 0\n",
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 6,
+        "referenceCount": 7,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "a487378debfb55ddd8ea3dc0c0698a1b72ea801313ed2f27716bc112bd728b1c",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/04bca855-c2f9-4937-9233-2652e8f29226/79454c78-23b8-408d-b297-83840d565444",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/104c07e7-3b0a-42b7-a1cc-3981bfad04ed/fa288b41-fd25-42d0-9804-f3b698cf02c3",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/cc7828a6-a733-49a4-8ee6-f695ae62eed0/0ccd601e-18e7-48f6-b4c4-2f4c2b051c91",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e83f36be-95db-45e9-878a-0e67e6718826/0fd28562-2eb4-4757-a506-a8ca1c4294ed",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ebd51dae-0ec8-41eb-9294-edd79cbd2b8c/af40b366-6970-4502-a6ff-517e2ea48ed6",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/f983c67a-e736-4dcc-89c3-ce6d66b549c6/58dc151d-96a3-41d6-9c41-202b61bbfb59",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/91c98cad-7ee5-43ae-92cc-f4de48bf8c73/api_key/414707e9-8fd2-424c-b673-936b1fdcf327",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "round": 5,
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d",
+      "log": ".playwright-mcp/project-gemini-I400-run5.log",
+      "passed": false,
+      "reason": "原生Gemini联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d/backend-output.txt\n\n101 !== 0\n",
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 6,
+        "referenceCount": 7,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "3157fd21d17b95eb2580921414a9c30cc60763c5c75b4b6eb2ad18cf9f3b6aa5",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/480345b4-c538-4eb1-907b-d6db63264ba7/6fddacc7-f13d-4796-be4d-daa59a2c8e78",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/61820e50-13e2-428f-9911-82c462d0c5a8/e2fbc423-d460-4150-bc2d-7da73150e15f",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/739b2690-afce-477a-8fb1-9d3f3038dc9b/f0671ace-6d31-4061-a15b-1fa628437de1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b3e124b8-dea9-429b-8e29-c77ee57390af/0822b03c-a70a-4b1a-95d0-0a5900d898a1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/c3c27b8f-8a6a-4221-a234-c4ea353a5a18/9c6fbea7-1bd2-4f56-bb1f-813e352042d1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/fdc5e5a6-bd12-425d-8fa3-334fcecb4658/67bc4fcb-15d8-4cfe-ab7a-f005ec0a5fcb",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/b17bebc8-f0d5-441e-be5b-9a037135e26b/api_key/ce01cd9b-c966-454a-baf5-410449bf4b00",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "round": 6,
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d",
+      "log": ".playwright-mcp/project-gemini-I400-run6.log",
+      "passed": true,
+      "reason": null,
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 22,
+        "referenceCount": 23,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "736f00206d53cd545add2eb24e55324b636381a661c4cda327c7b70cb440ac8c",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/1c0e23ad-92df-4da6-8458-55fb148fcbb6/29524a74-e037-41b2-b217-d11b28e366a5",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/34579d54-06fb-47e3-a1b1-6aa97c4896d3/dc98a7e7-4516-47cc-9ba9-0055346cad16",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/36092625-8e19-439f-b00d-5e7883a9d256/9f472666-0ca8-49df-9944-b5b7b45053bf",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/396757ee-1847-46ae-9b78-a8c8232c072e/9157b3f4-ad8d-4b83-860c-22910ae2a8d5",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/555592e6-658d-49f3-aeef-6d2f52854c33/4dbb4622-60b3-43ad-9244-01978b0efd13",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/59f7cd34-090c-4670-bf4d-fcf197e355f8/703a8041-a6dd-4d62-8622-001408cf6c62",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5a99b879-0f7c-430a-9fdf-3874d4910386/b208016d-57e0-48d8-b3ce-59305b9cd3a8",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5aaef569-c645-4a73-ac6b-16ffcec73a01/4c54c299-6e18-47c1-a96a-972375004dba",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/6a02c8c8-1966-4a04-8ada-5f63166ed242/102f943e-8ce7-4788-a2d8-2a71843c544d",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/87660e1b-cf13-408e-a95e-44128f1039c4/f68e4699-631a-44f7-ae2f-b377fd575309",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/95539f51-fa29-4c30-8838-cdb2d5f21ecc/f8cb5c0a-89af-4b54-b09b-14fa3c7b7334",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a1be904c-f7cb-4fb1-a009-d0653e0b339e/60b74e2e-cf96-4424-a2f5-20582a65550f",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a46c100f-3fe3-46e3-8a1f-da5081c7beb6/33107619-3e3a-406a-882f-e7392cb80c6f",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a9ee5959-87a0-4759-8df9-1449a930ca21/f12923ef-cb77-45bf-a350-b07566505c2f",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b23d524c-2196-411e-88cd-3d5f54d95e2a/83a1910d-3745-4aca-842c-70f1b8c7744a",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b264dd39-72c0-4421-8289-3d73a4bba05d/8eef1cb9-ebce-4e40-942e-6bea41bb4c31",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/c973f211-23bf-4d37-a42a-d063ad6e5e8f/fb08377f-9ff4-4c95-bad5-f0c68a5213d1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/c9e89749-5743-476b-8f96-07ab3f5ced3f/6fee2eff-5050-457a-a73e-68a7cedf89a7",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/dbde3bf4-9908-43a7-ad68-17007b7834ad/e71b2d5e-7f5b-42e8-9790-1193fba2a7ce",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/de8d5cc0-2e6c-4b81-9b3f-5deb45a74526/6dbe7862-ab28-4af9-abd9-4aae09592e49",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ebf9cfc4-77bc-4f2a-9e3a-64a3b3d64f32/410e620d-6ae0-43b9-b5ff-8e3fb02642d1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/fe8a115e-02ee-4b99-849c-bf02134e1458/214cb5c9-f94f-4574-ae13-ae2a67e219bd",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/ef1290bb-0396-4cc2-811b-d85b0530589b/api_key/4f767564-a168-4973-a152-e24ebaf197a2",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    }
+  ],
+  "archiveList": [
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2\\report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1-report.json",
+      "sha256": "b53119eb989b20e33fe024ae74f2a62d13942999a0d060cd4c4207408915bf9d",
+      "bytes": 1109
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2\\backend-output.txt",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1-backend-output.txt",
+      "sha256": "5baa50d83c64dd80d45405ab63e1ab3566579a86b93f81cc8c805306f33651dc",
+      "bytes": 812
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2\\independent-audit.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1-independent-audit.json",
+      "sha256": "83a0813ad0b2b309596cfff0f2f8f89f1eb0beaa9a38ffd16ee8dcba7789c80a",
+      "bytes": 1847
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-run1.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1.log",
+      "sha256": "f361c68b696086e5b61afa384fccb2e54b89e5490bcebf2a9e2ffdf5ae8c9edc",
+      "bytes": 1290
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a\\report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-report.json",
+      "sha256": "5cc950a63c8f56b7e5576cb62271e7fc5f37dbb5c4cb8871988a5ec3e354baac",
+      "bytes": 3756
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a\\backend-output.txt",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-backend-output.txt",
+      "sha256": "84c767773f48b6dafe7acd5ccc14e735ce7e3f25c9d9da46b65cd5dfbee60a10",
+      "bytes": 812
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a\\independent-audit.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-independent-audit.json",
+      "sha256": "76a7814cdb92302e9e4fe594c4afde10a7d13f7edb4e935b4f90f29a6d925394",
+      "bytes": 1847
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-899abd22-b13e-4aca-bd74-d6b4a35c256a\\request-report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-request-report.json",
+      "sha256": "43ecda3b10e7347e67f0a30eb10b06d53a110cd2ad091adc66feb14fb73a131a",
+      "bytes": 2467
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-run2.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2.log",
+      "sha256": "09c97f23998da93610e8a177ee38a0c17c680a473714eb0e6e9a705b793c38a8",
+      "bytes": 4028
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab\\report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-report.json",
+      "sha256": "f1492aa38e592d10e5d100ad36dbec51b6a5e198ff3459ca52eee6315c94c5df",
+      "bytes": 3756
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab\\backend-output.txt",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-backend-output.txt",
+      "sha256": "c57426111b7ef66a6191ba09452213603e83f28a84ab129782010e4cd8412dec",
+      "bytes": 812
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab\\independent-audit.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-independent-audit.json",
+      "sha256": "d057f60ce4209421f77d2f1afb1ed42b89fc4ecdbbd0ed375f93d29c1a2c403c",
+      "bytes": 1847
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab\\request-report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-request-report.json",
+      "sha256": "43ecda3b10e7347e67f0a30eb10b06d53a110cd2ad091adc66feb14fb73a131a",
+      "bytes": 2467
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-232bf425-1eea-4a6b-bc0a-228cd82d74ab\\mcp-events.jsonl",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-mcp-events.jsonl",
+      "sha256": "f7dc13e056e1e936e19d5d7be98c7a80ab9bd7dc5ca836ae8f3426befa71854c",
+      "bytes": 174
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-run3.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3.log",
+      "sha256": "239ab1d41835f4fcdf70dc1b6feed7f3b5f6872026129e781b764a4407ac7143",
+      "bytes": 4028
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d\\report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-report.json",
+      "sha256": "80d6a3d3b22b91437b6d282c07e848715a3645a58320a1952a071cadded79ea3",
+      "bytes": 3756
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d\\backend-output.txt",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-backend-output.txt",
+      "sha256": "9abc3e23c850a92eb2900ce24e558f1d799bb628efda6d5403a70981df17b4e6",
+      "bytes": 812
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d\\independent-audit.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-independent-audit.json",
+      "sha256": "91e0aa1df2f9df8b2afb1cf0cd98d1158fc0620b7e2199ff0eab5ebc89dd66f5",
+      "bytes": 1847
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d\\request-report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-request-report.json",
+      "sha256": "43ecda3b10e7347e67f0a30eb10b06d53a110cd2ad091adc66feb14fb73a131a",
+      "bytes": 2467
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-6564c727-98e7-48e2-b6fb-00a6fafd255d\\mcp-events.jsonl",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-mcp-events.jsonl",
+      "sha256": "6c33b7e8712318411b112e8c8437d7b61d5e40598e1cace2909103378bbf2fa1",
+      "bytes": 87
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-run4.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4.log",
+      "sha256": "11265b2b4d7acb76d97148836cf0ff0305dde50b51c05e72302466e6f2e971fa",
+      "bytes": 4028
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d\\report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-report.json",
+      "sha256": "57c8ffc66b847eeff68c4e251011c22a1eff79553ddd9c76fcdc0adae31c504f",
+      "bytes": 4285
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d\\backend-output.txt",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-backend-output.txt",
+      "sha256": "9d45627cd42b0d00064a8185ba08306406b68fc326e4c8c42f49bc39898e0533",
+      "bytes": 812
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d\\independent-audit.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-independent-audit.json",
+      "sha256": "27d29c7e33226301b4ae46e2d55a8e491fae499485854e32588fef38b645b608",
+      "bytes": 1847
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d\\request-report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-request-report.json",
+      "sha256": "72eabccd3acd64628c8ddb433644dbf0cdb513b3765edfb67b794184d8421f6e",
+      "bytes": 2960
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-5a843ad7-2082-4c88-b2c0-34e648e6e34d\\mcp-events.jsonl",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-mcp-events.jsonl",
+      "sha256": "6c33b7e8712318411b112e8c8437d7b61d5e40598e1cace2909103378bbf2fa1",
+      "bytes": 87
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-run5.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5.log",
+      "sha256": "063da547cf67e2986653537899fc2831a3a21f0e784a86983a49e2f74c73ba5b",
+      "bytes": 4575
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-report.json",
+      "sha256": "ab555d7a22484d38e52e8a4b2851ccf9dcb7d6cd2a9c5198b5612f8a850e6521",
+      "bytes": 9984
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\backend-output.txt",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-backend-output.txt",
+      "sha256": "52643d5ff246f49de5c57f3410b4aa53a309543902ed141e670a6b4eb7b32f71",
+      "bytes": 273
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\backend-report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-backend-report.json",
+      "sha256": "696b9cdacd2bd9eb57fe20ccaeccc120f54f0e262013be509705838d8d5ca98d",
+      "bytes": 724
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\independent-audit.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-independent-audit.json",
+      "sha256": "ffddc6d7d170f5614d92e5f93b73810cd1e6b7873e3cf5656e47b9740b343e89",
+      "bytes": 5001
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\request-report.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-request-report.json",
+      "sha256": "9d7acd9bf2709959cd2b5bd0bbb1caea27de403ab5d0524efcd2c5f73a351594",
+      "bytes": 7800
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-mcp-calls.jsonl",
+      "sha256": "84ca6148cf501a0ca480c85d815e87262ad35c06787b657d25aec54449ba6a15",
+      "bytes": 342
+    },
+    {
+      "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d\\mcp-events.jsonl",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-mcp-events.jsonl",
+      "sha256": "b617c8c39a236b34f872752eab5b8f95e770ffd6dda2ed1e9298cb18d52a231f",
+      "bytes": 628
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-run6.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6.log",
+      "sha256": "5c6493fd7df3a5807b2db59d0b6cd7515ebac7bd1da0192ab867cd382448de92",
+      "bytes": 10449
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection.rs",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/project_projection.rs",
+      "sha256": "5fb42489d7a7974667bffc2dc944cb090f90dea9dbe2fc3c339e0dd133cb1832",
+      "bytes": 74038
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/native_support.rs",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/native_support.rs",
+      "sha256": "a1d517ed06fd2bbccae4c1bc307a3981ab55e76b6de34fd123d42280c7c21e6a",
+      "bytes": 3645
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/native_gemini.rs",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/native_gemini.rs",
+      "sha256": "b9b92d36c0c2bdeca10bb7492bf63563425aa96780dace5c53fa8d6aa93ee451",
+      "bytes": 16290
+    },
+    {
+      "sourcePath": "scripts/verify-native-gemini-project.mjs",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/verify-native-gemini-project.mjs",
+      "sha256": "6c34d654403d117f62fe422def251d5f1e7f6e62ccf13027aeec849229a4e9c5",
+      "bytes": 13116
+    },
+    {
+      "sourcePath": "src-tauri/contracts/tools/gemini_cli.toml",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/gemini_cli.toml",
+      "sha256": "8c8f9884954def54617f52018f1850ed1c18fee77cec20fee5a3febf04017191",
+      "bytes": 2985
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-source.json",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/source-inventory.json",
+      "sha256": "03cea3226aa412243391e3c063ee306c009735f9a296915fdf80c16596ef44c4",
+      "bytes": 105861
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-audit.py",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/independent-audit.py",
+      "sha256": "dcbe9190f2f8ad8f82b74c57161cda15c26587593960988bc35a019c7e1535f5",
+      "bytes": 3709
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-regression.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/regression.log",
+      "sha256": "be82140cedaa34fdb7f8ae183a560e3f699a059f4a175c0039fd809897570a8b",
+      "bytes": 27684
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-gemini-I400-compile.log",
+      "archivePath": "doc/验证/2026-11-15-Gemini项目联合发布与恢复/compile.log",
+      "sha256": "7082a3d7e4b924ede38a62845f5690c5610d7d59e135109c473a1cb5be763b8e",
+      "bytes": 459
+    }
+  ],
+  "sourceCount": 678
+}

@@ -1,0 +1,38 @@
+Agent Dock I369：Gemini 入站跨协议 JSON 路由
+日期：2026-10-30
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I369、§13.3、§20.2/20.3 D04。
+
+一、实现与合同
+1. 新增 router/protocols/gemini_bridge.rs 及 request/response/tests 子模块，Application routing_runtime 在既有精确 generateContent 入口接通 Chat Completions、Responses、Messages 三种上游 JSON。沿用原生产工具资格、认证、Provider、网络许可、重试、取消和日志门禁；无新依赖、迁移、IPC 或前端修改。Gemini 同协议原字节发布不变，streamGenerateContent 跨协议仍在发送前拒绝。
+2. 原生校验后以 Chat 消息复用既有 encode_request：支持 system 文本、交替 user/model 轮次、user inlineData 图片、唯一显式函数 ID 与完整匹配 name/ID 的并行结果，结果可乱序且对象转为 JSON 文本。模型文本须在调用前，用户结果须在文本/图片前；孤立、重复、漏答复、错误关联、末尾 model、空文本/空 system、thought/签名及未映射选项明确拒绝。正文10MiB，system 和 contents 合计1024块。
+3. 工具最多128项，名称/ID采用公共64字符范围，名称唯一；parametersJsonSchema 原样，Google parameters 仅支持基本关键字及32层递归，未知约束不丢弃。strict=false 防止 Responses 默认严格化改变 schema。AUTO/ANY/NONE 与单一指定函数已映射；多 allowed 名称、VALIDATED 拒绝。Responses store=false；Messages 显式 maxOutputTokens、temperature≤1，原生 none，同用户轮次工具结果合并后再经 Messages 原生校验。
+4. 三种响应直接按原生顺序编码文本/functionCall，不通过 Chat 重建计量。明确正常终态映射 STOP，明确长度终态映射 MAX_TOKENS；坏身份/计量/参数、非空 annotations/citations、thinking/签名、refusal、未知内容、调用后文本及 stop_sequence 均失败关闭。已收到响应后转换失败不重试，不泄露上游私密错误正文。
+5. 原生观察器独立校验并提供 SQLite 计量；输出 Gemini 仅再做格式校验。Chat/Responses 总输入原样投影；Messages 普通输入、缓存读写全部已知才求 prompt 总数。缺类别不补零；输出推理/额外类别非零拒绝，推理细分未知时不虚构 candidatesTokenCount，日志仍保存原生 output。费用继续沿既有原生计价规则，缺用量/单价保持未知。
+
+二、外部依据
+实际读取的官方 OpenAI function-calling 页面（HTTP200）：https://developers.openai.com/api/docs/guides/function-calling
+实际读取的 Google v1beta discovery（HTTP200）：https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta
+摘录：doc/验证/2026-10-30-Gemini跨协议JSON字段依据.json
+摘录文件 SHA256：23E8B958D5939BE9C58B16FE20A3EB8B2751E65D5E8C53975345C3E7376E433C
+内含原始来源 SHA256、调用关联 tool_call_id/call_id、strict:false 说明以及 Google FunctionCall/FunctionResponse/Schema/Content/Usage 等字段。源码/文档依据不视作真实账号或 SDK 联合运行证据；其他目标协议字段沿既有决议，不扩大未登记语义范围。
+
+三、验收样例与结果
+新增9项协议单元全部通过：并行ID/乱序结果/图片/Schema/显式选项保留；模糊历史/未映射语义拒绝；Messages limit/none；AUTO/ANY/NONE 和原始JSONSchema约束保留及递归超限拒绝；原生计量和文本/调用顺序；未知计数省略；推理/参数/annotation/顺序丢失拒绝；明确length及坏计量；正文和内容块预算。
+新增4项真实 TCP 回环 HTTP 测试（合成上游、隔离SQLite、内存凭据替身）全部通过：
+- 三种目标分别验证正常/tools/length/missing_usage/unknown_cache，共15次成功；检查实际原生路径、请求模型、函数关联、store=false/输出上限，以及 Gemini 响应内容和实际模型。每协议5条成功日志，3条input10/cache_read2/cache_write0/output4，1条输入/输出/费用NULL；未知缓存按原生语义保留。
+- 三协议各9类坏响应：推理、非法参数、未映射字段、坏计量、坏身份、截断、上游error、错误MIME、超限。均返回脱敏稳定错误，不发布成功正文、不重试；每协议9条失败且用量未知，私密错误泄漏计数0。
+- 三协议分别对签名、缺函数ID、topK在网络前拒绝，观察上游调用数0。
+- Responses上游的超时、客户端取消和停服释放连接，不重试；SQLite三条unknown/cancelled且输出/费用NULL。
+
+四、验证记录
+首轮 .playwright-mcp/gemini-I369-first.log：12通过、0失败、0忽略、1607过滤；编译3分27秒、执行9.26秒。随后补充工具模式/原始Schema/递归边界测试，并执行相关回归。
+最终 .playwright-mcp/gemini-I369-regression-final.log：118通过、0失败、0忽略、1502过滤；编译3分、执行15.18秒。命令：cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture。保留1条既有write_memory dead_code告警。
+生产 .playwright-mcp/gemini-I369-production-check.log：cargo check --offline -j 1 --lib 通过，45.87秒，28条既有告警。Cargo串行，RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+格式 .playwright-mcp/gemini-I369-fmt-final.log：cargo fmt --all -- --check 通过。
+差异与需求追踪的最终结果见 .playwright-mcp/gemini-I369-diff-final.log 及 gemini-I369-traceability-final.log。
+
+五、交付限制
+已完成且已验证：上述 Windows 本机协议和TCP回环子范围；合成上游与内存凭据替身不冒充真实外部账号证据。
+已完成但未验证：真实 Provider/SDK/CLI、Tauri/WebView、系统密钥链、macOS/Linux 联合；缺少本轮真实账号及相应环境。
+未完成或仍受D04门禁约束：Gemini 入站跨协议 SSE、正式 Gemini CLI 接管、多方法契约和其他未登记内容；Messages 跨协议流式、签名/思考及 stop_sequence 无损转换也不因本轮开放。
+本条限定JSON子范围替代 I367/I368 的入站跨协议未完成描述，其他未完成/未验证结论保留。P4/R2/R7/R8及全部77项整项状态不提升。无前端改动，I356 release/便携包未重建，整体开发仍未完成。

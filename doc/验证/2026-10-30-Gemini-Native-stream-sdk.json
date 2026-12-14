@@ -1,0 +1,26 @@
+{
+  "version": "python-genai v1.47.0",
+  "excerpts": [
+    {
+      "source": "https://raw.githubusercontent.com/googleapis/python-genai/v1.47.0/google/genai/models.py",
+      "sourceSha256": "E9749CAC1CEFF56B6BB9FF60415E31F1475E9F559DC3CECE1033095651C7D45D",
+      "startLine": 3873,
+      "endLine": 3900,
+      "text": "    request_url_dict: Optional[dict[str, str]]\n\n    if self._api_client.vertexai:\n      request_dict = _GenerateContentParameters_to_vertex(\n          self._api_client, parameter_model\n      )\n      request_url_dict = request_dict.get('_url')\n      if request_url_dict:\n        path = '{model}:streamGenerateContent?alt=sse'.format_map(\n            request_url_dict\n        )\n      else:\n        path = '{model}:streamGenerateContent?alt=sse'\n    else:\n      request_dict = _GenerateContentParameters_to_mldev(\n          self._api_client, parameter_model\n      )\n      request_url_dict = request_dict.get('_url')\n      if request_url_dict:\n        path = '{model}:streamGenerateContent?alt=sse'.format_map(\n            request_url_dict\n        )\n      else:\n        path = '{model}:streamGenerateContent?alt=sse'\n    query_params = request_dict.get('_query')\n    if query_params:\n      path = f'{path}?{urlencode(query_params)}'\n    # TODO: remove the hack that pops config."
+    },
+    {
+      "source": "https://raw.githubusercontent.com/googleapis/python-genai/v1.47.0/google/genai/_api_client.py",
+      "sourceSha256": "99A80308869AEBBE110C4FE8CAAC631F195B67B1A5EEA4AAF461CA10E778A74C",
+      "startLine": 311,
+      "endLine": 338,
+      "text": "      raise TypeError(\n          'Expected self.response_stream to be an httpx.Response object, '\n          f'but got {type(self.response_stream).__name__}.'\n      )\n\n    chunk = ''\n    balance = 0\n    for line in self.response_stream.iter_lines():\n      if not line:\n        continue\n\n      # In streaming mode, the response of JSON is prefixed with \"data: \" which\n      # we must strip before parsing.\n      if line.startswith('data: '):\n        yield line[len('data: '):]\n        continue\n\n      # When API returns an error message, it comes line by line. So we buffer\n      # the lines until a complete JSON string is read. A complete JSON string\n      # is found when the balance is 0.\n      for c in line:\n        if c == '{':\n          balance += 1\n        elif c == '}':\n          balance -= 1\n\n      chunk += line\n      if balance == 0:"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/googleapis/python-genai/v1.47.0/google/genai/_api_client.py",
+      "sourceSha256": "99A80308869AEBBE110C4FE8CAAC631F195B67B1A5EEA4AAF461CA10E778A74C",
+      "startLine": 357,
+      "endLine": 375,
+      "text": "\n    chunk = ''\n    balance = 0\n    # httpx.Response has a dedicated async line iterator.\n    if isinstance(self.response_stream, httpx.Response):\n      try:\n        async for line in self.response_stream.aiter_lines():\n          if not line:\n            continue\n          # In streaming mode, the response of JSON is prefixed with \"data: \"\n          # which we must strip before parsing.\n          if line.startswith('data: '):\n            yield line[len('data: '):]\n            continue\n\n          # When API returns an error message, it comes line by line. So we buffer\n          # the lines until a complete JSON string is read. A complete JSON string\n          # is found when the balance is 0.\n          for c in line:"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+验证主题：本地敏感命令主窗口边界统一（I280）
+验证日期：2026-10-26
+
+实现位置：
+- src-tauri/src/commands/account.rs
+- src-tauri/src/commands/backup.rs
+- src-tauri/src/commands/deep_link.rs
+- src-tauri/src/commands/routing_control.rs
+- src-tauri/src/commands/settings.rs
+- src-tauri/src/commands/tool.rs
+- src-tauri/src/commands/usage.rs
+- src-tauri/src/commands/wsl.rs
+
+实现结论：
+- 上述命令均接收 WebviewWindow，并在进入数据库、固定文件、本机进程、路由控制、外部打开器或 WSL 访问前调用 require_snapshot_window。
+- 非 main 窗口统一返回 invalid；主窗口调用参数仍由 Tauri 自动注入，前端 API 无需新增敏感参数。
+- 账号/通用 CLI 等原本只返回 unsupported 的命令也先执行窗口门禁，避免隐藏窗口探测命令契约边界。
+
+验证命令及结果：
+- cargo check --offline
+  - 通过；仅保留现有未使用函数和 Hermes write_memory 警告。
+- cargo test --offline cli_batch --lib
+  - 16 项通过，1 项忽略，0 失败。
+  - 覆盖 CLI 任务状态机并编译全部 Tauri 命令注册。
+- npm run build
+  - TypeScript 检查和 Vite 生产构建通过；保留既有主 chunk 超过 500 kB 提示。
+- git diff --check
+  - 通过；仅保留既有 LF/CRLF 提示。
+
+未验证边界：
+- 未启动真实 Tauri 验证非主窗口 IPC、深链系统回调或关闭事件。
+- 未执行真实备份恢复、路由监听、WSL、系统密钥链、外部文件管理器和 macOS/Linux 联合验证。

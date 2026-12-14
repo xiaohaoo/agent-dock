@@ -1,0 +1,16 @@
+import type { CliManagedInstallView } from "../api";
+
+export const cliTaskIDPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const stableVersionPattern = /^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$/;
+const artifactKindList = ["codex", "command_runner", "sandbox_setup"];
+
+/** IPC 返回值仍须核对原任务；读取失败或计划变化不能授权新的版本操作。 */
+export function validateCliTask(view: CliManagedInstallView, operationID: string, previous?: CliManagedInstallView) {
+  const operation = view?.operation;
+  const release = view?.release;
+  if (!operation || operation.operationId?.toLowerCase() !== operationID.toLowerCase() || !cliTaskIDPattern.test(operationID) || operation.operationKind !== "cli" || operation.ownerKind !== "app" || operation.ownerId != null || !["accepted", "running", "cancel_requested", "completed", "recovery_required", "cancelled", "failed"].includes(operation.status) || !["install", "upgrade", "restore_previous"].includes(view.intent) || !Number.isSafeInteger(view.expectedRevision) || view.expectedRevision < 0 || !Number.isSafeInteger(view.reviewExpiresAt) || view.reviewExpiresAt <= 0 || !Number.isSafeInteger(operation.progressCurrent) || operation.progressCurrent < 0 || typeof operation.cancellable !== "boolean" || typeof operation.cancelRequested !== "boolean" || !release || typeof release.version !== "string" || release.version.length > 32 || !stableVersionPattern.test(release.version) || !Array.isArray(release.artifactList) || release.artifactList.length !== 3 || release.artifactList.some((artifact, index) => !artifact || artifact.kind !== artifactKindList[index] || !Number.isSafeInteger(artifact.size) || artifact.size <= 0 || artifact.size > 384 * 1024 * 1024 || typeof artifact.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(artifact.sha256)) || release.artifactList.reduce((sum, artifact) => sum + artifact.size, 0) > 512 * 1024 * 1024 || (view.currentDeclaredVersion !== null && (typeof view.currentDeclaredVersion !== "string" || view.currentDeclaredVersion.length > 32 || !stableVersionPattern.test(view.currentDeclaredVersion)))) throw new Error("CLI 版本任务的归属或发行清单无效，已停止显示与执行。");
+  const selection = view.selection;
+  if ((operation.status === "completed" && (!selection?.selection || selection.revision !== view.expectedRevision + 1)) || (selection && (!Number.isSafeInteger(selection.revision) || selection.revision < 0 || !selection.selection || !cliTaskIDPattern.test(selection.selection.artifactOperationId) || (selection.selection.previousArtifactOperationId !== null && (!cliTaskIDPattern.test(selection.selection.previousArtifactOperationId) || selection.selection.previousArtifactOperationId === selection.selection.artifactOperationId))))) throw new Error("CLI 版本任务完成收据无效，请重新读取原任务。");
+  if (previous && (view.intent !== previous.intent || view.expectedRevision !== previous.expectedRevision || view.reviewExpiresAt !== previous.reviewExpiresAt || view.currentDeclaredVersion !== previous.currentDeclaredVersion || release.version !== previous.release.version || release.artifactList.some((artifact, index) => { const original = previous.release.artifactList[index]; return artifact.kind !== original.kind || artifact.size !== original.size || artifact.sha256 !== original.sha256; }))) throw new Error("CLI 原任务计划已变化，已停止执行，请重新读取。");
+  return view;
+}

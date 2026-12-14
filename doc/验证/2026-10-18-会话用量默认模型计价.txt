@@ -1,0 +1,38 @@
+# 会话用量默认模型计价验证
+
+日期：2026-10-18
+
+关联需求：U4（局部增量）。设计位置：实现方案 §13.3、I95、I96、I97。
+
+## 行为
+
+- 会话用量只用已核实请求模型查找全局默认模型价格。Provider 未知时不推断 Provider，也不使用 Provider 覆盖价。
+- 首次索引把 `pricing_model`、默认价格版本快照、计价状态、金额或未计价原因与会话用量写入同一 SQLite 事务。
+- 同一语义请求的累计用量更新，沿用首次快照，并按更新后的完整 Token 值重新计算金额。
+- 缺少请求模型、四类 Token 中任一必要值或对应单价时保留 `unpriced` 和 `NULL` 金额。无有效价格快照的旧记录不在重扫时按当前价格追溯计价。
+
+## 验证
+
+- `session_usage_is_priced_from_default_model_price_without_provider_attribution` 使用真实 SQLite 默认模型价，核对四类 Token 费用为 38 纳美元、Provider 仍为空且快照没有 Provider 覆盖项。
+- `session_index_updates_cumulative_usage_snapshot_without_duplicate_request` 在首次索引后修改当前默认价格，再追加累计用量；最终费用仍按首次快照计算为 52 纳美元，快照 revision 保持为 1。
+- `session_index_deduplicates_usage_events_after_source_rewrite` 无默认价格时费用保持未知、状态为 `unpriced`，重复扫描不增加请求或去重记录。
+- `session_usage_cost_survives_daily_refresh_and_expired_archive` 串联隔离会话日志索引、默认价快照、summary/detail/trend、日汇总刷新和过期归档；归档前后费用均为 38 纳美元，明细被删除、去重依据保留，重复归档不重复累加。
+- `codex_native_session_usage_is_priced_from_normalized_request_model` 以 Codex v3 主会话契约夹具调用 `SessionIndexService::index_native`，确认正式原生解析器提取 `turn_context.model`，并将输入 Token 10（含缓存读取 4）归一为普通输入 6、缓存读取 4，输出 3、缓存写入 0；按夹具默认价快照计为 31 纳美元，Provider 未推断。
+- `cargo test --offline --lib codex_native_session_usage_is_priced_from_normalized_request_model -- --nocapture`：1 项通过。先前一次带 `--exact` 的过滤命令未匹配带模块前缀的测试名，实际运行 0 项，不作为通过证据。
+- `gemini_native_usage_without_cache_write_count_remains_unpriced` 以 Gemini v4 主会话契约夹具调用正式 `index_native`，两条请求均读取到模型，但原生日志没有 cache-write Token 字段；明细和快照保留 `cache_write_tokens=NULL`、`cost_nano_usd=NULL`、`reason=unknown_usage`，不把缺失计量推断为零。
+- `cargo test --offline --lib gemini_native_usage_without_cache_write_count_remains_unpriced -- --nocapture`：1 项通过。
+- `claude_native_response_model_is_not_used_as_unverified_request_model_for_pricing` 以 Claude Code v3 主会话夹具调用正式 `index_native`，确认明细有 `actual_model`，但原生格式未提供请求模型；即使插入该模型默认价，仍保留 `requested_model=NULL`、`pricing_model=NULL`、`cost_nano_usd=NULL` 和 `reason=missing_pricing_model`。
+- `cargo test --offline --lib claude_native_response_model_is_not_used_as_unverified_request_model_for_pricing -- --nocapture`：1 项通过。
+- `cargo test --offline --lib --quiet`：941 项中 920 项通过、21 项忽略、0 失败，135.62 秒，包含 I97-I99 新增测试。
+- `npm run build`：TypeScript 检查和 Vite 生产构建通过；Vite 提示主 chunk 约 599 kB，属于后续拆分优化项。
+- `cargo test --offline --lib session_index:: --quiet`：16 项通过。
+- `cargo test --offline --lib billing:: --quiet`：6 项通过。
+- `cargo test --offline --lib session_usage_cost_survives_daily_refresh_and_expired_archive --quiet`：1 项通过。
+- `cargo test --offline --lib --quiet`：916 项通过、21 项忽略、0 失败，136.09 秒。
+- `cargo fmt --all -- --check` 与 `git diff --check`：通过。
+
+## 未验证范围
+
+该增量使用隔离会话文件和 SQLite，不证明真实桌面或所有工具的生产计价字段完整。Provider 归属、Provider 覆盖价如何关联历史会话、真实 CLI 计量一致性、归档后来源修正及桌面筛选仍未完成或未验证；U4 保持未完成。
+
+I97 使用仓库内 Codex v3 契约夹具，只证明当前原生解析器至默认价快照的代码路径。I98 使用 Gemini v4 夹具，只验证缺少 cache-write 计量时不产生费用；未核实真实 Gemini 生产日志是否总缺该字段或其真实计费口径。I99 使用 Claude Code v3 夹具，只验证响应模型不替代未提供的请求模型。I100 完整 Rust 库套件 920 项通过、21 项忽略、0 失败，前端生产构建通过。真实 CLI 账号、其他 Codex 版本、Claude/Gemini 完整计量、Tauri UI 和跨平台仍未验证。

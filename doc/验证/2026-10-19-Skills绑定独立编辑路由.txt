@@ -1,0 +1,83 @@
+I135：Skills 绑定独立编辑路由
+日期：2026-10-19
+状态：绑定编辑业务子范围已实现且已验证；M12/M16整项仍未完成。
+
+先行合同：《实现方案》§12.3，编码前登记。复用已有架构、API和事务，未新增依赖、
+迁移或平行保存接口。列表 /skills；新增 /skills/:skillID/bindings/new；编辑
+/skills/:skillID/bindings/edit?toolId=…&targetPath=…，正式Hash路由可刷新直达。
+
+实现：
+- src/routes.ts：创建/编辑路径，ID和query按标准编码，中文、&、+及空格准确选中。
+- src/components/agent-dock-workspace.tsx：路由注册/参数/标题/侧栏归属、惰性页面、
+  列表导航；移除editingSkillBinding、旧弹窗表单及每次重试生成新ID的保存回调。
+  成功清除草稿与同步忙碌守卫，再replace列表重新读取。
+- src/components/skill-binding-editor-page.tsx：api.skill精确读取，非法/nil/缺失资源、
+  缺失/重复/非法query、缺失绑定、错误归属及读取失败均明确处理，不回退新增。
+  离页迟到读取忽略。相同请求沿用操作ID，变化换ID；失败保留草稿和原请求。
+  保存结果核对Skill、工具、路径及enabled。重载/返回/历史/关闭复用草稿守卫。
+- src/components/skill-binding-form.tsx：直接使用现有第三方shadcn/ui的Button、
+  Select、Input、Label、Checkbox，页面使用Card/Badge和统一Tailwind令牌。
+  资源revision、绑定revision、安装版本和内容哈希可见。已有绑定身份固定，包括
+  revision=0；已有路径按原字节保留，避免trim造成身份变化。新路径按UTF8最多
+  200字节、相对路径和控制字符检查；新工具选择与连续输入保留焦点。busy时显式
+  锁定Radix与普通控件。数据库保存只更新绑定，不发布原生文件。
+- src/api.ts、domain/skill.rs、repository/skill_repository.rs：可选
+  expectedBindingExists。新增false/0，编辑true/原revision；同一事务先原收据
+  重放，再核对存在性与revision。新增已存在（包括rev0）、编辑缺失均Conflict，
+  不改数据、不留新收据。全局目标占用检查仍保留。None不序列化，兼容旧JSON哈希
+  和历史upsert。存在性检查不替代版本检查，旧调用者未声明意图仍按原行为执行。
+- src-tauri/src/tests/skill_binding_editor.rs：5项新增真实隔离SQLite服务测试；
+  其他Rust夹具仅补None字段，保留原调用语义。绑定更新不改Skill资源revision。
+
+验证与证据：
+1. cargo test --manifest-path src-tauri/Cargo.toml --lib -- skill_binding --test-threads=4
+   7 passed / 0 failed / 0 ignored，1.15秒。
+   .playwright-mcp/skill-binding-editor-backend.txt。
+   新增/编辑后重开SQLite、原ID重放不重复及不重复递增版本，新增旧收据在后续编辑
+   后仍优先重放；rev0并发新增、编辑缺失/删除、旧版本冲突、目标被其他Skill占用
+   均拒绝且无新收据；提交收据失败回滚绑定，再原ID重试可成功；旧JSON序列化及
+   独立计算的旧哈希收据重放兼容，None旧upsert不变，非法新增版本及路径拒绝。
+2. cargo test --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=8
+   完整1120项：1086 passed / 34 ignored / 0 failed，220.89秒。
+   .playwright-mcp/skill-binding-editor-full-backend.txt。
+   ignored为需明确真实CLI/目录/账号或密钥链等条件的测试，本轮未配置且不计通过。
+   保留现有unused import/dead code警告。格式调整后无行为变更；未因此重跑全套。
+3. npm run build最终成功：.playwright-mcp/skill-binding-editor-build-final-retry.txt。
+   保留现有大chunk及构建耗时提示。初次skill-binding-editor-build.txt成功；后续
+   build-final.txt在transforming时进程句柄消失，未计成功；确认原句柄不存在后才
+   重试，最终以终态日志为准。没有因观察超时重复启动仍存活的进程。
+4. 正式工作区/Hash路由/组件，API和关闭事件明确使用替身：
+   .playwright-mcp/skill-binding-editor-ui.html / skill-binding-editor-ui.jsx；
+   skill-binding-editor-interactions.js / skill-binding-editor-interactions-final-verified.json。
+   27项最终通过：独立入口/标题/深链、分页外读取与UUID大小写、编码选择、保存后
+   replace列表重读及刷新、绑定独立版本、原ID重试、请求变化新ID、已存在及并发
+   rev0拒写、编辑期间删除不误新增、冲突草稿/重载、UTF8及控制字符、输入焦点、
+   全部控件busy、返回/取消/历史/Hash/关闭守卫、非法ID/query/缺失资源/绑定、
+   读取失败/错归属/迟到、保存错归属、已有路径空格身份保持及离线。
+   sessionStorage只模拟夹具数据，产品没有浏览器草稿存储。
+5. skill-binding-editor-layout-check.js / skill-binding-editor-layout.json：新增、
+   revision0编辑、编码路径编辑 ×390/768/1280×浅暗主题，18组通过。
+   无页面横向溢出，按钮与Checkbox标签最小44px；普通文字最低对比度
+   浅4.74167/暗6.93893。截图已目视检查：
+   doc/验证/2026-10-19-Skills绑定独立编辑路由-浅色.png
+   doc/验证/2026-10-19-Skills绑定独立编辑路由-暗色窄屏.png
+   应用现有TypeUI fundamentals，本轮没有可调用的TypeUI MCP；未声称MCP设计。
+6. 相关正式页面替身回归：Prompt编辑26项，结果
+   .playwright-mcp/skill-binding-editor-prompt-regression.json；Skills同步12项，
+   skill-binding-editor-native-regression.js/json，覆盖Claude/Gemini/Codex分别
+   审查版本及归属、锁定、取消确认、提交及回执路由、同步后从列表进入新绑定编辑
+   读取最新绑定revision。该结果不替代真实原生工具发布验收。
+
+过程记录：
+- python命令命中不可用Windows Store别名，未执行迁移；使用已有py解释器完成
+  定点迁移，没有重排巨型工作区。迁移脚本保留在.playwright-mcp。
+- 首轮浏览器25通过/1失败，迟到读取用例的列表标题定位同时命中h1/h2；仅将测试
+  选择器限定level:2后26通过，后加原路径空格身份回归，最终27通过。
+- 首次通过Playwright工具dynamic import读取脚本返回不支持错误；改用filename。
+- 最终复核曾遇1420连接拒绝；核实端口无监听、原构建和后端句柄不存在后恢复Vite。
+  后端完整终态已写入文件，未重复执行。中止构建未冒充通过。
+
+交付审计：.playwright-mcp/skill-binding-editor-delivery-audit.mjs/json。
+三文档只补本子范围结果，77项稳定编号不变，M12/M16整项保持未完成。
+真实Tauri IPC/原生窗口关闭、真实账号/系统密钥链、macOS/Linux未验证；原生路径、
+工具版本及平台兼容没有扩大。整体目标仍未完成，后续继续按逐项交付记录推进。

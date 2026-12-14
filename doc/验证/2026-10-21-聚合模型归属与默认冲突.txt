@@ -1,0 +1,76 @@
+Agent Dock I185 聚合模型归属与默认冲突
+日期：2026-10-21
+关联需求：A2/A4/A5/A7；唯一验收入口：需求开发.md第9章。
+设计：实现方案.md §10.3、§20.2 I185，编码前登记通用选择器边界，不开放原生模型目录或工具聚合投影。
+
+问题与修改
+原始模型此前仅按默认成员优先排序，默认项没有模型或不可用时会命中其他聚合成员；Routing也读取聚合别名，混淆两种模式。
+现Aggregation仅限Claude Code/Codex、无排除重试列表且有启用默认项。原始模型只选默认Provider，显式别名固定其Provider及真实模型。
+默认成员缺模型、禁用、核验失效、凭据pending、熔断或缺失时明确失败；不猜测其他成员，不读取failover队列。
+Routing只用原始模型和failover成员，不解析聚合别名。
+默认原始模型与别名重名返回path_conflict；历史重名也拒绝，不因默认成员健康变化而改变含义。
+保存别名、切换默认项、修改默认Provider模型时同事务校验冲突，失败回滚模型/绑定/版本/核验信息/收据。
+完成原ID收据先重放；不覆盖后续默认选择，不重新分配既有别名。别名目标凭据pending时停止新增/编辑，原生接管未结束时停止新增/编辑/删除。
+§10.3原“冲突时追加稳定哈希后缀”与已保存别名不可重分配的规则区分明确：后缀只用于新建候选生成，保存与历史冲突一律拒绝；本轮未新增别名生成器。
+
+实现位置
+- repository/routing_repository.rs：模式隔离、聚合默认归属、别名固定、运行时重名拒绝，保留资格/凭据/健康/探测门禁。
+- repository/routing_alias_repository.rs：别名保存冲突、凭据pending和原生接管门禁，完成收据优先重放。
+- repository/tool_repository.rs：切换聚合默认项前检查原始模型与所有别名冲突。
+- repository/provider_repository.rs：一次SQL/json_each检查默认成员的整份模型集合，冲突整事务回滚，不增加逐模型查询。
+- application/routing_runtime.rs：path_conflict稳定错误码映射；上游HTTP错误仍按既有规则映射，不变更重试策略。
+- tests/routing_aggregation.rs：新增4项真实隔离SQLite测试。
+- tests/routing_retry.rs：新增2项本机HTTP测试，共用Harness记录实际收到的路径/模型；聚合夹具设唯一默认项。
+- tests/provider_verification.rs：分别在Aggregation中检查别名、Routing中检查原始模型故障转移，符合模式边界。
+- tests.rs：注册新增聚合测试模块，未全文件格式化。
+复用既有Service/Repository与路由，无新依赖、命令、前端或数据库迁移。
+
+数据库与本机HTTP断言
+隔离数据库default包含model-a，alternate包含model-a/model-b，显式授予测试路由资格，不改变生产契约。
+1. 原始model-a仅默认命中，原始model-b失败，显式别名固定alternate/model-b；重开数据库后映射保持。
+   Claude Code/Codex通用选择通过；即使Gemini CLI/Grok Build具有完整测试成员，也拒绝Aggregation选择。
+   切Routing后别名不命中，原始model-b仍可按failover选择；Aggregation带排除列表拒绝。
+2. 默认缺模型、成员禁用、Provider禁用、核验失效、熔断、凭据pending、没有默认共7种状态均明确失败。
+   alternate同时是聚合及failover健康候选，仍无健康记录或探测租约被创建。
+3. 别名与默认模型重名、切新默认导致重名、编辑默认Provider模型导致重名均拒绝；模型/版本/绑定保持，未留下成功收据。
+   历史重名在默认熔断后仍path_conflict；删除幂等，默认变更不重新分配稳定别名，旧收据重放不覆盖后续默认选择。
+4. 过期别名CAS、目标凭据pending、原生接管占用均停止变更；凭据pending和原生接管分开布置，避免门禁掩盖。
+   完成收据在门禁后仍可重放，同ID不同内容返回operation_id_conflict。
+5. 第一项新增HTTP测试7次入站：默认成功、别名成功、原始非默认模型拒绝、默认熔断拒绝、别名仍成功、别名成员禁用拒绝、历史重名拒绝。
+   仅3次实际调用，依次收到success/model-a、alternate/model-b、alternate/model-b。
+   SQLite核对1条默认和2条别名的Provider、requested_model、actual_model与attempt_number=1。
+6. 第二项新增HTTP测试3种失败：默认503、别名503、别名TLS连接失败。
+   健康其他聚合及failover候选、failover_enabled=1、max_attempts=3和idempotent_only契约下，仍只记录原选Provider的一次最终尝试。
+   前两条客户端502/upstream_rejected，最后一条503/upstream_unavailable；不回显secret-provider-body，实际HTTP调用数分别1/1/0。
+全部为真实127.0.0.1 Axum/reqwest连接、隔离SQLite和内存凭据替身；TLS失败使用合成端点，不连接付费账号，不表示真实CLI/推理成功。
+
+最终执行证据
+CARGO_BUILD_JOBS=1/CARGO_INCREMENTAL=0：
+cargo rustc --offline --manifest-path src-tauri/Cargo.toml --lib --profile test -- -C debuginfo=0
+成功2m44s，既有write_memory dead_code 1条；.playwright-mcp/aggregation-compile-final.txt。
+测试产物src-tauri/target/debug/deps/tauri_app_lib-b56a22326e873c38.exe，使用--nocapture及默认测试线程：
+- tests::routing_aggregation::：4 passed，2.49s；aggregation-db-final.txt。
+- routing_retry：12 passed，6.04s，含新增HTTP2项；aggregation-http-final.txt。
+- routing_queue：6 passed，1.03s；aggregation-queue-final.txt。
+- provider_verification：12 passed，2.83s，含凭据/快照/便携核验回归；aggregation-verification-final.txt。
+- routing_runtime_：4 passed，4.92s；aggregation-runtime-final.txt。
+- Provider CAS/模型插入回滚/保留模型能力价格/成员熔断筛选/内部默认切换/无敏感快照导入导出：6项逐一--exact，全部通过；aggregation-provider-final.txt。
+以上日志均在.playwright-mcp/，按完整测试名称去重：44 passed、0 failed、0 ignored；聚合汇总aggregation-result-aggregate.json。
+本轮新增6项，库共1277项，未全量运行；本轮未执行默认忽略的真实CLI用例，不记为通过或忽略。
+cargo check --offline --manifest-path src-tauri/Cargo.toml：成功38.32s，既有19条dead_code；aggregation-check-final.txt。
+八个受影响Rust文件定向rustfmt --check --edition 2024 --config skip_children=true通过；aggregation-format-final.txt为空表示无格式差异。
+git diff --check通过，只有既有LF/CRLF提示；aggregation-diff-final.txt。无前端变更，未重复前端构建或视觉检查。
+
+首轮失败及修正
+aggregation-compile-first.txt：成功3m03s，未使用其测试结果代替最终轮。
+aggregation-db-first.txt：宽过滤额外匹配route_token用例，共5项3通过2失败；两项新夹具缺少operations父记录，真实外键拒绝。
+已先建立credential操作再插pending，最终使用tests::routing_aggregation::过滤，4项全部通过。
+aggregation-http-first.txt：新2项1通过1失败，错误断言把上游503等同客户端503；按既有映射修正为客户端502，连接失败仍503。
+aggregation-verification-first.txt：12项通过；最终仍对受影响完整过滤重新执行并通过。失败日志保留。
+
+验收边界与剩余工作
+已完成且已验证：上述通用聚合选择、冲突事务、CAS/重放、错误归属及本机HTTP不故障转移子范围。
+已完成但未验证：实际Provider/SDK/CLI、系统密钥链、Tauri/WebView和macOS/Linux联合行为。
+未完成：A1原生模型目录、A3聚合成员编辑产品入口、A6按真实版本重启提示及其完整安全发布流程；本轮未新增或验证UI。
+生产工具Claude Code 2.1.220、Codex 0.162.1契约aggregation仍为unsupported，routing仍为unverified；没有因通用选择器通过而解除外部门禁。
+A2/A4/A5/A7只记子范围证据，整项与全部77项交付仍未完成，goal保持active。

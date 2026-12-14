@@ -1,0 +1,56 @@
+I402 Codex原生路由与退出恢复
+
+I402 Codex原生路由联合核实结果（2026-11-16）：固定官方Windows Codex0.162.1三件套/随机CODEX_HOME与PATH、真实系统密钥链、现有RoutingTakeoverService与Axum的四阶段最终通过，8次回环模型请求和4次真实MCP调用/结果回流。实际路径由CLI成功进入/agent-dock/codex/v1/responses，独立per-tool Bearer投影，错误/缺失token及错误路径拒绝，合成上游全部只收到Provider密钥。退出意图后先恢复直连且监听仍运行，真实CLI观察original-model直连；停机后SQLite重开冻结计划再接管，route-model及工具回传再次通过，随后再次先恢复再停止。用户TOML、外部非受管修改、auth.json和Prompt保持；首写/首次接管恢复点由真实系统密钥链解密与原字节一致，应用树无路由token或两种合成凭据。最终独立审计9引用不存在、7加密备份、pending0、SQLite完整且审计未改库。相关默认并发回归48通过/0失败/2忽略（14.86秒，非全库）。三次原生运行中第一/第三通过，第二轮新增扫描在关库前读取排他锁文件失败；已将扫描放在关库后，最终第三轮全部断言通过，中间失败完整保留且清理审计通过。本轮仅新增核实测试/驱动，无生产行为、依赖、迁移或外部工具契约变更；Provider资格由隔离夹具设置，Runtime使用显式测试契约，不能视为生产资格授予/正式接管入口或Tauri验收。真实账号/公网、跨平台/默认目录/其他版本未验；D16和生产入口仍未完成，全部77项整项状态保持。见[Codex原生路由与退出恢复](验证/2026-11-16-Codex原生路由与退出恢复.txt)。
+
+复现命令
+- CARGO_INCREMENTAL=0 cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -j1 -- -C debuginfo=0 -C codegen-units=256
+- node scripts/verify-native-codex-routing.mjs <本轮测试程序>
+- py .playwright-mcp/routing-codex-I402-audit.py <随机夹具目录>
+- <同一最终测试程序> routing_takeover routing_resume routing_projection route_token routing_runtime --nocapture
+- rustfmt --edition 2024 --config skip_children=true --check 两份受影响Rust文件
+- node --check scripts/verify-native-codex-routing.mjs
+- git -c core.safecrlf=false diff --check
+
+最终程序SHA256：0f84284115a3160f3358ac1d842084b32f7588ea12bad0dde9cb16525ff58d89
+
+说明
+隔离数据库的Provider资格通过SQL明确设置，路由契约通过with_test_contracts显式覆盖；真实工具消费投影、真实Runtime转发和恢复发布仍走现有实现，不是纯HTTP模拟路由。没有开放正式工具入口。模型上游为合成Responses SSE，真实MCP由官方CLI调用；原生stdout/stderr与请求正文不归档，仅保存阶段/布尔观测。首写与接管恢复点只在清理密钥前解密，清理后密文不再可重解。未归档原生认证文件、SQLite或备份密文。三次运行均独立审计，第二轮排他实例锁导致测试扫描失败，不是产品凭据落盘；最终扫描在关库后完整执行且通过。过程中rustfmt模块排序检查失败亦保留事实。
+
+归档附件
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-report.json sha256=7fadbf62547d80c82a494bcc4b9aafde6f1304c7384fc9df30afe9bf079d7d8f
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-backend-output.txt sha256=6ce8759d96418a14d5eb25e0a2e2fa15d2d4ed2e7a613ca8be8b1d62b4b6368e
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-backend-report.json sha256=e2317581266cb8f6c09504b4771d036d8b8f79f4806e3a235505113062151f59
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-independent-audit.json sha256=1ad3ac5d78258ecba94816066ee377aafebcd394b78fc751dc1c2e276fe91c23
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-references.json sha256=0fb90e7106bf9d0fe2e6e8225aad01d914ff606d09d18243577d1a55e790ba89
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1-mcp-calls.jsonl sha256=223be50f516aaae224b943cbc41b8cd442705b9e0bf6e73e1997ab603795637e
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run1.log sha256=5f5231a4aec7aeaa8194c5343b59471017a5af154c9e65fd2d130593719adf56
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-report.json sha256=a5f5abb827ecf1cb62e6c1dcc300dc38371888ad082442952c89dacd1b5cb599
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-backend-output.txt sha256=578a126a76cc4c873311e3e69c0859eade139887e9a4e3b1b88caa401267172c
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-independent-audit.json sha256=0b2b62e1231143c109282b04f3566ac9f6aff05aee7cf39610e4786745e9a91a
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-references.json sha256=d29b7495df0a3b56e6e9b6c6e922708edce43938ff357b94fae97ffafaee887f
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run2-mcp-calls.jsonl sha256=223be50f516aaae224b943cbc41b8cd442705b9e0bf6e73e1997ab603795637e
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run2.log sha256=1bccf35a85b0043ace5dabb3c6bed40f97f66301b700c5f71fac767ad8e0db8a
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-report.json sha256=7bde1c6a0606170dba03e9bea08ee8c35ce3dde213dee3d7d6fb1c2831198062
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-backend-output.txt sha256=690b9200d742cae32f466f94c41d1d2df4085722cbb5f4742bc1589fc1ae4f3b
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-backend-report.json sha256=82596f4d0d1ada7c25eaef78b5b37171169e7874d36b5c7cc35463cbcd2a4b36
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-independent-audit.json sha256=0bba5c8b86fdcdf1d019e8dc8d21b0bf97c0753a819c103c267784a8f5368f82
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-references.json sha256=18ba939b2bad712dc8b8d3a63a250481a3ed71026b4c6b06f16b369ed803b845
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3-mcp-calls.jsonl sha256=223be50f516aaae224b943cbc41b8cd442705b9e0bf6e73e1997ab603795637e
+doc/验证/2026-11-16-Codex原生路由与退出恢复/run3.log sha256=e93d84be0894ebf6315c8b5fc503df180c59798c63389007091dc8b2ab534473
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-audit.py sha256=e0c8986a57b5f8622b698b3a8d0018e28fcdc57ff300171b34573d93d20375e6
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile.cjs sha256=c1b95e27a6bf6f7cea1389d1603945cdfe591c4cc3e77804ac031fedbea4d411
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile1.json sha256=5889d468e0dbb63e765e8e2850133497c326dd89f352099cf2927ede38c12066
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile1.log sha256=19b3f166019e25f1e7210ff3aab4efcadb1484156c0e0702280fa2419d863b07
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile2.cjs sha256=6a064c57954faaaa66e3fdc0738003a0c463bee8aa732369a0be79a3cf2239d4
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile2.json sha256=ee445a3309dd018cab74d476b3ed93b13e50c79e2d582084f40cfec2e26bd09e
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile2.log sha256=2e1bc28e33328480b73b010b58d5b014d5c1268299846c24285236cc8d05a444
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile3.cjs sha256=5f0668c2a33cbe600fc1a8e1b69a4ce2ea4d9d3359827502ea0754d70f885d3f
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile3.json sha256=ae168c86e39d7bac8038aa811fbf84a18896b5e824c7f071ca78a92bccad77fc
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-compile3.log sha256=c5c91b056bd649e88f1c9aef1d4c81bdba9cb594e774d8a98c13afade4f54689
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-inventory.cjs sha256=e6982a248144d11160495cde23bca850a08dc9dfb034a8eb77f84dd661c5869d
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-regression-final.log sha256=3c2ee77cfcc1c9f841272b975f49e9864f59be1f092b77b3e065712085b9c6c9
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-regression.log sha256=f7aa86933339dad3cb50ffe9500aea7bf56c1bc81606ce88e73a27984de35ae1
+doc/验证/2026-11-16-Codex原生路由与退出恢复/routing-codex-I402-source.json sha256=46aa62fb3beb995686b21175613497ff75feb435fb674e785b84803156fdd533
+doc/验证/2026-11-16-Codex原生路由与退出恢复/scripts__verify-native-codex-routing.mjs sha256=bf43f5f619f855d3d92dcf372ba06771474bb1924586829d69a2b7daf122ebf6
+doc/验证/2026-11-16-Codex原生路由与退出恢复/src-tauri__src__tests__routing_takeover.rs sha256=1684245309acb3f10a0a2d3ba2716b18048dfd16de62c6276aec5f409784f65a
+doc/验证/2026-11-16-Codex原生路由与退出恢复/src-tauri__src__tests__routing_takeover__native_codex.rs sha256=6a17f3e48d31878bec35c1fa05373a7faaf0c054c2847f6bd27acf7810a7e4a9

@@ -1,0 +1,57 @@
+{
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-99e2cccd-6439-41a6-aacd-f66029ead302",
+  "integrity": "ok",
+  "pendingCount": 0,
+  "encryptedBackupCount": 7,
+  "referenceCount": 9,
+  "allReferencesAbsent": true,
+  "databaseUnchanged": true,
+  "databaseSha256": "e1e7b7095ac5cf5d6ff7ee24bcdea32db12627bf0e1ba3c64b5dc59672aeae98",
+  "referenceList": [
+    {
+      "service": "agent-dock",
+      "account": "backup/216d1fa9-b035-403a-a8ee-4d9d94fecd69/2e5a56bd-414f-4e0a-b8cd-c5a84d878f03",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/22543331-483e-4c21-b31c-9ed1bf818412/73a60efd-6321-451c-b2c8-6ef97aa654ca",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/cb739303-b8b2-4649-9201-09cbc518a8d8/8e41056a-be95-415e-9682-7391d9b00255",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/dba601af-d50c-486a-8bf0-1cfd7c3401a1/55921c69-5e4c-4572-9b8d-4ac82cfc1e18",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/e6204de1-e498-4797-82ad-bb96deb86341/b4b0a7fc-57d0-499b-8b92-b5ef5d5aee22",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/f5a072e1-b5a6-4bcb-8249-30d4dff778e3/0fdf6bff-cd7c-4baf-8431-451f9fca4de6",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/ff0b7cc0-1227-4eaf-bbe7-1402c0b56610/71171ab9-4ffb-441e-9ac3-38ca82df6e05",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "provider/909e7f63-7c35-4f96-9cea-b8ec5a6e0766/api_key/0e3bbc93-591f-4de3-85d2-95b53eb081bd",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "route/codex/c7f97a99-8895-4db9-b648-e070ef0cd964",
+      "absent": true
+    }
+  ]
+}

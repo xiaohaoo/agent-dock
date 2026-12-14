@@ -1,0 +1,92 @@
+[
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": false,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "activate_skill"
+    ]
+  },
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": false,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "activate_skill"
+    ]
+  },
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": false,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "activate_skill"
+    ]
+  },
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": false,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "activate_skill"
+    ]
+  },
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": false,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "activate_skill"
+    ]
+  }
+]

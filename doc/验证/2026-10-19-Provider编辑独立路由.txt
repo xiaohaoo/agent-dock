@@ -1,0 +1,73 @@
+I131：Provider 新增、详情和编辑独立路由
+日期：2026-10-19
+状态：本轮独立页面子范围已实现且已验证；P1/P3/P14 整项状态保持。
+
+实施合同先登记于实现方案 §7.1；不改变凭据、原生工具投影或生产路由资格边界。
+列表 /providers；新增 /providers/new；详情 /providers/:providerID；
+编辑 /providers/:providerID/edit。使用正式 Hash 路由和按需挂载页面，
+列表不再弹出 Provider 编辑器；新增成功 replace 到返回 ID 的只读详情并重新读取。
+
+实现位置：
+- src/routes.ts：新增三类 Provider 路径；动态参数通过 encodeURIComponent 编码。
+- src/components/agent-dock-workspace.tsx：注册路由、动态 ID、标题和侧栏归属；
+  列表/概览新增、详情和编辑入口导航。旧 new-provider state 转向新建路由，
+  成功先同步清草稿/忙碌守卫再 replace。移除旧表单和旧保存回调，不维护平行版本。
+- src/components/providers-page.tsx：详情与编辑分开；其他列表操作保持原实现。
+- src/components/provider-record-page.tsx：精确 provider_get；非法/nil/缺失/错归属/
+  读取失败明确显示，离页忽略迟到读取。只读详情展示元数据/模型/核验与路由资格。
+  编辑保留读取的 revision；现有 create/update API 继续使用 CAS 和 SQLite 收据。
+  相同版本、补丁及请求重试复用原 operationId；改变请求才生成新 ID。
+  错误/错误保存归属保留原草稿及操作 ID。重载须确认丢弃；提交期间锁定输入、
+  重载、离页和重复提交。保存不包含 credentialChanges，不修改用户工具文件。
+- src/components/provider-form.tsx：迁出原 ProviderForm，保留字段、校验和差异展示。
+  第三方 shadcn/ui Card/Button/Badge/Input/Select/Textarea/Checkbox，沿用 Tailwind
+  主题令牌；两个说明段落与 label 分开，避免被读作输入框名称；原值/版本区块
+  改用 text-foreground，修复浅色背景对比度。没有新依赖、迁移或后端产品变更。
+
+验证：
+1. npm run build 成功。日志 .playwright-mcp/provider-routes-build-final.txt。
+   保留现有大 chunk 提示。早期迁移未清除旧类型/表单引用曾构建失败，
+   修正后通过；原失败日志 .playwright-mcp/provider-routes-build.txt 保留。
+
+2. 现有相关后端回归：
+   cargo test --manifest-path src-tauri/Cargo.toml --lib -- provider_cas_and_operation_id model_insert_failure provider_verification --test-threads=4
+   14 passed / 0 failed / 0 ignored，1.44秒。
+   日志 .playwright-mcp/provider-routes-backend.txt。
+   覆盖 CAS、原操作 ID 幂等、模型写入失败回滚、核验失效及外层事务失败恢复。
+   使用真实 SQLite/隔离测试；本轮未重复全库或真实账号验证。
+
+3. 正式工作区/页面/shadcn/ui/Hash 路由，IPC 与关闭事件明确使用浏览器替身：
+   .playwright-mcp/provider-routes-ui.html / provider-routes-ui.jsx
+   .playwright-mcp/provider-routes-interaction-check.js / provider-routes-interactions.json
+   最终22项全部通过：列表/概览新增、只读详情与编辑、深链独立读取（字母 UUID
+   大小写）、新增保存刷新、编辑差异/CAS、创建和编辑响应丢失原ID重试、改变补丁
+   新ID、冲突草稿及重载确认、忙碌控件和导航、取消/返回/后退/Hash/关闭守卫、
+   非法/nil/缺失ID、读取失败/归属错误/重试、迟到读取、错误保存归属、模型必填、
+   Select键盘及Checkbox。sessionStorage只用于浏览器夹具，不是产品存储。
+   初次16通过/6失败，保留 provider-routes-interactions-initial.json；两个字段
+   label包含帮助文本已修正，概览按钮与Select定位修正为正式可访问名称/角色。
+   全数字UUID原用例不能证明大小写，最终改为包含字母的真实路径样例。
+
+4. 共享工作区及列表入口回归 I130 协议检查19项全部通过：
+   .playwright-mcp/provider-probe-interaction-check.js
+   .playwright-mcp/provider-routes-probe-regression.json。
+   不以浏览器替身替代真实协议请求、Tauri命令或系统密钥链验证。
+
+5. .playwright-mcp/provider-routes-layout-check.js / provider-routes-layout.json：
+   新增/详情/编辑差异 ×390/1280×深浅主题，共12组通过；无页面横向溢出，
+   操作按钮及Checkbox可点击标签最小44px；普通文字最低对比度浅4.74167/暗6.93893。
+   首次将Checkbox视觉方框误计为按钮，修正测量范围，标签独立检查44px；
+   随后发现旧表单版本/原值区块对比度4.349/4.354，修复后全部通过。
+   原始说明见 provider-routes-layout-initial.txt、provider-routes-layout-contrast-before.txt。
+   截图已目视检查：
+    doc/验证/2026-10-19-Provider编辑独立路由-浅色.png
+    doc/验证/2026-10-19-Provider编辑独立路由-暗色窄屏.png
+   仅代表这些样例，不表示全部名称长度、原生平台及辅助技术已经验收。
+
+6. 交付审计：.playwright-mcp/provider-routes-delivery-audit.mjs/json。
+   核对77个稳定编号、受影响原状态、866个三文档证据链接和9个实现/交付文本文件；
+   无冲突标记与行尾空白，构建、14项后端、22项交互、19项回归及12组布局终态一致。
+
+未完成/未验证：真实Tauri IPC与桌面窗口关闭、真实Provider账号、真实系统密钥链
+及其他平台端到端；完整工具投影、生产资格与路由接管、完整项目切换等仍依既有
+逐项验收状态。此次未操作用户真实工具配置或账号，不提升P1/P3/P14整项状态。

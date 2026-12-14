@@ -1,0 +1,88 @@
+{
+  "type": "object",
+  "id": "UsageMetadata",
+  "properties": {
+    "serviceTier": {
+      "readOnly": true,
+      "enum": [
+        "unspecified",
+        "standard",
+        "flex",
+        "priority"
+      ],
+      "description": "Output only. Service tier of the request.",
+      "enumDescriptions": [
+        "Default service tier, which is standard.",
+        "Standard service tier.",
+        "Flex service tier.",
+        "Priority service tier."
+      ],
+      "type": "string"
+    },
+    "totalTokenCount": {
+      "format": "int32",
+      "description": "Total token count for the generation request (prompt + tool-use prompt + thoughts + response candidates).",
+      "type": "integer"
+    },
+    "cacheTokensDetails": {
+      "type": "array",
+      "items": {
+        "$ref": "ModalityTokenCount"
+      },
+      "description": "Output only. List of modalities of the cached content in the request input.",
+      "readOnly": true
+    },
+    "candidatesTokenCount": {
+      "description": "Total number of tokens across all the generated response candidates.",
+      "type": "integer",
+      "format": "int32"
+    },
+    "promptTokensDetails": {
+      "readOnly": true,
+      "items": {
+        "$ref": "ModalityTokenCount"
+      },
+      "description": "Output only. List of modalities that were processed in the request input.",
+      "type": "array"
+    },
+    "promptTokenCount": {
+      "type": "integer",
+      "format": "int32",
+      "description": "Number of tokens in the prompt. When `cached_content` is set, this is still the total effective prompt size meaning this includes the number of tokens in the cached content."
+    },
+    "candidatesTokensDetails": {
+      "type": "array",
+      "items": {
+        "$ref": "ModalityTokenCount"
+      },
+      "description": "Output only. List of modalities that were returned in the response.",
+      "readOnly": true
+    },
+    "cachedContentTokenCount": {
+      "description": "Number of tokens in the cached part of the prompt (the cached content)",
+      "format": "int32",
+      "type": "integer"
+    },
+    "thoughtsTokenCount": {
+      "readOnly": true,
+      "description": "Output only. Number of tokens of thoughts for thinking models.",
+      "format": "int32",
+      "type": "integer"
+    },
+    "toolUsePromptTokensDetails": {
+      "type": "array",
+      "description": "Output only. List of modalities that were processed for tool-use request inputs.",
+      "items": {
+        "$ref": "ModalityTokenCount"
+      },
+      "readOnly": true
+    },
+    "toolUsePromptTokenCount": {
+      "description": "Output only. Number of tokens present in tool-use prompt(s).",
+      "format": "int32",
+      "type": "integer",
+      "readOnly": true
+    }
+  },
+  "description": "Metadata on the generation request's token usage."
+}

@@ -1,0 +1,11 @@
+# 通用操作取消验证
+
+日期：2026-10-15
+
+`task_cancel` 已接入 OperationService 和 SQLite operations 表。仅当操作声明 `cancellable=1` 时，
+才会把活动操作原子更新为 `cancel_requested/cancelling`；重复请求只读取既有状态，不重复推进版本。
+原子提交或不可取消操作返回稳定冲突错误，不强行中断文件发布、数据库提交或密钥链交换。
+
+执行 `cargo test --offline --lib operation_cancel_persists_request_and_is_idempotent`：1 项通过，0 项失败。
+
+该验证覆盖持久化、重复请求和不存在操作；具体长任务如何在安全边界消费取消标记，仍由各操作实现决定。

@@ -1,0 +1,22 @@
+# 会话复制剪贴板降级
+
+日期：2026-10-26
+
+## 变更
+
+- `SessionViewer.copyContent` 在后端 artifact 生成后单独处理剪贴板写入异常。
+- `navigator.clipboard` 不可用或 `writeText` 拒绝时，保留当前复制目标的完整正文。
+- 使用第三方 shadcn/ui `Card`、`Textarea`、`Button` 显示可选择文本，并在切换会话时清理旧内容。
+- 正常写入剪贴板时不显示降级面板；复制范围仍由后端区分完整会话、Codex 完整轮次和单事件。
+
+## 验证
+
+- `npx tsc --noEmit`：通过。
+- `npm run build`：通过；Vite 保留既有主入口超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 源码检查：剪贴板异常分支只在 artifact 已成功返回后执行，异常不会误报复制成功，也不会丢弃可手动复制的内容。
+
+## 边界
+
+- 未验证真实 Tauri/WebView 剪贴板权限、桌面读屏、系统保存管理器及 macOS/Linux。
+- 浏览器/类型检查只证明前端降级状态和类型链路，不替代 S7 的全部原生日志语义与桌面联合验收。

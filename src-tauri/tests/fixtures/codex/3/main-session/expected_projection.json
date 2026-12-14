@@ -1,0 +1,10 @@
+{
+  "title": "configuration fixture",
+  "messageTypeList": ["system", "system", "system", "system", "system", "system", "system", "system", "text", "system", "system", "thinking", "system", "text", "system", "system", "system"],
+  "requestCount": 1,
+  "inputTokens": 6,
+  "cacheReadTokens": 4,
+  "outputTokens": 3,
+  "requestedModel": "agent-dock-native-fixture-model",
+  "actualModel": null
+}

@@ -1,0 +1,17 @@
+# 便携运行时启动探针
+
+日期：2026-10-17
+
+## 验证范围
+
+将 `dist-portable-windows/Agent Dock.exe` 复制到临时便携目录后启动，保持进程运行 6 秒，再结束临时进程并清理临时目录。启动期间检查固定 `config/` 子目录、SQLite 数据库和写入探针清理结果。
+
+## 结果
+
+- 进程启动后保持运行：通过。
+- 程序目录下创建 `config/config.db`：通过。
+- `config/backups`、`config/logs`、`config/sessions`、`config/skills` 均创建：通过。
+- `config/.agent-dock-write-probe` 无残留：通过。
+- 临时便携目录和测试数据库已清理；未触碰仓库原有 `config/` 数据。
+
+该检查只覆盖 Windows 便携程序启动和固定目录初始化，不代表 Provider、密钥链、原生日志契约、跨平台桌面行为或长期后台调度已验证。

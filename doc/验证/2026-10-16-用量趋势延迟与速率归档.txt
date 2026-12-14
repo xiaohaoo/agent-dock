@@ -1,0 +1,22 @@
+# 用量趋势延迟与速率归档
+
+日期：2026-10-16
+
+## 变更
+
+- 数据库迁移 v6 为 `usage_daily_rollups` 增加首字节总和/样本数、有效输出 Token 总和、有效耗时总和和样本数；v5 恢复点仍可校验，启动后执行 v6 迁移。
+- 历史归档与当天明细趋势统一返回平均完整请求耗时、平均首字节耗时、输出速率和有效速率样本数。输出速率仅纳入输出用量完整、最终尝试耗时大于零且逻辑请求所有尝试均有输出用量的样本。
+- TypeUI 趋势选择器和逐日表增加平均耗时、平均首字节、输出速率和有效样本列；未知值不绘制为零，费用仍按字符串保留精度。
+
+## 验证
+
+- `cargo test --offline --lib usage_ --quiet`：12 项通过。
+- `cargo test --offline --lib v5_database_migrates_usage_rollup_latency_fields_to_v6 --quiet`：1 项通过。
+- `cargo test --offline --lib --quiet`：296 项，292 通过、4 忽略、0 失败。
+- `npm run build`：通过。
+- `cargo fmt --all -- --check`：通过。
+- `git diff --check`：通过；仅有既有 LF/CRLF 转换提示。
+
+## 未完成范围
+
+真实 Claude/Codex/Gemini 会话采集、跨平台桌面图表交互和大规模历史库性能仍未验证；U3 继续保持“未完成”。

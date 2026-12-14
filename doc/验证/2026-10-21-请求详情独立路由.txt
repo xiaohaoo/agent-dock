@@ -1,0 +1,49 @@
+I177 请求详情独立路由与逻辑重试查询
+日期：2026-10-21；关联 U6、R7；本增量不提升整项验收状态。
+
+设计与实现
+- 编码前合同见实现方案 §20.2 I177；页面 → 类型化 API → usage_request_detail 命令 → UsageService → Repository。
+- attempt UUID 为入口，SQLite 同一只读事务快照查询 request_id 与全部现存尝试；跨 Provider/模型的故障转移不被原列表筛选裁掉。
+- 排序使用 attempt_number/created_at/attempt_id；最多 200 条，查询 201 条探测超限并拒绝，禁止静默截断。工具/来源/会话归属不一致拒绝。
+- 不存在或已清理的入口返回 not_found；不从日归档重建明细。hasFinalAttempt 仅说明现存终态，不证明历史完整。
+- 沿用 RequestLogView 白名单与脱敏内容，不查询请求/响应正文、认证字段或价格快照正文；费用仍以十进制纳美元字符串传输，不经 JavaScript 浮点转换。
+- 前端独立 /usage/requests/:attemptID，从正式用量列表和本地路由日志进入；刷新/深链接只读、返回原来源列表，不重发上游请求。
+- 显示逻辑最终结果、完整请求/逻辑首字节耗时；逐次展示 Provider、请求模型/实际模型/计价模型、状态、Token/缓存、历史费用、耗时与脱敏错误，未知值不补零。
+- 入口/请求/归属/排序/终态/重复/费用/计时校验失败拒绝显示；入口切换或离页后旧响应失效。正式 HashRouter 挂载和标题、导航白名单已接通。
+- 直接使用第三方 shadcn/ui Card/Badge/Button/Alert 和 Tailwind 令牌；使用本地 TypeUI Fundamentals/accessibility，未调用远程 TypeUI MCP。
+- 无新依赖、无数据库迁移、无外部账号或配置写入。
+
+后端验证
+新增 tests::usage_request:: 五项：跨 Provider 重试与排序/精确费用；无效/缺失/无终态/无写入；三种归属冲突；200/201 上限；数据库重开。
+首次编译通过，2 分 22 秒；.playwright-mcp/usage-request-compile.txt。
+首次新增定向 5 通过、0 失败，0.81 秒；.playwright-mcp/usage-request-rust.txt。
+usage_ 关联回归 39 通过（包含新增 5 项），0 失败，7.12 秒；.playwright-mcp/usage-request-regression.txt。
+真实 HTTP 联用断言加入 routing_retry_connect_failure_switches_provider_preserves_attempts_and_logical_timing；使用生产 Axum 路由/上游 HTTP、隔离 SQLite 和显式测试凭据/契约，核对两个 Provider 的尝试归属、完整计时、同入口查询与输出不含凭据/原始上游正文。
+最终编译通过，2 分 25 秒；.playwright-mcp/usage-request-compile-final.txt。
+生产路由 → 两个隔离 Provider 的故障转移 → 正式日志队列/SQLite → UsageService 请求详情联合 1 项通过，0.82 秒；.playwright-mcp/usage-request-http.txt。
+最终新增数据库 5 项重跑通过，0.85 秒；.playwright-mcp/usage-request-rust-final.txt。
+HTTP 为真实回环传输及生产路由/日志/查询代码，工具兼容契约和凭据均为显式隔离夹具，不代表真实 CLI/公网账号/Tauri 验证。
+
+浏览器与视觉验证
+正式工作区、正式 HashRouter、页面和 shadcn/ui；只有 IPC 与原生关闭事件是显式替身，不代表真实 Tauri 或外部账号。
+16 组交互通过：深链接跨 Provider/精确费用/逻辑计时、重读、刷新、正式用量入口与前后退、路由日志入口与返回、无终态未知值、缺失/保留期提示、无效 ID、错归属/错入口/重复/乱序/终态错配/数值费用/负计时拒绝、入口切换与迟到错误隔离。
+最终脚本释放旧入口的挂起响应，确认迟到失败不覆盖已加载的新入口；结果与首次 16 组一致。
+脚本：.playwright-mcp/verify-usage-request.js；夹具 usage-request-workspace.html/jsx、usage-request-fixture-tail.txt。
+结果：.playwright-mcp/usage-request-interaction.json、usage-request-interaction-final.json。
+4 状态 success/unknown/missing/wrong-owner × 浅深主题 × 1100/390px，共 16 组通过，无横向溢出，按钮至少 44px。
+已检查启用文字最低对比度浅色 4.653055471119925、深色 5.804393584971619；390px 浅深成功截图已人工查看，不据此宣称完整无障碍通过。
+首次视觉发现错误摘要沿用 muted 颜色在错误底色上仅 3.929702，已仅在新详情页显式使用 destructive 令牌，复查通过，未调整全局组件。
+视觉脚本 verify-usage-request-visual.js，结果 usage-request-visual.json，截图 usage-request-{state}-{theme}-390.png，均在 .playwright-mcp/。
+
+工程检查
+npm run build 最终通过，Vite 8.37 秒；.playwright-mcp/usage-request-build-final.txt，保留既有主 chunk >500kB 提示。
+cargo check --manifest-path src-tauri/Cargo.toml --offline 通过，21.92 秒；.playwright-mcp/usage-request-check.txt，保留既有 19 条 dead_code 提示。
+Rust 2024 的 6 个本轮文件定向格式检查通过，usage-request-format.txt；git diff --check 通过，usage-request-diff.txt。
+工具过程：专用文件工具的允许根目录与实际 C 盘工作区不符，回退 shell 读写；Windows Python 别名不可执行，改用既有 Node；多层字符串中的正则转义已改显式 0-9 范围，并以正式页面交互验证。以上未放宽生产门禁。
+未执行全部 Rust 库测试，当前总库 1227 项；后续只补充本增量及直接依赖的定向结果。
+
+状态与限制
+已完成且已验证：现存本地日志的只读请求聚合、错误门禁、费用与计时展示、正式页面交互和已检查布局子范围。
+已完成但未验证：真实 Tauri IPC/原生 WebView/完整桌面生命周期、真实外部 Provider 账号与本详情的新联合链、完整键盘/屏幕阅读器、macOS/Linux。
+未完成：U6/R7 全范围跨来源和保留期生命周期验收；本增量不改变既有日志生成/脱敏/清理政策，不能以本地样例替代全部稳定需求验收。
+全局目标保持 active。

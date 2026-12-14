@@ -1,0 +1,9 @@
+﻿{
+    "scenario":  "before",
+    "processId":  45196,
+    "root":  "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-recovery-before-20261113",
+    "executableSha256":  "876b9b7a19941c69cd6f6ef4ab329d9387d014bc8bd6311ad97bd20bd4a121de",
+    "startedAt":  "2026-11-13T03:15:06.0716036Z",
+    "primarySha256Before":  "8a24d27e28e4f61bf985ce248ba8f6086825e156cf62040bf08e577b0d1bfa92",
+    "candidateSha256":  "1fe8f6113488865c546d2faa55b21482662ce4be19d4f505eeefa09bc3131489"
+}

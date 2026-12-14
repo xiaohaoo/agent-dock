@@ -1,0 +1,25 @@
+# 会话删除范围并发保护
+
+日期：2026-10-18
+
+对应需求：S9。设计位置：实现方案 §13.2、§20.2 D14、§22.13.1。
+
+## 行为
+
+- 删除预览返回 `scopeSha256`，摘要绑定索引范围类型以及按会话 ID 排序的会话 ID、源路径和消息数。
+- 确认请求携带预览摘要。后端在 SQLite 删除事务内重新查询并计算摘要；摘要不同则返回冲突，事务回滚，不删除索引。
+- `indexed_sessions` 只删除选定会话及消息索引。`source_files` 删除所选会话对应源路径下的索引，并将这些路径的扫描游标重置为待扫描。
+- 两种范围均不删除原始日志、`config/sessions/` 缓存、`request_logs` 用量或用量去重映射。重扫可能重新生成会话索引。
+- 删除记录与索引变更在一个 SQLite 事务中完成；操作 ID 重放返回同一终态。实现没有原始文件/缓存删除或三阶段 pending 流程。
+
+## 验证
+
+- 定向测试 `session_delete_has_explicit_index_scope_and_preserves_usage_logs` 覆盖预览计数、源文件范围预览后同源新增索引、旧摘要执行冲突，以及冲突前后原有和并发新增会话均保留。
+- 同一测试还覆盖选定索引删除后同源其他会话保留、`request_logs` 用量保留、源文件范围游标重置和操作 ID 重放。
+- `cargo test --offline --lib session_delete_has_explicit_index_scope_and_preserves_usage_logs --quiet`：通过。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：通过；Vite 保留既有主 chunk 体积提示。
+
+## 未验证与待决
+
+真实 Tauri IPC/确认弹窗、生产工具日志重扫和跨平台行为未验证。D14 尚未明确是否以及如何删除原始日志或 `config/sessions/` 缓存、是否提供独立统计删除，以及文件删除部分失败时的恢复语义；当前实现只操作 SQLite 索引和游标，不将这些范围表述为已完成。S9 仍为“已完成但未验证”。

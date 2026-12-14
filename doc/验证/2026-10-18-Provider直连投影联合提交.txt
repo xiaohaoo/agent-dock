@@ -1,0 +1,78 @@
+日期：2026-10-18
+范围：I56 已有单文件、API Key 原生直连投影与绑定联合提交。
+关联需求：P3、P6、P7、P8、P9、T14；六项整体保持未完成。
+
+真实实现
+1. 新增 provider_direct_preview / provider_direct_switch 主窗口命令和类型化 API。请求仅含工具、Provider、模型、预期版本/文件哈希和操作身份/确认；未知字段、路径、补丁和凭据正文不能进入请求。
+2. 可空绑定版本区分不存在与已有零版本。后端核验 Provider 版本/启用状态、模型归属、协议/认证投影、工具绑定/工具专属覆盖、凭据引用所有权和待恢复状态，秘密只从 CredentialStore 读取。
+3. direct_provider_profiles 声明 URL/模型/Key 路径、明确清除的旧秘密槽位和固定非敏感字段。解析时拒绝重复协议/认证组合、越界、模式不符及父子重叠；运行时再次校验。没有改写任何生产 TOML 契约。
+4. ProviderProjection/ProjectedField 不实现 Debug/Serialize；秘密借用现有 SecretValue，不进入通用可序列化补丁。通用文本写入仍拒绝 secret。预览实际比较秘密变化，但 before/after 始终脱敏，不返回单字段指纹。
+5. 复用同一 JSON/TOML/YAML 合并和原子发布器。按凭据锁→备份锁→规范化目标锁持锁到终态；I54 每一代发布前持久化 before/after 及独立加密回滚点，最多三次重算，保留未知字段外部修改。
+6. 首次原文恢复点使用真实 ADBK/1 密文；后续切换核验原密文/路径并复用，不覆盖原始恢复点。目标秘密只写入原生目标及其受保护同目录暂存，不进入 Agent Dock 自有明文配置、SQLite 或备份。
+7. 文件读回后再次核验来源摘要和实际凭据内容；同一 SQLite 事务提交 tool_bindings、tool_provider_bindings 模型选择、tool_snapshots、config_operation_results 和 pending 结束。语句/收据失败保持旧元数据，已发布文件与恢复依据保留。
+8. 无字节变化不准备或发布文件，不新建恢复点；仅提交已核验选择和快照，last_written_at 不伪造为本次写入。runtime_status 仍 unknown，未声称工具已运行成功。
+9. 删除 Provider 时增加 pending 目标引用检查。原 provider_switch 保持内部路由/聚合切换语义，不自动升级为原生凭据投影。
+10. 成功历史重放不读新凭据、不改后来文件。待恢复操作重交返回 recovery_required；显式回滚只读原计划。补查时发现重复回滚缺少历史收据入口，现已修复：已回滚重交只返回收据，已提交操作拒绝通过 pending 回滚入口撤销。
+
+实施位置
+- src-tauri/src/domain/provider_switch.rs
+- src-tauri/src/config/contract.rs、provider_projection.rs、writer.rs
+- src-tauri/src/application/provider_switch_service.rs、tool_service.rs
+- src-tauri/src/repository/provider_switch_repository.rs、config_operation_repository.rs
+- src-tauri/src/repository/provider_repository.rs、credential_repository.rs、tool_repository.rs
+- src-tauri/src/commands/provider_switch.rs、src-tauri/src/lib.rs、src/api.ts
+- src-tauri/src/tests/provider_switch.rs
+
+新增 19 项测试
+1. 只读预览检测真实秘密变化，所有返回值脱敏，不写工具文件/恢复点。
+2. 原生 Key/URL/模型真实投影；清除显式旧认证字段，保留 Hooks、权限、MCP 和未知字段；绑定/模型/快照/收据联合提交。
+3. 外部未知字段改变时安全重算，使用同一 Provider 凭据。
+4. 重算发布后中断，回滚保留已接受的外部修改，旧绑定不被提交。
+5. 成功收据 SQL ABORT：全部元数据回滚，pending 保护 Provider/凭据，原文件可回滚。
+6. 无变化目标不触发 FilePublishBoundary，不生成密文恢复点，不伪造 last_written_at。
+7. 已成功后清空凭据替身，历史重放保留后续用户修改；换参数复用 ID 拒绝；成功记录不能按 pending 回滚。
+8. None 与 Some(0) 绑定存在性准确区分。
+9. 第二次模型切换复用首次恢复点，保留其他模型映射。
+10. 未核实版本、缺失 Key、错误模型/协议、禁用、OAuth 和越界 credential path 在修改前拒绝。
+11. 发布后 Provider 版本改变不提交绑定；回滚不撤销外部 Provider 编辑。
+12. 发布后同一密钥链引用的内容改变，不提交过期投影。
+13. 外来凭据引用、未接入工具专属覆盖和 routing 模式拒绝写入。
+14. JSON/TOML/YAML 投影读回、旧秘密清除、未知字段和 TOML 注释保留。
+15. IPC 选择拒绝 apiKey/filePath/patchList 注入；正式契约仍 unsupported_version。
+16. pending 重交不改目标或增加备份；关闭/重开真实数据库后按原计划回滚；重复回滚不读凭据、不覆盖后续文件。
+17. 同一 Provider 的两个工具保持模型选择、目标文件、快照和原始恢复点独立。
+18. 完整 TOML profile 解析、重复协议/认证、路径重叠和错误模式拒绝。
+19. JSON/TOML/YAML 删除不存在的旧秘密槽位不制造空父节点。
+
+其他断言
+- 目标暂存 fsync 时凭据锁和备份锁仍持有。
+- 扫描真实 SQLite、WAL 和加密恢复点，均不包含固定 API Key 测试正文。
+- 首次恢复点实际解密内容仍为首次写入前的原字节。
+- 数据库失败后的 pending 真实保留，Provider 删除不能清除其恢复凭据。
+
+执行结果
+cargo test --manifest-path src-tauri/Cargo.toml --lib provider_switch -- --quiet
+  最终 19 项全部通过；运行 2.48 秒。
+  补查首轮 17 通过、2 失败：一项测试 TOML 重复定义了原有 managed_fields；另一项暴露通用回滚缺少终态幂等返回。前者修复夹具，后者修复 Repository/Application 并增加已提交拒绝与后续文件保留断言，最终定向和完整回归通过。
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- --quiet
+  717 项；713 passed，4 ignored，0 failed；运行 75.49 秒。
+  4 个 ignored 沿用原工程配置，不计为通过。
+cargo check --manifest-path src-tauri/Cargo.toml
+  通过；保留原有 12 组 dead_code 警告。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+  通过。
+npm run build
+  TypeScript 与 Vite 构建通过；保留入口 chunk 超过 500 kB 的已有提示。
+git diff --check
+  通过；仅覆盖已追踪文件，新/未追踪 Rust 代码另由 rustfmt 检查。
+验收编号
+  仍为 77 个唯一稳定编号；本轮仅更新六项相关记录，整项状态均为未完成。
+
+环境与边界
+- Windows 本机隔离真实 SQLite、文件、私有暂存、fsync/原子发布、ADBK 加解密；CredentialStore 使用进程内替身，故障来自真实 SQLite trigger 与 FilePublishBoundary。
+- 使用明确标为 synthetic 的内部契约，不代表 Codex/Claude Code 官方格式；未解除任何正式工具写入门禁。生产入口目前还限定 Windows 共同目标锁能力。
+- 数据库真实关闭/重开验证恢复，但本轮没有真实进程强制终止或穷尽全部崩溃窗口。
+- 真实 Tauri IPC、系统密钥链、生产工具/Provider 账号及 macOS/Linux 未验证。
+- OAuth、自定义 Header、多文件认证、首次创建配置、路由/聚合切回直连和正式兼容 profile 仍未完成。
+- 前端仅新增类型化 API，尚未连接原生直连审查/确认页面；现有路由及第三方 shadcn/ui 未调整。本轮无 UI 设计，未调用 TypeUI MCP。
+- 非协作进程在最后哈希检查后的写入竞态仍存在；遇到第三方内容不匹配保留现场，不猜测覆盖。

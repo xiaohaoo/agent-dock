@@ -1,0 +1,15 @@
+# 路由启动恢复错误可见性
+
+日期：2026-10-18
+
+## 实现
+
+`src-tauri/src/lib.rs` 启动时读取恢复意图、执行通用路由恢复和读取监听端口失败，均写入已有 `routing_restore_error` 状态。原先 `.unwrap_or(false)` 会在读取意图失败时把错误当作“无需恢复”；`.ok()` 会在端口读取失败时跳过启动且不留下恢复错误。
+
+## 验证
+
+- `cargo fmt --all -- --check`：通过。
+- `cargo test --offline --lib routing_shutdown_restores_internal_binding_after_restart`：1 项通过，覆盖通用路由恢复意图在重启后保留并恢复内部绑定。
+- `git diff --check`：通过。
+
+本次未注入 SQLite 查询或端口读取故障验证新错误分支。改动不处理原生 Codex 文件接管、生产路径解析、活动接管直连恢复或启动重接管；R10 仍未完成。

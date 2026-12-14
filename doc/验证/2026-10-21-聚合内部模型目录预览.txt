@@ -1,0 +1,20 @@
+# 聚合内部模型目录预览
+
+日期：2026-10-21
+范围：I188 / A1 / A3
+
+## 实现
+
+`src/components/routing-aggregation-editor.tsx` 从已读取的 `RoutingAggregationView.memberList` 过滤启用、已核实且路由资格为 `allowed` 的成员，按模型 ID 去重后展示成员归属。列表使用第三方 shadcn/ui `Card`、`Badge`，内部滚动容器带有 `role=list` 与 `role=listitem`；没有模型时显示空状态。
+
+页面文案明确说明这是 Agent Dock 内部数据预览，不表示 Claude Code 或 Codex 原生模型目录已生效。该预览不调用额外后端命令，不写数据库，不执行原生配置投影，也不参与路由选择。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- 未验证真实 Tauri/WebView、桌面屏幕阅读器和原生工具重启前后联合；未取得 Claude Code 2.1.220 或 Codex 0.162.1 的 Aggregation 原生模型目录写入契约。
+
+## 结论
+
+只读内部模型目录预览已交付。A1/A3 的原生模型目录同步与完整聚合投影继续保持未完成，不将该预览视为原生工具能力。

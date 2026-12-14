@@ -1,0 +1,21 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { DatabaseSync } = require('node:sqlite');
+const source = path.resolve('dist-portable-smoke-I393-navigation-20261113/config/config.db');
+const target = process.argv[2];
+assert(target && !fs.existsSync(target));
+const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const before = hash(source);
+// 仅在启动脚本确认源进程退出后，从只读连接创建完整一致的恢复候选；主库不植入数据。
+const database = new DatabaseSync(source, { readOnly: true });
+database.prepare('VACUUM INTO ?').run(path.resolve(target));
+database.close();
+assert.equal(hash(source), before);
+const candidate = new DatabaseSync(target, { readOnly: true });
+assert.equal(candidate.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+assert.equal(candidate.prepare('PRAGMA user_version').get().user_version, 10);
+assert.equal(candidate.prepare('SELECT COUNT(*) AS count FROM session_messages').get().count, 30);
+candidate.close();
+console.log(JSON.stringify({ source, sourceSha256: before, target, targetSha256: hash(target), readOnlySource: true, consistentSnapshot: true }));

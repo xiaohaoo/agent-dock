@@ -1,0 +1,20 @@
+# 会话删除影响预览验证
+
+日期：2026-10-16
+
+## 范围
+
+- 新增只读 `session_delete_preview` 命令，按删除范围统计实际会删除的会话、消息和源文件索引数量。
+- `indexed_sessions` 只统计选中的会话；`source_files` 按选中会话对应的源文件统计全部相关索引。
+- 绝对源路径不会跨 IPC 返回，固定相对路径保留为路径标识。
+- 会话列表批量删除和会话详情删除确认均在执行前显示预览统计，原始日志、缓存和 `request_logs` 用量记录明确保持不变。
+
+## 结果
+
+- `session_delete_has_explicit_index_scope_and_preserves_usage_logs` 增加两种删除范围的统计断言。
+- `cargo test --offline --lib session_`：13 项通过，0 失败。
+- `npm run build`：通过。
+
+## 未验证范围
+
+真实桌面确认弹窗和生产工具日志重扫未验证；删除执行仍保持现有事务和操作 ID 语义。

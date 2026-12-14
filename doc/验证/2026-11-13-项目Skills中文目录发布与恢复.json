@@ -1,0 +1,361 @@
+{
+  "increment": "I395",
+  "date": "2026-11-13",
+  "requirements": [
+    "P13",
+    "P14",
+    "M12",
+    "T14"
+  ],
+  "design": "§12.4 I395; §20.2 D09",
+  "scope": {
+    "platform": "Windows",
+    "realFilesSqliteAdbk": true,
+    "memoryCredentialStore": true,
+    "realCli": false,
+    "realTauri": false,
+    "systemKeychain": false,
+    "releaseRebuilt": false,
+    "all77WholeRequirementStatusesUnchanged": true
+  },
+  "tests": {
+    "passed": 308,
+    "failed": 0,
+    "ignored": 4,
+    "seconds": 507.46,
+    "defaultConcurrency": true,
+    "fullLibrarySuite": false
+  },
+  "regression": {
+    "phase": "regression",
+    "startedAt": "2026-11-13T07:39:16.9697092Z",
+    "finishedAt": "2026-11-13T07:52:28.5131636Z",
+    "exitCode": 0,
+    "sourceList": [
+      {
+        "path": "src-tauri/src/domain/project.rs",
+        "sha256": "d722c6771acaea914b6d92e4561b1e91ac7e2f13351f7c1c196bd8686db32a4f"
+      },
+      {
+        "path": "src-tauri/src/domain/backup.rs",
+        "sha256": "60c30165332bc511a4b90ef1f39093f45a15d0d4df073470098274c14e50bb4c"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service.rs",
+        "sha256": "0b4e5c62b007d9c07bca7f99044fbf445674c85d199f7f1e8be6e8410f29d921"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+        "sha256": "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1"
+      },
+      {
+        "path": "src-tauri/src/repository/project_repository/publication.rs",
+        "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+      },
+      {
+        "path": "src-tauri/src/platform/filesystem.rs",
+        "sha256": "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460"
+      },
+      {
+        "path": "src-tauri/src/tests/restore_point.rs",
+        "sha256": "015d14c3fbade2a44b5565f6f6f329fa73f10da23cecb5b892d76984ee4a5c54"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+        "sha256": "efa064b890695ea1f492fed33f106abdf7e2e1f2cce3a1066392999c29935125"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs",
+        "sha256": "277f03c797051b1f6aa62db457bb4b55fd33fb6083ddda0738d087d2ba0ef777"
+      },
+      {
+        "path": "src-tauri/src/tests/target_lock.rs",
+        "sha256": "d008e8d2933ba1cae3430fad3440dbc5144568a46e769a2d5e48a1e36a0fb876"
+      },
+      {
+        "path": "src-tauri/src/tests/file_publish/missing_parent.rs",
+        "sha256": "c848c7f873f87fcb382ceb0e6ac1d93f13789a05e5f18ce7fab66ddf1051ab59"
+      }
+    ],
+    "sourceUnchangedDuringCheck": true,
+    "testCompilerOverrides": true,
+    "defaultTestConcurrency": true
+  },
+  "production": {
+    "phase": "production",
+    "startedAt": "2026-11-13T07:53:01.4662871Z",
+    "finishedAt": "2026-11-13T07:55:31.8492644Z",
+    "exitCode": 0,
+    "sourceList": [
+      {
+        "path": "src-tauri/src/domain/project.rs",
+        "sha256": "d722c6771acaea914b6d92e4561b1e91ac7e2f13351f7c1c196bd8686db32a4f"
+      },
+      {
+        "path": "src-tauri/src/domain/backup.rs",
+        "sha256": "60c30165332bc511a4b90ef1f39093f45a15d0d4df073470098274c14e50bb4c"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service.rs",
+        "sha256": "0b4e5c62b007d9c07bca7f99044fbf445674c85d199f7f1e8be6e8410f29d921"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+        "sha256": "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1"
+      },
+      {
+        "path": "src-tauri/src/repository/project_repository/publication.rs",
+        "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+      },
+      {
+        "path": "src-tauri/src/platform/filesystem.rs",
+        "sha256": "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460"
+      },
+      {
+        "path": "src-tauri/src/tests/restore_point.rs",
+        "sha256": "015d14c3fbade2a44b5565f6f6f329fa73f10da23cecb5b892d76984ee4a5c54"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+        "sha256": "efa064b890695ea1f492fed33f106abdf7e2e1f2cce3a1066392999c29935125"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs",
+        "sha256": "277f03c797051b1f6aa62db457bb4b55fd33fb6083ddda0738d087d2ba0ef777"
+      },
+      {
+        "path": "src-tauri/src/tests/target_lock.rs",
+        "sha256": "d008e8d2933ba1cae3430fad3440dbc5144568a46e769a2d5e48a1e36a0fb876"
+      },
+      {
+        "path": "src-tauri/src/tests/file_publish/missing_parent.rs",
+        "sha256": "c848c7f873f87fcb382ceb0e6ac1d93f13789a05e5f18ce7fab66ddf1051ab59"
+      }
+    ],
+    "sourceUnchangedDuringCheck": true,
+    "testCompilerOverrides": false,
+    "defaultTestConcurrency": true
+  },
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 319,
+    "missingLinks": []
+  },
+  "failures": {
+    "first": {
+      "passed": 1,
+      "failed": 3,
+      "cause": "missing Unicode parents still rejected in Platform"
+    },
+    "second": {
+      "passed": 4,
+      "failed": 3,
+      "cause": "Repository declaration still ASCII-only"
+    },
+    "interruptedCompilation": {
+      "exitCode": 101,
+      "intentionallyStopped": true,
+      "reason": "remove newly unused import before final check",
+      "testCount": 0
+    }
+  },
+  "archiveList": [
+    {
+      "sourcePath": "src-tauri/src/domain/project.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__domain__project.rs",
+      "sha256": "d722c6771acaea914b6d92e4561b1e91ac7e2f13351f7c1c196bd8686db32a4f",
+      "bytes": 18570
+    },
+    {
+      "sourcePath": "src-tauri/src/domain/backup.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__domain__backup.rs",
+      "sha256": "60c30165332bc511a4b90ef1f39093f45a15d0d4df073470098274c14e50bb4c",
+      "bytes": 7942
+    },
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__application__project_projection_service.rs",
+      "sha256": "0b4e5c62b007d9c07bca7f99044fbf445674c85d199f7f1e8be6e8410f29d921",
+      "bytes": 64852
+    },
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service/authorization.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__application__project_projection_service__authorization.rs",
+      "sha256": "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1",
+      "bytes": 27045
+    },
+    {
+      "sourcePath": "src-tauri/src/repository/project_repository/publication.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__repository__project_repository__publication.rs",
+      "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155",
+      "bytes": 27711
+    },
+    {
+      "sourcePath": "src-tauri/src/platform/filesystem.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__platform__filesystem.rs",
+      "sha256": "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460",
+      "bytes": 30263
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/restore_point.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__tests__restore_point.rs",
+      "sha256": "015d14c3fbade2a44b5565f6f6f329fa73f10da23cecb5b892d76984ee4a5c54",
+      "bytes": 45389
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__tests__project_snapshot__project_projection__skills.rs",
+      "sha256": "efa064b890695ea1f492fed33f106abdf7e2e1f2cce3a1066392999c29935125",
+      "bytes": 27051
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__tests__project_snapshot__project_projection__skills__unicode_directories.rs",
+      "sha256": "277f03c797051b1f6aa62db457bb4b55fd33fb6083ddda0738d087d2ba0ef777",
+      "bytes": 11106
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/target_lock.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__tests__target_lock.rs",
+      "sha256": "d008e8d2933ba1cae3430fad3440dbc5144568a46e769a2d5e48a1e36a0fb876",
+      "bytes": 8348
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/file_publish/missing_parent.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/source__src-tauri__src__tests__file_publish__missing_parent.rs",
+      "sha256": "c848c7f873f87fcb382ceb0e6ac1d93f13789a05e5f18ce7fab66ddf1051ab59",
+      "bytes": 7045
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-changes.patch",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-changes.patch",
+      "sha256": "1d3c759987cc8968d663802c8626f6b9d9c4d34fbe11db5e2e9acdce41dc80bc",
+      "bytes": 18610
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-checks.ps1",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-checks.ps1",
+      "sha256": "2c28073bfaaabf3fa492ee20d3968ed6dd167b1d28376f9f73d5d682ca8678c8",
+      "bytes": 2817
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-compile-interrupted.json",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-compile-interrupted.json",
+      "sha256": "6c8e3984d6ab4e023ebeccc877a10b3083979fab86e7a40d6d2dbfedb83ac2f6",
+      "bytes": 2127
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-compile-interrupted.log",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-compile-interrupted.log",
+      "sha256": "367027245665067d650599529543bb04c773768f5760f64337a91b29f9fd3991",
+      "bytes": 6941
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-delivery.cjs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-delivery.cjs",
+      "sha256": "257975fd788e670da50ce77c254e7b07143484d1d8b681948a69ea8471f48a76",
+      "bytes": 12827
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-first.log",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-first.log",
+      "sha256": "e17adf79812209846ee45ce88cbc388fc9523882530a56ca625ee7f08db8908b",
+      "bytes": 6316
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-production.json",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-production.json",
+      "sha256": "d10e6a7cbe8212034d6dff0e32af6ffc3bcec28eec19cf057f7a4f170afc6668",
+      "bytes": 2126
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-production.log",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-production.log",
+      "sha256": "3ed305efc2ffe76c74485a7ababaf7c50ae89ca0141254291f3751c3e3530086",
+      "bytes": 9001
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-regression.json",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-regression.json",
+      "sha256": "d19de3d48993f355bd1dcd96b1d5e1de6daeb06aa1c79ca3b0c09fdc6249182b",
+      "bytes": 2125
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-regression.log",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-regression.log",
+      "sha256": "5ef5c372a1e86b4a4bed0680d93a6b1c0fb215f8fbd4f844c54a6746d170fa5a",
+      "bytes": 43661
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-second.log",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/project-skill-unicode-I395-second.log",
+      "sha256": "ff475199884a4e84ca69953486d89f01684b3d614c0c224643e957c40c596d21",
+      "bytes": 6390
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__application__project_projection_service.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__application__project_projection_service.rs",
+      "sha256": "d52b3fb0cd584e7f1441aaaff626fcb0e2ee6d8fbd5bf3b2dfb655b3339d9819",
+      "bytes": 65107
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__application__project_projection_service__authorization.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__application__project_projection_service__authorization.rs",
+      "sha256": "ea4e5e9704f548351e8ea6fb9f38c26c8803f04d8d33d84e4ff365636efc3407",
+      "bytes": 26095
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__domain__backup.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__domain__backup.rs",
+      "sha256": "3428bc496d1b7e68404ab930a4bbbc9641557e116819db82d48d91d65c455919",
+      "bytes": 7995
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__domain__project.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__domain__project.rs",
+      "sha256": "300636c6413603af78f30fc147412aa8a4e4d64a0c1d05fa1febbd92904bc2bd",
+      "bytes": 17889
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__platform__filesystem.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__platform__filesystem.rs",
+      "sha256": "7e8be6d6f15ac7840362660787158730d2e61f1c8ea5c2845df9e51488528258",
+      "bytes": 29974
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__repository__project_repository__publication.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__repository__project_repository__publication.rs",
+      "sha256": "cf6bda38319589b07dc9700a48246b823f7c4ff0e1d104ed5d5a8e3604cb54fc",
+      "bytes": 27752
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__tests__file_publish__missing_parent.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__tests__file_publish__missing_parent.rs",
+      "sha256": "5c83c1de965f8437351f0c2d7ba1c30657ab5b110d5028b5b12790bbadd8fddb",
+      "bytes": 5518
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__tests__project_snapshot__project_projection__skills.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__tests__project_snapshot__project_projection__skills.rs",
+      "sha256": "ebd1e5ba972b244200639c62aaabc46649b79c1ea9d45074d749224cdd59fdc9",
+      "bytes": 27026
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__tests__restore_point.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__tests__restore_point.rs",
+      "sha256": "0ab44c6777b4155bbed7a3f59d0748b931a58ce51614bd1f66acc4ea92581e41",
+      "bytes": 45267
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-skill-unicode-I395-before/src-tauri__src__tests__target_lock.rs",
+      "archivePath": "doc/验证/2026-11-13-项目Skills中文目录发布与恢复/before__src-tauri__src__tests__target_lock.rs",
+      "sha256": "3846350ced10d026c469b77c5355511eb03c1a9191bcc9f72e0f61b658f56740",
+      "bytes": 7341
+    }
+  ],
+  "goalComplete": false
+}

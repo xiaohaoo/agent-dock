@@ -1,0 +1,17 @@
+Skill 远程搜索验证
+
+实现位置：`src-tauri/src/application/skill_search_service.rs`、`src-tauri/src/domain/skill.rs`、`src-tauri/src/commands/skill.rs`、`src/api.ts`、`src/App.tsx`
+
+验证范围：
+
+- Skills 页面提供 GitHub 只读搜索预览；请求固定发送到 `https://api.github.com/search/repositories`，不接受用户提供的任意上游地址。
+- 搜索请求限制查询长度、页码和每页数量，客户端设置连接/整体超时，关闭 HTTP 重定向，并限制响应体最多 2 MiB。
+- 对 HTTP 403/429 返回稳定的限流错误和可选的重置时间；其他失败状态、超时、响应中断和 JSON 格式错误均返回稳定错误，不把上游正文写入日志。
+- 候选仓库只接受无凭据、无查询参数、无片段的 HTTPS `github.com` URL，并限制仓库标识字段长度和控制字符；无效候选会被丢弃。
+- 页面明确结果只是候选展示，不据此安装、下载或声明 Skill 目录结构已核实；未实现 skills.sh 搜索、仓库安装和版本更新。
+
+验证结果：
+
+- `cargo test --offline --lib skill_search_service`：2 项通过、0 项失败。
+- 覆盖普通 HTTPS 仓库 URL 接受，以及凭据、查询参数、非 HTTPS 和非 GitHub 主机拒绝。
+- 本次新增搜索逻辑未改变本地 Skill 扫描和绑定的安全边界。

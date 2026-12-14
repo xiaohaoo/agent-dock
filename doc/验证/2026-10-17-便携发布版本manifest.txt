@@ -1,0 +1,26 @@
+# 便携发布版本 manifest 验证
+
+日期：2026-10-17
+
+## 范围
+
+- `scripts/prepare-portable.ps1` 从 `src-tauri/tauri.conf.json` 读取发布版本，生成 Windows 便携目录和 `release-manifest.json`。
+- `scripts/prepare-portable.sh` 同样从 Tauri 配置读取版本，并为 Unix 二进制设置 `0755` 执行权限。
+
+## 结果
+
+- PowerShell AST 语法解析：通过。
+- Windows 脚本使用临时二进制执行：通过。
+- manifest 版本：`0.1.0`，与 `src-tauri/tauri.conf.json` 一致。
+- manifest `executableSha256` 与生成文件 SHA-256：一致（`741e25248004c42ca36fbaedb64ca6967bd579337c5b10814a88d4deb38f7a3b`）。
+- `containsCredentials=false`：通过。
+- `config` 目录：已生成。
+- 临时输出和临时二进制已清理，未覆盖已有文件。
+- `git diff --check`：通过；仅有工作区既有 LF/CRLF 转换提示。
+
+限制：当前 Windows 环境未安装 bash，且 WSL 没有可用 Linux 发行版，因此 Bash 脚本未执行运行时验证；仅完成静态代码检查。真实 Tauri 构建产物和跨平台发布包仍未验证。
+
+- 额外验证：`-BinaryPath` 传入绝对路径时可正确识别，manifest SHA-256 校验通过，临时输出已清理。
+
+- 额外验证：-OutputDirectory 传入仓库外绝对目录时可正确生成便携目录，manifest 哈希和 config 目录校验通过，临时目录已清理。
+- 发布入口补充：package.json 新增 package:portable:unix，调用 Unix 脚本；README 同步说明 Windows/Unix 入口和参数。

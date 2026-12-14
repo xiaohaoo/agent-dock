@@ -1,0 +1,7 @@
+# 会话结构化事件分类验证
+
+日期：2026-10-16
+
+通用 JSONL 索引器在不解除生产工具契约门禁的前提下，按明确字段识别 `text`、`thinking`、`tool_call`、`tool_result`、`image` 和 `error` 事件；结构化内容数组会按顺序合并 `thinking`、`summary` 和 `text` 字段，工具调用、图片等复杂内容继续保留脱敏后的原始元数据，未知类型不强行转换。
+
+验证：`cargo test --offline --lib session_index_service` 4 项通过；随后完整 `cargo test --offline --lib` 为 296 项通过、4 项忽略，`cargo fmt --all -- --check` 通过；前端构建此前已通过。Claude Code、Codex、Gemini CLI 原生日志路径、版本化字段和真实桌面扫描仍未核实，因此 `session_index` 继续返回 `unsupported_version`，本记录不宣称生产日志支持完成。

@@ -1,0 +1,17 @@
+验证标题：同步状态收据字段完整性门禁
+验证日期：2026-10-28
+关联需求：T3/T4/M16
+关联实现：实现方案 §16.6、§20.2 I333；`src-tauri/src/repository/operation_repository.rs`；`src-tauri/src/tests.rs`
+
+固定夹具：隔离 SQLite 登记同步操作，分别写入无效 `direction` 枚举、数字 `targetId` 和数组 `phase`；同时保留正常安全收据、非同步操作和 I330 `conflictCount` 损坏夹具。
+
+预期断言：三类字段损坏均返回内部错误；缺失字段仍允许缺省状态；正常收据继续返回方向、目标、阶段和可恢复标记，且不泄露原始游标。
+
+执行：
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib sync_status_`
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check`
+- `git diff --check`
+
+结果：4 项同步状态测试通过，0 项失败；格式和差异检查通过，保留既有 `dead_code` 警告。
+
+边界：证据仅覆盖 Windows 隔离 SQLite；真实 WebDAV/S3 远端、网络中断、生产数据库恢复、Tauri/WebView、桌面展示和 macOS/Linux 联合未验证。该增量不提升关联需求或全部 77 项整体状态。

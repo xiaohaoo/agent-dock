@@ -1,0 +1,36 @@
+I389 会话轮次复制与删除历史用量
+日期：2026-11-12；关联需求 S7/S9。设计：实现方案§13.2 I389，沿用 I108/I241/I385。
+
+一、实际环境与范围
+
+当前工作树 npm run build 与 cargo build --manifest-path src-tauri/Cargo.toml --offline -j 1 --features tauri/custom-protocol 重新构建，正式前端嵌入 Windows debug 程序。最终前端构建58.77秒，原生构建3分40秒、28条既有告警；未修改生产代码、依赖、迁移或业务门禁，不重复无关后端全量测试。
+
+全新 dist-portable-smoke-I389-sessions-20261112 程序目录，固定 config/config.db、config/webview，无缓存环境覆盖；WebView2 142.0.3595.94，回环调试61389。应用SHA256=7363df9507442916303287c4617ad70d35d0f6a1c95f5dc3e2170eaf349121f2。正式初始化后正常退出，确认进程不存在才植入合成索引；四种工具主目录只在子进程环境中指向隔离 native 目录。无真实Provider/凭据/上游请求。实际窗口、React组件、IPC和SQLite均未替换。
+
+主会话277事件，包含合法形态的Codex session_meta及两轮唯一task_started/task_complete。第一轮序号1～272含272事件，第271条在200条初始窗口之外，第268条系统事件没有turnId；第二轮包含独立正文。同来源另一会话2事件。合成原文件仅作保留哈希核对，不冒充原生CLI兼容样本。预置一条codex_session request_logs与对应usage_dedup；普通输入12、输出4、缓存读2、写0、费用42纳美元，100ms耗时/20ms首字节。此价格是固定索引样例，不作为真实计价/定价来源验收。
+
+二、已验证的真实桌面子范围
+
+1. 初次详情仅加载200/277，展开首个步骤并点击“复制完整轮次”。真实session_copy_markdown返回agent-dock-turn.md、272事件，包含未加载尾部、无标签系统事件和完整起止，不含下一轮。PowerShell STA直接读取Windows UnicodeText剪贴板，与后端全文仅规范化CRLF后完全一致。筛选“I389-thinking”后页面只有1个匹配事件，真实按钮仍复制同一完整272事件正文。
+轮次artifact SHA256=65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db；系统剪贴板原始UTF8 SHA256=ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376。UTF16长度93038/99298，差异为Windows换行转换，不能称原始字节一致。详情中工具/思考/图片元数据随原导出格式保留，但本轮不声称逐类型渲染验收。
+
+2. 仅覆盖navigator.clipboard.writeText，使其抛NotAllowedError；不替换业务API或后端产物。真实轮次按钮显示降级反馈，readonly textarea全文等于真实IPC artifact，系统剪贴板仍为前次正确轮次。收起后点击完整会话复制，在同一筛选下保留完整277事件、103930字节，含第二轮；SHA256=58bd77ad8654b3a41c605582c80d263cc29fb45ab45f5e4aa8ea54022a7c3115。切换同来源另一会话后旧手动复制正文清除，finally恢复原clipboard方法。只证明明确故障注入，不证明自然OS权限拒绝或全部剪贴板故障。
+
+3. 真实删除页面预览主会话及来源，首次二次确认选择返回检查，IPC仍读到277事件；重新确认后实际删除1会话277事件。原操作14db0775-fb49-4018-b79d-cee2d59654a9，scope=indexed_sessions，预览与结果归属一致。同来源第二会话2事件保留。真实usage_summary与usage_request_detail删除前后深比较一致：请求/尝试1、输入12、输出4、缓存读2/写0、42纳美元、100/20ms，输出速率40Token/s。原文件哈希保持58368dc0260ac69f8f2d1bb64a470129e91efdf714eb26906fce840e284343cc。
+
+4. 正式关闭verify进程66600并取得退出0，重启进程70072。真实IPC确认主会话not_found、第二会话2事件、原历史汇总/详情及删除收据保持；原收据页面显示实际删除1。正常关闭并确认进程不存在后，以只读SQLite逐字段比较request_logs和usage_dedup，与删除前保存行完全一致；会话/消息最终1/2。两行原始记录、回执、剪贴板和重启结果汇入同名JSON证据，无正文/真实凭据。两次正常启动退出均0。
+
+三、如实保留的失败与限制
+
+最初误用I385构建脚本的工作目录导致日志路径不存在，监控进程退出0但实际没有构建，不算通过。I389首版PowerShell ErrorActionPreference=Stop将Vite告警stderr包装为异常而退出1；改为cmd /d /c原样重定向并保留实际退出码，后续前后端完整构建退出0；没有将失败轮算成功。
+bootstrap第一次CDP连接早于端口就绪，ECONNREFUSED，应用PID47592继续运行；核对实际监听后连接原进程，app_initialize取得固定路径并正式关闭退出0。一次多余诊断连接发生在该窗口已关闭后，也失败，不代表应用崩溃。
+首轮组合脚本通过后端272条轮次断言，因折叠details中的按钮默认不在可访问角色集合而定位summary超时；改includeHidden定位折叠组，未改变产品。第二轮完成上述复制/降级及删除前用量子检查后，返回主会话时导航被忙碌守卫拦截，标题等待超时。检查现场随后刷新/删除按钮均可用；未证明忙碌根因，也不把该组合轮称全通过。保留audit-selector-failure.json、audit-navigation-failure.json与inspect*.json/png。
+删除独立续查第一次误用getByRole定位模态外“刷新”按钮超时；改在DOM核对其已启用后从同一库/同一程序继续。最终delete脚本完成真实预览/二次确认/保留断言并退出0；没有清库或重新植入主会话掩盖失败。重启脚本另退出0。离线首轮assert深比较被Node SQLite行的null原型与JSON普通对象差异拦截，字段实际相同；后续将行显式转为普通对象并逐字段比对通过，不放宽字段或值比较。
+
+未完成/未验证：Claude/Gemini完整轮次、原生日志/CLI/账号、真实凭据秘密场景、自然剪贴板失败、其他删除scope、全部消息渲染/读屏、macOS/Linux、release与正式便携包。Messages跨协议流式起始用量仍按D04待决，不能填零冒充。I378三项间歇失败与I383旧完整回归失败保留。全部77项整项状态保持，只替代I385对应Windows合成索引的单轮复制/注入降级/非空历史用量保留未验子范围。
+
+四、任务终态与本地原始证据
+
+最终构建25d99ee8-e8a8-497f-bd7a-eb497ffcfa82 completed/0；bootstrap f9728cf4-ebae-4df7-b198-42cc76d5e83a及连接cc1bd861-6961-44d8-8d1a-5badd0357d6f completed/0；verify 3b13fc43-646e-4243-8e8c-1573082f79d1 completed/0；最终删除340b2a1c-ce3d-4e28-afac-eff3df5ffd55 completed/0；重启5ccbe481-7432-4490-8f1e-e071ee91ea2a、重启验收e7750e7a-08fc-4801-a220-eaa35f495149均completed/0。
+失败任务9a89e804-5cda-4994-8fd9-07d9278a14f0、67690443-2e79-477f-9402-b85691b5a049、db847541-c929-41d5-9980-407a8e531071、cd9d5e2e-ad8d-48e7-b467-e0960b10fadd、6f4405d0-762b-48d2-a7f2-936b81524ee7、20a4b241-f27e-4adc-8808-27916df131dd均failed/1。诊断c4449f4e-5e46-4f47-8938-299c1111a754、9b11440e-d7b2-4deb-af07-8caf31e5c1af completed/0。全部已取得终态，无本轮应用残留。
+脚本和原始日志：.playwright-mcp/session-desktop-I389-{build,launch,clipboard}.ps1，{seed,connect,audit,delete,restart,offline,inspect}.cjs，frontend-build-final.log、native-build.log、各阶段JSON与delete/restart.png；最终压缩事实见本目录同名JSON。本轮未改生产代码，不执行无关完整回归。最终git diff --check退出0（保留既有CRLF提示）；session-export-I382-traceability.cjs核对77编号，无缺失/额外/重复，291处本地映射链接全部可达。node --check核对本轮脚本语法，证据JSON完整性检查通过；无本轮应用残留。

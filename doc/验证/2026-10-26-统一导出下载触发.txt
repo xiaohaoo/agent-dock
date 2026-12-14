@@ -1,0 +1,18 @@
+验证日期：2026-10-26
+需求：P5/M5/T19/S6（局部：统一导出下载触发）
+
+验证范围
+- Provider、MCP、Prompt、项目 JSON 导出，配置快照 ADSN/1 导出，以及完整便携归档导出。
+- 统一复用 `src/lib/download.ts`：锚点挂载到当前文档后触发，触发后移除锚点，并延迟撤销 Blob URL。
+- 保留便携归档原有 30 秒 URL 保留窗口；不改变后端安全检查、凭据排除和操作状态。
+
+验证结果
+- 源码搜索确认业务组件不再直接调用 `anchor.click()`、`URL.createObjectURL()` 或 `URL.revokeObjectURL()`。
+- `npx tsc --noEmit`：通过。
+- `npm run build`：通过（Vite 生产构建完成；保留既有大 chunk 提示）。
+- `git diff --check`：通过。
+- 真实浏览器下载管理器、Tauri/WebView 保存对话框和跨平台下载行为尚未验证。
+
+结论
+- 所有前端 Blob 导出入口已统一为可交给当前文档的下载触发流程，降低桌面 WebView 未接收下载任务即释放 URL 的风险。
+- 本条是导出触发实现的局部修复，不提升 P5/M5/T19/S6 整项验收状态。

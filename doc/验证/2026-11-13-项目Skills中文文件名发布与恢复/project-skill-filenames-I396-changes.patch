@@ -1,0 +1,490 @@
+diff --git a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__domain__project.rs b/src-tauri/src/domain/project.rs
+index 9780c98..963ae65 100644
+--- a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__domain__project.rs
++++ b/src-tauri/src/domain/project.rs
+@@ -4,14 +4,13 @@ use uuid::Uuid;
+ 
+ pub(crate) fn validate_skill_publication_path(path: &str) -> Result<(), CommandError> {
+     super::portable_snapshot::validate_relative_path(path)?;
+-    // 父目录可保留中文等Unicode字节；文件名和大小写身份仍受目标锁的既有门禁约束。
+-    if !path.rsplit('/').next().is_some_and(str::is_ascii)
+-        || path.to_lowercase() != path.to_ascii_lowercase()
++    // 中文目录和文件名保留原Unicode字节；不引入目标锁尚未核实的非ASCII大小写映射。
++    if path.to_lowercase() != path.to_ascii_lowercase()
+         || path.to_uppercase() != path.to_ascii_uppercase()
+     {
+         return Err(CommandError::new(
+             super::ErrorCode::UnsupportedVersion,
+-            "项目 Skill 文件名须为 ASCII，父目录不能含未经核实的 Unicode 大小写映射",
++            "项目 Skill 路径不能含未经核实的 Unicode 大小写映射",
+         ));
+     }
+     Ok(())
+diff --git a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__platform__lock.rs b/src-tauri/src/platform/lock.rs
+index e30fb41..403e259 100644
+--- a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__platform__lock.rs
++++ b/src-tauri/src/platform/lock.rs
+@@ -212,11 +212,15 @@ fn normalize_target_path_with_links(
+     #[cfg(windows)]
+     if !path
+         .file_name()
+-        .is_some_and(|name| name.as_encoded_bytes().is_ascii())
++        .and_then(|name| name.to_str())
++        .is_some_and(|name| {
++            name.to_lowercase() == name.to_ascii_lowercase()
++                && name.to_uppercase() == name.to_ascii_uppercase()
++        })
+     {
+         return Err(CommandError::new(
+             ErrorCode::UnsupportedVersion,
+-            "尚未核实此目标文件名的跨副本规范化规则",
++            "尚未核实此目标文件名的 Unicode 大小写身份",
+         ));
+     }
+     let normalized = crate::platform::filesystem::normalized_existing_file_path(path)?;
+@@ -242,11 +246,15 @@ fn normalize_target_path_with_links(
+         #[cfg(windows)]
+         if !canonical
+             .file_name()
+-            .is_some_and(|name| name.as_encoded_bytes().is_ascii())
++            .and_then(|name| name.to_str())
++            .is_some_and(|name| {
++                name.to_lowercase() == name.to_ascii_lowercase()
++                    && name.to_uppercase() == name.to_ascii_uppercase()
++            })
+         {
+             return Err(CommandError::new(
+                 ErrorCode::UnsupportedVersion,
+-                "尚未核实此目标文件名的跨副本规范化规则",
++                "尚未核实此目标文件名的 Unicode 大小写身份",
+             ));
+         }
+         let text = canonical
+diff --git a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__tests__project_snapshot__project_projection__skills__unicode_directories.rs b/src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs
+index 84b9c00..157b828 100644
+--- a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__tests__project_snapshot__project_projection__skills__unicode_directories.rs
++++ b/src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs
+@@ -9,6 +9,8 @@ const RELATIVE_PATH: &str = "参考资料/嵌套目录/run.sh";
+ const ORIGINAL: &[u8] = b"original Unicode-directory resource\n";
+ const UPDATED: &[u8] = b"updated Unicode-directory resource\n";
+ 
++mod filenames;
++
+ fn refresh_source(fixture: &ProjectionFixture, id: Uuid) {
+     let (file_list, _) =
+         native_skills::capture(&fixture.root.paths.skills_dir.join(id.to_string())).unwrap();
+@@ -37,11 +39,19 @@ fn unicode_skill() -> (ProjectionFixture, Uuid) {
+ 
+ #[test]
+ fn unicode_skill_directory_path_keeps_byte_budgets_and_rejects_ambiguous_or_unsafe_identity() {
+-    for path in ["参考资料/run.sh", "资料.一/嵌套/SKILL.md", "📚/empty.txt"] {
++    for path in [
++        "参考资料/run.sh",
++        "资料.一/嵌套/SKILL.md",
++        "📚/empty.txt",
++        "资料/中文.md",
++        "资料/空白.txt",
++        "📚.md",
++    ] {
+         validate_skill_publication_path(path).unwrap();
+     }
+     for path in [
+-        "资料/中文.md",
++        "资料/é.md",
++        "资料/Σ.md",
+         "Ä/run.sh",
+         "İ/run.sh",
+         "Σ/run.sh",
+@@ -55,6 +65,20 @@ fn unicode_skill_directory_path_keeps_byte_budgets_and_rejects_ambiguous_or_unsa
+     let maximum = format!("{}/{}/{}", "中".repeat(80), "文".repeat(80), "x".repeat(30));
+     assert_eq!(maximum.len(), 512);
+     validate_skill_publication_path(&maximum).unwrap();
++    let unicode_file_maximum = format!(
++        "{}/{}/{}",
++        "中".repeat(80),
++        "文".repeat(80),
++        "名".repeat(10)
++    );
++    assert_eq!(unicode_file_maximum.len(), 512);
++    validate_skill_publication_path(&unicode_file_maximum).unwrap();
++    assert!(matches!(
++        validate_skill_publication_path(&(unicode_file_maximum + "x"))
++            .unwrap_err()
++            .code,
++        ErrorCode::PathConflict
++    ));
+     for path in [
+         maximum + "x",
+         "参考资料/../run.sh".into(),
+diff --git a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__tests__restore_point.rs b/src-tauri/src/tests/restore_point.rs
+index 9376d66..d62a863 100644
+--- a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__tests__restore_point.rs
++++ b/src-tauri/src/tests/restore_point.rs
+@@ -74,6 +74,9 @@ fn restore_point_skill_nested_identity_accepts_safe_paths_and_rejects_unsafe_or_
+         "scripts/a file.sh",
+         "参考资料/嵌套/run.sh",
+         "手册/示例/data.txt",
++        "参考资料/嵌套/说明.md",
++        "scripts/中文.sh",
++        "参考资料/📚.txt",
+     ] {
+         point.path_id = format!("codex.skill.{skill_id}.{relative_path}");
+         point.validate().unwrap();
+@@ -90,7 +93,8 @@ fn restore_point_skill_nested_identity_accepts_safe_paths_and_rejects_unsafe_or_
+         "scripts/config:stream",
+         "scripts/trailing.",
+         "scripts/trailing ",
+-        "scripts/中文.sh",
++        "scripts/é.sh",
++        "scripts/Σ.sh",
+         "Ä/scripts/run.sh",
+         "İ/run.sh",
+         "scripts/\nrun.sh",
+diff --git a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__tests__target_lock.rs b/src-tauri/src/tests/target_lock.rs
+index d6dc375..7d91a55 100644
+--- a/.playwright-mcp/project-skill-filenames-I396-before/src-tauri__src__tests__target_lock.rs
++++ b/src-tauri/src/tests/target_lock.rs
+@@ -110,6 +110,114 @@ fn target_lock_failed_local_lock_creation_does_not_leak_shared_reservation() {
+     assert!(TargetLock::acquire_for_path(&directory, &path).is_ok());
+ }
+ 
++#[cfg(windows)]
++#[test]
++fn uncased_unicode_filenames_keep_lock_and_staging_identity_through_atomic_replacement() {
++    use crate::platform::{filesystem::sha256_bytes, lock, native_skills};
++    let root = TestRoot::new();
++    let first_directory = lock_directory(&root, "copy-a");
++    let second_directory = lock_directory(&root, "copy-b");
++    for name in ["说明.json", "📚.json"] {
++        let path = root.root.join("新目录/参考资料").join(name);
++        let alternate = path.with_extension("JSON");
++        let normalized = lock::normalize_target_path(&path).unwrap();
++        assert_eq!(normalized, lock::normalize_target_path(&alternate).unwrap());
++        let guard = TargetLock::acquire_for_path(&first_directory, &path).unwrap();
++        let operation_id = Uuid::new_v4();
++        assert_eq!(
++            FilePublishPlan::temporary_path_for(&path, operation_id).unwrap(),
++            FilePublishPlan::temporary_path_for(&alternate, operation_id).unwrap()
++        );
++        assert_ne!(
++            normalized,
++            lock::normalize_target_path(&path.with_file_name("别名.json")).unwrap()
++        );
++        for stage in 0..3 {
++            guard.verify_target(&path).unwrap();
++            assert_eq!(normalized, lock::normalize_target_path(&path).unwrap());
++            assert!(matches!(
++                TargetLock::acquire_for_path(&second_directory, &alternate)
++                    .err()
++                    .unwrap()
++                    .code,
++                ErrorCode::LockBusy
++            ));
++            if stage == 0 {
++                native_skills::directory(path.parent().unwrap(), true).unwrap();
++            } else if stage == 1 {
++                let plan =
++                    FilePublishPlan::new(&path, None, &sha256_bytes(b"before"), operation_id)
++                        .unwrap();
++                plan.prepare(b"before").unwrap();
++                plan.publish().unwrap();
++            }
++        }
++        let replacement = FilePublishPlan::new(
++            &path,
++            Some(&sha256_bytes(b"before")),
++            &sha256_bytes(b"after"),
++            Uuid::new_v4(),
++        )
++        .unwrap();
++        replacement.prepare(b"after").unwrap();
++        replacement.publish().unwrap();
++        guard.verify_target(&alternate).unwrap();
++        assert_eq!(normalized, lock::normalize_target_path(&path).unwrap());
++        assert!(matches!(
++            TargetLock::acquire_for_path(&second_directory, &path)
++                .err()
++                .unwrap()
++                .code,
++            ErrorCode::LockBusy
++        ));
++        let rejected = FilePublishPlan::new(
++            &path,
++            Some(&sha256_bytes(b"after")),
++            &sha256_bytes(b"managed"),
++            Uuid::new_v4(),
++        )
++        .unwrap();
++        rejected.prepare(b"managed").unwrap();
++        fs::write(&path, b"external bytes").unwrap();
++        assert!(rejected.publish().is_err());
++        assert_eq!(fs::read(&path).unwrap(), b"external bytes");
++        rejected.cleanup_staged().unwrap();
++        // 只有系统实际返回不同的短名时，才把它计为别名协调证据。
++        use std::os::windows::ffi::{OsStrExt, OsStringExt};
++        let wide: Vec<_> = path.as_os_str().encode_wide().chain(Some(0)).collect();
++        let mut buffer = vec![0u16; 32768];
++        let count = unsafe {
++            windows_sys::Win32::Storage::FileSystem::GetShortPathNameW(
++                wide.as_ptr(),
++                buffer.as_mut_ptr(),
++                buffer.len() as u32,
++            )
++        } as usize;
++        assert!(count > 0 && count < buffer.len());
++        let short = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..count]));
++        if short != path {
++            println!(
++                "I396 actual alias: {} => {}",
++                path.display(),
++                short.display()
++            );
++            assert_eq!(normalized, lock::normalize_target_path(&short).unwrap());
++            guard.verify_target(&short).unwrap();
++            assert!(matches!(
++                TargetLock::acquire_for_path(&second_directory, &short)
++                    .err()
++                    .unwrap()
++                    .code,
++                ErrorCode::LockBusy
++            ));
++        } else {
++            println!("I396 actual alias unavailable: {}", path.display());
++        }
++        drop(guard);
++        TargetLock::acquire_for_path(&second_directory, &alternate).unwrap();
++    }
++}
++
+ #[test]
+ fn target_lock_rejects_remote_device_hardlink_and_unverified_new_unicode_paths() {
+     let root = TestRoot::new();
+@@ -127,13 +235,23 @@ fn target_lock_rejects_remote_device_hardlink_and_unverified_new_unicode_paths()
+             ErrorCode::UnsupportedVersion
+         ));
+     }
+-    assert!(matches!(
+-        TargetLock::acquire_for_path(&directory, &root.root.join("新配置.json"))
+-            .err()
+-            .unwrap()
+-            .code,
+-        ErrorCode::UnsupportedVersion
+-    ));
++    for name in ["é.json", "Ä.json", "İ.json", "Σ.json"] {
++        assert!(matches!(
++            TargetLock::acquire_for_path(&directory, &root.root.join(name))
++                .err()
++                .unwrap()
++                .code,
++            ErrorCode::UnsupportedVersion
++        ));
++        fs::write(root.root.join(name), b"existing unverified Unicode name").unwrap();
++        assert!(matches!(
++            TargetLock::acquire_for_path(&directory, &root.root.join(name))
++                .err()
++                .unwrap()
++                .code,
++            ErrorCode::UnsupportedVersion
++        ));
++    }
+     let path = root.root.join("original.json");
+     let alias = root.root.join("alias.json");
+     fs::write(&path, b"original").unwrap();
+@@ -171,7 +289,7 @@ fn target_lock_child_contention_and_process_exit_release_real_os_handles() {
+             .unwrap_or_else(|_| "process.json".into());
+         assert!(matches!(
+             relative_target.as_str(),
+-            "process.json" | "新目录/参考资料/process.json"
++            "process.json" | "新目录/参考资料/process.json" | "新目录/参考资料/进程.json"
+         ));
+         let acquired = TargetLock::acquire_for_path(
+             &root.join("copy-b/config/locks"),
+@@ -188,7 +306,11 @@ fn target_lock_child_contention_and_process_exit_release_real_os_handles() {
+     let root = TestRoot::new();
+     let first_directory = lock_directory(&root, "copy-a");
+     lock_directory(&root, "copy-b");
+-    for relative_target in ["process.json", "新目录/参考资料/process.json"] {
++    for relative_target in [
++        "process.json",
++        "新目录/参考资料/process.json",
++        "新目录/参考资料/进程.json",
++    ] {
+         let path = root.root.join(relative_target);
+         let guard = TargetLock::acquire_for_path(&first_directory, &path).unwrap();
+         let run_child = |mode: &str| {
+diff --git a/src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories/filenames.rs b/src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories/filenames.rs
+new file mode 100644
+index 0000000..363438d
+--- /dev/null
++++ b/src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories/filenames.rs
+@@ -0,0 +1,170 @@
++use super::*;
++
++#[test]
++fn unicode_filenames_resume_update_and_rollback_with_exact_encrypted_identity() {
++    isolated(
++        "unicode_directories::filenames::unicode_filenames_resume_update_and_rollback_with_exact_encrypted_identity",
++        || {
++            let (fixture, id) = unicode_skill();
++            let relative = "参考资料/嵌套目录/说明.md";
++            let empty = "参考资料/空白.txt";
++            let emoji = "参考资料/📚.md";
++            let source = fixture.root.paths.skills_dir.join(id.to_string());
++            fs::write(source.join(relative), ORIGINAL).unwrap();
++            fs::write(source.join(empty), b"").unwrap();
++            fs::write(source.join(emoji), b"emoji resource").unwrap();
++            refresh_source(&fixture, id);
++            let path = target(id).join(relative);
++            let (_, projection, request) = prepare(&fixture, &[]);
++            assert!(!target(id).exists());
++            let operation_id = request.application.operation_id;
++            fixture.database.connection.lock().unwrap().execute_batch(&format!("CREATE TRIGGER reject_filename_publish BEFORE UPDATE ON operations WHEN NEW.operation_id='{operation_id}' AND NEW.phase='publishing' BEGIN SELECT RAISE(ABORT,'isolated Unicode filename staging');END;")).unwrap();
++            assert!(publish(&fixture, &projection, &request).is_err());
++            fixture
++                .database
++                .connection
++                .lock()
++                .unwrap()
++                .execute_batch("DROP TRIGGER reject_filename_publish")
++                .unwrap();
++            let file_list = files(&projection);
++            drop(projection);
++            let fixture = super::super::super::recovery::reopen(fixture);
++            let temporary = FilePublishPlan::temporary_path_for(&path, operation_id).unwrap();
++            assert_eq!(fs::read(&temporary).unwrap(), ORIGINAL);
++            assert!(!path.exists());
++            let recovery = ConfigRecoveryRequest {
++                operation_id,
++                confirm: true,
++            };
++            let resume = || {
++                ProjectProjectionService::resume_in_isolation(
++                    &fixture.database,
++                    &fixture.root.paths,
++                    &fixture.store,
++                    &recovery,
++                    &CancellationToken::new(),
++                    file_list.clone(),
++                )
++            };
++            fs::write(&temporary, b"tampered filename staging").unwrap();
++            assert!(resume().is_err());
++            assert!(!path.exists());
++            assert_eq!(fs::read(&temporary).unwrap(), b"tampered filename staging");
++            fs::write(&temporary, ORIGINAL).unwrap();
++            assert_eq!(resume().unwrap().status, "committed");
++            assert_eq!(resume().unwrap().status, "committed");
++            assert!(!temporary.exists());
++            assert_eq!(fs::read(&path).unwrap(), ORIGINAL);
++            assert!(fs::read(target(id).join(empty)).unwrap().is_empty());
++            assert_eq!(fs::read(target(id).join(emoji)).unwrap(), b"emoji resource");
++
++            fs::write(source.join(relative), UPDATED).unwrap();
++            refresh_source(&fixture, id);
++            let (_, projection, request) = prepare(&fixture, &[]);
++            publish(&fixture, &projection, &request).unwrap();
++            assert_eq!(fs::read(&path).unwrap(), UPDATED);
++            let path_id = format!("codex.skill.{id}.{relative}");
++            let file = projection
++                .file_list
++                .iter()
++                .find(|file| file.plan.path_id == path_id)
++                .unwrap();
++            let first = fixture
++                .database
++                .project_first_restore_point(&file.plan)
++                .unwrap()
++                .unwrap();
++            assert_eq!(first.path_id, path_id);
++            first.validate().unwrap();
++            let envelope =
++                fs::read(fixture.root.paths.encrypted_backup_path(first.backup_id)).unwrap();
++            assert!(
++                !envelope
++                    .windows(ORIGINAL.len())
++                    .any(|window| window == ORIGINAL)
++            );
++            let restored =
++                backup::decrypt_with_keychain(&fixture.store, &first.keychain_ref, &envelope)
++                    .unwrap();
++            assert_eq!(restored.content.bytes(), ORIGINAL);
++            assert_eq!(
++                restored.normalized_path,
++                lock::normalize_target_path(&path).unwrap()
++            );
++
++            let (_, projection, request) = prepare(&fixture, &[id]);
++            // 预览后中文文件的外改也必须在删除前被拒绝。
++            fs::write(&path, b"external filename content").unwrap();
++            assert!(publish(&fixture, &projection, &request).is_err());
++            assert_eq!(fs::read(&path).unwrap(), b"external filename content");
++            fs::write(&path, UPDATED).unwrap();
++            let (_, projection, request) = prepare(&fixture, &[id]);
++            let operation_id = request.application.operation_id;
++            fixture.database.connection.lock().unwrap().execute_batch(&format!("CREATE TRIGGER reject_filename_complete BEFORE UPDATE ON operations WHEN NEW.operation_id='{operation_id}' AND NEW.phase='completed' BEGIN SELECT RAISE(ABORT,'isolated Unicode filename deletion');END;")).unwrap();
++            assert!(publish(&fixture, &projection, &request).is_err());
++            fixture
++                .database
++                .connection
++                .lock()
++                .unwrap()
++                .execute_batch("DROP TRIGGER reject_filename_complete")
++                .unwrap();
++            assert!(!path.exists());
++            assert!(!target(id).join(empty).exists());
++            assert!(!target(id).join(emoji).exists());
++            fs::remove_dir(target(id).join("参考资料/嵌套目录")).unwrap();
++            fs::remove_dir(target(id).join("参考资料")).unwrap();
++            drop(projection);
++            let fixture = super::super::super::recovery::reopen(fixture);
++            let recovery = ConfigRecoveryRequest {
++                operation_id,
++                confirm: true,
++            };
++            let rollback = || {
++                ToolService::rollback_pending(
++                    &fixture.database,
++                    &fixture.root.paths,
++                    &fixture.store,
++                    &recovery,
++                )
++            };
++            assert_eq!(rollback().unwrap().status, "rolled_back");
++            assert_eq!(rollback().unwrap().status, "rolled_back");
++            assert_eq!(fs::read(&path).unwrap(), UPDATED);
++            assert!(fs::read(target(id).join(empty)).unwrap().is_empty());
++            assert_eq!(fs::read(target(id).join(emoji)).unwrap(), b"emoji resource");
++            let (_, projection, request) = prepare(&fixture, &[id]);
++            publish(&fixture, &projection, &request).unwrap();
++            assert!(!path.exists());
++            assert_eq!(
++                receipt(&fixture, request.application.operation_id)[0]["fileList"],
++                serde_json::json!([])
++            );
++            let (_, projection, request) = prepare(&fixture, &[]);
++            publish(&fixture, &projection, &request).unwrap();
++            assert_eq!(fs::read(&path).unwrap(), UPDATED);
++            assert!(fs::read(target(id).join(empty)).unwrap().is_empty());
++            let file = projection
++                .file_list
++                .iter()
++                .find(|file| file.plan.path_id == path_id)
++                .unwrap();
++            assert_eq!(
++                fixture
++                    .database
++                    .project_first_restore_point(&file.plan)
++                    .unwrap()
++                    .unwrap(),
++                first
++            );
++            assert!(
++                fixture
++                    .database
++                    .pending_project_publications()
++                    .unwrap()
++                    .is_empty()
++            );
++        },
++    );
++}

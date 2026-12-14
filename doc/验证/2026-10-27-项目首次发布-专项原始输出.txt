@@ -1,0 +1,15 @@
+    Blocking waiting for file lock on build directory
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+error[E0382]: borrow of partially moved value: `preview`
+  --> src\tests\project_snapshot\project_projection\publication.rs:52:38
+   |
+50 |         expected_intent_hash: preview.intent_hash,
+   |                               ------------------- value partially moved here
+51 |     };
+52 |     let json = serde_json::to_string(&preview).unwrap();
+   |                                      ^^^^^^^^ value borrowed here after partial move
+   |
+   = note: partial move occurs because `preview.intent_hash` has type `std::string::String`, which does not implement the `Copy` trait
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `tauri-app` (lib test) due to 1 previous error

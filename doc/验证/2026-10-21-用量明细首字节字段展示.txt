@@ -1,0 +1,19 @@
+# I196 用量明细首字节字段展示
+
+日期：2026-10-21
+
+## 变更
+
+- `src/components/usage-page.tsx` 的请求明细“耗时”列增加每次尝试 `firstByteMs` 展示。
+- 最终尝试继续显示完整逻辑请求 `requestLatencyMs` 和 `requestFirstByteMs`。
+- 缺失值保持“未知”，不转换为零；不修改查询、统计、路由或敏感字段。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- 构建保留既有主 chunk 超过 500 kB 警告。
+
+## 边界
+
+本轮仅验证 TypeScript/Vite 构建和差异检查，不代表真实 Tauri/WebView、外部 Provider、屏幕阅读器或跨平台联合验收通过。

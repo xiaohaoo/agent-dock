@@ -1,0 +1,12 @@
+{
+  "model": "model-a", "max_tokens": 64, "stream": false,
+  "system": [{"type":"text","text":"保持"},{"type":"text","text":"顺序"}],
+  "messages": [
+    {"role":"user","content":[{"type":"text","text":"分析"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"aW1hZ2U="}}]},
+    {"role":"assistant","content":[{"type":"text","text":"读取"},{"type":"tool_use","id":"history","name":"read","input":{"path":"文件"}}]},
+    {"role":"user","content":[{"type":"tool_result","tool_use_id":"history","content":[{"type":"text","text":"内"},{"type":"text","text":"容"}],"is_error":false},{"type":"text","text":"总结"}]}
+  ],
+  "tools": [{"name":"read","description":"读取文件","input_schema":{"type":"object","properties":{"path":{"type":"string"}}}}],
+  "tool_choice": {"type":"tool","name":"read","disable_parallel_tool_use":true},
+  "temperature": 0.5, "top_p": 0.9
+}

@@ -1,0 +1,12 @@
+{
+  "tool": "claude_code",
+  "toolVersion": "2.1.220",
+  "contractVersion": 3,
+  "platform": "windows",
+  "verificationState": "verified",
+  "sourcePath": "scripts/verify-claude-native.mjs",
+  "evidencePath": "doc/验证/2026-10-18-ClaudeCode原生会话.txt",
+  "expectedRestartState": "not_applicable",
+  "description": "原生 CLI 在隔离目录向回环 SSE 服务请求后持久化的主会话，UUID/路径/消息 ID 已规范化。thinking/tool_use 分行共享 message.id 与 usage；工具由 CLI 拒绝，不执行生成操作。",
+  "excludedScopeList": ["subagent", "wsl", "macos", "linux", "other_versions", "native_image", "successful_tool_result", "interactive_resume"]
+}

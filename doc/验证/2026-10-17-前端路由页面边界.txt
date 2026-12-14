@@ -1,0 +1,62 @@
+# 前端路由页面边界验证（2026-10-17）
+
+- `src/App.tsx` 使用 `HashRouter`、`Routes` 和 `Route` 为总览、Provider、工具配置、MCP、Prompt、Skills、项目、本地路由、会话、用量和设置建立独立路径。
+- 每个页面内容通过 `src/components/route-page.tsx` 的 `RoutePage` 按当前 `location.pathname` 渲染，页面切换使用 React Router URL，不再依赖单一页面状态挂载全部页面内容。
+- 侧栏导航、深链接入口和页面标题继续使用同一组路径映射；未保存修改保护、异步状态和业务 API 未改变。
+- `npm run build` 通过；`cargo test --offline --lib --quiet` 为 304 项测试，300 项通过、4 项忽略、0 项失败；页面按需加载后主入口已低于 500 kB。
+- 真实 Tauri 窗口中的深链接启动、浏览器历史前进后退和屏幕阅读器端到端行为尚未验证。
+- 本轮页面边界增量：总览、Providers、工具配置和 MCP 已分别抽取为 `src/components/overview-page.tsx`、`src/components/providers-page.tsx`、`src/components/tools-page.tsx`、`src/components/mcp-page.tsx`，由路由工作区通过类型化回调注入数据和操作；页面继续使用第三方 shadcn/ui Card、Badge、Table、Button、Input、Select、Label 组件，业务状态和 Tauri API 保留在工作区服务边界内。这样页面切换只挂载当前路由的业务内容，避免继续把四个页面的 JSX 堆在 `App.tsx`。
+- 本轮继续拆分：Prompt、Skills、项目和用量页面分别抽取为 `src/components/prompts-page.tsx`、`src/components/skills-page.tsx`、`src/components/projects-page.tsx`、`src/components/usage-page.tsx`。这些页面通过显式 props 和回调接收工作区状态，资源列表筛选、分页、绑定操作、项目预检和用量筛选仍调用原有真实 API，不引入模拟数据。
+- 本轮继续拆分本地路由页：`src/components/routing-page.tsx` 负责路由工具选择、监听控制、策略表单、Provider 队列、模型别名和健康详情的页面组合；切换工具仍由工作区执行离开保护、读取配置和错误提示，子组件只通过类型化 props/回调访问状态。
+- 本轮继续拆分设置页：`src/components/settings-page.tsx` 负责配置快照导入/导出预览、冲突明细和设置表单组合；快照文件读取、校验、操作取消/重试、备份和 CLI 检查仍由工作区回调协调，保留真实 Tauri API 与未保存修改保护。
+- 本轮验证：`npm run build` 通过，`git diff --check` 通过；真实桌面窗口、键盘导航、屏幕阅读器、触控设备和 200% 缩放仍未验证。
+- 本轮会话页面视觉组件增量：`src/components/sessions-page.tsx` 的批量选择工具栏、分组计数、会话卡片和空状态改用官方 shadcn/ui `Card`、`CardContent`、`CardHeader`、`CardTitle` 与 `Badge`，保留索引、筛选、分页、删除和详情回调；选择控件保持最小 44px 触达高度，状态同时使用文字和 Badge，不依赖颜色单独传达含义。`npm run build`、`git diff --check` 通过；真实 Tauri 窗口、键盘导航、屏幕阅读器、触控设备和 200% 缩放仍未验证。
+- 本轮工具配置页面视觉组件增量：`src/components/tools-page.tsx` 的工具配置网格改用官方 shadcn/ui `Card`、`CardHeader`、`CardTitle` 与 `CardContent`，保留模式选择、只读状态、恢复操作和真实配置读取回调；`npm run build`、`git diff --check` 通过。真实 Tauri 窗口、键盘导航、屏幕阅读器、触控设备和 200% 缩放仍未验证。
+- 本轮路由加载增量：`src/App.tsx` 对 11 个业务页面使用 `React.lazy`，内容区使用 `Suspense` 提供可访问的加载状态；`npm run build` 通过，页面 chunk 已按路由拆分，主入口降至约 499 kB，原有超过 500 kB 的单 chunk 警告消失；`git diff --check` 通过。真实深链接冷启动、网络断开时动态模块加载失败和桌面窗口端到端行为仍未验证。
+- 本轮用量页视觉组件增量：`src/components/usage-page.tsx` 的筛选区、指标摘要网格和 UTC 趋势表改用官方 shadcn/ui `Card`、`CardContent`、`CardHeader`、`CardTitle`，保留首字节、输出速率、缓存命中率及未知值口径；`npm run build`、`git diff --check` 通过。真实 Tauri 窗口和无障碍端到端验证仍未完成。
+- 本轮回归：`cargo test --offline --lib --quiet` 为 314 项测试，310 项通过、4 项忽略、0 项失败；`npm run build` 与 `git diff --check` 通过。Rust 保留既有 quota 枚举 dead-code 警告；真实 Provider、Tauri 窗口、原生日志和无障碍端到端验证仍未完成。
+- 本轮 MCP 页面视觉组件增量：`src/components/mcp-page.tsx` 的 MCP 列表卡片、revision 状态和空状态改用官方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent` 与 `Badge`，保留搜索、导入导出、凭据、启停和删除回调；`npm run build`、`git diff --check` 通过。真实桌面和无障碍端到端验证仍未完成。
+- 本轮 Prompt/Hermes 页面视觉组件增量：`src/components/prompts-page.tsx` 的 Hermes 记忆文件区域、文件存在状态、Prompt 列表卡片和空状态改用官方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent` 与 `Badge`，保留正文哈希、只读门禁、编辑、绑定启停和删除回调；`npm run build`、`git diff --check` 通过。真实桌面和无障碍端到端验证仍未完成。
+- 最近 Skills 页面视觉组件增量：`src/components/skills-page.tsx` 的 Skill 卡片、工具绑定状态和空状态继续使用官方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent`、`Badge`、`Button` 与 `Input`，保留 GitHub 只读搜索、ZIP 安装、扫描恢复和真实 Tauri 回调；`npm run build`、`git diff --check` 通过。真实桌面、键盘导航、屏幕阅读器、触控设备和 200% 缩放仍未验证。
+- 最近项目页面视觉组件增量：`src/components/projects-page.tsx` 的项目快照卡片、待处理应用卡片、状态标签和空状态改用官方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent` 与 `Badge`，保留项目应用预检、回滚、导入导出和未保存修改保护；`npm run build`、`git diff --check` 通过。真实桌面与无障碍端到端验证仍未完成。
+- 本轮筛选空状态补齐：Skills 与项目页面分别基于过滤后的真实列表显示“没有匹配”或“尚未安装/没有快照”的 shadcn/ui Card 空状态，避免搜索结果为空时误显示为加载失败；`npm run build`、`git diff --check` 通过。
+- 本轮本地路由页视觉组件增量：`src/components/routing-page.tsx` 的工具选择、监听控制、revision 与监听地址状态放入 shadcn/ui `Card`、`Badge` 和 `Button`，保留未保存修改保护、真实运行状态与路由控制回调；`npm run build`、`git diff --check` 通过。
+- 本轮会话步骤摘要增量：`src/components/session-viewer.tsx` 只识别脱敏元数据中明确的 `stepId`、`turnId` 或 `roundId`，将连续同标识事件显示为可折叠步骤摘要并标记失败事件；没有显式标识的事件继续按原始顺序逐条展示，不推断工具轮次。会话查看器改为 `React.lazy` 按需加载，详情弹窗增加加载状态；`npm run build` 通过，主入口约 489 kB，`git diff --check` 通过。真实工具轮次契约和桌面交互仍未验证。
+- 本轮会话日志发现视觉组件增量：`src/components/session-file-discovery.tsx` 使用 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent` 统一发现列表、索引状态和空状态容器；工具选择、索引、取消、真实固定目录发现逻辑保持不变。`npm run build`、`git diff --check` 通过。
+- 本轮路由错误边界增量：新增 `src/components/route-error-boundary.tsx`，覆盖页面懒加载和会话详情模块渲染错误，使用 shadcn/ui 状态卡片提供重新加载入口，避免错误冒泡成桌面空白页；`npm run build` 通过，主入口约 491 kB，`git diff --check` 通过。
+- 本轮 Tauri CSP 安全基线增量：`src-tauri/tauri.conf.json` 在原有本地资源与 IPC 白名单基础上增加 `base-uri 'none'`、`object-src 'none'`、`form-action 'self'`，继续禁止未声明外部连接；配置 JSON 校验通过，`npm run build`、`git diff --check` 通过。真实桌面 WebView/CSP 运行时行为仍需打包环境验证。
+- 本轮路由详情与会话筛选视觉边界增量：src/components/routing-details.tsx 的 Provider 健康状态、熔断状态和路由请求日志改用官方 shadcn/ui Card、CardHeader、CardContent、CardDescription、CardAction 与 Badge；src/components/session-filters.tsx 的筛选表单改用 Card/CardContent。保留真实路由健康查询、日志分页、熔断重置、日期校验和会话筛选回调；熔断状态同时以文字和 Badge 表达。npm run build、git diff --check 通过，真实桌面与无障碍端到端验证仍未完成。
+- 本轮验证回归（2026-10-17）：routing-details 与 session-filters 的 shadcn/ui 迁移后，cargo test --offline --lib --quiet 为 314 项测试，310 项通过、4 项忽略、0 项失败；npm run build 通过；git diff --check 通过。仅保留既有 quota 枚举 dead-code 警告，真实桌面与无障碍端到端验证仍未完成。
+- 路由日志状态可访问性补充：表头增加 scope=col，成功、失败和未知状态使用文字加 shadcn/ui Badge 同时表达，避免仅依赖颜色。npm run build 通过。
+- 本轮本地路由编辑区域补齐 shadcn/ui：routing-queue-editor.tsx 与 routing-alias-editor.tsx 使用 Card/CardHeader/CardContent/CardDescription 组织队列与模型别名编辑，保留 revision CAS、未保存修改保护、Provider 资格校验和真实路由 API。npm run build、git diff --check 通过。
+- 本轮用量请求明细视觉边界增量：usage-page.tsx 的请求明细区域改用 shadcn/ui Card/CardHeader/CardTitle/CardContent，保留未知值、首字节、输出速率、价格状态、脱敏错误和分页数据；npm run build、git diff --check 通过。
+- 本轮路由装配边界增量：将原 AgentDockWorkspace 从 src/App.tsx 移到 src/components/agent-dock-workspace.tsx，App.tsx 现在只导出工作区路由入口；HashRouter、11 个独立路径、懒加载页面、RouteErrorBoundary 和未保存修改保护保持不变。npm run build、git diff --check 通过；真实深链接冷启动和桌面端端到端行为仍未验证。
+- 本轮路由状态修复：总览页“添加 Provider”改为通过 React Router navigation state 向 `/providers` 传递 `new-provider` 动作，目标路由消费后打开编辑器并清理一次性 state；修复跨路由卸载旧工作区后丢失新建动作的问题。`npm run build`、`cargo fmt --all -- --check` 和 `git diff --check` 通过。
+- 本轮深链接状态修复：深链接预览完成后，目标路径、资源 ID、预览载荷和原始 URL 一次性写入 navigation state；目标页面消费后设置 Provider/MCP/Prompt/项目/会话筛选并清理 state，避免先导航导致旧工作区卸载而丢失定位。未连接桌面数据库时仍只进入总览并保留链接，未伪造预览结果；`npm run build` 通过，真实 Tauri 深链接事件仍未验证。
+- 会话深链接筛选在目标工作区完成初始化后再执行一次受控查询，避免首轮全量刷新覆盖 navigation state 携带的 session ID；普通会话筛选不会触发该路由专用查询。
+- 深链接预览失败时也会回到总览并保留原始 URL，错误通过状态提示播报，不会把失败当作导入成功。
+- 本轮会话分页验证增量：新增 `session_list_cursor_paginates_each_filtered_result_without_duplicates`，覆盖无筛选、工具、标题和消息筛选下的两项分页、游标续取、无更多结果时 `next_cursor` 为空以及跨页无重复/遗漏。Rust 定向测试与全量回归通过；消息搜索仍受工具契约和 SQLite FTS 运行条件约束，未将测试夹具等同于生产工具原生日志兼容性。
+- 会话分页验证结果：`cargo test --offline --lib --quiet` 共 315 项，311 项通过、4 项忽略、0 项失败；`cargo fmt --all -- --check`、`npm run build` 和 `git diff --check` 通过。真实工具日志格式、桌面窗口分页交互和无障碍端到端仍未验证。
+- 本轮分页边界补强：`list_sessions` 在生成 `next_cursor` 时使用 checked arithmetic，异常游标返回 `invalid_input` 而不会发生整数溢出；新增畸形游标拒绝测试。定向 `session_list_` 测试 2 项通过，未改变分页筛选和预览语义。
+- 本轮最终回归：`cargo test --offline --lib --quiet` 共 316 项，312 项通过、4 项忽略、0 项失败；`cargo fmt --all -- --check`、`npm run build` 和 `git diff --check` 通过。Vite 路由页面 chunk 继续按需拆分，主入口约 491.6 kB。
+- 本轮会话详情路由增量：会话列表详情入口改为 `/sessions/:sessionID`，`SessionViewer` 仍使用懒加载和错误边界；关闭、删除后返回 `/sessions`，浏览器前进/后退可恢复列表与详情 URL，未再使用列表页内的临时详情状态。`npm run build` 通过；真实 Tauri 深链接冷启动、桌面历史导航和无障碍端到端仍未验证。
+- 会话详情路径由 `src/routes.ts` 的 `sessionDetailPath` 统一生成并进行 URL 编码，列表入口与路由工作区不再各自拼接路径。
+- 本轮会话图片展示增量：`session-viewer.tsx` 仅接受事件元数据中明确的 `image/png`、`image/jpeg`、`image/gif` 或 `image/webp` Base64 数据，限制编码长度并以懒加载 `<img>` 展示；远程 URL、本地路径、未知 MIME 和超限内容继续只显示脱敏引用说明。`npm run build` 通过，未把外部工具图片字段兼容性标记为已核实。
+- 本轮详情反馈增量：会话详情删除后通过 React Router navigation state 将一次性成功提示传回 `/sessions`，列表工作区读取后立即清除 state，避免详情路由重新挂载时丢失操作结果。`npm run build` 与 `git diff --check` 通过。
+- 本轮用量时间口径增量：请求明细时间统一显示为带 `Z` 后缀的 UTC 字符串，表头明确标注“时间（UTC）”，避免浏览器本地时区造成与 UTC 筛选和趋势表的误读。`npm run build` 通过。
+- 本轮路由日志时间口径增量：新增共享 `src/lib/time.ts` 的 `formatUTC`，用量明细和本地路由日志统一显示 UTC 时间并在路由表头标注 UTC；筛选参数和后端数据结构不变。`npm run build` 与 `git diff --check` 通过。
+- 路由健康卡片的熔断冷却截止时间也改用同一 UTC 格式，避免日志与健康状态在同一页面出现不同时间口径。
+- 本轮时间口径补齐：Provider 额度重置时间、会话文件修改时间、会话事件时间和会话列表开始时间统一复用 `src/lib/time.ts` 的 `formatUTC`，以显式 `Z` 后缀展示；`npm run build`、`git diff --check` 通过。真实桌面时区切换和无障碍端到端仍未验证。
+- 本轮会话分页交互补强：会话详情筛选结果或重新读取导致页数减少时，`session-viewer.tsx` 自动将当前页收敛到最后有效页，避免显示空白页；使用 Vite 开发服务器通过浏览器路由实际检查 `/overview`、`/providers`、`/sessions` 页面标题、导航和主要控件，控制台无错误/警告。真实 Tauri IPC 数据加载、桌面窗口和生产会话日志仍未验证。
+- 本轮桌面入口元数据与无障碍检查：`index.html` 更新为 `zh-CN`、Agent Dock 标题和产品描述，移除 Vite 默认图标引用；Chrome Lighthouse 对 `/sessions` 快照给出 Accessibility 100、Best Practices 100，控制台无错误/警告。SEO robots/llms 文件未作为桌面应用功能引入，真实 Tauri WebView 和屏幕阅读器仍未验证。
+- 本轮时间格式补齐：`pricing-importer.tsx` 的 models.dev 获取时间改用共享 `formatUTC`，无效时间显示“时间未知”而不会调用 `toISOString()` 抛错；`npm run build`、`git diff --check` 通过。
+- 本轮桌面发布验证：执行 `npm run tauri -- build --no-bundle` 成功，生成 `src-tauri/target/release/tauri-app.exe`；修复 `scripts/prepare-portable.ps1` 的 UTF-8 BOM，使 Windows PowerShell 5 和 PowerShell 7 均可运行。脚本生成 `dist-portable-windows/Agent Dock.exe`、`config/`、`README.txt` 和 `release-manifest.json`，清单 SHA-256 与实际文件一致，且声明不包含凭据。真实 Windows WebView 启动和跨平台打包仍未验证。
+- 本轮便携运行时烟雾检查：从 `dist-portable-windows` 启动 `Agent Dock.exe` 后进程保持运行至少 5 秒，并在程序目录下创建 `config/config.db` 及固定子目录；随后关闭该实例并清理测试生成的数据库文件，保留空白便携目录。真实业务数据加载、凭据链和长时间运行仍未验证。
+- 本轮图片字段兼容增量：会话查看器可从明确的 `source`、`image_url`/`imageUrl` 对象或完整 `data:` URL 提取受限内联图片；仍执行 MIME、Base64 字符集和长度校验，不开放远程 URL 或本地路径。`npm run build` 通过。
+- 本轮图片字段边界补齐：`image_url`/`imageUrl` 直接为完整 `data:` URL 字符串时也会经过同一 MIME、Base64 字符集和长度校验后展示；非白名单内容继续只显示脱敏引用说明。`npm run build` 与 `git diff --check` 通过。
+- 本轮 MCP 同步反馈增量：按工具同步入口在成功和失败提示中都保留本次 UUID v4 操作 ID，便于定位 `unsupported_version` 或 revision 冲突；请求结构和原生文件门禁不变。`npm run build` 与 `git diff --check` 通过。
+- 本轮备份时间显示增量：设置页恢复点列表复用共享 `formatUTC`，非法时间值显示“时间未知”而不会因 `toISOString()` 抛异常；`npm run build` 与 `git diff --check` 通过。
+- 本轮价格来源时间显示增量：模型价格编辑器复用共享 `formatUTC` 展示 models.dev 导入时间，非法时间值显示“时间未知”而不会使弹窗渲染失败；`npm run build` 与 `git diff --check` 通过。
+- 本轮设置页快照视觉边界增量：settings-page.tsx 的 ADSN/1 配置快照导出、文件校验、冲突预览、取消/重试和确认导入区域改用 shadcn/ui Card/CardHeader/CardTitle/CardDescription/CardContent；操作状态、哈希明细和安全提示保持不变。npm run build、git diff --check 通过。
+- 本轮设置表单视觉边界增量：agent-dock-workspace.tsx 中基础设置、固定数据目录、CLI 只读发现及恢复点/备份占用区域改用 shadcn/ui Card/CardHeader/CardTitle/CardDescription/CardContent，保留设置 CAS 保存、固定目录打开、版本检查和备份清理/创建逻辑。npm run build、git diff --check 通过。
+- 本轮 Windows 正式打包检查：`npm run tauri -- build` 已完成 release Rust 构建并生成 `src-tauri/target/release/tauri-app.exe`；随后 Tauri CLI 进入 WiX MSI 工具下载阶段，但下载长时间无进度且未生成 `src-tauri/target/release/bundle/` 安装包目录，已中止该等待进程（退出码 1）。因此仅确认可执行文件构建成功，Windows MSI/NSIS 安装包仍未验证；便携包和 `--no-bundle` 产物验证不受影响。

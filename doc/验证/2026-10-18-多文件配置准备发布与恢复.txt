@@ -1,0 +1,83 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I63、§9/22.8；需求 P3/P6/P8/P9/T14 的部分基础。
+整体开发及全部需求整项状态不提升。
+
+一、问题与本次边界
+Gemini 的用户 .env 和 settings.json 是不同文件，串行调用原单文件发布器不能保证全部准备完成后才修改目标。
+现已补齐共享发布核心和原操作恢复基础；正式 Gemini 认证字段、生产多文件编排/IPC/界面仍未开放。
+没有把内部合成合同、密钥链替身或回环响应当作真实 Gemini Provider 切换验收。
+所有新文件夹具均在 TestRoot 专属临时目录，不读改用户原生配置。
+
+二、实现位置与合同
+src-tauri/src/config/writer/group.rs：1～8 个已有普通文件；原文/投影按每文件较大值计算，全组最多64MiB。
+ConfigProjectionTarget 只在进程内借用真实目标锁、编译期字段合同和 FnMut 投影；正文使用 SecretValue，类型无序列化/调试入口。
+每代先读取全部文件与完整受管指纹（含秘密），再执行 checkpoint 持久化全组计划和加密恢复点。
+全部变化文件经私有临时文件、fsync、暂存哈希/权限核验，随后复核全部目标，才允许第一个原子替换。
+每次替换前仍检查全组目标，完成回调后再次复核全部目标；非协作外部进程在最后哈希核对后仍可能修改，未宣称消除竞态。
+一组多个路径不具有同时原子可见性；同操作按目标逐个替换，部分成功必须进入恢复。
+ConfigGroupPublishResult 分别返回全组哈希、代次和实际发布索引；无变化文件可核验/登记，但不计为实际发布。
+ConfigGroupPublishFailure 分别保留已知发布索引、可能发布但未确认的索引和稳定错误。
+只在本组尚无发布/不确定结果、受管字段未变、临时项可严格核验清理时，允许重新读取全组；最多三代。
+秘密变化即使预览同样脱敏仍停止；临时内容/权限不可核实时不清理、不重放。
+checkpoint、逐文件收据或最终复核失败保留原代计划；已有发布后不重算。
+
+src-tauri/src/config/writer.rs：原 publish_config_projection 委托同一核心，不保留平行发布算法。
+既有 API、显式 --version/工具资格及 Provider 凭据获取流程不变；无变化单文件仍不创建新恢复点。
+src-tauri/src/repository/config_operation_repository.rs：ConfigFileRebase 以借用字段表达每个新基线。
+原单文件 rebase_config_pending_file 复用完整集合事务；必须匹配所有已登记路径、代次和未发布状态。
+逐份核验恢复点计划/索引/工具归属后，在一个事务内更新全部 before/after、重置回滚计划、晋升代次和目标摘要。
+保留原始恢复点与旧回滚密文索引；任意后续 SQL 失败撤回本次事务中所有文件更新。
+src-tauri/src/application/tool_service.rs：回滚继续先锁住全部目标，验证和准备全部已有文件后再逐文件恢复。
+未替换目标的已核验正向暂存、已恢复目标的已核验回滚暂存可清理；未知/不完整暂存保留为待恢复。
+回滚准备或部分恢复后中断，只复用同操作路径、私有权限和原文哈希均匹配的回滚暂存，不盲目覆盖已有临时文件。
+缺失原生文件初始化不属于该组投影器；新的文件发布与跨设备重新绑定仍须按各自契约实现。
+
+三、16项新增实际文件/SQLite/ADBK验证
+位置：src-tauri/src/tests/config_group.rs。
+使用 dotenv + JSON 两种格式、真实 FilePublishPlan/TargetLock、SQLite 与 XChaCha20-Poly1305 ADBK。
+密钥链使用 MemoryCredentialStore；只有已有 Claude/Codex 回归使用真实系统密钥链。
+1. 第一个目标替换前，两个临时文件都存在且原目标均保持原字节；实际发布索引为[0,1]。
+2. 第二文件准备阶段失败，两个原目标不变；回滚幂等，两个已核验临时文件被清理。
+3. 第一个文件实际替换后注入错误，结果保留[0]且不重试；关闭原 Database 后打开同一库可恢复两个目标。
+4. 外部只改环境文件未知字段，全组第二代重算后保留该字段；两个首次恢复点均解密为最初原字节。
+5. 外部改 API Key，完整指纹检测冲突，错误不含外部秘密；不发布任何目标，也不回滚覆盖该外部改动。
+6. 三代持续外部修改后停止；外部最新正文和第二文件原文保留，原始与历代回滚密文共8份可核验。
+7. 第二文件准备后篡改第一临时文件，拒绝发布/重算；篡改现场及 pending 保留，回滚不能删除未知内容。
+8. 第二文件的 published 收据 SQL 失败，实际结果保留[0,1]，原计划支持恢复两份原文。
+9. 第一个文件语义/字节均已一致，只发布第二文件；无变化文件不计实际写入、不额外创建恢复点。
+10. 全部无变化时无暂存/新备份/实际发布，但可核验完成元数据收据。
+11. 第二文件基线过期或缺失时，在登记/暂存前拒绝；第一个原文件不变。
+12. 重复目标身份或错误目标锁在 checkpoint 前拒绝，不执行投影发布。
+13. 回滚准备已 fsync 后中断，原目标均未恢复；再次回滚复用已核验原文暂存，最终两个文件正确。
+14. 第一个回滚替换后中断，第二个已准备的原文暂存保留；再次回滚完成剩余文件。
+15. 部分发布后存在外部新内容，回滚在目标修改前拒绝，不覆盖外部文件或提前恢复其他目标。
+16. 重算遗漏文件、重复路径、跳代、已有published文件均拒绝；第二文件重算SQL故障回撤第一文件的元数据变更。
+    去除故障后全组在同一事务进入第二代，旧加密索引保留，新回滚计划明确待重新准备。
+ADBK验证：每文件首次/回滚恢复点按path_id绑定真实目标，认证解密成功；密文不含旧Key，DB/WAL不含旧Key和新投影Key。
+原生文件路径与正文不通过新 IPC 暴露；新模块没有注册前端命令。
+
+四、回归与原生链
+最终 cargo test --offline --lib --quiet：752 tests，744 passed、0 failed、8 ignored，86.47秒。
+16项新增测试在最终完整回归中全部通过；早期定向检查用于修正夹具重复计数和数据库释放顺序，不作为最终成功证据。
+重开测试显式释放原Database/实例锁后再打开同一文件；不是并存第二连接，也不宣称等同真实进程崩溃。
+最终 cargo check --offline、cargo fmt --all -- --check、git diff --check：通过。
+生产检查有12条既有dead_code和2条组发布事实字段尚待多文件Application消费的dead_code提示；未用allow隐藏。
+本轮未修改前端、TypeScript API、依赖或数据库迁移，未重复前端构建/浏览器检查。
+
+最终 test exe：src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe。
+node scripts/verify-claude-native.mjs <Claude 2.1.220绝对路径> --user-settings <最终test exe>：exit0。
+隔离目录 .playwright-mcp/claude-native-bThJKJ；committed，恢复点2份解密匹配，DB/WAL无合成Key，测试专属凭据清理确认。
+原生 /v1/messages：模型/API Key匹配，无Bearer，固定观察文本匹配；重复来源分支只读/拒写、pending=0。
+node scripts/verify-codex-native.mjs <Codex 0.162.1绝对路径> <最终test exe>：exit0。
+隔离目录 .playwright-mcp/codex-native-puGUJk；committed，恢复点2份解密匹配，DB/WAL无合成Key，原auth.json不变，测试凭据清理确认。
+原生 /v1/responses：模型/Bearer匹配，无API-Key Header，固定观察文本匹配；重复来源分支只读/拒写、pending=0。
+两条生产链采用真实SystemCredentialStore、正式契约和原子文件/SQLite提交，随后由原生CLI读取同一刚发布文件。
+回环SSE只用于确认原生配置读取，不访问真实远程模型，不委派开发任务或执行生成的工具操作。
+上述两个默认ignored的原生联合测试本轮显式通过；其他本轮未执行的ignored项不计为通过。
+
+五、未完成/未验证
+未完成：Gemini settings认证协调、正式多文件Provider切换编排/预览条件/差异界面，以及其他尚未开放工具。
+未验证：多文件组合的真实系统密钥链/原生Gemini链、真实账号、Tauri IPC、真实进程中断和macOS/Linux运行。
+Windows内核实际PublicationUncertain故障未单独构造；该分支只保留来自Platform的分类，未使用伪造成功解除门禁。
+未宣称多路径同时原子可见、非协作外部写入零竞态或完整阶段0/全部业务验收完成。
+需求77项逐项状态保持14项已完成但未验证、63项未完成，编号完整性单独检查。

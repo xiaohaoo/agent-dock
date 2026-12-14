@@ -1,0 +1,37 @@
+I357 Provider 真实桌面管理与排序持久化
+日期：2026-10-28；关联需求 P1/P3/P5/P10/P14；设计位置 实现方案§4 I357、§7、§14。
+本增量补充真实桌面证据，没有修改产品源代码、迁移、凭据或外部工具文件。
+
+环境与边界：
+- 独立目录 dist-portable-smoke-I357-provider-20261028，真实调试程序与 I355 同一二进制，SHA256 f0e9237882589dc17470bca5e5fb7838b886ef75d57eec7da26b3cf472790e0c。
+- 实际 http://tauri.localhost、Tauri IPC、SQLite，回环 CDP 61067；未设置缓存目录覆盖变量，实际 WebView2 使用程序旁 config/webview。
+- 两条仅用于本次验收的自定义 Provider：I357 Alpha/甲示例、I357 Beta/乙示例，地址为 alpha.example.invalid / beta.example.invalid，认证 none，测试模型名称。没有调用连接/协议检查、修改原生工具配置或写系统凭据，没有 API 替身。
+
+真实页面与数据库结果：
+1. 通过页面新增两条 Provider，详情页与真实 provider_get 返回的名称、地址、认证和模型一致；初始 revision=0、sortOrder=0/1，资格 unknown、核验 unverified，没有伪造为已核实。
+2. Alpha 编辑为 I357 Alpha Edited，并增加 alpha-v2 模型。页面真实展示原值/新值差异；返回列表弹出“丢弃未保存修改”，取消后草稿和编辑路由保持。
+3. 将 Base URL 改为 ftp://alpha.example.invalid/v1 后保存，真实后端返回 HTTP(S) 地址限制，页面显示“保存未确认/草稿已保留”和原操作 ID；provider_get 仍为原名称、HTTPS 地址和 revision=0。修正地址后保存成功，revision=1、两个模型，详情/列表一致。
+4. 中文名称“甲示例”、域名“beta.example.invalid”、模型“alpha-v2”分别命中预期记录，非匹配记录消失，筛选期间排序入口禁用。
+5. 实际鼠标拖拽 Beta 到 Alpha 前，页面提示“顺序已保存”，真实 provider_list 为 Beta、Alpha Edited，顺序分别 0/1，版本分别 1/2。不是用排序 API 替代拖拽事件。
+6. 真实 provider_export 返回版本 1 的 agent-dock-provider-snapshot，每条只有 name/nameZh/category/protocol/baseUrl/authType/models/enabled 八个允许字段。本样例没有凭据，因此不以此证明含真实凭据时的完整秘密扫描。
+7. 将导出快照交给真实 provider_import，重复项跳过 2、导入 0，原操作 ID 重放返回完全相同收据，原顺序不变。导入/导出检查采用真实 IPC；文件选择器、Blob 下载及 OS 文件落盘本轮未检查。
+8. 重启后实际读取顺序和编辑数据。删除 Beta 前显示二次确认；取消后真实记录保留，确认后列表及后端均只剩 Alpha。再次导入原快照恢复 1 条 Beta、跳过 1 条 Alpha；Beta 获得新 ID，原 Alpha 保留。刷新后页面读到恢复记录。
+9. 单独补做冷启动持久化检查：从导出快照在空测试库重新导入两条记录，通过真实拖拽把 Alpha 移到 Beta 前，保存后正常退出。再次冷启动，真实 provider_list 的全部字段（含 ID、模型、sortOrder、revision）与退出前完全一致，页面顺序也一致。检查后通过页面二次确认删除本轮两条测试记录，真实列表为空。
+10. 四次应用进程 PID 108684、11884、110520、48436 均通过实际窗口关闭/原守卫退出，OS 确认已结束；没有强杀或直接调用 prepareClose/destroy 绕过守卫。退出后以 Node SQLite readOnly 检查：user_version=10、integrity_check=ok、providers=0、request_logs=0。
+
+脚本前置错误如实保留：
+- 首次详情标题定位同时匹配 h1/h2，strict mode 报错；第一条已实际保存，随后读取该记录继续，没有再次新增。
+- 首次重启检查在已执行删除/导入后，因按钮可访问名称为“刷新实际状态”而不是“刷新”超时；未将整段超时当作通过。改用真实可访问名称后检查恢复记录，并另做第 9 步完整返回成功的冷启动持久化检查。
+
+机器证据：
+.playwright-mcp/portable-I356-start.ps1（Provider 分支固定使用调试程序，不与 release 样例混用）
+.playwright-mcp/portable-I357-provider-launch.json
+.playwright-mcp/portable-I357-provider-11884-launch.json
+.playwright-mcp/portable-I357-provider-110520-launch.json
+.playwright-mcp/portable-I357-provider-48436-launch.json
+.playwright-mcp/portable-I357-desktop.json（含失败脚本结果和后续成功核对）
+.playwright-mcp/portable-I357-database.json
+
+状态：
+已完成且已验证（局部）：本机无需认证 Provider 的真实页面创建/读取/编辑、保存拒绝不改库、差异/离开取消、搜索、鼠标拖拽、真实导出/重复导入/原 ID 重放/缺失项恢复、删除二次确认、冷启动完整持久化。
+未完成或未验证：真实凭据扫描及轮换、被工具/路由/项目引用项的真实桌面删除拒绝、四协议上游/原生投影、文件选择器/导出下载、预设清单与升级、分页大数据量及其他平台。P1/P3/P5/P14 整项不因本地管理通过而完成；P10 本机样例通过不替代全部平台要求。

@@ -1,0 +1,40 @@
+# 配置快照逐项冲突选择
+
+日期：2026-10-17
+需求：T19；技术规则：《实现方案》§12.5、I25、§22.12。
+
+## 业务与边界
+
+本地 ADSN/1 配置快照支持逐项 keep_local / replace_local。设置独立路由页面使用真实 shadcn/ui Select、Table、Badge 展示全部冲突，初始不默认选项，选择不完整时禁止确认。显示已选择数量及替换数量；选择纳入现有离开页面和关闭窗口的草稿保护。提交期间不能清除预览或改变选择；失败保留原参数和操作 ID 供重试，重新预览产生新操作 ID。
+
+类型化 API 新增 ask_each 与 resolutionList，每项包含资源种类、业务身份、导入哈希、本地哈希和选择。服务端在统一写事务中重新计算完整冲突集合，拒绝缺项、重复、额外、哈希变化以及本机身份歧义。Provider、MCP、Prompt 当前以唯一名称识别；项目以目录标识识别，名称改变仍是同一目录的冲突。
+
+四类替换复用原有保存逻辑，保留本机 UUID、创建时间、凭据引用和未删除模型的能力/价格，递增资源 revision。MCP/Prompt 使用实际绑定 revision 更新，并移除快照中缺失的绑定；不写入工具原生文件。连接身份改变后 Provider 路由资格回到 unknown、核实状态回到 unverified；MCP 已有凭据槽位不兼容时整批失败，不删除凭据。
+
+所有新增、替换、子操作及父结果在一个事务提交；失败整批回滚，父操作记录可供原请求重试。结果额外返回 replacedCount。无 resolutionList 的旧 keep_local 请求哈希保持原值，旧结果缺少 replacedCount 时按 0 读取。
+
+## 后端证据
+
+新增 5 项 tests/snapshot.rs 测试：
+
+- snapshot_resolution_replaces_all_kinds_preserving_ids_credentials_and_model_prices：四类替换、同目录项目重命名、原 UUID、revision、模型价格/能力及凭据引用保留、绑定减少/启停、路由核实状态重置、数据库重开及结果幂等重放；同 ID 改变选择拒绝。
+- snapshot_resolution_supports_mixed_choices_and_rejects_incomplete_or_duplicate_choices：混合保留/替换的实际计数及内容，缺项/重复拒绝。
+- snapshot_resolution_rejects_stale_preview_and_rolls_back_replacements_on_failure：外部编辑后旧哈希拒绝，注入 Prompt 更新失败后已进行的 Provider 替换一并回滚，修复故障后原操作 ID 可重试。
+- snapshot_resolution_rejects_ambiguous_local_names_and_incompatible_credentials：已有凭据槽位不兼容安全失败；本机同名 Provider 歧义拒绝。
+- snapshot_resolution_keeps_legacy_request_hash_and_replays_legacy_result：旧请求哈希和缺字段旧结果可继续重放。
+
+cargo test --offline --lib --quiet：345 项测试，341 passed、4 ignored、0 failed。
+npm run build：通过。
+cargo fmt --all -- --check、git diff --check：通过。
+
+既有 quota dead-code 和前端主 chunk 超过 500 kB 提示保留。
+
+## 浏览器验证
+
+在隔离上下文 snapshot-resolution-20261017 挂载真实 SnapshotConflictSelector，以非敏感固定冲突条目检查初始未选择、键盘选择、混合选择、完整身份/双哈希回传、禁用态和窄屏滚动。该夹具只验证组件，不执行 Tauri 导入，也不将前端夹具视为业务落库证据。实际数据库写入、回滚和重启重放由上述隔离 SQLite 测试验证。
+
+同时挂载真实 SettingsPage（基础设置表单用空组件隔离），观察到：初始 0/2 及完成 1/2 时确认按钮禁用；使用 Tab、方向键和 Enter 选择 Provider 替换、Prompt 保留后变为 2/2，替换数量为 1，回传两项完整身份/双哈希，确认按钮启用。点击确认仅调用一次夹具回调，busy 后清除、两个选择控件及确认按钮均禁用。24 项冲突全部渲染，没有前 20 项截断；390px 暗色视口中页面宽度为 390px，680px 表格在自身容器横向滚动。结束后 reload 专用页面，已确认夹具移除且正常产品页面恢复，未修改其他页面。
+
+## 未完成范围
+
+真实 Tauri 文件选择、桌面未保存确认、屏幕阅读器和跨平台端到端尚未验证。本地子集仍不包含完整 Skill 实体、工具原生投影、跨设备凭据重关联或 WebDAV/S3 传输；T19 整体保持未完成。

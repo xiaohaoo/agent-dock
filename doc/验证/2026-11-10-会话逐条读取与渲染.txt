@@ -1,0 +1,41 @@
+I384 会话逐条读取与渲染
+日期：2026-11-10；关联需求S6/S7；编码前合同：实现方案§13.2 I384。
+
+一、问题与实现
+
+原完整导出先在独立只读事务中加载全部SessionMessageView，再生成完整Markdown；同时持有完整消息正文与输出。现在Repository::stream_session_complete复用原头/计数校验，以同一只读事务中的类型化惰性迭代器逐行解码，Application::render_markdown_messages逐行渲染，避免为完整会话导出/复制额外保存全部消息数组。get_session_complete_with_checkpoint共用同一核心，按原需求收集数组；有锚点的完整轮次复制继续先执行原生起止边界校验，不扩大兼容范围。
+
+Repository仍管理固定config/config.db派生的只读连接、SQL和事务，Application不接收连接或SQL。回调只能在读取事务寿命内使用迭代器；成功须消费全部快照消息且没有被吞掉的行/检查点错误，否则Internal，不能发布部分成功。未增加数据库/文件暂存、IPC、依赖、迁移或外部资格。头查询、数量、全部消息来自同一SQLite快照，主连接互斥锁只覆盖可信数据库路径取得，回调可以用主连接登记进度/取消。
+
+持久导出沿用原操作ID/会话/动作归属检查、每32条取消核对、生成工作单元、最终安全扫描/凭据复核及完成与取消的事务仲裁。取消、坏行、回调失败、事务或凭据失败均不返回部分artifact；失败保留原稳定错误和原收据，不把正文写入operations。完整Markdown格式/图片引用/脱敏元数据/文件名/字节数/摘要保持。复制16MiB上限保留，下载不新增上限；输出仍为完整内存字符串且安全检查会分配副本，不宣称总内存有界或峰值具体下降百分比。读快照持续到本次渲染/摘要完成，可能增加该期间WAL保留，之后安全扫描/密钥链复核不持有本次读事务。
+
+实现位置：
+src-tauri/src/repository/session_repository.rs：stream_session_complete和完整读取共用核心。
+src-tauri/src/application/session_service.rs：完整导出、持久导出及无锚点复制接逐行读取，完整/轮次共用格式生成。
+src-tauri/src/tests/session_export/streaming.rs及session_export.rs：新增4项测试并注册。
+
+二、验证样例
+
+1. 空/270条事件（超过200条详情窗口）实际导出、持久导出和完整复制，正文/摘要一致，独立核对事件数量与顺序、文件名、大小、图片说明、无正文提示、认证脱敏及实际完成进度。
+2. 第34条故意损坏身份；渲染已处理16条时通过实际SQLite登记取消，读取到32条检查点返回Cancelled，只向回调交付31条；坏行尚未解码。完成仲裁得到cancelled、无产物；修复后完整读取可用。
+3. 回调只消费一条即返回成功、吞掉最后检查点取消错误，都必须Internal；实际服务处理最后坏行必须失败并保留只含action的收据。修复后新ID导出成功，事务/连接释放。
+4. 逐条回调处理到32条时用主连接修改标题并删除全部消息，原事务仍交付70条有序消息和原头，结束后新读取看到新标题/空数组，不混合快照。
+
+三、运行结果
+
+定向任务bd02dbec-3494-4a3d-9d4f-d33f4a55a11c，日志.playwright-mcp/session-stream-I384-targeted.log。
+RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0；CARGO_INCREMENTAL=0；CARGO_BUILD_JOBS=1。
+cargo test --offline -j 1 --lib -- session_export session_copy session_output --nocapture
+编译2分53秒，1条既有write_memory未使用告警；24通过/0失败/0忽略/1700过滤，执行8.58秒；completed/exit0。含新增4项、原I382读取取消/替换删除快照、凭据变化与不可读拒绝、完整轮次边界、17MiB复制拒绝/完整下载及完成收据失败回归。
+
+扩大相关默认并发回归任务2ecd9d53-8535-40ae-90c8-16b10c7a3e54，日志.playwright-mcp/session-stream-I384-regression.log：同一编译程序target/debug/deps/tauri_app_lib-93539bb6d483a727.exe session export_safety task_scheduler --nocapture。159通过/0失败/4忽略/1561过滤，36.48秒；completed/exit0。包含会话解析、索引、删除/搜索/窗口、出口安全与双通道任务控制，不将定向和扩大结果相加。4项忽略为Claude/Codex/Gemini原生CLI隔离脚本和Codex官方缓存恢复命令测试，未提供相应显式环境，不计真实外部验收。两条private-test-panic-payload为I383固定测试注入，非本轮业务失败或实际秘密。
+
+生产Rust检查任务55044c97-7411-4b78-bbde-fb1b51b1e89f：cargo check --offline -j 1 --lib，19.25秒，28条既有告警；completed/exit0。日志.playwright-mcp/session-stream-I384-production-check.log。
+
+最终cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check及git diff --check均exit0，日志.playwright-mcp/session-stream-I384-fmt.log、session-stream-I384-diff.log。需求§9.2由node .playwright-mcp/session-export-I382-traceability.cjs核对：expected=77、actual=77，无缺失/额外/重复，264处本地链接全部存在，exit0；日志.playwright-mcp/session-stream-I384-traceability.log。只证明编号与链接结构，不代表77项功能已验。
+
+本轮无失败测试或重试，不重跑无关完整后端套件；I383修正前完整回归失败记录保留，本轮相关159通过不能将该轮改写为全量成功。上述3个编译/测试/检查长任务均已取得completed/exit0终态，无遗留开发服务器或测试任务。
+
+四、未验证/未完成
+
+本轮使用Windows本机隔离SQLite/真实文件及内存凭据，不计真实Tauri/WebView下载/剪贴板、原生CLI/账号、系统密钥链或macOS/Linux联合验收。单SQLite语句/单消息编码/最终安全扫描不可强制抢占，输出字符串与安全扫描副本、轮次完整数组仍会占内存。I383通道容量和数据库/文件锁时延边界保持，I378间歇失败根因待定位。其他业务、来源/删除及凭据门禁和77项整项状态保持；无前端改动，不重复前端/浏览器，release/便携目录未重建。

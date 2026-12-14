@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "### Result\n{\"calls\":[{\"kind\":\"internal\",\"request\":{\"operationId\":\"e09a6b84-63bf-41a6-82a9-e272dcf7e31e\",\"projectId\":\"22222222-2222-4222-8222-222222222222\",\"snapshotId\":\"33333333-3333-4333-8333-333333333333\",\"expectedProjectRevision\":5,\"conflictPolicy\":\"preview_only\",\"confirm\":true}},{\"kind\":\"native-preview\",\"request\":{\"operationId\":\"d22ef7db-d251-44e5-afae-78507f448fc1\",\"projectId\":\"22222222-2222-4222-8222-222222222222\",\"snapshotId\":\"33333333-3333-4333-8333-333333333333\",\"expectedProjectRevision\":5,\"expectedCurrentStateHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"conflictPolicy\":\"replace_local\",\"confirm\":true}},{\"kind\":\"native-apply\",\"request\":{\"application\":{\"operationId\":\"d22ef7db-d251-44e5-afae-78507f448fc1\",\"projectId\":\"22222222-2222-4222-8222-222222222222\",\"snapshotId\":\"33333333-3333-4333-8333-333333333333\",\"expectedProjectRevision\":5,\"expectedCurrentStateHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"conflictPolicy\":\"replace_local\",\"confirm\":true},\"expectedIntentHash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}}],\"committed\":1,\"dialog\":1}\n### Ran Playwright code\n```js\nawait (async (page)=>({calls:await page.evaluate(()=>window.calls),committed:await page.getByText('项目配置已应用。',{exact:true}).count(),dialog:await page.getByRole('dialog').count()}))(page);\n```"
+    }
+  ]
+}

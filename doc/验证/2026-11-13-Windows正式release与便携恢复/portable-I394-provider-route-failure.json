@@ -1,0 +1,41 @@
+{
+  "officialRelease": true,
+  "realTauri": true,
+  "apiReplacement": false,
+  "indexSeeded": false,
+  "cases": [
+    {
+      "name": "正式release使用嵌入页面和全新程序旁config/config.db，无植入Provider或会话索引"
+    },
+    {
+      "name": "真实表单保存端口与手动备份策略，后端revision增加一次"
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "configDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config",
+    "databasePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\config.db",
+    "backupDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\backups",
+    "logDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\logs",
+    "skillsDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\skills",
+    "sessionsDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\sessions"
+  },
+  "initialSettings": {
+    "theme": "system",
+    "language": "zh-CN",
+    "listenPort": 15721,
+    "backupPolicy": "on_change",
+    "allowLocalProvider": false,
+    "revision": 0
+  },
+  "settings": {
+    "theme": "system",
+    "language": "zh-CN",
+    "listenPort": 23795,
+    "backupPolicy": "manual",
+    "allowLocalProvider": false,
+    "revision": 1
+  },
+  "failure": "TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.",
+  "body": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n已连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / Provider 详情\n\nProvider 详情\n本地已连接\n刷新\n\nProvider 已保存到本地数据库。\nProvider 详情\n\n查看本地保存的连接、模型及核验状态。\n\n版本 0\n返回 Providers\n重新加载\nI394 保留连接\n编辑 Provider\nBase URL\nhttps://keep-i394.invalid/v1\n协议\nOpenAI Chat Completions\n分类\n自定义\n认证方式\n无需认证\n连接状态\n已启用\n路由资格\n未知\n核验状态\n待核实\n模型 ID\nmodel-i394\nProvider ID\n3e88c29d-a628-46fb-8c17-8ee1e7855ad0\n预设模板更新\n检查内置模板的新版本，保留您修改过的字段、启用状态和凭据。\n检查预设更新"
+}

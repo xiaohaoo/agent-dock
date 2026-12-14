@@ -1,0 +1,89 @@
+日期：2026-10-18
+范围：实现方案§20.2 I76，关联T7；T6/T7/T8与77项整项验收状态不提升。
+
+实现位置
+- domain/cli_install.rs：install/upgrade/restore_previous意图、原声明发行清单、意图验证与View。
+- repository/cli_install_repository.rs：后端受管SemVer比较、固定previous审查、原计划确认/恢复/提交复核。
+- application/cli_install_service.rs：复用后台运行槽/目标锁/取消/退出保护，恢复不下载。
+- application/cli_activation_service.rs：恢复仅打开现存旧槽，重新核实完整三件套及精确原生版本。
+- repository/cli_activation_repository.rs：复用原子父子收据及当前/previous选用交换事务。
+- commands/cli_install.rs、src/api.ts：原审查命令增加可选intent，旧请求默认install。
+- src/components/cli-page.tsx：独立/cli的升级/恢复审查、确认、状态、历史及失败重试。
+- tests/cli_change.rs、tests/cli_change_native.rs、scripts/verify-cli-change.mjs。
+
+行为与安全边界
+1. 升级只针对SQLite已有受管选择，官方目标稳定SemVer严格更高才产生可确认审查。
+   同版、较旧、无受管选择拒绝；不是所有外部PATH渠道的升级器。
+2. 恢复目标从后端原选择previous读取，不接受前端指定目标、版本、URL、摘要或路径。
+   审查冻结原选择/目标/意图/子UUID，十分钟明确确认；同ID变意图冲突。
+3. 恢复不查HTTP、不重新下载/创建缺失旧槽；完整校验与原生版本核实通过后才提交选用。
+   当前文件损坏可恢复完整旧槽；旧槽损坏/不存在、原选择或清单变化必须停止。
+4. 选用、previous交换、父及激活子收据同事务。晚取消、SQL提交失败保留旧选择及依据。
+   恢复失败允许原ID再次确认继续；完成历史重放不覆盖之后的选用。
+5. 旧计划省略新增字段仍为install。新View区分当前声明版本与实际版本，声明不当作原生成功。
+   恢复UI明确本地复核大小/不下载，不显示下载百分比；继续任务与恢复前次版本分开说明。
+6. 使用第三方shadcn Card/Button/Dialog/Badge/Progress及原主题令牌，无新依赖/迁移。
+   当前只开放已核实Windows x86_64原始三件套管理，不改变外部PATH或工具兼容契约。
+
+普通验证
+命令：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib --quiet。
+结果：870项，852通过、18按约定忽略、0失败，116.47秒。
+输出：.playwright-mcp/cli-change-full-tests.txt。
+新增7项普通测试覆盖：SemVer同版/降级/跨位比较与无当前选择拒绝；
+前次目标冻结/意图冲突/旧计划兼容；恢复后previous交换及历史幂等；
+父子提交SQL失败回滚/原UUID恢复；原当前及目标清单变化与晚取消；
+当前声明损坏时可审查完整旧槽；缺失旧槽/不可执行旧文件不创建下载、不改变当前。
+仓储成功测试只验证真实SQLite事务，不代表文件或原生成功；MZ正文是明确失败夹具。
+首轮6项定向有2失败：SQL故障用例恢复父任务后未恢复激活子，已补原子操作状态前置；
+缺失整个父目录时既有Platform稳定返回permission_denied，并非path_conflict，已按实际边界
+修正断言，没有放宽路径检查或新建目录掩盖失败。最终完整回归全部通过。
+cargo check离线、cargo fmt --check与前端构建通过，保留既有dead_code和主bundle大小提示。
+
+前端与TypeUI
+使用已安装typeui-fundamentals及既有shadcn令牌；当前会话没有可调用远端TypeUI MCP。
+真实组件夹具：.playwright-mcp/cli-install-test.html/.jsx，API为明确替身，不代表Tauri。
+96种组合：3意图×2主题×1100/390px×8状态，无横向溢出，按钮最小44px。
+升级/恢复主页面文本对比度最小浅4.741667、深6.207065。
+升级/恢复确认与继续原任务：默认焦点返回，Tab/Enter仅确认一次，Escape关闭，宽窄均未越界。
+审查意图及原修订号2传递正确；恢复明确本地复核/不下载、不展示下载进度；
+审查失败在同意图内重试同UUID，改意图使用不同UUID。
+报告：.playwright-mcp/cli-change-ui-report.json；截图：cli-change-{upgrade,restore_previous}-{light,dark}-{1100,390}.png。
+
+真实跨版本观察
+命令：node scripts/verify-cli-change.mjs <绝对路径的本轮Rust测试exe>。
+隔离目录：.playwright-mcp/cli-change-TkiM3V；脚本退出0。
+显式ignored原生测试1通过、0失败、869过滤，196.52秒；不计入普通852通过。
+正式GET的0.161.0与既有正式0.162.1发行清单分别保存于隔离目录，
+六个源文件合计717519640字节，全部大小及完整SHA256与官方清单一致。
+原只读安装目录中的源文件在执行后重新完整计算摘要，前后均一致。
+
+操作及真实终态（均completed）：
+- 7c654a01-5d93-4fc6-b4b8-e32dd1fc4353：安装0.161.0，选用revision1。
+- 28572c76-e4b4-4509-bc35-d8067533b041：0.161.0升级0.162.1，revision2。
+- 543aa412-ce0b-4bf8-88f8-d133c885175c：0.162.1恢复0.161.0，revision3。
+- 4e876f05-2e2d-47cc-bfee-1fd9a06acfec：再次恢复0.162.1，revision4。
+
+升级审查使用后端仓储固定官方清单，安装/升级使用正式后台入口复用已完整核实缓存；
+恢复审查使用正式Application Service，无HTTP。每次正式原生激活与父子收据均成功。
+只在隔离目标槽临时移走当前0.162.1 command-runner，正式恢复仍选用完整0.161.0；
+恢复后的正式发现只返回一个候选且实际版本0.161.0。放回隔离helper后再次恢复0.162.1。
+重放首次恢复的旧完成收据返回原revision3，不改最终revision4的实际选择。
+最终current准备UUID为3cde2137-e54e-4b9b-9aef-48589737c24b，
+previous为fae2e8e1-7708-48ec-ba33-864fe1c2cc54。
+活动时正常退出准入拒绝、全部完成后释放运行槽有断言；不等于OS关闭交互验收。
+证据：隔离目录下version-change-report.json、source-integrity-before.json、
+source-integrity-report.json、test-output.txt与两份official-<version>.json。
+本轮没有通过公网下载完整载荷，也没有修改外部PATH或原安装。
+
+最终交付核对
+- 最后页面文案修改后npm run build再次通过，输出cli-change-build-final.txt；
+  主bundle大小提示仍保留，没有调整阈值隐藏提示。
+- git diff --check退出0；现有LF/CRLF提示保留。
+- 需求与验收各77个稳定编号，集合一致、验收表无重复；三文档606个证据链接均存在。
+- 四个真实操作均completed、最终revision4、源完整性前后不变与96种UI组合核对通过。
+  核对报告：.playwright-mcp/cli-change-delivery-audit.json。
+
+未完成/未验证
+- 真实Tauri审查/确认/关闭联合交互、当前latest公网完整升级、辅助程序实际沙箱功能尚未通过本轮验证。
+- 受管工具配置/会话调用、批量升级、其他CLI/平台、更多发行版本/渠道仍须开发或验证。
+- T7保持未完成；本增量不等同全部P0/P1/P2完成。

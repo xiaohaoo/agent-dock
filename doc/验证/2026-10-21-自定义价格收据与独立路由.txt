@@ -1,0 +1,32 @@
+I180 自定义价格收据与独立路由
+日期：2026-10-21；关联U9，局部验证不提升整项验收。
+
+设计与实现
+- 实现方案§20.2 I180、§13.3、命令表；页面→api.ts→commands/usage.rs→PricingService→pricing_repository.rs。无新依赖或数据库迁移。
+- 旧价格编辑位于工作区弹窗，保存每次新UUID且未核对持久结果。现转为懒加载独立/usage/pricing，正式用量页只导航，刷新与原ID深链接只读收据。models.dev导入现有流程不变，本轮不发外部请求。
+- pricing_update保留原接口，CAS更新价格和version=1/pricingRequest原补丁收据同一IMMEDIATE事务提交，沿既有requestHash/result结果结构。新增pricing_update_status(UUID v4)，同一只读SQLite快照核对config_publish/owner/committed/completed/无pending文件、进度及原请求摘要、模型行身份、修订和四项实际价格。
+- 原ID只有完整相同原补丁可幂等；旧记录缺原补丁仅历史只读，错状态/owner/版本/请求/计数或价格拒绝。不读取当前价格来猜测原保存成功；之后价格改变或Provider模型行删除，历史收据仍可核对，不重建模型。
+- 全局默认价与Provider逐项覆盖保留原规则；空值为未知或全局回退，0明确免费，输入最多9位小数，BigInt解析nano-USD后检查安全整数，不能精确表示的值拒绝进入编辑。Provider模型行ID及修订随原补丁冻结；不改历史费用/价格快照。
+- 保存前Dialog列出模型、范围和四项待保存单价；提交前地址登记原ID并保留当前组件，原子提交期间阻止离页/关闭。响应未知不换ID/不自动重发，先读原收据，无收据且当前仍持有冻结补丁时可再次明确确认原ID重试；重新进入无原补丁不得推断重试。
+- 完成页只读原价格并明确不是最新版本，准备编辑重新读取当前修订且用新UUID；可更换模型/价格范围。读取身份错误或失败禁保存，迟到读取/收据不覆盖新模型，草稿离页提示。
+- 使用第三方shadcn/ui Card/Select/Input/Alert/Badge/Button/Dialog和现有Tailwind令牌；遵循本地TypeUI Fundamentals/accessibility，未调用远程TypeUI MCP。
+
+后端验证
+- 新增4项测试：重开及后续修改后原请求/原价格保持、各收据字段独立损坏/旧记录只读、归属/状态损坏及收据写入失败全回滚、Provider模型移除重开后仍读历史且不重建。
+- pricing筛选最终17通过、1项需公网的显式测试忽略、0失败，2.23秒；含新增4项及既有全局价/Provider覆盖/模型删除重建CAS/用户保护/导入精度与幂等/原生请求模型计价等关联回归。日志.playwright-mcp/pricing-receipt-rust-final.txt，不能把17项全部算作新增。
+- 最终定向测试编译通过2分38秒，pricing-receipt-compile-owner-final.txt；首次枚举与字符串比较的编译错误已按现有OwnerKind修正，保留失败日志pricing-receipt-compile.txt。当前总库1250项，未运行全库。
+
+浏览器与布局
+- 正式工作区、HashRouter和shadcn，IPC与窗口关闭事件显式替身，不代表真实Tauri。
+- 21组主交互通过：独立读取/新建、精确金额/免费/未知、二次确认、刷新深链接只读、重新读修订新ID、草稿守卫、响应未知原ID、提交前失败冻结原请求重试、重进缺原补丁拒绝、Provider行ID/逐项回退、地址范围绑定、错owner/result/request/读取失败/旧记录门禁、旧历史只读、错模型/范围/不精确金额拒绝、非法金额/地址拒绝、提交期间离页与关闭保护、迟到读取隔离及更换目标。
+- 补充2组通过：正式用量页进入独立价格页；迟到保存收据不覆盖新模型。verify-pricing-receipt.js、pricing-receipt-interaction.json、pricing-receipt-extra-interaction.json，均在.playwright-mcp/。
+- select/new/provider/completed/no-receipt/wrong-owner/legacy/dialog八状态×两主题×1100/390px共32组通过。无横向溢出，有效按钮/关联标签至少44px，已检查启用文字最低对比度浅色4.653055、深色6.686591。确认单价明细补充后再次32组通过。
+- verify-pricing-receipt-visual.js、create-pricing-receipt-visual.mjs、pricing-receipt-visual-final.json；夹具pricing-receipt-workspace.html/jsx与create-pricing-receipt-fixture.mjs。390px Provider浅色和Dialog深色截图已查看，不以该检查代替完整无障碍验证。
+
+工程检查及交付边界
+- npm run build最终通过6.54秒，pricing-receipt-build-final.txt；保留既有主chunk>500kB、Tailwind耗时提示。
+- 五个本轮Rust文件定向rustfmt --edition 2024 --check及git diff --check通过；pricing-receipt-format.txt、pricing-receipt-diff.txt，CRLF提示不代表检查失败。
+- cargo check --manifest-path src-tauri/Cargo.toml --offline最终通过37.06秒，pricing-receipt-check-final.txt；保留既有19条dead_code提示。确认单价明细完成后21组主交互再次通过，pricing-receipt-interaction-final.json。
+- 已完成且已验证：原请求持久收据、精确编辑、历史保存范围/幂等、CAS/回滚及上述替身交互和局部布局。
+- 已完成但未验证：真实Tauri IPC/WebView/关闭完整生命周期、生产路由请求与本价格编辑联合、完整键盘/屏幕阅读器、macOS/Linux。本轮没有修改用户真实工具配置、密钥或历史账目。
+- 未完成：U9全部环境/生命周期验收及全部77项交付；无新增外部待决阻塞，不把局部检查提升整项，goal保持active。

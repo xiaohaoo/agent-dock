@@ -1,0 +1,14 @@
+{"sessionId":"7b872ee7-8f08-4c44-b77a-0b58affa9eaa","projectHash":"4cea504003fc9e142d2cb8c92d418abc01e1d12bc0e114e6268942253bdcf415","startTime":"2026-11-12T05:13:14.804Z","lastUpdated":"2026-11-12T05:13:14.804Z","kind":"main"}
+{"id":"d04923d38bb0f6017037e74183378ef4","timestamp":"2026-11-12T05:13:14.812Z","type":"user","content":[{"text":"<session_context>\nThis is the Gemini CLI. We are setting up the context for our chat.\nToday's date is 2026年11月12日星期四 (formatted according to the user's locale).\nMy operating system is: win32\nThe project's temporary directory is: C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\n- **Workspace Directories:**\n  - C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\project\n- **Directory Structure:**\n\nShowing up to 200 items (files + folders).\n\nC:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\project\\\n└───.gemini\\\n\n\n</session_context>"}]}
+{"$set":{"lastUpdated":"2026-11-12T05:13:14.818Z"}}
+{"id":"604e45a9-69b3-486d-9f83-222863a4a0dd","timestamp":"2026-11-12T05:13:14.868Z","type":"user","content":[{"text":"configuration fixture"}]}
+{"$set":{"lastUpdated":"2026-11-12T05:13:14.871Z"}}
+{"id":"6d0cc064-905e-4d6d-8826-08124f6eb73a","timestamp":"2026-11-12T05:13:14.979Z","type":"gemini","content":"agent-dock-native-fixture-ok","thoughts":[{"subject":"","description":"Synthetic session reasoning.","timestamp":"2026-11-12T05:13:14.979Z"}],"tokens":{"input":10,"output":3,"cached":4,"thoughts":2,"tool":0,"total":15},"model":"gemini-2.5-flash"}
+{"$set":{"lastUpdated":"2026-11-12T05:13:14.981Z"}}
+{"$set":{"sessionId":"7b872ee7-8f08-4c44-b77a-0b58affa9eaa"}}
+{"$patch":{"updates":[{"id":"6d0cc064-905e-4d6d-8826-08124f6eb73a","content":[{"text":"Synthetic session reasoning.","thought":true},{"text":"agent-dock-native-fixture-ok"}]}]}}
+{"$set":{"lastUpdated":"2026-11-12T05:13:18.105Z"}}
+{"id":"eb468bdd-df12-4600-93a3-6b6e519fab10","timestamp":"2026-11-12T05:13:18.121Z","type":"user","content":[{"text":"configuration fixture resumed"}]}
+{"$set":{"lastUpdated":"2026-11-12T05:13:18.122Z"}}
+{"id":"a133b0b1-18d7-4c18-8c0e-26ae23e2215c","timestamp":"2026-11-12T05:13:18.207Z","type":"gemini","content":"agent-dock-native-fixture-ok","thoughts":[{"subject":"","description":"Synthetic session reasoning.","timestamp":"2026-11-12T05:13:18.207Z"}],"tokens":{"input":10,"output":3,"cached":4,"thoughts":2,"tool":0,"total":15},"model":"gemini-2.5-flash"}
+{"$set":{"lastUpdated":"2026-11-12T05:13:18.208Z"}}

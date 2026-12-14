@@ -1,0 +1,12 @@
+﻿{
+    "scenario":  "restart",
+    "processId":  9988,
+    "expectedCache":  "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\webview",
+    "actualCachePathVerified":  true,
+    "browserProcessIdList":  [
+                                 24568
+                             ],
+    "productVersion":  "0.1.0",
+    "signatureStatus":  "NotSigned",
+    "executableSha256":  "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+}

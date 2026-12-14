@@ -1,0 +1,23 @@
+# Provider 预设验证
+
+日期：2026-10-15
+
+## 范围
+
+- 内置非敏感 Provider 模板目录及名称、中文名、域名搜索。
+- 用户确认后复制为本地 Provider，凭据不随模板写入。
+- operation ID 重放幂等和未知预设拒绝。
+
+## 结果
+
+执行 `cargo test --offline --lib provider_presets`：1 项通过，0 项失败。
+
+- DeepSeek 预设可按名称搜索，返回模板说明和 HTTPS 地址。
+- 应用预设后创建本地 Provider，分类正确且 `verification_state=unverified`。
+- 相同 operation ID 重放返回同一 Provider，不重复创建。
+- 未知预设返回 `not_found`。
+- `npm run build`：TypeScript 检查和 Vite 构建通过。
+
+## 未完成范围
+
+真实桌面交互、预设外部版本/协议兼容性、凭据关联后的连接测试和工具原生投影仍未验证；模板存在不作为兼容性证据。

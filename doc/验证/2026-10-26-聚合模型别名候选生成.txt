@@ -1,0 +1,45 @@
+I291 聚合模型别名候选生成
+日期：2026-10-26
+关联需求：A1/A2/A3；设计合同：实现方案 §10.3 I291。
+
+实现范围
+1. 主窗口 routing_suggest_model_alias 只读命令，Provider revision、聚合归属、启用、核验、路由资格、模型归属、官方 OAuth、凭据 pending、默认成员检查。
+2. 复用已存名字；新候选使用 ASCII slug 和工具/Provider/模型身份 SHA256 后缀，命名空间包含已存别名和默认原始模型。候选最长 199 字符，不预留名称、不创建操作记录、不访问凭据/工具文件/上游。
+3. 页面仅填新建草稿；显式添加复用原保存事务/CAS。已有映射提示列表编辑，失败保留草稿。
+
+后端验证
+cargo test --offline --lib aggregation_alias_suggestion --quiet
+首次：4 passed / 1 failed。失败为 credential_pending 夹具缺少 operations 父行，触发 SQLite 外键约束；已按现有夹具补齐父行，未改变生产约束。
+修正后：5 passed / 0 failed / 0 ignored / 1306 filtered out，3.50 秒。
+覆盖：保存前无别名、显式保存和路由命中、改名/revision CAS/重开复用、12/20/32/64 位后缀及全部占用、集合顺序、默认模型保留、最长 199 字符、中文/空 slug、多映射确定性复用、历史默认冲突、跨工具隔离、11 类成员拒绝且不写别名/操作、生成后被占用时保存冲突及重新生成。
+
+cargo test --offline --lib routing_aggregation --quiet
+13 passed / 0 failed / 0 ignored / 1298 filtered out，4.77 秒。
+
+cargo check --offline
+退出码 0；保留 19 项既有 dead-code 警告。
+
+前端验证
+npx tsc --noEmit：退出码 0。
+npm run build：退出码 0，2146 modules transformed，保留既有主 chunk >500 kB 提示。
+
+浏览器交互（Vite / Playwright，真实 RoutingAliasEditor，API 为隔离替身）
+- 未选 Provider：生成按钮禁用。
+- 选 Provider 但无模型：生成按钮禁用。
+- 生成期间：正在生成按钮禁用；一次操作仅调用一次建议 API。
+- 成功生成：alias=ad-example-model-b，dirty=true，suggestions=1，saves=0。
+- 显式点击添加：saves=1，使用原 saveRoutingModelAlias 操作 UUID/expectedRevision=0/confirm=true；随后 dirty=false。
+- 编辑已存映射：生成按钮禁用。
+- 已有映射回执：提示列表编辑，手填 manual-draft 保持，未增加保存次数。
+- 建议 API 失败：提示 isolated suggestion failure，手填 manual-draft 保持，未增加保存次数。
+- 别名列表读取延迟：已选 Provider/模型仍禁用生成/保存；直接 dispatch 表单 submit 也不写入。回执到达后恢复操作，生成仍 saves=0，显式添加后 saves=1。
+- 列表读取失败：生成/保存均禁用，显示失败和重新读取入口，不显示“尚未配置”；重试成功显示 saved-alias，保留 keep-on-read-failure 草稿，reads=2、saves=0、suggestions=0。
+- 首次成功交互控制台唯一资源错误为临时 HTML 无 favicon.ico 的 404，无组件运行时错误。
+前序动态 import 隔离尝试因测试 harness React 实例不一致失败；已使用 Vite 正常静态模块导入独立入口复测通过。临时入口已删除，未纳入产品构建或保留产品 API 替身。
+列表延迟补测时复建同名临时入口触发 Vite 热更新重复 createRoot，首次等待 reads=1 超时；完整 reload 后两组补测通过，无重复挂载。该错误来自临时入口热更新，不是产品组件。
+列表状态补丁后再次 npm run build：退出码 0，2146 modules transformed；保留相同体积提示。
+
+git diff --check：退出码 0。
+
+验收边界
+隔离 SQLite 和组件替身不代表生产 Tauri/原生 CLI 联合通过。真实主/非主窗口 IPC、桌面 WebView、真实 Provider、生产并发、原生聚合目录与投影、macOS/Linux 尚未验证或完成。生成不表示原生聚合兼容；既有外部契约门禁保持。A1/A2/A3 以及 77 项整体交付仍未完成。

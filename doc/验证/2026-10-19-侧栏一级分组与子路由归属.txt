@@ -1,0 +1,19 @@
+# 侧栏一级分组与子路由归属
+
+日期：2026-10-19
+
+## 改动
+
+- `src/routes.ts` 新增 `sidebarNavigation` 和 `sidebarPageKey`。
+- `src/components/app-sidebar.tsx` 仅展示四组一级业务入口；Provider 检查/直连、MCP/Prompt/Skill 导入与同步、路由恢复、同步子页映射到父入口并保留选中态。
+- 入口仍使用现有 shadcn/ui `Button`、React Router `NavLink`、`aria-current` 和项目待处理计数。
+
+## 验证
+
+- `npm run build`：通过（TypeScript 与 Vite 构建成功）。
+- `git diff --check`：通过。
+- 构建仍有既有主 chunk 超过 500 kB 的提示，未因本次导航改动新增业务失败。
+
+## 未验证
+
+真实 Tauri 窗口、浏览器历史前进/后退、屏幕阅读器、触控设备和 200% 缩放未在本轮验证；TypeUI MCP 当前没有可调用工具，本轮按本地 `typeui-fundamentals` 的分组、选择负担、焦点和非颜色当前态原则实现。

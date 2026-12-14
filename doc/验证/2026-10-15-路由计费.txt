@@ -1,0 +1,63 @@
+平台：Windows；本轮为真实回环 HTTP 转发中的 OpenAI Chat JSON/SSE 用量观察和固定四类计费。
+保持全部生产工具契约 unverified，不开放外部工具写入/生产路由，不涉及用户已有账号、配置或凭据。
+
+外部证据：
+- 2026-10-15 直接请求 developers.openai.com 搜索/API 页面、Markdown 页面和 platform.openai.com chat/object 均返回 403。
+- 后经 Context7 官方文档索引取得下列官方 API 参考片段：
+  https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+  https://developers.openai.com/api/reference/resources/chat/subresources/completions/streaming-events
+  https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/retrieve
+- 已确认：chat.completion/chat.completion.chunk；空 choices 尾 usage 是全请求快照；中断可能缺该快照；
+  流以 [DONE] 结束；prompt/completion 细分不能再叠加到总计数；reasoning/rejected prediction 已在 completion 计数中。
+- 证据级别为官方索引参考，未取得真实 API 账号响应或目标工具版本兼容证据，不据此解除 D04。
+
+固定夹具：
+src-tauri/contracts/fixtures/openai_chat_usage/stream.sse
+src-tauri/contracts/fixtures/openai_chat_usage/metadata.json
+依据已取得的格式构造回归样例；显式 cache_write_tokens=0，不能据此把实际来源缺少该字段当成零。
+包含中文、工具参数分片、finish_reason=tool_calls、尾 usage 和 [DONE]，只证明同协议原字节保留及观察。
+
+实施：
+- 每请求独立状态，有界普通 JSON 10 MiB/SSE 单事件 1 MiB；支持跨块 UTF-8、CR/LF/CRLF、多 choice。
+- 注释/半事件不重置空闲超时；传输结束不等于协议成功；重复相同尾 usage 不重复相加。
+- 缺终态/矛盾模型/非法计数/终态后数据失败，不产生伪造成功费用。
+- 缓存细分缺失保留未知，非默认服务层级、音频和额外用量规则标记未计价；不把推理再累加到输出。
+- 按已选模型策略读取一次覆盖/默认价格及版本快照；checked i128 合计乘积，除以百万只四舍五入一次。
+- 未知/缺价/超范围/复杂规则为 unpriced/NULL；免费为 priced/0，已知零计数不要求该类单价。
+- 金额、价格版本/来源、计价策略和归一化用量随尝试保存；价格编辑不改变历史费用。
+- 日志与健康计数同事务，费用字段更新失败会回滚整个尝试。
+- 摘要/趋势/明细金额经 IPC 使用十进制字符串，图表以 BigInt 比例绘图，原标签精确保留。
+
+cargo test --offline --lib
+running 60 tests
+58 passed; 0 failed; 2 ignored; finished in 9.33s
+新增 6 项：
+billing_rounds_the_sum_once_and_distinguishes_free_missing_unknown_and_overflow ... ok
+chat_usage_stream_handles_utf8_crlf_interleaved_choices_and_duplicate_cumulative_usage ... ok
+chat_usage_rejects_missing_terminal_inconsistent_model_invalid_counts_and_oversized_events ... ok
+chat_usage_preserves_unknown_missing_breakdowns_and_refuses_complex_prices ... ok
+billing_uses_selected_model_field_fallback_and_persists_an_immutable_price_snapshot ... ok
+billing_amounts_cross_ipc_as_exact_decimal_text_for_logs_summary_and_trend ... ok
+
+原 routing_runtime_forwards_openai_chat_and_records_attempt 集成测试扩展并通过：
+- 实际启动本机 Axum 上游 + Agent Dock 路由，使用隔离契约和测试专用认证。
+- JSON 响应 actual=model-a-actual，输入7/输出4/缓存读3/写0，实际落库 cost=16500 纳美元。
+- SSE 原字节转发，与固定夹具完全相等；输入7/输出5/缓存读3/写0，实际落库 cost=18500。
+- 无 [DONE] 的流为 parse_failed/失败/未计价；仅心跳流仍触发空闲超时。
+- 保留原认证隔离、错误/重定向脱敏、读取取消、日志故障缺口和不自动重试验证。
+- 初次定向运行旧的 id/choices-only 占位响应被新协议校验拒绝；已替换为完整固定协议响应，未放宽校验。
+
+npm run build
+TypeScript 和 Vite 生产构建通过，1937 modules transformed。
+dist/assets/index-B4mbPIDh.css 19.30 kB
+dist/assets/index-Ds46VocS.js 336.72 kB
+
+cargo fmt -- --check 与 git diff --check 通过。
+需求追踪核对：78 项需求、78 行交付记录、78 个唯一编号，缺失与额外编号为 0。
+
+未完成/未验证：
+- 四协议转换、其他协议流事件、完整内容块语义验证、生产工具版本/认证投影。
+- 真实账号的用量和费用验证、macOS/Linux、桌面日志/趋势交互。
+- 会话原始日志扫描、跨来源去重、归档合并、D17 持久化日志队列及缺口索引。
+- I08 的复杂计价；缺少缓存细分的真实来源不能保证可计价。
+本记录不构成 P4/R7/U2/U4/U6/U9 全项或全部 78 项验收通过。

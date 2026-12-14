@@ -1,0 +1,13 @@
+﻿{
+    "scenario":  "restart",
+    "processId":  59316,
+    "root":  "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-final-20261113",
+    "port":  61393,
+    "executableSha256":  "34e7dd3fc35c459fd126948c94aeb4ec1a978f20f12c971e5da4c241c4678a03",
+    "workspaceSha256":  "e446a5596219f219370b01673d05ed65dde9437dce31895912bff8e0728a32ee",
+    "frontendBuild":  "workspace-navigation-I393-final-frontend.log",
+    "nativeBuild":  "workspace-navigation-I393-final-native.log",
+    "cacheOverrideEnvironment":  false,
+    "nativeHomesIsolated":  true,
+    "startedAt":  "2026-11-13T04:02:55.4693044Z"
+}

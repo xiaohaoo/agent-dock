@@ -1,0 +1,10 @@
+{
+  "protocol":"openai_responses",
+  "contractVersion":1,
+  "date":"2026-10-21",
+  "platform":"Windows本机HTTP夹具；协议JSON跨平台纯逻辑",
+  "toolVersion":"不涉及工具安装或生产工具契约",
+  "sources":["https://developers.openai.com/api/docs/guides/responses-vs-chat-completions","https://developers.openai.com/api/docs/guides/structured-outputs","https://developers.openai.com/api/reference/resources/responses/methods/retrieve","https://developers.openai.com/api/reference/resources/responses/streaming-events"],
+  "verificationState":"官方文档索引核对；直接网页403；合成上游，不证明真实账号兼容",
+  "requiresRestart":"no"
+}

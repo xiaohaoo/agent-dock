@@ -1,0 +1,14 @@
+{
+  "hash": "#/providers",
+  "body": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n未连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / Providers\n\nProviders\n等待连接\n刷新\n\n正在处理当前操作，请稍候。\n\n请等待当前操作完成。\nProviders\n\n管理连接、模型与凭据，审查并切换工具的直连配置。\n\n导出 JSON\n导入 JSON\n使用内置预设\n新增 Provider\n\n本机／私网连接默认关闭，可在设置中显式开启；仅 “本地”分类适用。\n\n自定义顺序\nProvider 连接列表\n连接\t协议与模型\t状态\t操作\n连接本地数据库后显示实际记录。",
+  "calls": [
+    {
+      "name": "initialize",
+      "group": "primary",
+      "args": [],
+      "epoch": 0
+    }
+  ],
+  "closeBlocked": true,
+  "closePrepareCalls": 0
+}

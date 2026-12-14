@@ -1,0 +1,7 @@
+{
+  "contract":"I363", "inputProtocol":"anthropic_messages", "upstreamProtocol":"openai_chat",
+  "mode":"json", "source":"I362 pinned Anthropic SDK and existing verified Chat contract",
+  "limits":{"bodyBytes":10485760,"contentBlocks":1024},
+  "rejected":["stream","thinking","assistant_prefill","top_k","stop_sequences","error_tool_result","unknown_input_usage","unmapped_response_content"],
+  "verification":"local synthetic upstream; no real account or native CLI verification"
+}

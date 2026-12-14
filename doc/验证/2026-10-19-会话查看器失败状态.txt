@@ -1,0 +1,15 @@
+I153 会话查看器失败状态
+日期：2026-10-19
+
+范围
+- `src/components/session-viewer.tsx` 的会话读取失败和 Markdown 导出状态查询失败。
+- 使用第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`，将失败标题、具体错误和后续动作分开呈现。
+- 读取失败仍可重新读取；导出进度查询失败仍保留原操作 ID，不自动重发下载。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 会话索引、分页、导出、复制、删除和恢复命令逻辑未改变。
+
+边界与未验证
+- 未验证真实 Tauri WebView、屏幕阅读器、触控设备和跨平台主题渲染。

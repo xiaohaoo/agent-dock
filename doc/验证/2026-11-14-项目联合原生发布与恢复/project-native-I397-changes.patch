@@ -1,0 +1,1010 @@
+diff --git a/.playwright-mcp/project-native-I397-before/src-tauri__src__application__project_projection_service.rs b/src-tauri/src/application/project_projection_service.rs
+index a680f28..022b892 100644
+--- a/.playwright-mcp/project-native-I397-before/src-tauri__src__application__project_projection_service.rs
++++ b/src-tauri/src/application/project_projection_service.rs
+@@ -590,14 +590,17 @@ fn project_tool(
+     let config_input = map
+         .remove(config_path_id.as_str())
+         .ok_or_else(|| invalid("主配置文件缺失"))?;
+-    validate_file_snapshots(source, input_list)?;
+     let mut config_steps = Vec::new();
+     let mut merge_provider = |bytes: &[u8]| provider.merge(bytes);
+     config_steps.push(ConfigProjectionStep {
+         managed_fields: &contract.managed_fields,
+         merge: &mut merge_provider,
+     });
+-    let (mut mcp_step_list, ownership_list) = build_mcp_steps(
++    let McpProjection {
++        step_list: mut mcp_step_list,
++        ownership_list,
++        unchanged_owned_path,
++    } = build_mcp_steps(
+         guard,
+         store,
+         tool,
+@@ -606,6 +609,7 @@ fn project_tool(
+         config_input,
+         &map,
+     )?;
++    validate_file_snapshots(source, input_list, unchanged_owned_path)?;
+     if tool.tool_id == ToolId::Codex {
+         for step in &mut mcp_step_list {
+             config_steps.push(ConfigProjectionStep {
+@@ -1084,6 +1088,12 @@ struct OwnedMcpStep<'a> {
+     merge: Box<dyn FnMut(&[u8]) -> Result<SecretValue, CommandError> + 'a>,
+ }
+ 
++struct McpProjection<'a> {
++    step_list: Vec<OwnedMcpStep<'a>>,
++    ownership_list: Vec<SecretValue>,
++    unchanged_owned_path: Option<&'a str>,
++}
++
+ fn build_mcp_steps<'a>(
+     guard: &ExportContentGuard,
+     store: &'a dyn CredentialStore,
+@@ -1092,9 +1102,13 @@ fn build_mcp_steps<'a>(
+     path_id: Option<&str>,
+     config_input: &'a ProjectProjectionInput,
+     input_map: &HashMap<&str, &'a ProjectProjectionInput>,
+-) -> Result<(Vec<OwnedMcpStep<'a>>, Vec<SecretValue>), CommandError> {
++) -> Result<McpProjection<'a>, CommandError> {
+     let Some(path_id) = path_id else {
+-        return Ok((Vec::new(), Vec::new()));
++        return Ok(McpProjection {
++            step_list: Vec::new(),
++            ownership_list: Vec::new(),
++            unchanged_owned_path: None,
++        });
+     };
+     let input = if path_id == format!("{}.config", tool.tool_id.as_str()) {
+         config_input
+@@ -1155,6 +1169,31 @@ fn build_mcp_steps<'a>(
+             }
+         }
+     }
++    // Claude会向独立MCP文件写入运行字段。只有全部旧归属节点保持原投影，
++    // 才允许以真实新正文保留这些非受管字段；删除节点也算外改，不能自动复活。
++    let mut has_unchanged_ownership = tool.tool_id == ToolId::ClaudeCode
++        && input.path_id == "claude_code.mcp_user"
++        && !ownership_map.is_empty();
++    if has_unchanged_ownership {
++        for ownership in ownership_map.values() {
++            let expected = if ownership.source.enabled {
++                Some(
++                    serde_json::from_slice::<serde_json::Value>(
++                        mcp_tool_projection::node(&ownership.source, store)?.bytes(),
++                    )
++                    .map_err(|_| conflict("MCP 旧投影无法核对"))?,
++                )
++            } else {
++                None
++            };
++            let name = mcp_tool_projection::node_name(&ownership.source);
++            if root_nodes.and_then(|nodes| nodes.get(&name)) != expected.as_ref() {
++                has_unchanged_ownership = false;
++                break;
++            }
++        }
++    }
++    let unchanged_owned_path = has_unchanged_ownership.then_some(input.file_path.as_str());
+     let target_list = source
+         .resource_list
+         .iter()
+@@ -1283,7 +1322,11 @@ fn build_mcp_steps<'a>(
+             ));
+         }
+     }
+-    Ok((steps, ownership_list))
++    Ok(McpProjection {
++        step_list: steps,
++        ownership_list,
++        unchanged_owned_path,
++    })
+ }
+ 
+ fn build_prompt_projection(
+@@ -1487,6 +1530,7 @@ fn validate_input_set(
+ fn validate_file_snapshots(
+     source: &ProjectToolPublicationSource,
+     input_list: &[&ProjectProjectionInput],
++    unchanged_owned_path: Option<&str>,
+ ) -> Result<(), CommandError> {
+     let input_map = input_list
+         .iter()
+@@ -1540,6 +1584,20 @@ fn validate_file_snapshots(
+             continue;
+         }
+         if stored_hash != sha256_bytes(input.original.bytes()) {
++            if unchanged_owned_path == Some(input.file_path.as_str())
++                && input.before_exists
++                && object.get("syncStatus").and_then(serde_json::Value::as_str) == Some("synced")
++                && object
++                    .get("desiredHash")
++                    .and_then(serde_json::Value::as_str)
++                    == Some(stored_hash)
++                && object
++                    .get("projectionVersion")
++                    .and_then(serde_json::Value::as_str)
++                    .is_some_and(|version| matches!(version, "project-native-v1" | "mcp-user-v1"))
++            {
++                continue;
++            }
+             return Err(CommandError::new(
+                 ErrorCode::ExternalModified,
+                 "工具文件快照与输入原文件不一致",
+diff --git a/.playwright-mcp/project-native-I397-before/src-tauri__src__tests__project_snapshot__project_projection.rs b/src-tauri/src/tests/project_snapshot/project_projection.rs
+index 0d4b33f..34f512c 100644
+--- a/.playwright-mcp/project-native-I397-before/src-tauri__src__tests__project_snapshot__project_projection.rs
++++ b/src-tauri/src/tests/project_snapshot/project_projection.rs
+@@ -19,6 +19,8 @@ const CODEX_CONFIG: &[u8] =
+ const GEMINI_AUTH: &[u8] = br#"{"security":{"auth":{"selectedType":"oauth-personal"},"folderTrust":{"enabled":false}},"mcpServers":{"mine":{"command":"keep"}},"unknown":[1,true,null]}"#;
+ const USER_PROMPT: &[u8] = b"# User instructions\r\nKeep these bytes.\r\n";
+ 
++#[cfg(windows)]
++mod native_claude;
+ mod publication;
+ mod recovery;
+ #[cfg(windows)]
+diff --git a/.playwright-mcp/project-native-I397-before/src-tauri__src__tests__project_snapshot__project_projection__publication.rs b/src-tauri/src/tests/project_snapshot/project_projection/publication.rs
+index 2d8a4c4..a67801d 100644
+--- a/.playwright-mcp/project-native-I397-before/src-tauri__src__tests__project_snapshot__project_projection__publication.rs
++++ b/src-tauri/src/tests/project_snapshot/project_projection/publication.rs
+@@ -10,6 +10,7 @@ use crate::{
+ };
+ use tokio_util::sync::CancellationToken;
+ 
++mod mcp_rebase;
+ mod preparation_cancel;
+ 
+ fn restore_points_ready(
+diff --git a/src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs b/src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs
+new file mode 100644
+index 0000000..3fc591e
+--- /dev/null
++++ b/src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs
+@@ -0,0 +1,474 @@
++use super::*;
++use crate::{
++    application::{
++        credential_input::CredentialInputStore, credential_service::CredentialService,
++        mcp_service::McpService, prompt_service::PromptService, skill_service::SkillService,
++        tool_service::ToolService,
++    },
++    domain::{credential::*, mcp::*, project::*, prompt::*, skill::*},
++    platform::{backup, credential::SystemCredentialStore, filesystem},
++};
++use std::path::Path;
++use tokio_util::sync::CancellationToken;
++
++const RESOURCE: &str = "参考资料/说明.md";
++const EMPTY: &str = "参考资料/空白.txt";
++const ORIGINAL: &str = "project-native-resource-original-I397";
++const UPDATED: &str = "project-native-resource-updated-I397";
++const SKILL: &str = "---\nname: project-native-fixture\ndescription: Project native skill discovery I397\n---\n# Project Skill\nProject native skill body I397\nRead the resource at 参考资料/说明.md.\n";
++
++// 只跟踪本轮真实系统密钥链写入；失败清理也不触及其他账户。
++struct ScopedStore(Mutex<Vec<CredentialRef>>);
++
++impl CredentialStore for ScopedStore {
++    fn get(&self, reference: &CredentialRef) -> Result<Option<SecretValue>, CommandError> {
++        SystemCredentialStore.get(reference)
++    }
++    fn set(&self, reference: &CredentialRef, value: &SecretValue) -> Result<(), CommandError> {
++        self.0.lock().unwrap().push(reference.clone());
++        SystemCredentialStore.set(reference, value)
++    }
++    fn delete(&self, reference: &CredentialRef) -> Result<(), CommandError> {
++        SystemCredentialStore.delete(reference)
++    }
++}
++
++impl Drop for ScopedStore {
++    fn drop(&mut self) {
++        for reference in self.0.get_mut().unwrap().iter() {
++            let _ = SystemCredentialStore.delete(reference);
++        }
++    }
++}
++
++fn scan(database: &Database, paths: &AppPaths) {
++    SkillService::scan(
++        database,
++        paths,
++        &SkillScanRequest {
++            operation_id: Uuid::new_v4(),
++            confirm: true,
++        },
++    )
++    .unwrap();
++}
++
++fn save_preview(
++    database: &Database,
++    paths: &AppPaths,
++    store: &ScopedStore,
++    disabled: bool,
++) -> ProjectNativeApplyRequest {
++    let mut snapshot = ProjectService::capture(database, &[ToolId::ClaudeCode]).unwrap();
++    for resource in &mut snapshot.tool_list[0].resource_snapshot_list {
++        resource.enabled = !disabled;
++    }
++    let saved = ProjectService::save(
++        database,
++        &ProjectSaveRequest {
++            operation_id: Uuid::new_v4(),
++            project_id: None,
++            expected_revision: 0,
++            name: "原生联合项目".into(),
++            directory_id: format!("projects/{}", Uuid::new_v4()),
++            snapshot,
++            confirm: true,
++        },
++    )
++    .unwrap();
++    let application = ProjectApplyRequest {
++        operation_id: Uuid::new_v4(),
++        project_id: saved.project_id,
++        snapshot_id: saved.snapshot_id,
++        expected_project_revision: None,
++        expected_current_state_hash: None,
++        resolution_list: Vec::new(),
++        conflict_policy: ProjectConflictPolicy::ReplaceLocal,
++        confirm: true,
++    };
++    let preview = ProjectService::preview_native(
++        database,
++        paths,
++        store,
++        &application,
++        &CancellationToken::new(),
++    )
++    .unwrap();
++    assert!(
++        preview
++            .file_list
++            .iter()
++            .all(|file| file.observed_version == "2.1.220")
++    );
++    fs::write(
++        paths
++            .config_dir
++            .parent()
++            .unwrap()
++            .parent()
++            .unwrap()
++            .join(format!("preview-{}.json", application.operation_id)),
++        serde_json::to_vec_pretty(&preview).unwrap(),
++    )
++    .unwrap();
++    ProjectNativeApplyRequest {
++        application,
++        expected_intent_hash: preview.intent_hash,
++    }
++}
++
++fn apply(
++    database: &Database,
++    paths: &AppPaths,
++    store: &ScopedStore,
++    request: &ProjectNativeApplyRequest,
++) -> Result<ProjectApplyResult, CommandError> {
++    ProjectService::apply_native(database, paths, store, request, &CancellationToken::new())
++}
++
++fn observe_cli(root: &Path, phase: &str) {
++    fs::write(root.join("phase.txt"), phase).unwrap();
++    let identity: serde_json::Value =
++        serde_json::from_slice(&fs::read(root.join("identity.json")).unwrap()).unwrap();
++    let allowed = format!(
++        "Skill,Read,mcp__agent-dock-{}__project_probe",
++        identity["mcpId"].as_str().unwrap()
++    );
++    let output = tauri::async_runtime::block_on(async {
++        let mut child = tokio::process::Command::new(root.join("bin/claude.exe"));
++        child
++            .args([
++                "--print",
++                "--setting-sources",
++                "user",
++                "--no-session-persistence",
++                "--tools",
++                "Skill,Read",
++                "--allowedTools",
++                &allowed,
++                "--",
++                "configuration fixture",
++            ])
++            .current_dir(root.join("project"))
++            .creation_flags(0x08000000)
++            .kill_on_drop(true);
++        tokio::time::timeout(std::time::Duration::from_secs(90), child.output())
++            .await
++            .expect("原生CLI超时")
++            .unwrap()
++    });
++    let text = String::from_utf8_lossy(&output.stdout);
++    // 不保存原始CLI诊断，避免将工具认证内容带入验证日志。
++    assert!(output.status.success(), "原生CLI退出失败，阶段{phase}");
++    assert!(
++        text.contains("agent-dock-project-fixture-ok"),
++        "原生CLI未完成阶段{phase}"
++    );
++}
++
++#[test]
++#[ignore = "需要随机标记目录/隔离PATH及CLAUDE_CONFIG_DIR、Claude2.1.220、回环模型/MCP和系统密钥链"]
++fn project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources() {
++    let root =
++        PathBuf::from(std::env::var_os("AGENT_DOCK_PROJECT_NATIVE_ROOT").expect("需要隔离根"));
++    let marker = root
++        .file_name()
++        .unwrap()
++        .to_str()
++        .unwrap()
++        .strip_prefix("project-native-I397-")
++        .unwrap();
++    assert_eq!(Uuid::parse_str(marker).unwrap().get_version_num(), 4);
++    assert_eq!(
++        fs::read_to_string(root.join(".agent-dock-fixture")).unwrap(),
++        marker
++    );
++    assert_eq!(
++        PathBuf::from(std::env::var_os("CLAUDE_CONFIG_DIR").unwrap()),
++        root.join("native")
++    );
++    let base_url = std::env::var("AGENT_DOCK_PROJECT_NATIVE_URL").unwrap();
++    let url = reqwest::Url::parse(&base_url).unwrap();
++    assert_eq!(url.scheme(), "http");
++    assert_eq!(url.host_str(), Some("127.0.0.1"));
++    assert!(url.port().is_some());
++    let paths = AppPaths::from_root(root.join("app")).unwrap();
++    let mut database = Database::open(&paths).unwrap();
++    let store = ScopedStore(Mutex::new(Vec::new()));
++    let mut provider_request = create_request("本机原生联合Provider");
++    provider_request.patch.protocol = Protocol::AnthropicMessages;
++    provider_request.patch.auth_type = AuthType::ApiKey;
++    provider_request.patch.base_url = base_url;
++    provider_request.patch.models = vec!["fixture-project-model".into()];
++    let provider = ProviderService::save(&database, &provider_request).unwrap();
++    let input = CredentialInputStore::default();
++    let handle = input
++        .prepare(CredentialInputRequest {
++            provider_id: provider.provider_id,
++            expected_revision: provider.revision,
++            kind: CredentialKind::ApiKey,
++            slot: String::new(),
++        })
++        .unwrap();
++    let key = std::env::var("AGENT_DOCK_PROJECT_NATIVE_KEY").unwrap();
++    input.upload(handle, key.as_bytes()).unwrap();
++    CredentialService::update(
++        &database,
++        &store,
++        &input,
++        CredentialUpdateRequest {
++            operation_id: Uuid::new_v4(),
++            provider_id: provider.provider_id,
++            expected_revision: provider.revision,
++            confirm: true,
++            change_list: vec![CredentialEdit::Set {
++                kind: CredentialKind::ApiKey,
++                slot: String::new(),
++                input_handle: handle,
++            }],
++        },
++    )
++    .unwrap();
++    // 初始绑定是夹具的起点，所有文件修改和后续项目切换均走生产服务入口。
++    database.transaction(|transaction| {
++        transaction.execute("INSERT INTO tool_bindings(tool_id,mode,current_provider_id,revision,updated_at) VALUES('claude_code','direct',?1,1,0)", [provider.provider_id.to_string()])?;
++        transaction.execute("INSERT INTO tool_provider_bindings(tool_id,provider_id,model_mapping_json,revision,updated_at) VALUES('claude_code',?1,'{\"default\":\"fixture-project-model\"}',1,0)", [provider.provider_id.to_string()])?;
++        Ok(())
++    }).unwrap();
++    let mcp = McpService::save(
++        &database,
++        &store,
++        &McpWriteRequest {
++            operation_id: Uuid::new_v4(),
++            mcp_id: None,
++            expected_revision: 0,
++            name: "本机项目MCP".into(),
++            description: None,
++            config: McpConfig {
++                command: Some(std::env::var("AGENT_DOCK_PROJECT_NODE").unwrap()),
++                argument_list: vec![root.join("mcp.cjs").to_str().unwrap().into()],
++                url: None,
++                credential_slot_list: Vec::new(),
++                native_options: None,
++            },
++            binding_patch_list: vec![McpBindingPatch {
++                tool_id: ToolId::ClaudeCode,
++                enabled: true,
++                expected_revision: 0,
++            }],
++            confirm: true,
++        },
++    )
++    .unwrap();
++    PromptService::save(
++        &database,
++        &store,
++        &PromptWriteRequest {
++            operation_id: Uuid::new_v4(),
++            prompt_id: None,
++            expected_revision: 0,
++            name: "项目指令".into(),
++            prompt_type: "project".into(),
++            content: "Project managed prompt I397".into(),
++            enabled: true,
++            binding_patch_list: vec![PromptBindingPatch {
++                tool_id: ToolId::ClaudeCode,
++                target_path: "CLAUDE.md".into(),
++                enabled: true,
++                sort_order: 1,
++                expected_revision: 0,
++            }],
++            confirm: true,
++        },
++    )
++    .unwrap();
++    let skill_id = Uuid::new_v4();
++    let source = paths.skills_dir.join(skill_id.to_string());
++    fs::create_dir_all(source.join("参考资料")).unwrap();
++    fs::write(source.join("SKILL.md"), SKILL).unwrap();
++    fs::write(source.join(RESOURCE), ORIGINAL).unwrap();
++    fs::write(source.join(EMPTY), b"").unwrap();
++    scan(&database, &paths);
++    SkillService::set_binding(
++        &database,
++        &SkillBindingWriteRequest {
++            operation_id: Uuid::new_v4(),
++            skill_id,
++            tool_id: ToolId::ClaudeCode,
++            target_path: format!("skills/agent-dock-{skill_id}"),
++            expected_revision: 0,
++            expected_binding_exists: None,
++            enabled: true,
++            confirm: true,
++        },
++    )
++    .unwrap();
++    fs::write(
++        root.join("identity.json"),
++        serde_json::to_vec_pretty(&serde_json::json!({"skillId":skill_id,"mcpId":mcp.mcp_id}))
++            .unwrap(),
++    )
++    .unwrap();
++    let target = root
++        .join("native/skills")
++        .join(format!("agent-dock-{skill_id}"));
++    let original_config = fs::read(root.join("native/settings.json")).unwrap();
++    let first = save_preview(&database, &paths, &store, false);
++    assert_eq!(
++        fs::read(root.join("native/settings.json")).unwrap(),
++        original_config
++    );
++    assert!(!target.exists());
++    assert_eq!(
++        apply(&database, &paths, &store, &first).unwrap().status,
++        "committed"
++    );
++    assert_eq!(
++        apply(&database, &paths, &store, &first).unwrap().status,
++        "committed"
++    );
++    assert_eq!(fs::read_to_string(target.join(RESOURCE)).unwrap(), ORIGINAL);
++    observe_cli(&root, "enabled");
++
++    fs::write(source.join(RESOURCE), UPDATED).unwrap();
++    scan(&database, &paths);
++    let updated = save_preview(&database, &paths, &store, false);
++    // 已确认后发生的非受管外改也不能自动合并发布，必须取得新的预览摘要。
++    let mcp_path = root.join("native/.claude.json");
++    let mut native: serde_json::Value =
++        serde_json::from_slice(&fs::read(&mcp_path).unwrap()).unwrap();
++    native["externalAfterPreviewI397"] = serde_json::json!(true);
++    let external = serde_json::to_vec(&native).unwrap();
++    fs::write(&mcp_path, &external).unwrap();
++    let error = apply(&database, &paths, &store, &updated).unwrap_err();
++    assert!(
++        matches!(error.code, ErrorCode::ExternalModified),
++        "{error:?}"
++    );
++    assert_eq!(fs::read(&mcp_path).unwrap(), external);
++    assert_eq!(fs::read_to_string(target.join(RESOURCE)).unwrap(), ORIGINAL);
++    assert!(database.pending_project_publications().unwrap().is_empty());
++    let updated = save_preview(&database, &paths, &store, false);
++    let operation_id = updated.application.operation_id;
++    database.connection.lock().unwrap().execute_batch(&format!("CREATE TRIGGER reject_project_native_complete BEFORE UPDATE ON operations WHEN NEW.operation_id='{operation_id}' AND NEW.phase='completed' BEGIN SELECT RAISE(ABORT,'isolated native project completion');END;")).unwrap();
++    assert!(apply(&database, &paths, &store, &updated).is_err());
++    database
++        .connection
++        .lock()
++        .unwrap()
++        .execute_batch("DROP TRIGGER reject_project_native_complete")
++        .unwrap();
++    assert_eq!(fs::read_to_string(target.join(RESOURCE)).unwrap(), UPDATED);
++    drop(database);
++    database = Database::open(&paths).unwrap();
++    assert_eq!(database.pending_project_publications().unwrap().len(), 1);
++    let recovery = ConfigRecoveryRequest {
++        operation_id,
++        confirm: true,
++    };
++    assert_eq!(
++        ProjectService::resume_publication(
++            &database,
++            &paths,
++            &store,
++            &recovery,
++            &CancellationToken::new()
++        )
++        .unwrap()
++        .status,
++        "committed"
++    );
++    assert_eq!(
++        ProjectService::resume_publication(
++            &database,
++            &paths,
++            &store,
++            &recovery,
++            &CancellationToken::new()
++        )
++        .unwrap()
++        .status,
++        "committed"
++    );
++    observe_cli(&root, "updated");
++
++    let disabled = save_preview(&database, &paths, &store, true);
++    let deletion_id = disabled.application.operation_id;
++    database.connection.lock().unwrap().execute_batch(&format!("CREATE TRIGGER reject_project_native_delete BEFORE UPDATE ON operations WHEN NEW.operation_id='{deletion_id}' AND NEW.phase='completed' BEGIN SELECT RAISE(ABORT,'isolated native project deletion');END;")).unwrap();
++    assert!(apply(&database, &paths, &store, &disabled).is_err());
++    database
++        .connection
++        .lock()
++        .unwrap()
++        .execute_batch("DROP TRIGGER reject_project_native_delete")
++        .unwrap();
++    assert!(!target.join(RESOURCE).exists());
++    fs::remove_dir(target.join("参考资料")).unwrap();
++    drop(database);
++    database = Database::open(&paths).unwrap();
++    let rollback = ConfigRecoveryRequest {
++        operation_id: deletion_id,
++        confirm: true,
++    };
++    assert_eq!(
++        ToolService::rollback_pending(&database, &paths, &store, &rollback)
++            .unwrap()
++            .status,
++        "rolled_back"
++    );
++    assert_eq!(
++        ToolService::rollback_pending(&database, &paths, &store, &rollback)
++            .unwrap()
++            .status,
++        "rolled_back"
++    );
++    assert_eq!(fs::read_to_string(target.join(RESOURCE)).unwrap(), UPDATED);
++    assert!(fs::read(target.join(EMPTY)).unwrap().is_empty());
++    observe_cli(&root, "rolled_back");
++    let disabled = save_preview(&database, &paths, &store, true);
++    assert_eq!(
++        apply(&database, &paths, &store, &disabled).unwrap().status,
++        "committed"
++    );
++    assert!(!target.join("SKILL.md").exists());
++    observe_cli(&root, "disabled");
++    let enabled = save_preview(&database, &paths, &store, false);
++    assert_eq!(
++        apply(&database, &paths, &store, &enabled).unwrap().status,
++        "committed"
++    );
++    observe_cli(&root, "reenabled");
++    assert!(database.pending_project_publications().unwrap().is_empty());
++    let settings: serde_json::Value =
++        serde_json::from_slice(&fs::read(root.join("native/settings.json")).unwrap()).unwrap();
++    assert_eq!(settings["env"]["KEEP"], "original-user-setting");
++    assert_eq!(
++        settings["permissions"]["allow"],
++        serde_json::json!(["Skill", "Read", "mcp__*"])
++    );
++    assert!(
++        fs::read_to_string(root.join("native/CLAUDE.md"))
++            .unwrap()
++            .contains("Original user prompt I397")
++    );
++    // 配置恢复点必须从真实系统密钥链解密，原认证字节不能只验证密文存在。
++    let (backup_path, reference_json, envelope_hash): (String, String, String) = database.connection.lock().unwrap().query_row("SELECT backup_path,keychain_ref_json,content_hash FROM backup_records WHERE tool_id='claude_code' AND source_path_id='claude_code.config' AND backup_type='tool_first_write'", [], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?))).unwrap();
++    let envelope = fs::read(paths.config_dir.join(&backup_path)).unwrap();
++    assert_eq!(filesystem::sha256_bytes(&envelope), envelope_hash);
++    assert!(
++        !envelope
++            .windows(original_config.len())
++            .any(|window| window == original_config)
++    );
++    let reference: CredentialRef = serde_json::from_str(&reference_json).unwrap();
++    let restored = backup::decrypt_with_keychain(&store, &reference, &envelope).unwrap();
++    assert_eq!(restored.content.bytes(), original_config);
++    drop(database);
++    let reference_list = store.0.lock().unwrap().clone();
++    assert!(!reference_list.is_empty());
++    for reference in &reference_list {
++        SystemCredentialStore.delete(reference).unwrap();
++        assert!(SystemCredentialStore.get(reference).unwrap().is_none());
++    }
++    fs::write(root.join("backend-report.json"), serde_json::to_vec_pretty(&serde_json::json!({"phaseList":["enabled","updated","rolled_back","disabled","reenabled"],"skillId":skill_id,"providerId":provider.provider_id,"mcpId":mcp.mcp_id,"sqlResumeOperationId":operation_id,"sqlRollbackOperationId":deletion_id,"keychainCleanedCount":reference_list.len(),"pendingCount":0,"originalConfigDecrypted":true,"originalEnvelopeHash":envelope_hash,"productionAuthorization":true})).unwrap()).unwrap();
++}
+diff --git a/src-tauri/src/tests/project_snapshot/project_projection/publication/mcp_rebase.rs b/src-tauri/src/tests/project_snapshot/project_projection/publication/mcp_rebase.rs
+new file mode 100644
+index 0000000..7c7ec8e
+--- /dev/null
++++ b/src-tauri/src/tests/project_snapshot/project_projection/publication/mcp_rebase.rs
+@@ -0,0 +1,195 @@
++use super::*;
++
++fn published() -> ProjectionFixture {
++    let fixture = ProjectionFixture::new(ToolId::ClaudeCode);
++    let (_, file_list, request) = prepared(&fixture);
++    publish(&fixture, &request, &file_list, &CancellationToken::new()).unwrap();
++    fixture
++}
++
++#[test]
++fn project_mcp_runtime_fields_rebase_preserves_unknown_nodes_and_requires_fresh_confirmation() {
++    let fixture = published();
++    let path = fixture.root.root.join(".claude.json");
++    let mut native: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++    native["skillUsage"] = serde_json::json!({"project-fixture":{"count":2}});
++    native["mcpServers"]["user-added"] = serde_json::json!({"command":"user-command"});
++    fs::write(&path, serde_json::to_vec(&native).unwrap()).unwrap();
++    let original = fs::read(&path).unwrap();
++    fixture.database.connection.lock().unwrap().execute("UPDATE mcp_servers SET config_json='{\"command\":\"node\",\"argumentList\":[\"updated-server\"],\"url\":null}',revision=revision+1 WHERE id=?1", [fixture.mcp_id.to_string()]).unwrap();
++    let (_, file_list, request) = prepared(&fixture);
++    assert_eq!(fs::read(&path).unwrap(), original);
++    native["skillUsage"]["project-fixture"]["count"] = serde_json::json!(3);
++    fs::write(&path, serde_json::to_vec(&native).unwrap()).unwrap();
++    let external = fs::read(&path).unwrap();
++    let error = publish(&fixture, &request, &file_list, &CancellationToken::new()).unwrap_err();
++    // 隔离授权先核对冻结文件集，生产入口另由原生测试验证确认摘要拒绝。
++    assert!(matches!(error.code, ErrorCode::Conflict), "{error:?}");
++    assert_eq!(error.message, "隔离授权与冻结文件集不一致");
++    assert_eq!(fs::read(&path).unwrap(), external);
++    let (_, file_list, request) = prepared(&fixture);
++    publish(&fixture, &request, &file_list, &CancellationToken::new()).unwrap();
++    let updated: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++    assert_eq!(updated["skillUsage"], native["skillUsage"]);
++    assert_eq!(updated["mcpServers"]["mine"], native["mcpServers"]["mine"]);
++    assert_eq!(
++        updated["mcpServers"]["user-added"],
++        native["mcpServers"]["user-added"]
++    );
++    assert_eq!(
++        updated["mcpServers"][format!("agent-dock-{}", fixture.mcp_id)]["command"],
++        "node"
++    );
++    assert_eq!(
++        publish(&fixture, &request, &file_list, &CancellationToken::new())
++            .unwrap()
++            .status,
++        "committed"
++    );
++    // 独立MCP同步使用另一个已知快照格式，仍须以同一旧归属节点核对。
++    fixture
++        .database
++        .connection
++        .lock()
++        .unwrap()
++        .execute(
++            "UPDATE tool_snapshots SET projection_version='mcp-user-v1' WHERE file_path=?1",
++            [lock::normalize_target_path(&path).unwrap()],
++        )
++        .unwrap();
++    let mut native = updated;
++    native["runtimeAfterStandaloneSync"] = serde_json::json!(true);
++    fs::write(&path, serde_json::to_vec(&native).unwrap()).unwrap();
++    let (_, files, request) = prepared(&fixture);
++    publish(&fixture, &request, &files, &CancellationToken::new()).unwrap();
++    let final_native: serde_json::Value =
++        serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++    assert_eq!(final_native["runtimeAfterStandaloneSync"], true);
++}
++
++#[test]
++fn project_mcp_snapshot_rebase_rejects_changed_removed_and_unknown_managed_nodes() {
++    for change in ["changed", "removed", "unknown", "missing-key"] {
++        let fixture = published();
++        let path = fixture.root.root.join(".claude.json");
++        let mut native: serde_json::Value =
++            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++        let name = format!("agent-dock-{}", fixture.mcp_id);
++        match change {
++            "changed" => {
++                native["mcpServers"][&name]["command"] = serde_json::json!("external-command")
++            }
++            "removed" => {
++                native["mcpServers"].as_object_mut().unwrap().remove(&name);
++            }
++            "unknown" => {
++                native["mcpServers"]["agent-dock-unknown"] =
++                    serde_json::json!({"command":"external-command"})
++            }
++            "missing-key" => {
++                let reference = fixture
++                    .database
++                    .credential_refs(fixture.snapshot().tool_list[0].provider_id.unwrap())
++                    .unwrap()[0]
++                    .reference
++                    .clone();
++                fixture.store.delete(&reference).unwrap();
++                native["runtime"] = serde_json::json!(true);
++            }
++            _ => unreachable!(),
++        }
++        fs::write(&path, serde_json::to_vec(&native).unwrap()).unwrap();
++        let before = fixture.state();
++        let plan = fixture.prepare(fixture.snapshot());
++        let mut inputs = fixture.inputs();
++        for input in &mut inputs {
++            input.original = SecretValue::new(fs::read(&input.file_path).unwrap());
++        }
++        let error = fixture.compose(&plan, inputs).err().unwrap();
++        assert!(
++            matches!(
++                error.code,
++                ErrorCode::ExternalModified | ErrorCode::Conflict | ErrorCode::KeychainUnavailable
++            ),
++            "{change}: {error:?}"
++        );
++        assert_eq!(
++            fs::read(&path).unwrap(),
++            serde_json::to_vec(&native).unwrap()
++        );
++        // 只比较文件和业务快照；prepare本身会创建项目记录。
++        assert_eq!(before["files"], fixture.state()["files"]);
++    }
++}
++
++#[test]
++fn project_mcp_rebase_rejects_bad_snapshot_state_and_disabled_node_resurrection() {
++    for state in [
++        "unsynced",
++        "different-desired",
++        "different-version",
++        "disabled-resurrected",
++    ] {
++        let fixture = published();
++        let path = fixture.root.root.join(".claude.json");
++        let original: serde_json::Value =
++            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
++        if state == "disabled-resurrected" {
++            fixture
++                .database
++                .connection
++                .lock()
++                .unwrap()
++                .execute(
++                    "UPDATE mcp_bindings SET enabled=0,revision=revision+1 WHERE mcp_id=?1",
++                    [fixture.mcp_id.to_string()],
++                )
++                .unwrap();
++            let (_, files, request) = prepared(&fixture);
++            publish(&fixture, &request, &files, &CancellationToken::new()).unwrap();
++            fs::write(&path, serde_json::to_vec(&original).unwrap()).unwrap();
++        } else {
++            let mut modified = original.clone();
++            modified["runtime"] = serde_json::json!(true);
++            fs::write(&path, serde_json::to_vec(&modified).unwrap()).unwrap();
++            match state {
++                "unsynced" => {
++                    fixture
++                        .database
++                        .connection
++                        .lock()
++                        .unwrap()
++                        .execute(
++                            "UPDATE tool_snapshots SET sync_status='pending' WHERE file_path=?1",
++                            [lock::normalize_target_path(&path).unwrap()],
++                        )
++                        .unwrap();
++                }
++                "different-desired" => {
++                    fixture
++                        .database
++                        .connection
++                        .lock()
++                        .unwrap()
++                        .execute(
++                            "UPDATE tool_snapshots SET desired_hash=?2 WHERE file_path=?1",
++                            params![lock::normalize_target_path(&path).unwrap(), "f".repeat(64)],
++                        )
++                        .unwrap();
++                }
++                "different-version" => {
++                    fixture.database.connection.lock().unwrap().execute("UPDATE tool_snapshots SET projection_version=projection_version+1 WHERE file_path=?1", [lock::normalize_target_path(&path).unwrap()]).unwrap();
++                }
++                _ => unreachable!(),
++            }
++        }
++        let before = fs::read(&path).unwrap();
++        let plan = fixture.prepare(fixture.snapshot());
++        let mut inputs = fixture.inputs();
++        for input in &mut inputs {
++            input.original = SecretValue::new(fs::read(&input.file_path).unwrap());
++        }
++        assert!(fixture.compose(&plan, inputs).is_err(), "{state}");
++        assert_eq!(fs::read(&path).unwrap(), before);
++    }
++}
+diff --git a/scripts/verify-native-project.mjs b/scripts/verify-native-project.mjs
+new file mode 100644
+index 0000000..5f7e76c
+--- /dev/null
++++ b/scripts/verify-native-project.mjs
+@@ -0,0 +1,163 @@
++import assert from "node:assert/strict";
++import { createHash, randomUUID } from "node:crypto";
++import { access, copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
++import { delimiter, join, resolve } from "node:path";
++import { spawn } from "node:child_process";
++import http from "node:http";
++
++// 运行前必须提供已编译测试程序；真实CLI固定摘要，不接触用户账号或默认工具目录。
++const testBinary = resolve(process.argv[2] ?? "src-tauri/target/debug/deps/tauri_app_lib-93539bb6d483a727.exe");
++const executable = resolve(".playwright-mcp/native-skills-1d2ef401-1801-4697-9402-1c29628da1cf/bin/claude.exe");
++const sha = bytes => createHash("sha256").update(bytes).digest("hex");
++const executableSha256 = sha(await readFile(executable));
++assert.equal(executableSha256, "af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231");
++const testSha256 = sha(await readFile(testBinary));
++const uuid = randomUUID(), root = resolve(`.playwright-mcp/project-native-I397-${uuid}`);
++await mkdir(root);
++await writeFile(join(root, ".agent-dock-fixture"), uuid);
++for (const name of ["native", "project", "bin"]) await mkdir(join(root, name));
++await copyFile(executable, join(root, "bin/claude.exe"));
++const secret = `synthetic-project-${randomUUID()}`;
++const originalSecret = `synthetic-original-${randomUUID()}`;
++const requestList = [], phaseCounts = new Map();
++let serverError;
++
++// 原生MCP进程通过标准JSON-RPC握手提供固定工具，调用结果由CLI带回后续模型请求。
++await writeFile(join(root, "mcp.cjs"), `const readline=require('node:readline');
++const fs=require('node:fs');const path=require('node:path');
++readline.createInterface({input:process.stdin}).on('line',line=>{
++try { const request=JSON.parse(line); if(request.id===undefined)return;
++let result;
++if(request.method==='initialize')result={protocolVersion:request.params.protocolVersion,capabilities:{tools:{}},serverInfo:{name:'project-native-fixture',version:'1.0.0'}};
++else if(request.method==='tools/list')result={tools:[{name:'project_probe',description:'Project native MCP discovery I397',inputSchema:{type:'object',properties:{},additionalProperties:false}}]};
++else if(request.method==='tools/call'){result={content:[{type:'text',text:'project-native-mcp-result-I397'}]};fs.appendFileSync(path.join(__dirname,'mcp-calls.jsonl'),JSON.stringify({phase:fs.readFileSync(path.join(__dirname,'phase.txt'),'utf8'),method:request.method,name:request.params.name})+'\\n');}
++else if(request.method==='ping')result={};
++else {process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:request.id,error:{code:-32601,message:'unknown method'}})+'\\n');return;}
++process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:request.id,result})+'\\n');
++}catch{process.exitCode=1;}});
++`);
++
++function respond(response, payload, content) {
++  const tool = content.type === "tool_use";
++  const message = { id: `msg_${randomUUID().replaceAll("-", "")}`, type: "message", role: "assistant", model: "fixture-project-model", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 3, output_tokens: 0 } };
++  if (!payload.stream) {
++    response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ...message, content: [content], stop_reason: tool ? "tool_use" : "end_turn" }));
++    return;
++  }
++  response.writeHead(200, { "content-type": "text/event-stream" });
++  const events = [
++    { type: "message_start", message },
++    { type: "content_block_start", index: 0, content_block: tool ? { ...content, input: {} } : { type: "text", text: "" } },
++    { type: "content_block_delta", index: 0, delta: tool ? { type: "input_json_delta", partial_json: JSON.stringify(content.input) } : { type: "text_delta", text: content.text } },
++    { type: "content_block_stop", index: 0 },
++    { type: "message_delta", delta: { stop_reason: tool ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
++    { type: "message_stop" },
++  ];
++  for (const event of events) response.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
++  response.end();
++}
++
++const server = http.createServer(async (request, response) => {
++  try {
++    let bytes = 0; const chunks = [];
++    for await (const chunk of request) {
++      bytes += chunk.length;
++      if (bytes > 8 * 1024 * 1024) { response.writeHead(413).end(); return; }
++      chunks.push(chunk);
++    }
++    const pathname = new URL(request.url, "http://127.0.0.1").pathname;
++    if (pathname.endsWith("/count_tokens")) { response.writeHead(200, { "content-type": "application/json" }).end('{"input_tokens":3}'); return; }
++    if (pathname !== "/v1/messages") { response.writeHead(404).end(); return; }
++    const payload = JSON.parse(Buffer.concat(chunks).toString());
++    const phase = (await readFile(join(root, "phase.txt"), "utf8")).trim();
++    const identity = JSON.parse(await readFile(join(root, "identity.json"), "utf8"));
++    const count = (phaseCounts.get(phase) ?? 0) + 1; phaseCounts.set(phase, count);
++    assert(count <= 8, "模型请求未按预期完成工具链");
++    const text = JSON.stringify({ system: payload.system, messages: payload.messages, tools: payload.tools });
++    const mcpName = `mcp__agent-dock-${identity.mcpId}__project_probe`;
++    const observation = {
++      phase, keyMatches: request.headers["x-api-key"] === secret, model: payload.model,
++      originalPromptObserved: text.includes("Original user prompt I397"),
++      promptObserved: text.includes("Project managed prompt I397"),
++      descriptionObserved: text.includes("Project native skill discovery I397"),
++      bodyObserved: text.includes("Project native skill body I397"),
++      resourceOriginalObserved: text.includes("project-native-resource-original-I397"),
++      resourceUpdatedObserved: text.includes("project-native-resource-updated-I397"),
++      mcpDeclared: payload.tools?.some(tool => tool.name === mcpName) ?? false,
++      mcpResultObserved: text.includes("project-native-mcp-result-I397"),
++      toolErrors: (payload.messages ?? []).flatMap(message => Array.isArray(message.content) ? message.content : []).filter(block => block.type === "tool_result" && block.is_error).map(block => JSON.stringify(block.content).replaceAll(secret, "<fixture-redacted>").replaceAll(originalSecret, "<fixture-redacted>").slice(0, 1000)),
++    };
++    let content = { type: "text", text: "agent-dock-project-fixture-ok" };
++    if (phase !== "disabled") {
++      if (!observation.bodyObserved) content = { type: "tool_use", id: `toolu_${randomUUID()}`, name: "Skill", input: { skill: "project-native-fixture" } };
++      else if (!(observation.resourceOriginalObserved || observation.resourceUpdatedObserved)) content = { type: "tool_use", id: `toolu_${randomUUID()}`, name: "Read", input: { file_path: join(root, "native/skills", `agent-dock-${identity.skillId}`, "参考资料/说明.md") } };
++      else if (!observation.mcpResultObserved) {
++        assert(observation.mcpDeclared, "CLI未发现受管MCP工具");
++        content = { type: "tool_use", id: `toolu_${randomUUID()}`, name: mcpName, input: {} };
++      }
++    }
++    if (observation.toolErrors.length) content = { type: "text", text: "agent-dock-project-fixture-failed" };
++    requestList.push({ ...observation, requestedTool: content.name ?? null });
++    respond(response, payload, content);
++  } catch (error) {
++    serverError = error.message.replaceAll(secret, "<fixture-redacted>").replaceAll(originalSecret, "<fixture-redacted>");
++    response.writeHead(500).end();
++  }
++});
++await new Promise(done => server.listen(0, "127.0.0.1", done));
++const baseUrl = `http://127.0.0.1:${server.address().port}`;
++await writeFile(join(root, "native/settings.json"), JSON.stringify({ env: { ANTHROPIC_BASE_URL: baseUrl, ANTHROPIC_MODEL: "original-fixture-model", ANTHROPIC_API_KEY: originalSecret, ANTHROPIC_AUTH_TOKEN: "", KEEP: "original-user-setting" }, permissions: { allow: ["Skill", "Read", "mcp__*"] }, spinnerTipsEnabled: false }));
++await writeFile(join(root, "native/.claude.json"), JSON.stringify({ hasCompletedOnboarding: true, unknownI397: [true, null], mcpServers: {} }));
++await writeFile(join(root, "native/CLAUDE.md"), "# User instructions\r\nOriginal user prompt I397\r\n");
++const pathKey = Object.keys(process.env).find(name => name.toUpperCase() === "PATH") ?? "PATH", pathList = [];
++for (const directory of (process.env[pathKey] ?? "").split(delimiter).filter(Boolean)) {
++  const containsClaude = (await Promise.all(["claude.exe", "claude.cmd", "claude.bat"].map(async name => { try { await access(join(directory, name)); return true; } catch { return false; } }))).some(Boolean);
++  if (!containsClaude) pathList.push(directory);
++}
++const environment = Object.fromEntries(["PATHEXT", "SystemRoot", "WINDIR", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "COMSPEC"].filter(name => process.env[name]).map(name => [name, process.env[name]]));
++Object.assign(environment, { [pathKey]: [join(root, "bin"), ...pathList].join(delimiter), CLAUDE_CONFIG_DIR: join(root, "native"), AGENT_DOCK_PROJECT_NATIVE_ROOT: root, AGENT_DOCK_PROJECT_NATIVE_URL: baseUrl, AGENT_DOCK_PROJECT_NATIVE_KEY: secret, AGENT_DOCK_PROJECT_NODE: process.execPath, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_TELEMETRY: "1", DISABLE_ERROR_REPORTING: "1" });
++let report = { increment: "I397", root, startedAt: new Date().toISOString(), executableSha256, testSha256, testBinary, remoteAccountUsed: false };
++try {
++  const child = spawn(testBinary, ["--exact", "tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources", "--ignored", "--nocapture", "--test-threads=1"], { env: environment, windowsHide: true });
++  report.testProcessId = child.pid;
++  console.log(JSON.stringify({ root, testProcessId: child.pid }));
++  const chunks = [];
++  child.stdout.on("data", chunk => chunks.push(chunk)); child.stderr.on("data", chunk => chunks.push(chunk));
++  const exitCode = await new Promise((done, reject) => { child.once("error", reject); child.once("close", done); });
++  const output = Buffer.concat(chunks).toString().replaceAll(secret, "<fixture-redacted>").replaceAll(originalSecret, "<fixture-redacted>");
++  await writeFile(join(root, "backend-output.txt"), output);
++  report = { ...report, exitCode, serverError, requestList };
++  assert.equal(exitCode, 0, `原生联合测试失败，检查${root}/backend-output.txt`);
++  assert.equal(serverError, undefined);
++  const backend = JSON.parse(await readFile(join(root, "backend-report.json"), "utf8"));
++  assert(backend.originalConfigDecrypted && backend.productionAuthorization);
++  assert(backend.keychainCleanedCount > 0); assert.equal(backend.pendingCount, 0);
++  assert(requestList.every(item => item.keyMatches && item.model === "fixture-project-model" && item.originalPromptObserved));
++  for (const phase of ["enabled", "updated", "rolled_back", "reenabled"]) {
++    const items = requestList.filter(item => item.phase === phase);
++    assert(items.some(item => item.descriptionObserved && item.promptObserved && item.mcpDeclared), phase);
++    assert(items.some(item => item.bodyObserved && item.mcpResultObserved), phase);
++    assert(items.some(item => phase === "enabled" ? item.resourceOriginalObserved : item.resourceUpdatedObserved), phase);
++  }
++  const disabled = requestList.filter(item => item.phase === "disabled");
++  assert(disabled.length && disabled.every(item => !item.descriptionObserved && !item.promptObserved && !item.bodyObserved && !item.mcpDeclared));
++  let scannedFileCount = 0;
++  const pending = [join(root, "app")];
++  while (pending.length) {
++    const directory = pending.pop();
++    for (const entry of await readdir(directory, { withFileTypes: true })) {
++      const file = join(directory, entry.name); assert(!entry.isSymbolicLink());
++      if (entry.isDirectory()) pending.push(file);
++      else { const bytes = await readFile(file); assert(!bytes.includes(Buffer.from(secret)) && !bytes.includes(Buffer.from(originalSecret)), "应用目录泄露合成凭据"); scannedFileCount++; }
++    }
++  }
++  report = { ...report, ...backend, scannedFileCount, syntheticSecretFound: false, passed: true };
++} catch (error) {
++  report = { ...report, passed: false, failure: error.message.replaceAll(secret, "<fixture-redacted>").replaceAll(originalSecret, "<fixture-redacted>") };
++  process.exitCode = 1;
++} finally {
++  report.finishedAt = new Date().toISOString();
++  await writeFile(join(root, "report.json"), JSON.stringify(report, null, 2));
++  console.log(JSON.stringify(report, null, 2));
++  server.closeAllConnections(); await new Promise(done => server.close(done));
++}

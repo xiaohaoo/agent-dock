@@ -1,0 +1,33 @@
+I363 Messages → OpenAI Chat Completions 非流式跨协议路由（2026-10-29）
+
+范围
+
+- 本次实现只开放 Anthropic Messages 入站到 OpenAI Chat Completions Provider 的 JSON 子范围。
+- 文本、system 文本、用户 base64 图片、custom 工具、对象参数历史、文本工具结果、tool_choice、并行调用开关、temperature/top_p 和 max_tokens→max_completion_tokens 已实现。
+- stream、Thinking、top_k、非空 stop_sequences、错误工具结果、图片工具结果、assistant prefill、Responses/Gemini 目标及未声明输出字段在发送上游前返回稳定 unsupported_format。
+- 输出只接受完整 Chat JSON 单 choice；stop、length、tool_calls 映射为 end_turn、max_tokens、tool_use。Chat 的普通输入、输出和缓存细分直接来自 ChatUsageObserver，缺失缓存或输出用量不补零并拒绝生成 Messages 成功正文。
+
+代码位置
+
+- 请求转换：`src-tauri/src/router/protocols/messages_bridge.rs::decode_request`
+- 响应转换：`src-tauri/src/router/protocols/messages_bridge.rs::encode_json`
+- Runtime 接入：`src-tauri/src/application/routing_runtime.rs` 的 `prepare_provider_upstream` 与 JSON 响应分支
+- 单元样例：`src-tauri/src/router/protocols/messages_bridge/tests.rs`
+- 回环 HTTP 样例：`src-tauri/src/tests/routing_chat_stream/messages_bridge.rs`
+- 固定夹具：`src-tauri/tests/fixtures/protocols/anthropic_messages/1/chat-json/`
+
+验证
+
+- `cargo check --offline -j 1 --lib`：通过，12.84 秒，保留既有 28 条 dead_code 警告。
+- `cargo check --offline -j 1 --tests`：通过，1 分 35 秒；测试代码和夹具类型均完成检查，保留既有警告。
+- `rustfmt --check` 与 `git diff --check`：通过。
+- `cargo test --offline --lib messages_bridge -- --test-threads=2`：10 项通过。首次运行的取消状态码断言发现 Runtime 既有契约返回 503，修正测试期望后重跑通过，原始失败记录保留在 `.playwright-mcp/messages-I363-tests-codegen256.log`，修正后记录为 `.playwright-mcp/messages-I363-tests-final.log`。
+- 相关回归 `cargo test --offline --lib -- anthropic_messages messages_native responses_bridge routing_chat_stream protocols::adapters chat_usage chat_stream_forwarding -- --test-threads=4`：70 项通过、0 失败；记录为 `.playwright-mcp/messages-I363-regression-final.log`。运行使用单任务、低调试信息参数以适配本机页面文件限制，不改变产品配置。
+- 早期完整测试链接受 Windows 页面文件不足影响的失败记录仍保留：`.playwright-mcp/messages-I363-initial-tests.log`、`messages-I363-low-memory-tests.log`、`messages-I363-no-incremental-tests.log`，不计入最终结果。
+- OpenAI Docs 本轮官方页面及 API 参考直连均返回 HTTP 403；记录见 `.playwright-mcp/messages-I363-official-doc-access.json`。实现复用既有已核实 Chat 合同和 I362 固定 Anthropic SDK，不据 403 页面宣称新官方证据。
+
+验收结论
+
+- 已完成且已验证：请求/响应转换边界、错误码映射、真实回环 HTTP、SQLite 计量归属、取消/停服生命周期、脱敏和不重试边界；相关定向回归全部通过。
+- 已完成但未验证：真实 Provider/SDK/CLI、Tauri/WebView、系统密钥链及非 Windows 联合。
+- 未完成：Messages 跨协议流式、Responses/Gemini 目标、签名思考及 stop_sequence 无损转换；这些边界继续保持发送前拒绝，不提升四协议整体验收状态。

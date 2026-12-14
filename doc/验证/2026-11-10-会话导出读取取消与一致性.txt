@@ -1,0 +1,47 @@
+I382 会话导出读取取消与一致性
+日期：2026-11-10；关联需求S6/S7；设计：实现方案§13.2、§20.2 I382。
+
+一、问题、合同与实现
+
+原Database::get_session_complete持有唯一主连接互斥锁，直到所有消息解码并收集完成。通用取消同样需要该锁，因而正文读取期间无法登记；头、数量与正文也没有显式包在同一只读事务。完整导出和完整/轮次复制沿用原公开命令、类型、权限、正文格式及凭据检查，无新增依赖、迁移或前端改动。
+
+repository/session_repository.rs：完整读取从已打开主连接取得可信固定主库路径，立即释放主连接锁，使用SQLITE_OPEN_READ_ONLY和2秒busy_timeout打开独立连接；不接受IPC路径、不创建另一主库、不回退目录。会话头、COUNT和有序正文在同一DEFERRED只读事务读取。开始、查询之间、每32条已解码事件、扫描末尾及提交后执行检查回调；空会话仍检查。成功、取消或行解码错误均释放读事务/连接。主库仍是config/config.db，不新增导出文件或正文持久化。普通有限详情/列表沿原读取方式，只有完整读取改为独立快照。
+
+repository/session_export_repository.rs：check_session_export_cancel按原操作ID、owner_id、owner_kind=session、operation_kind=sync及session_markdown_export动作查主连接中的当前状态。取消返回cancelled，缺失/错误归属/动作/终态返回conflict。仅检查，不写进度或正文，不从读快照查询可能过期的取消位。
+
+application/session_service.rs：持久导出在凭据准备前检查原操作，正文采集接入同一原请求检查。render_markdown的既有进度、凭据前后检查和finish_session_export事务对取消/完成的最终仲裁保持；取消或读取失败不返回部分artifact。旧导出和完整/轮次复制共用同一快照读取，但不新增取消任务或新的复制大小保证。
+
+边界：SQLite单语句/单条消息解码和系统密钥链调用不强制中断；没有新增峰值内存限制。原task_cancel仍走一般任务队列，队列耗尽时的入口时延不由本增量保证。非协作替换数据库文件、真实进程崩溃、真实Tauri/CLI/账号/系统密钥链和跨平台不由本轮隔离测试证明。SQLite并发会话替换/删除成功时，已开始的导出继续读取原快照；再次完整读取才观察新状态，不将历史快照误报为最新索引。
+
+二、测试
+
+新增tests/session_export/read_snapshot.rs四项，通过既有session_export.rs注册：
+1. 实际读到第32条消息后用通道暂停，另一线程通过真实Repository登记原持久取消；读线程继续立即返回Cancelled，不读完70条后才登记。原完成仲裁落cancelled，重新完整读取仍有原70条消息，证明取消没有删改索引。
+2. 实际读到第32条后，主连接事务分别替换标题及全部正文、或删除整个会话；原读线程得到原标题、70条原消息、原数量和无分页标记。新的读取分别得到新标题/1条新消息或NotFound。所有暂停都必须收到实际检查点通知，不依赖sleep竞态。
+3. 损坏消息UUID导致正式导出失败并保存failed终态；随后可以删除坏行、读取空会话并以新ID成功导出。缺失会话保存NotFound/failed，检查空会话仍调用检查点，证明失败路径释放读连接。
+4. 缺失操作、错误会话归属、错误动作和已完成操作均拒绝读取检查；有效运行操作通过，检查不伪造完成或改变原收据。
+
+既有导出测试继续覆盖准备前取消、最后凭据复核时取消胜过已生成正文、重放拒绝、不持久化正文、完成收据写入失败、重开分类和进度边界。相关复制、原生解析、搜索/大纲/索引及凭据内容检查参加扩大回归。
+
+三、实际命令、任务和结果
+
+首轮编译任务057bd560-4202-451c-8071-c153ca8e2179，日志.playwright-mcp/session-export-I382-targeted.log：审查发现初版坏行夹具使用负sequence，会被现有CHECK约束提前拒绝，不能验证行解码错误。未等待执行，显式monitor_stop，终态cancelled/exit-1，不算测试通过或已发生测试失败。修正为数据库TEXT允许但UUID解码拒绝的invalid-message-id，仅修正新增夹具。
+
+最终定向任务893729fb-39dd-4f54-9cb3-a85849151ab2，日志.playwright-mcp/session-export-I382-targeted-final.log：
+RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+cargo test --offline -j 1 --lib session_export -- --nocapture
+编译2分43秒；10通过/0失败/0忽略/1705过滤，执行2.04秒；completed/exit0。10项包含4新增及6既有过滤命中，不将其全部计为新增。1条既有write_memory未使用告警。
+
+扩大回归任务6a498c24-b56b-4ed3-b53f-30e3784aa8e6，日志.playwright-mcp/session-export-I382-regression.log：
+同一最终测试程序target/debug/deps/tauri_app_lib-93539bb6d483a727.exe session export_safety --nocapture
+默认并发，不skip；150通过/0失败/4忽略/1561过滤，执行33.70秒；completed/exit0。4项忽略为Claude/Codex/Gemini原生CLI及受管Codex与会话联合测试，需外部脚本提供隔离环境，不计真实外部通过。定向和扩大回归不累计通过数。PowerShell中文重定向的既有乱码不改变原测试名及英文结果，原日志保留。
+
+生产检查任务f545ebb3-7aea-4e23-8378-d9da24897040，日志.playwright-mcp/session-export-I382-production-check.log：cargo check --offline -j 1 --lib，25.93秒通过，28条既有告警；completed/exit0。
+
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check和git diff --check均exit0，日志.playwright-mcp/session-export-I382-fmt.log、session-export-I382-diff.log。本轮未改前端，不重复前端/浏览器/release构建。无遗留长任务或开发服务器。
+
+四、验收边界
+
+上述为Windows真实隔离SQLite/WAL与内存凭据环境的后端证据。并发读取测试调用实际Repository检查点与持久取消，正式Application另有既有准备/最终取消与新增坏行/空/缺失路径测试；不冒充读取中取消的真实Tauri命令联合验收。系统密钥链、生产CLI/账号、真实桌面下载及剪贴板、队列耗尽、macOS/Linux未验证，原因是本轮没有运行对应外部环境。原始会话文件/缓存删除仍沿D14门禁，其他业务仍未完成，S6/S7及全部77项整项状态不提升。I378三项间歇失败根因继续待定位，I356旧release/便携包未重建。
+
+需求§9.2的77项稳定编号无缺失/额外/重复，257处本地证据链接全部存在，映射与证据检查见.playwright-mcp/session-export-I382-traceability.log。首次校验脚本未移除Markdown尖括号包裹而误报5处含空格链接，修正解析后exit0，不修改原有效链接；不以局部回归代替逐项验收。

@@ -1,0 +1,18 @@
+# 2026-10-15 会话恢复命令验证
+
+范围：S8 会话恢复命令的安全生成、契约门禁、Tauri/TypeScript 接线和会话详情复制入口。
+
+已完成：
+
+- `session_restore_command` 从已索引会话读取工具和源会话标识；仅当工具契约同时声明 `capabilities.sessions = verified`、非空 `verified_versions`、可执行文件和参数模板时生成命令。
+- 参数模板只允许单一 `{session_id}` 占位符；会话标识、可执行文件和工作目录拒绝控制字符及超长输入。命令显示使用当前平台的 shell 引号规则，避免目录或会话标识被当作额外参数执行。
+- 未核实版本、缺少模板或未定义工具时返回稳定 `unsupported_version`，不把常见 CLI 语法猜测为生产兼容性。
+- 会话详情提供复制恢复命令入口；生成成功后复制命令，失败时显示脱敏错误。
+
+验证结果：
+
+- `cargo test --offline --lib session_service -- --nocapture`：2 项通过，0 失败。
+- `cargo check --offline --lib`：通过；仅保留已有 dead-code 警告。
+- `cargo fmt --all`：已执行。
+
+限制：当前内置工具契约均未核实会话版本和恢复参数，因此不会生成 Claude Code、Codex 或 Gemini CLI 的实际命令；真实工具版本、命令可执行性、跨平台 shell 行为和桌面交互仍待 D03/D13 外部证据。

@@ -1,0 +1,18 @@
+# Provider 网络测试夹具修复
+
+日期：2026-10-21  
+增量：I205  
+关联需求：R2、R7
+
+## 实现
+
+Provider 网络安全测试使用非阻塞监听器轮询连接。Windows 下接受到的连接继承非阻塞模式，直接设置读超时会返回 `WouldBlock`；现先调用 `set_nonblocking(false)`，再设置读超时。生产 `reqwest` 客户端的固定 Host、代理隔离、禁止重定向和禁用重试逻辑未改变。
+
+## 验证
+
+- `cargo test --offline --lib application::provider_http::tests::provider_network_pinned_host_ignores_proxy_environment_and_does_not_follow_redirects --quiet`：通过（1 项）。
+- `cargo test --offline --lib --quiet`：通过（1241 项，0 失败，39 项忽略，约 209 秒）。
+
+## 边界
+
+本增量只修复测试夹具，不扩大 Provider 网络访问范围，也不代表真实 Provider、Tauri/WebView、系统网络环境或 R2/R7 完整验收已通过。

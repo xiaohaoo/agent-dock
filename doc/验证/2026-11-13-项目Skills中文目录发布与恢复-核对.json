@@ -1,0 +1,32 @@
+{
+  "increment": "I395",
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 319,
+    "missingLinks": []
+  },
+  "archiveFilesVerified": 32,
+  "sourceFilesVerified": 11,
+  "regression": {
+    "passed": 308,
+    "failed": 0,
+    "ignored": 4,
+    "seconds": 507.46,
+    "defaultConcurrency": true,
+    "fullLibrarySuite": false
+  },
+  "sourceHashesUnchanged": true,
+  "releaseRebuilt": false,
+  "i394ExecutableUnchanged": true,
+  "i394CleanConfigStillEmpty": true,
+  "nodeScriptSyntaxChecked": true,
+  "goalComplete": false,
+  "powerShellScriptSyntaxChecked": true,
+  "scopedRustFormatChecked": true,
+  "ownTestAndCheckProcessesRemaining": 0,
+  "gitDiffCheck": true
+}

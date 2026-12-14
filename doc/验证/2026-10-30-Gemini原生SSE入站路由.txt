@@ -1,0 +1,44 @@
+Agent Dock I368：Gemini Native 原生 SSE 入站路由
+日期：2026-10-30
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I368、§13.3、§20.2/20.3 D04。
+
+一、实现与合同
+1. 在既有分层内新增 router/protocols/gemini_native/stream.rs，复用 request/response 校验及 Application Runtime。精确入口 /agent-dock/{tool}/v1beta/models/{model}:streamGenerateContent?alt=sse，工具契约后缀必须为 /v1beta/models/{model}:streamGenerateContent。查询仅接受唯一原样 alt=sse；缺失、重复、编码别名和任意额外查询在上游前拒绝。请求体仍不接受 stream，路径决定流式，上游 URL 由 Provider 模型及内部适配器构造，不投影客户端查询。
+2. 仅 Gemini Native 同协议，不改变正式工具资格、凭据、网络许可、Provider 选择、重试或日志门禁。没有新依赖、迁移、IPC 或前端修改。当前每个工具契约仅有一个后缀，不隐式把 JSON 契约扩展为双入口；正式工具配对方法资格及联合验证仍属 D04。
+3. 增量 UTF-8 SSE，支持 CR/LF/CRLF、任意网络分片和多行 data；单帧含注释/未知字段限1MiB。逐帧校验后实时发送，保留 JSON 原内容、签名、图片、函数调用与附加元数据，仅规范化 SSE 换行为 LF。无 event 或 event:message 可接受；未知事件、重复 event、空 data、[DONE]、坏 UTF-8/JSON、计量矛盾、双候选与未知内容返回稳定错误。
+4. 中间候选的 finishReason 可缺失或显式空字符串，须有合法内容。终帧可没有 content；终态沿 I367，STOP/MAX_TOKENS 成功，已登记安全/失败终态或明确 promptFeedback.blockReason 原文发布但日志 HTTP200/upstream_rejected。缺终态、截断、终态后数据或坏尾不得发布成功终帧，不附加 Chat [DONE]。modelVersion/responseId 出现时必须前后一致。
+5. 仅暂存一个有界终态帧直至 EOF 校验通过，其余帧实时经既有容量8的通道发送。终态首次观察刷新一次有效事件期限，后续心跳不续期。沿用逻辑/空闲超时、客户端取消和停服释放机制；已响应后不重试。
+6. 中间用量仅校验，不累加、不沿用。EOF 成功后采用终帧显式 usageMetadata；缺类别保持 NULL，普通输入仅显式 prompt 减显式 cache，cache_write/cost 未知，unsupported_pricing=true。等待 EOF 期间取消/超时，即使已见终态也不提交用量；EOF 已验证后的发送失败保留已知计量，成功归属仍未知。
+7. 上游错误不透传正文，异常使用 Agent Dock 内部 data:{error:{type,code,message,param},request_id}；不声称 google.rpc.Status 或 SDK 联合兼容。合法原生拦截无需追加内部错误帧，但日志记失败。
+
+二、实际读取的外部依据
+Google discovery：https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta
+方法/响应/UsageMetadata/Candidate 摘录：doc/验证/2026-10-30-Gemini-Native-stream-discovery.json
+11689字节，SHA256：A9B600B01EDC7B461D9AFC5FE3F3871BA04D47147179D8E324EEF1700FA8DDB0
+streamGenerateContent 为 POST v1beta/{+model}:streamGenerateContent，请求 GenerateContentRequest、响应 GenerateContentResponse；Candidate 明确 finishReason 为空表示尚未停止。
+固定官方 SDK：https://raw.githubusercontent.com/googleapis/python-genai/v1.47.0/google/genai/models.py 和同目录 _api_client.py。
+路径/SSE解析摘录：doc/验证/2026-10-30-Gemini-Native-stream-sdk.json
+3513字节，SHA256：8EB6E0F144CF12943E2EDF1D298745FB8F7DDB13B21CC38452118456FF291588
+摘录含完整源文件SHA256和行号，确认 streamGenerateContent?alt=sse 与 data: JSON；不是完整SDK副本，也不是实际SDK运行证据。其原始非SSE错误缓冲行为不自动成为 Agent Dock 合同。
+
+三、验收样例
+新增8项协议单元：全部分割点的文本/图片/函数/签名/多行 UTF-8；CR/LF/CRLF及逐字节输入；终帧延迟/重复finish；中间累计与最终计量；缺usage/缓存创建未知；身份/内容/双候选/计量矛盾；缺终态/坏尾/截断/损坏UTF-8；空data/未知事件/error/[DONE]/超限；原生安全拦截；显式空finishReason与EOF前用量未知。
+新增5项实际TCP回环HTTP测试（隔离SQLite、合成上游、内存凭据替身）：
+- 五类合法流原帧相等，上游原生路径与请求正文保留；SQLite总5条、已知input10/cache2/output4共2条、input NULL共3条、原生拦截失败2条；cache_write/cost全部NULL，不累加中间output1。
+- 九种坏流：坏缓存/身份/内容/未来终态/坏尾/截断/缺终态/上游error/超限；无成功终帧或[DONE]，不重试，检查SQLite失败、用量NULL及脱敏。
+- 非法查询、body.stream、错误契约和跨协议零上游拒绝；JSON旧门禁用例同步更新为真正未登记的方法，不将新流式方法误当404。
+- 心跳超时、客户端取消、终态等待期间停服：实时收到首帧，终态未提前泄露，上游释放，SQLite三条unknown/cancelled、两条cancelled且用量未知，无重试。
+- 首帧后700ms到终帧，再700ms到EOF，空闲限制1秒；合法终态刷新期限后成功，证明未用先前首帧时间误判EOF等待超时。
+
+四、验证记录
+首次 .playwright-mcp/gemini-I368-regression.log：102通过、1失败、0忽略，编译2分48秒、执行13.85秒。超限HTTP夹具将1MiB正文切为约十五万个7字节块，先触发有效事件空闲超时，返回upstream_result_unknown；改为大正文64KiB分片，保留普通正文7字节分片，不改变产品超时或大小门禁迎合测试。随后补充合法空finishReason、EOF前计量未知及终态刷新空闲期限回归。
+最终 .playwright-mcp/gemini-I368-regression-final.log：105通过、0失败、0忽略、1502过滤；编译2分45秒，执行13.64秒。包含新增8项协议单元和5项TCP回环HTTP测试，保留1条既有write_memory dead_code告警。命令：cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture。
+生产 .playwright-mcp/gemini-I368-production-check.log：cargo check --offline -j 1 --lib 通过，35.97秒，保留28条既有告警。以上Cargo命令均串行，RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0、CARGO_INCREMENTAL=0、CARGO_BUILD_JOBS=1。
+格式首轮发现直接rustfmt所用Edition与项目2024不一致，记录保留在 .playwright-mcp/gemini-I368-fmt-initial.log；按2024恢复相关文件格式后，cargo fmt --all -- --check 通过，最终记录 .playwright-mcp/gemini-I368-fmt-final.log。修正仅涉及格式，无行为变化。git diff --check 通过，记录 .playwright-mcp/gemini-I368-diff-final.log；LF/CRLF提示不作失败。
+需求§9.2追踪审计：77个稳定编号，与前置需求定义集合一致，无缺失、额外或重复；203处本地证据链接存在。P4/R2/R7/R8均关联I368及本证据，整项状态保持。记录 .playwright-mcp/gemini-I368-traceability-final.log。
+
+五、交付限制
+已完成且已验证的结论以第四节最终结果为准；本机合成回环不视作真实账号/SDK/CLI验收。
+已完成但未验证：真实Provider、SDK/CLI、Tauri/WebView、系统密钥链及macOS/Linux联合。
+未完成或受D04门禁约束：Gemini入站跨协议、正式Gemini CLI接管、每工具多方法契约及实际配对方法验证；终态后独立usage、工具参数增量和其他未知格式仍拒绝。
+无前端修改；I356 release/便携包未重建，不声明UI/桌面验收。本轮局部验证不提升全部77项整项状态，整体目标保持active。

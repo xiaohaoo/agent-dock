@@ -1,0 +1,16 @@
+I155 Prompt同步状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/prompt-tool-sync-page.tsx` 的 Prompt 单工具原生同步页面。
+- 进度来自已有 `OperationStatusResponse.progressCurrent/progressTotal`；有效总数转换为 0～100，缺少有效总数时显示未确定状态。
+- 连接状态、目标/操作 ID 校验、普通提示与状态核对失败使用 shadcn/ui `Alert`，保留原操作 ID、恢复按钮和原子提交期间不可强制取消的文案。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 未改变 Prompt 预览、原生文件发布、恢复和绑定提交逻辑。
+
+边界与未验证
+- 未验证真实 Tauri IPC、工具原生读取、系统密钥链、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- M8/M15/T14 继续按固定工具版本和逐项验收记录保持原状态。

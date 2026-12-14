@@ -1,0 +1,21 @@
+# Skills 来源搜索扩展
+
+## 变更
+
+- `SkillSearchSource` 新增 `skills_sh`，Application Service 调用固定 `https://skills.sh/api/search`，只接收公开搜索结果。
+- 响应限制为 2 MiB，固定连接/总超时、禁止重定向，处理非成功状态、429/403 限流、流中断和无效 JSON。
+- 候选校验来源必须是两段安全路径，且 `id` 必须精确等于 `source/skillId`；返回名称、目录地址和安装次数，不生成 GitHub 仓库分支或安装身份。
+- Skills 页面使用第三方 shadcn/ui `Select` 选择来源。GitHub 候选仍可进入受控安装页，skills.sh 候选显示“仅搜索结果”，不会触发安装。
+
+## 验证
+
+- `cargo test --offline --lib skill_search_service --quiet`：5 通过、0 失败。
+- `npm run build`：通过；保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 通过只读请求核对 `https://skills.sh/api/search?q=agent&limit=20` 返回 `skills`、`count`、来源和安装次数字段；该网络响应不作为生产兼容性证明。
+
+## 未验证
+
+- skills.sh 真实限流、网络中断、字段变更和长期可用性。
+- skills.sh 结果对应的实际下载源、版本和安装协议，因此仍禁止安装。
+- 真实 Tauri IPC、桌面屏幕阅读器、macOS/Linux 行为。

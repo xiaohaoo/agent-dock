@@ -1,0 +1,1 @@
+{"scope":"正式组件与IPC替身","passed":false,"behaviorPassed":8,"layoutFailed":4,"failure":"touch target","observation":"首次在对话框入场动画尚未结束时测量按钮，四组尺寸检查失败。随后查询稳定布局得到44px，并将验证改为等待实际矩形稳定；最终12项通过。此记录摘录工具返回结果，非原始运行器日志。"}

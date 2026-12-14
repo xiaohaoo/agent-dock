@@ -1,0 +1,26 @@
+# 深度链接导入验证
+
+日期：2026-10-15
+
+## 已验证
+
+- `cargo test --offline --lib deep_link`：2 项通过，覆盖版本化 Provider 导入载荷解析，以及过期链接、未知动作/资源和查询参数拒绝。该结果来自本轮开始时已完成的验证记录；本轮仅复查实现，未重复执行成功测试。
+- `cargo test --offline --lib initial_migration_creates_all_tables_and_verified_online_backup`：迁移测试通过，包含深度链接 nonce 表及数据库版本 4。
+- `cargo check --offline --lib`：通过。
+- `cargo fmt --all -- --check`、`git diff --check`：通过。
+- `npm run build`：TypeScript 检查和 Vite 生产构建通过。
+- 确认导入要求先成功预览并提供预览操作 ID；导入前重新解析 URL、检查过期时间，并比对已预约的 nonce、类型和载荷哈希。
+- nonce 唯一约束拒绝再次预约；每次预览生成新操作 ID，因此同一 nonce 的第二次预览会被拒绝。
+- 导入支持 Provider、MCP 与 Prompt 快照，不执行载荷中的命令，不将载荷路径用于文件访问。
+- Prompt 快照的每条子操作 ID 根据父操作 ID 与条目序号稳定生成，以支持部分失败后的重放。
+- `cargo test --offline --lib prompt_snapshot_import_replay_does_not_duplicate_items`：1 项通过，验证 Prompt 快照部分失败后的重放使用稳定子操作 ID，不会重复创建条目。
+- Tauri 2 `tauri-plugin-deep-link` 2.6.2 已加入 Rust 依赖、`deep-link:default` 权限和 `agent-dock` desktop scheme 配置；Rust `cargo check --lib` 和 `cargo test --offline --lib deep_link` 通过。
+- 前端通过 `getCurrent` 处理冷启动链接，通过 `onOpenUrl` 处理应用运行中事件；收到 `open` 链接时先解析预览，再导航到受控页面。
+
+## 未完成或未验证
+
+- UI 实际粘贴、预览和确认操作未做桌面端验证。
+- 真实 OS scheme 注册结果、安装包触发和桌面端粘贴/确认交互未验证。
+- Tauri 2 没有可直接使用的稳定 single-instance 插件版本；Windows/Linux 二次实例转发仍未实现。Tauri deep-link 插件本身已完成配置，冷启动和运行中事件代码已接入但未在真实桌面触发验证。
+- `open/{resource}/{id}` 已导航到受控页面，并将 Provider、MCP、Prompt、项目和会话 ID 作为受控筛选条件；尚未在真实桌面链接中验证列表加载和精确定位体验。
+- D12 对同哈希跳过、同名冲突、部分失败后的用户决策和跨设备导入行为尚待结论；当前导入行为不代表这些策略已完成。

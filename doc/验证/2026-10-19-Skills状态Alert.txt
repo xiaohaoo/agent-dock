@@ -1,0 +1,15 @@
+I145：Skills 状态 Alert 组件
+
+范围：Skills 页面本地扫描问题和远程搜索失败状态。
+
+实现：
+- 新增 `src/components/ui/alert.tsx`，使用 shadcn/ui 标准 Alert、AlertTitle、AlertDescription 及 destructive 变体。
+- `src/components/skills-page.tsx` 将扫描问题和远程搜索失败从裸 `div/p` 状态改为 Alert；保留原有错误文本、结果清除、来源切换和请求代次逻辑。
+- 扫描问题保留最多 20 项及剩余数量提示，远程搜索失败继续显示后端脱敏错误。
+
+验证：
+- `npm run build`：通过。
+- `git diff --check`：通过（仅保留工作区既有 CRLF 提示）。
+- Vite 保留既有主 chunk 超过 500 kB 提示。
+
+未验证：真实 Tauri IPC、桌面 WebView、屏幕阅读器、键盘/触控端到端及跨平台主题渲染；不提升 M9/M10/M11 整项状态。

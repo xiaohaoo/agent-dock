@@ -1,0 +1,23 @@
+# Prompt 原生导入反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/prompt-native-import-page.tsx`
+- 关联需求：M8、M16
+- 关联实现方案：§12.2、§20.2 I211
+
+## 实现证据
+
+1. 无效操作地址使用 destructive `Alert`；文件发现/预览失败和导入接管未确认按错误状态显示 destructive Alert，成功接管使用普通状态 Alert。
+2. 原操作状态读取或刷新失败使用 destructive `Alert`，恢复入口和原操作 ID 保留，不自动重放导入。
+3. 文件哈希、配置哈希、CLI 修订、目标路径及归属核对逻辑未改变；预览正文只在明确确认后清除。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 Tauri/WebView IPC、原生 Prompt 文件、系统密钥链、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善原生 Prompt 导入的状态反馈，不扩大工具版本、原生写入或跨平台兼容范围；M8/M16 仍按真实环境和既有契约逐项验收。

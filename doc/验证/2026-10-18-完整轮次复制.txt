@@ -1,0 +1,63 @@
+I108 完整已索引轮次复制，2026-10-18
+
+关联需求：S7；整项保持“未完成”。本记录不代表全部77项验收完成。
+
+实现范围
+- 页面→类型化 API→主窗口 session_copy_markdown→SessionService→完整 SQLite 会话快照，依赖方向沿用现有分层。
+- 输入仅为会话 UUID 和可空轮次锚点消息 UUID。空锚点生成全部已索引会话；非空锚点后端自行识别，不接收前端正文、路径或轮次 ID。
+- Codex 0.162.1 原生主会话首事件核对 session_meta/ordinal=0、精确版本、thread_source=user 及来源会话 ID。只选择唯一 task_started 至唯一 task_complete，含两端以及无显式 turnId 的系统事件。
+- 缺边界、重复/复用轮次、混入其他轮次、倒序、同 ordinal 不同原始事件、来源/版本不匹配及不存在锚点明确拒绝；不把相邻用户消息或工具步骤推断为完整轮次。
+- Markdown 复用正文/脱敏元数据格式；图片不读取 URL 或文件。复用 ExportSafetyService 的凭据锁、当前凭据/语法扫描和返回前复核。16 MiB 上限明确拒绝，无部分复制产物；此限制在生成后执行，不宣称峰值内存有界。
+- 现有独立会话详情路由中的正式 SessionViewer 使用第三方 shadcn/ui、统一令牌，无新增语义 CSS 类。Codex 显式轮次组提供“复制完整轮次”；完整会话按钮明确“完整已索引”。不显示 Claude/Gemini 轮次按钮。
+- 同步 busy ref 防重复；同会话复制/下载互斥，切换会话/卸载递增请求世代，过期返回不写剪贴板/不报成功。剪贴板写入成功后才提示；剪贴板拒绝独立反馈。
+- 完整仅指已索引区间；不承诺原始日志不再追加、终态代表成功。既有单事件复制和 Markdown 下载未因此取得本次接口的新增凭据前后复核保证。
+
+后端验证
+1. 新增前既有 codex_session 回归：11 passed，1 ignored，0 failed。
+2. cargo test --offline --lib session_copy：新增4项全部通过，测试3.20s。
+   覆盖：超过200条分页的完整轮次、未带turnId的world_state/token_count/思考正文、排除下一轮、重复复制哈希一致、全部会话含两轮；10类边界/来源损坏及不存在锚点；索引后新增凭据、密钥链不可读、现有正文命中秘密及无关秘密；nil ID、17MiB超限且无部分产物。
+3. cargo test --offline --lib session：85项中81 passed、4 ignored、0 failed，12.02s。
+   包含三工具原生索引/搜索/导出、会话分页/FTS/删除及相关会话令牌用例；四项需原生隔离脚本的测试按条件忽略，不计为通过。
+4. 调整原生测试断言后重编译并重跑 session_copy：4 passed、0 failed，3.20s。
+   既有3项编译警告保留：unused CliInstallRuntime、QuotaStatus未构造分支、check_update未使用。
+
+真实原生联合验证（Windows，本机合成上游，不访问真实账号）
+命令：node scripts/verify-codex-native.mjs C:/Users/Yuwan/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --sessions --session-resume --session-test C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri/target/debug/deps/tauri_app_lib-d8aef7ac561d7a13.exe
+CLI版本0.162.1；SHA256 dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+最终隔离根：.playwright-mcp/codex-native-Pog92l；退出码0。
+真实CLI执行和非交互exec resume产生28原始事件，经正式发现/索引后30条展示事件，2条请求、输入12/输出6 Token。
+正式复制服务逐轮核对起止、正文/思考和token_count，解析导出JSON核对每轮恰好一个原生起止，导出事件数与选择区间一致：
+- 轮1：16事件，101911字节，SHA256 7972813ffe75bc841f4f465fed96e4c842851a69c269667f863f6fd17605554f。
+- 轮2：11事件，14361字节，SHA256 c88ee2c4c11bce56b935302d499ec29d5a0552cfa448764274820eb5171777eb。
+- 完整会话：167118字节，包含两轮；两轮外的原生设置事件仅在完整会话保留。
+原生认证文件不变；合成凭据未进入日志/SQLite；重复安装入口时正式索引与恢复命令仍拒绝。
+报告：该隔离根下 session-index-report.json、session-ui.json、session-duplicate-report.json，脚本输出checkedFileCount=1、databaseCredentialAbsent=true。
+这里传入SystemCredentialStore但凭据库存为空，不将其当作真实密钥链读取验证；凭据不可读/命中由上述定向测试覆盖。
+
+浏览器验证（正式组件；API和剪贴板均为显式替身）
+夹具：.playwright-mcp/session-copy-ui.html、session-copy-ui.jsx；正式索引生成的Codex合成会话视图来自codex-native-tAGIKO/session-ui.json。
+脚本：.playwright-mcp/session-copy-ui-audit.js；结果：session-copy-ui-result.json；最终passed=true。
+- 轮次传递非空锚点，完整会话传空锚点；当前只加载部分事件、搜索后仅1条时，仍只发送会话/锚点并写入完整后端产物，不拼接前端过滤结果。
+- 未核实边界/凭据不可读时不写入、不显示成功；剪贴板拒绝不显示成功。
+- 同步双击只产生1次请求；忙碌按钮禁用；可控Promise在切换会话/卸载后放行，晚到结果不写入、不提示。
+- Claude/Gemini不显示完整轮次按钮。
+- Enter展开原生summary，Tab/Shift+Tab回到按钮且focus-visible成立。
+- 390/1100px × 深/浅四组合通过：dialogWidth/scrollWidth为343/343、585/585，页面无横向溢出；可见新复制按钮均44px。
+- .playwright-mcp/session-copy-dark-390.png已视觉查看：范围说明换行、步骤/事件排列、焦点及滚动可见。
+- 使用本地TypeUI Fundamentals核对层次、范围说明、反馈、键盘和交互尺寸；无可用TypeUI MCP，不声称远端设计调用。
+
+失败与修正历史
+- 原生第一次隔离根codex-native-LHeW6R：测试在codex_session.rs:628失败，直接统计Markdown中的task_started文字得到2而预期1。摘要和原始事件均保留类型，文本计数不代表边界重复；生产复制没有改动。改为解析各段导出JSON的event字段，重新编译并运行新的隔离CLI场景后通过。
+- 浏览器第一次passed=false：键盘focus定位到summary内部span，Enter不能展开；改为原生summary定位。
+- 第二次passed=false：入场缩放动画未结束即测量，44px检查不稳定。待动画finished后测量可见按钮，生产布局未改；最终四组合通过。
+- 夹具初次缺favicon有404；补静态图标引用，未出现生产组件异常。
+
+构建与交付检查
+- npm run build已通过（tsc+Vite，2104 modules，session-viewer分块21.04kB），既有主包601.23kB提示保留。
+- cargo fmt --all -- --check通过；git diff --check通过但只覆盖已跟踪文件。
+- 本轮16个新增/修改源文件、夹具和文档独立空白/冲突标记检查issueList=[]。稳定编号核对requirementCount=77、acceptanceCount=77、duplicateCount=0、missingList=[]、extraList=[]；不以编号齐全代替功能验收。
+
+未验证/未完成
+- 真实Tauri主窗口IPC与系统剪贴板端到端、Claude/Gemini完整轮次边界、macOS/Linux尚未验证或完成。
+- 原生场景未执行真实账号、原生工具调用/图片、多设备恢复、生产路由接管或正式Provider资格核实；不扩大这些能力。
+- S7和整体77项状态不提升，局部成功不代表项目完成。

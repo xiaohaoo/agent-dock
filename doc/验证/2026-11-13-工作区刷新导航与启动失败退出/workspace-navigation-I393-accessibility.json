@@ -1,0 +1,20 @@
+{
+  "realWorkspace": true,
+  "ipcReplacement": true,
+  "results": [
+    {
+      "colorScheme": "light",
+      "motionReduced": true,
+      "animationName": "none",
+      "keyboardNavigation": true,
+      "liveReadStatus": true
+    },
+    {
+      "colorScheme": "dark",
+      "motionReduced": true,
+      "animationName": "none",
+      "keyboardNavigation": true,
+      "liveReadStatus": true
+    }
+  ]
+}

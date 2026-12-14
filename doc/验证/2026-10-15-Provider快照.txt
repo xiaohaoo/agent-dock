@@ -1,0 +1,13 @@
+# Provider 快照验证
+
+范围：P5，Provider 非敏感 JSON 快照导入/导出。
+
+验证结果：
+
+- `provider_snapshot_import_export_is_non_sensitive_deduplicated_and_idempotent` 通过。
+- 导出固定 `agent-dock-provider-snapshot`/版本 1，仅包含名称、分类、协议、地址、认证类型、模型和启用状态。
+- 导出序列化结果不包含密钥链引用；导入对格式、版本、URL、模型数量及模型 ID 执行校验。
+- 导入在一个 SQLite 事务内完成，完全相同的连接和模型集合跳过，新增项写入数据库；重复 operation ID 返回第一次结果。
+- `npm run build` 通过。
+
+未验证：真实桌面文件保存/选择器和跨设备导入导出流程；不把本地隔离测试当作生产工具配置兼容性证据。

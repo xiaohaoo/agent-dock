@@ -1,0 +1,4 @@
+{"phase":"routed","name":"routing_probe"}
+{"phase":"restored_before_stop","name":"routing_probe"}
+{"phase":"resumed","name":"routing_probe"}
+{"phase":"restored_after_reopen","name":"routing_probe"}

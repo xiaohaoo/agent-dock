@@ -1,0 +1,28 @@
+日期：2026-10-18；实施记录：I71；需求：T7（未完成）。
+
+范围：补齐I70内部载荷准备的原操作续传，不注册安装IPC，不执行或激活下载文件。
+设计合同先登记在实现方案§20.2 I71，修订I70半文件只能停止的边界。
+
+实现位置：
+platform/cli_artifact.rs：工作区绑定原UUID；只打开确定性临时路径的普通单链接私有文件；Windows句柄阻止其他写入/删除。按64KiB块重读原前缀并恢复SHA256、文件位置与实际偏移，不截断。前缀真实性只由最终整文件官方SHA256确认，损坏前缀不能发布；完整临时文件可重读校验后补发布。容量只预留剩余字节与尚缺条目，全部未知残留仍计入预算。每块等待后台写入结束再更新进度，发布仍需fsync和FilePublishPlan磁盘复核。
+application/cli_artifact_service.rs：原固定官方URL重新取得受控跳转，每跳携带Range: bytes=<offset>-，不持久化签名URL；没有引入ETag/If-Range推测。偏移大于零时严格要求206、唯一准确Content-Range和Content-Length、identity及二进制类型；200/416/错误范围/压缩/截断均停止并保留现场。最终整文件SHA256不符不发布。重读、网络等待继续检查取消和600秒预算，单请求180秒，原子发布不强行打断。
+repository/cli_artifact_repository.rs：原清单与恢复状态检查沿用；显式恢复先清除旧进度，由实际文件重建，不把崩溃前数据库进度当作Range偏移。无新增迁移。
+scripts/verify-cli-artifact.mjs：新增显式--resume <已有隔离目录绝对路径> <原UUID v4>，限制在本工作区.playwright-mcp/cli-artifact-*；恢复不查新latest。成功/失败均写正式管线结果和恢复前后原前缀摘要，不打印签名URL或认证值。
+
+普通定向验证：
+cargo test --offline --manifest-path src-tauri/Cargo.toml --lib cli_artifact --quiet
+18 passed、1 ignored、0 failed，0.91秒。
+新增8项普通测试，覆盖空/半/完整未发布文件恢复、错误操作ID、损坏前缀/超大文件保留、Windows占用与硬链接拒绝、256条目恰好预算、数据库旧进度重建、精确单范围/剩余长度、真实回环HTTP成功追加与200/416/错误范围/压缩响应不改写前缀。
+四字节正文仅为HTTP/文件协作夹具，没有执行，不代替官方载荷完整性或安装验收。
+
+完整后端回归：同一最终Rust测试二进制执行--quiet，834 tests，820 passed、14 ignored、0 failed，115.37秒。
+cargo check --offline、cargo fmt --check、node --check通过。后端仍有内部未接IPC等dead_code告警，没有隐藏。
+正式公网续传：
+node scripts/verify-cli-artifact.mjs C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri/target/debug/deps/tauri_app_lib-046d79c820adf076.exe --resume C:/Users/Yuwan/Documents/Codespace/agent-dock/.playwright-mcp/cli-artifact-cpHahZ a9f44b80-d6a7-4e9e-bd0d-b6f3563f907d
+沿原operationId=a9f44b80-d6a7-4e9e-bd0d-b6f3563f907d、原0.163.0清单、原4518912字节临时文件恢复，没有重新查latest或从零下载。
+实际生产服务核实Range响应并继续追加2345153字节，文件变为6864065字节；原4518912字节的SHA256前后均为4683df9afa9f086a8a8e087300e612a69cc77bd0b54377fcb7cd28e7e6ad130e，证明此次没有重写前缀。
+本次完整载荷验证仍失败：181.49秒后upstream_timeout，尚未取得341270320字节主二进制，更未取得全部367188368字节三件套。没有延长请求/总时限，没有循环自动重试，没有以小夹具冒充成功。
+终态status/phase=recovery_required、progressCurrent=6864065、progressTotal=367188368、errorCode=upstream_timeout、recoveryState=required；artifactsReady仍false，原临时文件和不可变清单保留，没有最终codex.exe、config/cli/current或安装激活记录。
+原始结果见.playwright-mcp/cli-artifact-cpHahZ/cli-artifact-report.json；cli-artifact-state-report.json为只读诊断的最新终态，I70首次超时4518912字节的历史值保留在前次验证文档。此证据仅核实真实官方源接受续传及原前缀保留，不能写成整文件官方哈希或三件套发布已通过。
+
+验收限制：安装激活、旧版本回滚、渠道身份、辅助程序原生运行、批量升级及IPC/UI未完成；真实Tauri和跨平台未验证。本轮未修改前端，不重复前端构建。T7与77项需求状态不提升。

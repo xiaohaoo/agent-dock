@@ -1,0 +1,52 @@
+I383 长任务独立控制通道
+日期：2026-11-10；关联需求S6/T7/P13及通用长任务约束；设计：实现方案§22.13、§20.2 I383。
+
+一、问题、输入输出与边界
+
+原AppState::execute为全部普通阻塞任务提供8个Semaphore许可，同时operation_status/task_cancel等也使用这些许可。8个工作槽被长任务占用时，查询和取消立即返回LockBusy。I381项目准备取消为独立spawn_blocking，但尚无独立并发上限。
+
+本增量新增Application TaskScheduler，普通工作仍8个许可、短控制独立4个许可，均try_acquire_owned且不排队，满载返回LockBusy。许可移入真实阻塞闭包，保持到闭包成功/错误或展开panic结束；丢弃调用future不归还仍运行工作的许可，也不取消业务任务。两通道共用既有Tauri阻塞执行器，无新增外部进程或常驻服务。Debug/test中的展开panic会映射为固定Internal；既有release的panic=abort仍会结束进程，不将测试展开处理当作release可恢复panic承诺。
+
+8个入口改为AppState::execute_control：operation_status、sync_status、task_cancel、cli_managed_install_status、cli_managed_install_cancel、cli_batch_status、cli_batch_cancel、project_native_cancel_preparation。请求/响应DTO、权限和领域调用保持兼容。主窗口检查仍在组装业务前执行；控制通道不绕过原操作身份、会话/项目/批次归属、动作、cancellable或原子发布阶段。CLI批次无活动worker时的既有目标锁和子收据取消收尾保持，不执行CLI、不下载、不发布业务配置。
+
+普通满载不会占控制许可；控制也满时调用方须稍后重试，既有前端错误反馈保留，不自动重发发布。控制调用仍可能等待SQLite互斥锁或系统文件锁，不承诺即时取消、操作抢占或硬实时延迟。专用大详情、待恢复列表及其他命令仍走一般工作通道，不把全部只读命令放入保留容量。没有新增IPC/迁移/依赖/秘密字段，无外部写入资格变化。
+
+二、实现
+
+src-tauri/src/application/task_scheduler.rs及mod.rs：有界8/4调度、共同许可寿命与固定错误。
+src-tauri/src/lib.rs：AppState初始化和一般execute复用调度器，新增内部execute_control，不改变AppContext或领域任务对象寿命。
+commands/provider.rs、unsupported.rs、cli_install.rs、cli_batch.rs、project.rs：上述8个既有入口接入；项目准备取消由原直接spawn_blocking改为有界控制派发。
+application/task_scheduler/tests.rs：5项行为验证；tests.rs仅将既有TestRoot类型/构造/paths改为crate内可见以复用隔离目录/清理，不改变生产构建。
+
+三、确定性测试
+
+1. 实际运行并用通道暂停8个普通闭包；第9个被LockBusy拒绝且副作用未执行。控制调用仍真实查询SQLite中的运行收据并持久登记原会话导出取消，重复取消幂等、finish落cancelled；释放全部闭包后普通任务可再执行。
+2. 实际暂停4个控制闭包；第5个拒绝且副作用未执行。普通任务仍返回42；释放一个控制闭包后再次控制成功，全部释放后容量恢复。
+3. 普通/控制分别占满8/4，abort其中调用方future，等待其被取消后仍满载拒绝。仅发送真实工作释放信号后许可才归还，使用Semaphore获取作完成同步，不用sleep猜测。
+4. 普通/控制的领域错误保持；注入展开panic返回固定Internal、不在响应中回显panic payload，随后容量完整可再次执行。日志中两次private-test-panic-payload是固定测试注入，非业务故障或实际秘密。
+5. 控制通道中的不可取消操作仍Conflict且取消位不变；nil操作ID仍InvalidInput、缺失操作仍NotFound，通道不把无效操作伪造成取消成功。
+
+首轮任务11d19753-b012-4fc7-a05a-aac564194675，日志.playwright-mcp/task-control-I383-targeted.log：编译E0603（新增测试模块不能访问既有私有TestRoot），另有lib.rs旧ErrorCode导入改调度后未用；failed/exit101，测试未执行。只扩测试夹具crate内可见性并移除当前改动造成的未用导入，原失败保留。
+
+最终定向任务66799cc6-f2d8-4743-b98d-40c9ba15b20e，日志.playwright-mcp/task-control-I383-targeted-final.log：
+RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0；CARGO_INCREMENTAL=0；CARGO_BUILD_JOBS=1。
+cargo test --offline -j 1 --lib task_scheduler -- --nocapture
+编译2分48秒；5通过/0失败/0忽略/1715过滤，执行0.24秒；completed/exit0。1条既有write_memory未使用告警。
+
+生产检查任务a0ed283b-df49-4938-9db2-ab802949cf55，日志.playwright-mcp/task-control-I383-production-check.log：cargo check --offline -j 1 --lib，37.34秒，28条既有告警，completed/exit0。
+
+完整回归任务d8f0ce54-d0fb-4d79-afa4-95e07be52a02使用断言修正前程序不带过滤器执行--nocapture，默认并发、不skip：1680通过/1失败/39忽略/0过滤，554.03秒，failed/exit101。唯一失败为下述CLI旧断言；万文件/20000条目及大目录SQL中断续交等均实际执行通过。不能把本完整轮标为通过。39项忽略包含需外部脚本提供精确原生CLI/隔离目录/真实系统密钥链/官方载荷缓存等条件的显式测试，不计外部验收。日志.playwright-mcp/task-control-I383-full-regression.log，PowerShell重定向产生UTF-16及中文乱码，原日志保留。
+
+完整回归中CLI旧版恢复缺失目录测试失败；同一程序以完整名字--exact独立复现仍失败，日志.playwright-mcp/task-control-I383-cli-change-reproduce.log，0通过/1失败/1719过滤，1.77秒、exit101。首次用未带tests::模块前缀的--exact命中0项（exit0），未计成功证据。调用链CliInstallService::execute→CliActivationService恢复分支→CliArtifactWorkspace::open_existing在codex.exe不存在时直接返回path_error(PathConflict)，未调用新增调度器；原测试预期PermissionDenied失效。编码前补决议，只修正为精确PathConflict，不接受多个错误码、不改变生产行为，原不下载/不建cli目录/选用不变/父待恢复及坏exe RuntimeUnconfirmed分支继续保留。原完整失败不因后续修正抹除。
+
+断言修正后的联合定向任务d11919ba-382c-455d-94a6-654bc5a8b03b，日志.playwright-mcp/task-control-I383-final-cli-and-scheduler.log；与上述定向相同编译环境，cargo test --offline -j 1 --lib -- task_scheduler cli_change --nocapture。重新编译2分50秒；12通过/0失败/2忽略/1706过滤，执行1.61秒；completed/exit0。5项新增调度器及7项既有CLI变更测试通过，缺失旧候选与坏exe两个分支均实际执行；2项忽略需要显式原生CLI缓存环境，不计通过。1条既有write_memory告警，固定panic注入的两条输出不计失败。未重跑完整套件，不将修正前1680/1/39改写为全量通过。
+
+交付记录补全后的最终核验：cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check及git diff --check均exit0，日志.playwright-mcp/task-control-I383-fmt-final.log、task-control-I383-diff-final.log。node .playwright-mcp/session-export-I382-traceability.cjs核对需求§9.2：expected=77、actual=77，无缺失/额外/重复，262处本地链接全部存在，exit0，日志.playwright-mcp/task-control-I383-traceability-final.log。编号/文件链接校验不代表77项功能通过。以上编译、生产检查、完整回归、独立复现与最终定向均已取得终态，无遗留开发服务器或测试任务。
+
+四、未验证/未完成
+
+上述为Windows本机实际Tauri阻塞执行器和隔离SQLite测试，不等于真实WebView窗口IPC饱和联合验收。真实桌面、系统密钥链、CLI/账号及macOS/Linux联合未运行；前端无改动，无浏览器/前端构建或release重建。其他业务及全部77项整项状态保持；I378间歇失败原因继续待定位。
+
+I383仅局部替代I382关于通用状态/取消与普通工作队列共满的限制，以及I381项目准备取消派发无独立上限的实现；其他专用状态/详情接口仍用原一般队列。控制通道4个槽位本身可满、数据库及文件锁时延不可抢占，相关真实窗口联合也未验证，不宣称所有取消入口已具备同一时延保证。
+
+调查OpenRouter余额期间，实际读取官方https://openrouter.ai/openapi.json，GET /credits仍明确需要Management key，返回total_credits和total_usage；当前独立管理凭据生命周期尚无实现，本轮不复用推理密钥、不发送认证请求、不开放/credits。公开文档保存.playwright-mcp/openrouter-I383-openapi.json，SHA256=71A832C2ED8D30CA3791E5677BB9F07156053454A7C07B122405C110BA8E6F16；只证明公开规范，不是余额成功或账号验证。I176/D05的门禁保持。

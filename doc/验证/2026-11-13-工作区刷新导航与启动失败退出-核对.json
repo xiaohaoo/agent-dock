@@ -1,0 +1,25 @@
+{
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 304,
+    "missingLinks": []
+  },
+  "archiveFilesVerified": 112,
+  "archiveBytes": 3872762,
+  "finalSourceHashesVerified": true,
+  "sourceDiffBoundariesVerified": true,
+  "nodeScriptSyntaxChecked": 20,
+  "powerShellScriptSyntaxChecked": 6,
+  "changedRustFormatting": true,
+  "gitDiffCheck": true,
+  "ownNativeProcessesRemaining": 0,
+  "ownListeningPortsRemaining": 0,
+  "earlierFullSuiteIsNotFinalSourceFullSuite": true,
+  "viteStoppedByInterrupt": true,
+  "viteWatchBusyWarnings": "Test server observed EBUSY on native fixture files; all completed tests retained. Fixture directories added to test-only ignore list for replay; no production config changed.",
+  "goalStillIncomplete": true
+}

@@ -1,0 +1,22 @@
+{
+  "authUnchanged": true,
+  "keychainCleanedCount": 21,
+  "mcpId": "2bebbc3d-3599-45b0-b5e1-dedb183f98ff",
+  "nativeSharedRootAbsent": true,
+  "originalConfigDecrypted": true,
+  "originalEnvelopeHash": "f9a57936e98233d7a9d2a446318742786448447d1501e95f3e3a25729c341b72",
+  "pendingCount": 0,
+  "phaseList": [
+    "enabled",
+    "updated",
+    "rolled_back",
+    "disabled",
+    "reenabled"
+  ],
+  "postPreviewExternalChangeRejected": true,
+  "productionAuthorization": true,
+  "providerId": "e7a7ed5c-984a-4f55-ac12-621fda2185f8",
+  "skillId": "c11f494a-ac84-4703-9250-4c91858f4200",
+  "sqlResumeOperationId": "43bd4e47-29a9-418f-bcb0-b0565b562a69",
+  "sqlRollbackOperationId": "4f939121-5b50-4d4e-ae6e-c11c6531c914"
+}

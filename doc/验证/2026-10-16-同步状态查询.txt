@@ -1,0 +1,24 @@
+验证日期：2026-10-16
+
+验证范围：`SyncStatusView` 只读查询和前后端命令类型映射。
+
+实现位置：
+
+- `src-tauri/src/domain/sync.rs`
+- `src-tauri/src/repository/operation_repository.rs`
+- `src-tauri/src/application/operation_service.rs`
+- `src-tauri/src/commands/unsupported.rs`
+- `src/api.ts`
+
+验证结果：
+
+- `cargo test --offline --lib sync_status`：2 passed，0 failed。
+- 完整 `cargo test --offline --lib`：247 passed，4 ignored，0 failed。
+- 查询只接受 UUID v4，并且只读取 `operation_kind='sync'` 的记录。
+- 方向和目标 ID 仅从受限游标字段读取；目标 ID 包含非法字符或超长时不跨 IPC 返回。
+- 远端 ETag、manifest 哈希、冲突计数和进度摘要可读；错误只返回持久化错误码。
+- 原始游标中的凭据字段不会出现在返回 JSON；未找到或非同步操作返回 `not_found`。
+
+边界：
+
+此项不实现 WebDAV/S3 网络访问、快照上传下载、凭据投影、冲突决策或中断恢复；T3/T4 仍保持未完成。

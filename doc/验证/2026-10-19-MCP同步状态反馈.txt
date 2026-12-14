@@ -1,0 +1,16 @@
+I154 MCP同步状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/mcp-tool-sync-page.tsx` 的单条同步与批量启停操作卡片。
+- 进度来自已有 `OperationStatusResponse.progressCurrent/progressTotal`；有效总数转换为 0～100，缺少有效总数时显示 shadcn/ui `Progress` 未确定状态。
+- 页面提示和状态核对失败使用 shadcn/ui `Alert`，保留原操作 ID、归属校验、回滚按钮以及原子提交阶段不可强制取消的文案。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 未改变 MCP 预览、原生发布、批量绑定提交、恢复和错误处理逻辑。
+
+边界与未验证
+- 未验证真实 Tauri IPC、工具原生加载、系统密钥链、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- M3/M4/T14 继续按固定工具版本和逐项验收记录保持原状态。

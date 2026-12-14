@@ -1,0 +1,10 @@
+# 用量趋势卡片 shadcn/ui 验证
+
+日期：2026-10-17
+
+`usage-visualization.tsx` 的趋势图和年度热力图均使用官方 shadcn/ui `Card`、`CardHeader`、`CardContent` 容器，保留 UTC 标题语义、指标/年份选择器、趋势明细表、热力图图例及屏幕阅读器逐日描述。
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+真实 Tauri 窗口、桌面屏幕阅读器、触控设备和 200% 缩放仍未验证。

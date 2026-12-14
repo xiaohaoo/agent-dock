@@ -1,0 +1,20 @@
+# Skill 同步请求边界
+
+日期：2026-10-16
+
+## 变更
+
+- `SkillSyncRequest` 固定 `operationId`、`skillId`、`toolId`、`expectedRevision` 和 `confirm`，拒绝未知字段、空 Skill ID、超出 SQLite 整数范围的 revision 以及未确认请求。
+- `skill_sync` 命令先执行上述边界校验；外部工具版本、原生 Skills 路径和受管字段仍未核实时返回稳定 `unsupported_version`，不读取凭据、不写入工具目录、不伪造成功结果。
+- Skills 页面为已启用绑定提供“同步到工具”入口，失败提示携带操作 ID；窄屏下绑定操作自动换行，按钮保持可见焦点和 44px 触达高度。
+
+## 验证
+
+- `cargo test --offline --lib skill_contract`：2 项通过。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：通过。
+- `git diff --check`：通过；仅有既有 LF/CRLF 转换提示。
+
+## 未完成范围
+
+真实工具原生配置路径、版本兼容矩阵、文件发布/恢复和桌面端到端同步仍待外部契约核实，M12 继续保持“未完成”。

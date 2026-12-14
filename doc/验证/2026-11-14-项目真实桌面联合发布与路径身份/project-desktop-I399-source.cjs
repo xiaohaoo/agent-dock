@@ -1,0 +1,13 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+const phase = process.argv[2]; assert(['before', 'after'].includes(phase));
+const listing = spawnSync('rg', ['--files', 'src', 'src-tauri/src', 'src-tauri/migrations', 'src-tauri/contracts', 'src-tauri/icons', 'public'], { encoding: 'utf8', windowsHide: true });
+assert.equal(listing.status, 0);
+const paths = [...listing.stdout.trim().split(/\r?\n/), 'package.json', 'package-lock.json', 'vite.config.ts', 'tsconfig.json', 'index.html', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/capabilities/default.json'];
+const records = [...new Set(paths)].map(file => ({ path: file.replaceAll('\\', '/'), sha256: createHash('sha256').update(fs.readFileSync(file)).digest('hex') })).sort((a, b) => a.path.localeCompare(b.path));
+if (phase === 'after') assert.deepEqual(records, JSON.parse(fs.readFileSync('.playwright-mcp/project-desktop-I399-source-before.json')).fileRecordList);
+const report = { phase, fileRecordList: records, fingerprint: createHash('sha256').update(JSON.stringify(records)).digest('hex') };
+fs.writeFileSync(`.playwright-mcp/project-desktop-I399-source-${phase}.json`, JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ phase, files: records.length, fingerprint: report.fingerprint }));

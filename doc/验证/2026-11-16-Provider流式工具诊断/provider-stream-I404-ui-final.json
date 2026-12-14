@@ -1,0 +1,60 @@
+{
+  "records": [
+    {
+      "name": "默认两步兼容与切换六步范围撤销计费确认",
+      "passed": true
+    },
+    {
+      "name": "键盘选择范围并保留未保存草稿",
+      "passed": true
+    },
+    {
+      "name": "六步请求字段与六步进度实际呈现",
+      "passed": true
+    },
+    {
+      "name": "历史六步成功准确说明工具范围与未知能力",
+      "passed": true
+    },
+    {
+      "name": "丢失启动回执按原UUID重试并保留范围",
+      "passed": true
+    },
+    {
+      "name": "失败结果显示检查范围而不声称六步通过",
+      "passed": true
+    },
+    {
+      "name": "取消扩展检查保持六步总数",
+      "passed": true
+    },
+    {
+      "name": "历史旧结果缺少profile仍显示两步",
+      "passed": true
+    },
+    {
+      "name": "历史四步检查仍保持四步范围",
+      "passed": true
+    },
+    {
+      "name": "布局 390 light",
+      "passed": true
+    },
+    {
+      "name": "布局 390 dark",
+      "passed": true
+    },
+    {
+      "name": "布局 1280 light",
+      "passed": true
+    },
+    {
+      "name": "布局 1280 dark",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "realComponents": true,
+  "ipcSubstitute": true,
+  "realTauri": false
+}

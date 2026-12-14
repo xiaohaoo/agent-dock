@@ -1,0 +1,87 @@
+I129：Provider 出站网络边界
+日期：2026-10-19
+状态：本轮连接测试/路由传输与本机许可子范围已实现且已验证，全部需求整项状态不提升。
+
+问题：连接测试与路由原先使用默认 Reqwest 客户端，可能继承环境代理，未固定经策略
+核对的 DNS 地址；本机服务也缺少显式许可。此项是生产协议/资格入口的必要前提，
+没有增加资格授予接口，也没有把测试 SQL 的 allowed 视为生产兼容证据。
+实施合同先登记于实现方案 §7.5（I129）；需求对应 P1/P3/R1/R4/R11/T15。
+
+实现位置与行为：
+- domain/provider_network.rs：只接受无 userinfo/query/fragment/control 的 HTTP(S)
+  用户基址；全部地址一起核对，空集、超过16、混入拒绝地址均停止。
+  IPv4-mapped IPv6 先还原，默认只接受普通公网地址；显式许可且 local 分类时，
+  可访问回环/RFC1918/IPv6 ULA。链路本地、元数据、文档/转换/保留地址仍拒绝。
+- application/provider_http.rs：Platform DNS 结果固定到该次客户端，no_proxy、
+  redirect(none)、retry(never)，保留原主机名/Host/TLS；未关闭证书核验。
+- application/provider_service.rs：网络策略先于密钥链读取；版本与凭据 pending
+  在连接准备边界复核，读取凭据后复核版本/许可/pending再发送；GET只表示可达性。
+- application/routing_runtime.rs：每次上游尝试重新读策略、解析和建立安全客户端，
+  DNS后与凭据读取后复核许可，变化返回conflict；初次准备拒绝不伪造物理发送。
+  已发请求及最后复核后的并发变更按原取消/超时处理，不承诺撤回已发凭据。
+  安全客户端校验用户基址，适配器只设置同一主机的协议路径/查询；Gemini的alt=sse
+  保留，用户基址查询仍拒绝，不能由协议查询串绕过网络许可。
+- domain/settings.rs、repository/settings_repository.rs：allowLocalProvider默认false，
+  通过现有SQLite设置、版本CAS与操作幂等持久化。旧false请求序列化/哈希兼容。
+  配置快照元数据不含此设置，接收设备必须重新显式授权；未同步活动数据库。
+- src/api.ts、agent-dock-workspace.tsx、providers-page.tsx、routing-page.tsx：
+  设置复用第三方shadcn/ui Checkbox、统一令牌、44px标签及说明关联；Provider、
+  路由与设置保持独立真实Hash路由，显示已保存许可及凭据投递范围。
+  保存失败保留草稿、未保存离页阻拦、提交时锁定和页面刷新均复用原交互。
+无新增依赖或数据库迁移，Platform DNS只改通用错误文案。
+
+新增6个父级测试通过，另1个ignored子入口由代理隔离父测试显式运行：
+1. 地址矩阵：默认私网拒绝，显式许可才可用；元数据/保留/mapped地址、混合DNS、
+   空集与17个地址边界不绕过；只做地址核对，不向公网或元数据地址发包。
+2. URL边界：非HTTP、嵌入凭据、query、fragment、控制字符和0端口拒绝。
+3. 真实本机连接：未许可或非local分类读密钥0次；许可后真实204并核对认证Header；
+   凭据读取时Provider版本变化不再发包。
+4. 真Axum路由：false/true/false仅1次上游、1次密钥读取；读取凭据时撤销许可返回
+   conflict且不增加发包；再显式启用后真实Gemini SSE路径、alt=sse、认证Header、
+   请求JSON和转换后的内容/[DONE]均通过。用户Base URL含alt=sse时仍拒绝且不读密钥。
+5. 设置旧请求序列化兼容、默认关闭、CAS、原ID重放和数据库重开后持久开启。
+6. 隔离子进程设置大小写HTTP_PROXY/HTTPS_PROXY/ALL_PROXY并清空NO_PROXY；
+   假域名固定到真实本机服务、原Host和合成Bearer保持，返回302不跟随，陷阱端口
+   没收到代理/重定向连接。环境变量只改子进程，不污染测试进程或用户环境。
+既有真实本机路由测试显式使用测试专属local分类和保存许可；不改变生产默认值。
+
+最终验证命令与结果：
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- provider_network settings_ routing_ route_ provider_connection --test-threads=8
+124 passed / 0 failed / 3 ignored，26.98秒。
+证据：.playwright-mcp/provider-network-regression-stream.txt
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=8
+1063 passed / 0 failed / 34 ignored，206.98秒。
+证据：.playwright-mcp/provider-network-full-regression-final.txt
+ignored不计为已验证；代理子入口由父级独立运行，其余原生账号/系统密钥链等条件
+入口本轮未显式执行。使用8线程，不宣称修复历史默认高并发不稳定问题。
+npm run build：通过；.playwright-mcp/provider-network-build.txt，已有大包提示保留。
+已有3个未使用/未构造编译警告保留；本轮不执行无关重构。
+
+浏览器：使用正式Workspace、真实Hash路由/第三方shadcn/ui，IPC与窗口关闭明确替身；
+sessionStorage仅模拟夹具后端存储，产品设置仍为SQLite，不能算真实桌面IPC或系统
+密钥链验证。11项交互通过，证据.playwright-mcp/provider-network-interactions.json；
+3页面×390/1280×深浅共12组布局通过，最小文字对比度4.6210，
+无页面横向溢出，新许可标签44px。旧Checkbox本体等控件的16px尺寸原样记录，
+不是所有既有控件均达到44px的结论。证据.playwright-mcp/provider-network-layout.json。
+截图：2026-10-19-Provider网络许可-浅色.png、2026-10-19-Provider网络许可-暗色窄屏.png。
+
+过程失败保留：首轮漏CredentialRef导入导致编译失败，已修正，见
+.playwright-mcp/provider-network-target-first.txt。首次回归120通过/4失败/3忽略，原因
+是HTTPS合成本机上游未标local，补齐显式测试许可；第二次123通过/1失败/3忽略，
+新增撤销用例已停止发包但路由错误码回退，补Conflict映射；分别见
+provider-network-regression.txt、provider-network-regression-final.txt。
+provider-network-regression-confirmed.txt记录124通过/3忽略，后续复核Gemini查询
+边界后再增加真实流式断言；最终结果以上列stream与full-regression-final为准。
+浏览器首次页面load超时，原页面仍可访问，改用domcontentloaded继续观察；脚本
+曾误用弹窗/提交按钮名称，按实际“取消”/“保存中…”修正后通过，未修改产品迎合脚本。
+文案复核时将local改为与分类下拉一致的“本地”，并重跑构建和11项交互。
+完整回归及构建期间页面也曾超过domcontentloaded观察窗口；继续观察原页面后
+加载完成，未重启服务。布局复核使用固定200ms等待时，曾测到“自定义顺序”
+的单次对比度为1，保留于.playwright-mcp/provider-network-layout-transient.json。
+随后等待字体、有限动画结束及两帧绘制再测，最终12组静态布局/对比度全部通过；
+未修改产品颜色或主题令牌来迎合测量。
+
+交付核对：.playwright-mcp/provider-network-delivery-audit.mjs/json，检查77个稳定编号、
+相关整项原状态、三份文档证据链接、测试终态、交互/布局和修改文件冲突/尾随空白。
+后续：生产协议资格授予、原生路由接管入口、真实账号/Tauri/系统密钥链、完整
+工具版本与跨平台兼容仍待开发或验证；D03/D16门禁不由本轮自动解除。

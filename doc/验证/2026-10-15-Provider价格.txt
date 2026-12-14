@@ -1,0 +1,35 @@
+平台：Windows；本轮修改只涉及模型价格编辑，不放宽生产工具契约门禁。
+
+实施内容：
+- 复用 pricing_get/pricing_update 支持全局默认价与 Provider 模型覆盖价。
+- 逐字段 NULL 回退默认价、0 表示明确免费，返回读取时生效价；默认缺价保持未知。
+- Provider 覆盖价提交核对模型记录 ID 和 revision，保留模型能力、元数据及 Provider revision。
+- 新建全局价格以 expectedRevision=0 为不存在前置，持久化 revision=1，防止两个创建草稿相互覆盖。
+- 凭据 pending 期间拒绝修改所属 Provider 的价格，保留历史 request_logs 费用及价格快照。
+- 界面可选择 Provider、编辑四类覆盖价、恢复默认价并查看逐项生效值；保存保持草稿保护。
+- Unicode 模型 ID 使用与 Provider 配置一致的字符数量限制。
+
+cargo test --offline --lib
+running 48 tests
+47 passed; 0 failed; 1 ignored; finished in 8.85s
+新增四项：
+provider_pricing_falls_back_per_field_preserves_free_prices_and_history ... ok
+provider_pricing_rejects_stale_draft_after_model_was_removed_and_recreated ... ok
+provider_pricing_preserves_unknown_and_blocks_pending_credentials_and_invalid_targets ... ok
+global_price_creation_does_not_overwrite_another_draft_using_absent_revision ... ok
+
+随后补充 Unicode ID 校验，执行 cargo test --offline --lib pricing：
+running 7 tests
+7 passed; 0 failed; finished in 0.21s
+包含既有全局价格 CAS/整数上限、上述四项及新增：
+provider_pricing_accepts_the_same_unicode_model_ids_as_provider_configuration ... ok
+
+npm run build
+TypeScript 与 Vite 生产构建通过；1936 modules transformed。
+dist/assets/index-C1eNWR1t.css 19.25 kB
+dist/assets/index-PsdJmeBy.js 329.79 kB
+
+cargo fmt -- --check 与 git diff --check 通过。
+
+未验证/未完成：桌面价格编辑和关闭确认、真实路由/会话用量计费及四舍五入接入、models.dev 价格导入、跨平台交互。
+全局/覆盖价保存不会重算历史费用；以上测试不构成完整账单或 U9 全项验收。

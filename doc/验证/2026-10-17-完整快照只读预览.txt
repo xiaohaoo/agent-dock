@@ -1,0 +1,53 @@
+日期：2026-10-17
+范围：I31；T3/T4/T19 的完整 portable profile 只读预览增量，三项需求仍未完成。
+环境：当前 Windows 工作区；真实隔离 SQLite、固定临时 config 目录、真实 Skills 文件与完整 ADSN/1 ZIP；浏览器独立 page 5 组件夹具。未调用远端账号或真实密钥链。
+
+实现位置
+- domain/portable_preview.rs：十类逻辑对象、规范化哈希、四种差异状态、稳定身份碰撞和关联要求 DTO；revision 用文本避免 JavaScript 整数精度损失。
+- repository/portable_preview_repository.rs：操作 ID 唯一登记、进度 CAS、取消优先终态、只保存摘要/计数的收据、凭据槽位元数据读取及启动中断标记。
+- application/portable_preview_service.rs：严格归档解码、本机完整采集与文件核验、凭据槽位前后核对、关联要求、只读分页与内存租约。
+- commands/snapshot.rs、lib.rs、commands/unsupported.rs：主窗口 Raw IPC、命令注册、启动恢复与通用取消 Token 通知。
+- src/api.ts、src/components/portable-preview-page.tsx、src/routes.ts、src/components/agent-dock-workspace.tsx、src/components/app-sidebar.tsx：类型化 API、独立 /sync/preview 路由、官方 shadcn/ui Card/Badge/Button/Select/Dialog，父云同步路由不重复高亮。
+- tests/portable_preview.rs：12 项真实归档/数据库/文件集成与比较测试；服务内 4 项缓存及凭据原因边界测试。
+
+合同与行为
+1. 对 Provider/模型、工具配置/Provider 绑定、MCP/绑定、Prompt/绑定、Skill 仓库、Skill/正文清单/绑定、项目快照、价格及路由策略比较。无序集合排序；版本、顺序、正文、价格和执行位仍参与哈希。
+2. 同稳定 ID 同哈希为相同，不同哈希为内容冲突；同名、目录或仓库来源但 ID 不同为身份冲突；嵌套模型 UUID 被其他所有者占用也标冲突。不按名称自动合并或借用凭据，不把本机额外对象解释为删除。
+3. 只读取凭据 kind/slot/revision 和 pending，不读取密钥值或 keychain 引用。已有兼容槽位仍为 reference_unverified；连接变化、缺少槽位、待恢复、项目目录和原生工具目录均明确列出关联要求。无 Provider 工具绑定的资源也须确认原生目标。
+4. Raw ZIP 最大 64 MiB，Header 明确预览/UUID v4/小写 SHA-256，仅主窗口调用；不接收任意设备文件路径。限制 admission 后才复制 IPC 正文，最多 2 运行任务、4 组缓存、详情序列化合计 16 MiB、完成后 5 分钟过期。
+5. 校验完整资源后仅缓存差异摘要，不缓存归档或资源正文；operations 不保存对象名称/正文/凭据引用。缓存暂存阶段不可读，数据库终态提交成功后才发布；失败/取消释放租约，清除不删除收据。
+6. 页面支持对象类型/差异状态筛选、每次 50 项、加载更多、详情与清除；后端每页 1～200 项，游标绑定筛选和预览摘要。取消后迟到成功会清除结果并结束等待；离页尽力取消或清除，字节数组在 finally 归零。
+7. 重启、清除或到期后重新选择归档；未完成操作启动标 interrupted。不存在以收据恢复正文、执行缓存预览或确认导入的入口。
+
+真实后端验证
+- 真实完整归档跨数据库预览，十类对象和重关联要求正确，业务快照前后相同，目标 Skills/归档目录无新增文件。
+- 无序集合等价；版本 9007199254740993 不丢失；价格及执行位变化成为冲突；跨设备同名与嵌套模型身份碰撞。
+- 兼容凭据引用保持未验证，连接改变/缺槽位明确区分；没有 Provider 工具绑定的资源仍列原生目录关联。
+- 分页、筛选游标绑定、清除后 not_found；同时运行上限、租约释放、暂存不可读；4 组终态上限、过期释放和全新进程 Store 无旧详情。
+- 精确 16 MiB 序列化缓存可登记，下一份拒绝，清除后可重新使用预算；未靠实际等待 5 分钟测试 TTL，使用内部 Instant 边界。
+- 取消与损坏归档终态无缓存；取消压过晚成功；真实 SQLite 终态 UPDATE 故障时 staged 详情不发布，启动中断登记幂等。
+- 凭据原因优先顺序、未知大写 SHA-256 和分页 0/201 拒绝，200 接受。
+
+浏览器组件验证（明确使用临时 API 夹具，不代表真实 Tauri IPC）
+- 真实独立路由在未连接桌面状态显示说明并禁用文件选择；隔离容器挂载同一正式组件，开启 React StrictMode。
+- 选择内存 File 后计算摘要、显示统计/详情；输入数组在完成和取消分支归零；版本文本完整显示 9007199254740993。
+- shadcn/ui Select 选择 MCP 后调用 kind=mcp/limit=50 查询，空列表显示明确状态。
+- 延迟响应时点击取消，再释放晚到成功：调用 cancel/forget，无残余进度条，不再停留正在校验，提示预览已清除。
+- 缩短夹具 expiresAt 后出现过期提示，筛选控件禁用，仍可清除并重新选择。后端 TTL 另有真实单测。
+- Dialog 按 Escape 关闭，焦点回到原详情按钮；390x844 视口 document.scrollWidth=390，无水平溢出；主操作和筛选目标最小高度 44px。
+- 使用实际计算样式与 canvas sRGB 转换测量文字/背景（包含详情弹窗）；浅色最低 4.74:1，暗色最低 6.94:1。初版破坏性徽标浅色 3.97:1，改用既有 outline 变体后复测通过，未新增全局颜色或语义 CSS 类。
+- 最后一组夹具浏览器控制台无 error/warn；完成后重新加载隔离 page 5 清除临时 API 替换。
+
+命令结果
+- cargo test --offline --lib portable_preview --quiet：16 passed，0 failed。
+- cargo test --offline --lib --quiet：421 项，417 passed，4 ignored，0 failed，32.76 秒。
+- cargo check --offline --lib：通过，50 条 dead-code 警告，未隐藏尚未接生产的其他路径。
+- npm run build：通过；既有主 bundle >500 kB 提示保留。
+- cargo fmt --all -- --check、git diff --check：通过。
+
+未完成/未验证
+- 旧设置页 export_snapshot/import_snapshot 仍为四类本地子集；不能将旧导出文件称作此完整 portable profile。完整 profile 目前由内部编码器产生，尚无产品导出入口。
+- 只读预览不等于确认导入或可恢复配置迁移。实际资源发布、凭据和设备目录关联执行、自由正文秘密审查/显式确认、删除传播、归档清理 UI、生产 WebDAV 编排及 S3 SDK/传输尚未完成。
+- sync_preview/sync_execute 保持 unsupported_version；本次没有开放远端写入 IPC，也不上传测试载荷冒充完整云同步。
+- 真实桌面 Tauri Raw IPC、屏幕阅读器、密钥链可用性、真实账号、macOS/Linux、跨平台执行位和外部工具配置行为尚未验证。4 项忽略测试原因沿用各原测试记录。
+- 需求与交付记录保持当前全部 77 项稳定编号，不添加虚构编号，不提升 T3/T4/T19 为完成。

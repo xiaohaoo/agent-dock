@@ -1,0 +1,23 @@
+# 路由策略工具范围门禁验证
+
+日期：2026-10-26
+
+## 范围
+
+- `ToolId::supports_routing()` 固定路由工具集合为 Claude Code、Codex、Gemini CLI、Grok Build，并由 Application Service/Repository 统一保护配置/队列读取与更新、健康/别名读取、routing 数据源限定的路由日志筛选、工具 Routing 模式切换、路由默认 Provider 切换、队列写入和启停/熔断控制。
+- Hermes 伪造故障转移队列写入在 Domain 校验阶段返回 `unsupported_format`，不进入数据库事务写入；路由启停/熔断控制和非 routing 数据源查询同样在运行时控制或 Repository 前拒绝。
+
+## 验证命令
+
+```text
+cargo test --offline --lib routing_queue_validation_rejects_non_routing_tool -- --nocapture
+cargo test --offline --lib routing_control_rejects_non_routing_tool_before_runtime_or_database -- --nocapture
+cargo test --offline --lib routing_read_services_reject_non_routing_tool_before_database -- --nocapture
+cargo test --offline --lib routing_mode_and_provider_switch_reject_non_routing_tool_before_database -- --nocapture
+```
+
+结果：四条命令各 1 项通过、0 失败；保留既有 `write_memory` dead_code 警告。队列夹具覆盖非路由工具伪造请求，控制夹具核对 Hermes 请求在运行时控制和操作记录写入前被拒绝，读取夹具覆盖聚合、队列、配置、健康、别名、路由日志和数据源门禁，模式夹具覆盖 Routing 模式和默认 Provider 切换，共八类入口。
+
+## 边界
+
+本证据覆盖 Application Service/Domain 门禁与 Rust 测试夹具；未覆盖真实 Tauri IPC、生产 SQLite、工具原生接管、监听生命周期、真实协议请求、桌面屏幕阅读器及 macOS/Linux 联合环境。

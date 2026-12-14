@@ -1,0 +1,24 @@
+# 备份清理验证
+
+日期：2026-10-15
+
+## 范围
+
+- 数据库恢复点按最近 20 个、30 天和 2 GiB 上限候选清理。
+- 被 `pending_operation_files.rollback_backup_id` 引用的恢复点保留。
+- 文件类型、固定归属路径和 SHA-256 内容校验失败时保留正文及索引。
+- 自动备份成功后调用独立清理动作，清理失败不改变已成功备份结果。
+
+## 结果
+
+执行 `cargo test --offline --lib backup_cleanup_`：3 项通过，0 项失败。
+
+- `backup_cleanup_removes_only_verified_owned_database_files`：删除过期且已验证的数据库恢复点，同时删除索引。
+- `backup_cleanup_preserves_backup_referenced_by_pending_operation`：待完成操作引用的恢复点未删除，计入保护数量。
+- `backup_cleanup_preserves_tampered_database_file_and_reports_failure`：内容篡改导致哈希校验失败，正文和索引保留并计入失败数量。
+
+本轮完整回归执行 `cargo test --offline --lib`：136 项通过，0 项失败，3 项按原约定忽略；`cargo fmt -- --check`、`npm run build` 和 `git diff --check` 通过。需求编号核对为 78 项需求、78 行记录，缺失和额外编号均为 0。
+
+## 未完成范围
+
+工具加密恢复点的保留清理、完整恢复执行、空间占用展示、跨设备导入和桌面状态展示仍未完成；生产配置发布触发仍受 D03/D09 门禁约束。

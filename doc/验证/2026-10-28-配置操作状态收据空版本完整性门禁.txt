@@ -1,0 +1,17 @@
+I331 配置操作状态收据空版本完整性门禁
+日期：2026-10-28
+
+实现：src-tauri/src/repository/operation_repository.rs
+
+配置操作完成收据的结果对象允许 revision 缺失。状态读取时只有非 null 的 revision 才执行 u64 严格转换；合法 null 保持为 None，避免 Codex MCP/Prompt 原生导入完成后的状态查询被误判为数据库损坏。非空负数、字符串和超范围数值仍按损坏收据拒绝。
+
+验证命令：
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=8
+
+结果：修复提交前全量回归 1453 passed / 0 failed / 39 ignored；新增通用 null revision 回归后，`operation_status` 定向 4 passed / 0 failed。
+npm run build：通过。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+git diff --check：通过。
+
+边界：忽略项需要真实 CLI、网络、系统密钥链或平台环境；本证据不替代真实 Tauri/WebView、生产数据库恢复及 macOS/Linux 联合验证。
+

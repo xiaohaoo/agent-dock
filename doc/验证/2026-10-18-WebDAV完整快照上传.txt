@@ -1,0 +1,59 @@
+Agent Dock：WebDAV 完整快照上传产品编排（I44）
+日期：2026-10-18
+唯一验收入口：doc/需求开发.md 第 9 章。关联 T3、T19、M16，整体仍未完成。
+
+实现位置
+- domain/webdav_upload.rs：目标/本机及远端审查绑定、自由内容确认、替换索引确认及产品状态。
+- application/webdav_upload_service.rs：重新采集、审查比对、完整 ADSN/1 与秘密检查、准备/恢复和 I28 发布衔接。
+- repository/webdav_upload_repository.rs：同一操作的准备登记、原子晋升、请求摘要/归属校验、状态/待恢复读取及启动中断分类。
+- application/webdav_publication_service.rs：沿用原状态机，产品入口在阶段收据持久化前检查 ETag/索引敏感内容；保留既有内部 API 和测试边界。
+- repository/webdav_snapshot_repository.rs、portable_export_repository.rs、webdav_publication_repository.rs：复用既有审查读取及发布游标构造，保留原字段与失败语义。
+- commands/webdav_upload.rs、commands/unsupported.rs、lib.rs：四个主窗口命令、任务取消、启动分类和 handler；上传/导出排队期间先取消运行租约，防止数据库登记前取消丢失。
+- src/api.ts、src/routes.ts、src/components/agent-dock-workspace.tsx、webdav-upload-page.tsx、sync-page.tsx：类型化 API、独立 /sync/upload 路由、官方 shadcn/ui 页面与同步设置入口。
+
+产品闭环与安全边界
+1. 只接收已登记 WebDAV 目标 ID/revision，分别绑定十分钟本机导出审查和远端索引审查；远端可为空。确认自由内容与替换远端索引前不启动上传。
+2. 一个新 operation ID 先登记 webdav_upload_prepare（sync/sync）并占用目标；只保存授权及摘要，不复制远端基线正文。重新采集内容、比较审查摘要，检查原 ZIP、manifest、元数据、资源路径和正文及受管凭据。
+3. 完整计划在持久化前按当前受管凭据检查，通过后在同一行事务内晋升 webdav_publish，持久化不可变计划与上传请求/摘要。晋升事务再次核对取消、审查 TTL、目标 revision、完整远端基线和本机摘要。
+4. 先将完整归档按 I29 私有暂存/fsync/不覆盖发布并标 ready，再发起 I28 网络发布。只读写固定目录，不传活动 SQLite/WAL、密钥链引用或设备路径。没有原始字节上传 IPC。
+5. 先条件创建不可变归档，再条件提交 ADIX/1 索引，最后回读索引和完整归档；只有真实 Completed 收据才显示成功。
+6. 已登记写请求不强行中断；索引提交前可安全取消，索引提交开始后禁止取消。上传结果不明或收据保存失败保留 recovery_required 和原归档，不盲目重试。
+7. 同 ID、同授权重放只读原状态；授权变化拒绝。恢复不依赖已过期/已删除审查，只核对原目标/revision、原计划、完整归档和当前受管凭据；不采集此后本机修改。
+8. 远端返回的 ETag 命中凭据时不保存秘密，保留先前的写前登记，转入待核验状态。仍保留任意未知/自定义编码秘密不能被普遍识别的既有边界。
+9. 准备中断尚无发布计划时，启动标失败/取消并释放目标；有计划时按原 I28/I29 显式恢复。原归档缺失不重新生成；未发写请求且已取消时可不依赖归档结束操作。
+
+真实 HTTP / SQLite / 文件隔离测试
+src-tauri/src/tests/webdav_http/upload.rs；使用实际本地 Axum 服务、完整 ADSN/1、真实 SQLite 和私有归档；凭据为内存密钥链替身。
+- 首次创建与已有索引替换：真实两个 PUT 的正文/顺序和 If-None-Match/If-Match 正确；上传的 ZIP 可完整解码，包含真实资源文件。游标不含凭据、正文或绝对路径；历史重放无网络。
+- 本机内容变化、认证正文、摘要不匹配、目标 revision 变化、确认缺失及过期审查：不产生归档、不发送 PUT。
+- 远端基线变化：只读检测冲突，保留原文件/元数据，不覆盖新索引。
+- 发布前取消与原归档缺失后的安全取消：无新增网络请求，Cancelled 终态；不虚构上传完成。
+- 准备晋升事务取消复核：阻止登记发布计划，无归档，Cancelled 终态。
+- 远端已提交但 SQLite Completed 收据被故障钩子拒绝：保留 RecoveryRequired；删除原审查并修改本机正文后恢复，只 GET 原索引/归档，不 PUT、不重采集，恢复 Completed 且保留后来的本机修改。
+- 归档 PUT 响应 ETag 含已登记秘密：不持久化 ETag，保留 archiveWriteStarted、CredentialConflict 和待核验记录，未继续索引 PUT。
+- 远端审查完成后密钥链值发生变化：已确认本机内容仍能通过检查且与原摘要一致，但原 ETag 命中当前凭据时拒绝计划晋升。准备记录不复制该 ETag，失败终态可查，无私有归档、无新增 HTTP 或 PUT。
+- 准备中断真实关闭并重开数据库：启动分类幂等，失败记录可查，原目标占用解除。
+
+浏览器组件交互（明确使用 API 替身，不是真实 Tauri/远端证明）
+- 实际 React + 官方 shadcn/ui Card/Select/Checkbox/Button/Badge/Dialog，独立路由实际可打开。
+- 两项确认缺任一项时上传禁用；发送的请求携带原审查 ID、摘要、目标/revision 与独立新 ID。
+- 成功后清 dirty/busy；上传失败显示失败并查询原操作，未显示成功。取消迟到响应按真实返回终态显示 Cancelled，不丢失原状态。
+- 待恢复任务阻止新上传；恢复/取消需要二次确认。返回对话框后焦点回到原触发按钮；取消原上传先登记 cancel，再使用原 ID 恢复到安全终态。
+- 375×812 下正常和恢复布局无横向溢出；主要操作高度 44px。
+- 浅色文字配色对比度 19.80、4.74；深色待过渡结束并按透明背景逐层合成后为 17.18、6.94、15.43，均满足 AA。沿用既有主题令牌，无新增语义 CSS 类。
+- 验证后真正 page.reload，临时替身和 DOM 已清除，实际无 Tauri 的 /sync/upload 加载/上传禁用。
+TypeUI：当前工具目录仍无可调用 TypeUI MCP；沿用既有 typeui-fundamentals 原则、官方 shadcn/ui 和统一主题，不宣称取得 MCP 生成任务或完成其流程。
+
+最终验证
+- cargo test --offline --lib webdav_upload -- --test-threads=1：9 passed，0 failed，4.53 秒。
+- cargo test --offline --lib：588 项中 584 passed、4 ignored、0 failed，59.03 秒；含之前全部 WebDAV/导出/完整导入回归。4 项 ignored 为既有专用入口，不代表业务全部通过。
+- cargo check --offline --lib：通过；12 条既有 dead-code warnings 保留。
+- npm run build（tsc && vite build）：通过，Vite 9.81 秒；既有主 bundle >500 kB 和 Tailwind 回调耗时提示保留。
+- rustfmt --edition 2024 --config skip_children=true --check：本增量十个 Rust 文件通过；git diff --check 通过，仅有既有 CRLF 提示。
+- 文档一致性：需求第 9 章与逐项交付记录均为 77 行/77 个唯一稳定编号，集合一致；需求、方案和交付记录中 430 处验证证据链接均存在。
+
+尚未完成或未验证
+- 无真实公网 WebDAV 账号、TLS/外部 DNS/服务端兼容性验证；隔离连接仅 cfg(test) 支持，不放宽生产 HTTPS/SSRF 限制。
+- 无真实 Tauri IPC、系统密钥链、窗口关闭、跨设备及 macOS/Linux 实机验证。
+- 双向自动同步、S3 官方 SDK 传输、远端孤立对象删除/本地归档清理、项目物理目录/新凭据跨设备关联仍待实施或验证。
+- 上传成功不等于另一设备已导入；T3/T4/T19 整项状态不提升为已验证完成。

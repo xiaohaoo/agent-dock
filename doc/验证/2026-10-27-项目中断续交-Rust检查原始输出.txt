@@ -1,0 +1,730 @@
+    Checking tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: associated functions `automatic_once` and `capture_tool_file` are never used
+   --> src\application\backup_service.rs:265:12
+    |
+ 15 | impl BackupService {
+    | ------------------ associated functions in this implementation
+...
+265 |     pub fn automatic_once(
+    |            ^^^^^^^^^^^^^^
+...
+380 |     pub fn capture_tool_file(
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `activate` is never used
+  --> src\application\cli_activation_service.rs:14:18
+   |
+13 | impl CliActivationService {
+   | ------------------------- associated function in this implementation
+14 |     pub async fn activate(
+   |                  ^^^^^^^^
+
+warning: associated function `execute` is never used
+   --> src\application\cli_install_service.rs:179:18
+    |
+ 95 | impl CliInstallService {
+    | ---------------------- associated function in this implementation
+...
+179 |     pub async fn execute(
+    |                  ^^^^^^^
+
+warning: method `verify_in_transaction` is never used
+  --> src\application\cli_service.rs:30:19
+   |
+29 | impl CliToolResolution {
+   | ---------------------- method in this implementation
+30 |     pub(crate) fn verify_in_transaction(
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `delete` is never used
+   --> src\application\mcp_service.rs:118:12
+    |
+ 11 | impl McpService {
+    | --------------- associated function in this implementation
+...
+118 |     pub fn delete(
+    |            ^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_backup_service.rs:36:12
+   |
+17 | impl PortableResourceBackupService {
+   | ---------------------------------- associated function in this implementation
+...
+36 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated function `prepare` is never used
+  --> src\application\portable_resource_publish_service.rs:28:12
+   |
+27 | impl PortableResourcePublishService {
+   | ----------------------------------- associated function in this implementation
+28 |     pub fn prepare(
+   |            ^^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_stage_service.rs:72:12
+   |
+22 | impl PortableResourceStageService {
+   | --------------------------------- associated function in this implementation
+...
+72 |     pub fn resume(
+   |            ^^^^^^
+
+warning: multiple associated functions are never used
+   --> src\application\project_service.rs:109:19
+    |
+ 10 | impl ProjectService {
+    | ------------------- associated functions in this implementation
+...
+109 |     pub(crate) fn prepare_apply(
+    |                   ^^^^^^^^^^^^^
+...
+117 |     pub(crate) fn apply_prepared(
+    |                   ^^^^^^^^^^^^^^
+...
+124 |     pub(crate) fn register_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+133 |     pub(crate) fn compose_projection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+145 |     pub(crate) fn publication_checkpoint(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+152 |     pub(crate) fn complete_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+172 |     pub(crate) fn resume_publication(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: constant `MAX_FILES` is never used
+  --> src\application\project_projection_service.rs:41:7
+   |
+41 | const MAX_FILES: usize = 8;
+   |       ^^^^^^^^^
+
+warning: constant `MAX_TOTAL_BYTES` is never used
+  --> src\application\project_projection_service.rs:42:7
+   |
+42 | const MAX_TOTAL_BYTES: usize = 64 * 1024 * 1024;
+   |       ^^^^^^^^^^^^^^^
+
+warning: constant `MAX_PROMPTS` is never used
+  --> src\application\project_projection_service.rs:43:7
+   |
+43 | const MAX_PROMPTS: usize = 200;
+   |       ^^^^^^^^^^^
+
+warning: constant `MAX_PROMPT_BYTES` is never used
+  --> src\application\project_projection_service.rs:44:7
+   |
+44 | const MAX_PROMPT_BYTES: usize = 8 * 1024 * 1024;
+   |       ^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectProjectionInput` is never constructed
+  --> src\application\project_projection_service.rs:49:19
+   |
+49 | pub(crate) struct ProjectProjectionInput {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectProjectedFile` is never constructed
+  --> src\application\project_projection_service.rs:61:19
+   |
+61 | pub(crate) struct ProjectProjectedFile {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectProjectionResult` is never constructed
+  --> src\application\project_projection_service.rs:68:19
+   |
+68 | pub(crate) struct ProjectProjectionResult {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectProjectionService` is never constructed
+  --> src\application\project_projection_service.rs:72:19
+   |
+72 | pub(crate) struct ProjectProjectionService;
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `compose`, `compose_with_safety`, `complete`, `complete_with_check`, and `compose_from_paths` are never used
+   --> src\application\project_projection_service.rs:76:19
+    |
+ 74 | impl ProjectProjectionService {
+    | ----------------------------- associated functions in this implementation
+ 75 |     /// 生成完整项目文件集；此函数只读数据库和密钥链，不产生任何持久副作用。
+ 76 |     pub(crate) fn compose(
+    |                   ^^^^^^^
+...
+ 91 |     fn compose_with_safety(
+    |        ^^^^^^^^^^^^^^^^^^^
+...
+154 |     pub(crate) fn complete(
+    |                   ^^^^^^^^
+...
+175 |     fn complete_with_check(
+    |        ^^^^^^^^^^^^^^^^^^^
+...
+281 |     pub(crate) fn compose_from_paths(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectProjectionPathInput` is never constructed
+   --> src\application\project_projection_service.rs:324:19
+    |
+324 | pub(crate) struct ProjectProjectionPathInput {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `project_tool` is never used
+   --> src\application\project_projection_service.rs:334:4
+    |
+334 | fn project_tool(
+    |    ^^^^^^^^^^^^
+
+warning: struct `OwnedMcpStep` is never constructed
+   --> src\application\project_projection_service.rs:590:8
+    |
+590 | struct OwnedMcpStep<'a> {
+    |        ^^^^^^^^^^^^
+
+warning: function `build_mcp_steps` is never used
+   --> src\application\project_projection_service.rs:595:4
+    |
+595 | fn build_mcp_steps<'a>(
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `build_prompt_projection` is never used
+   --> src\application\project_projection_service.rs:797:4
+    |
+797 | fn build_prompt_projection(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `validate_input_set` is never used
+   --> src\application\project_projection_service.rs:944:4
+    |
+944 | fn validate_input_set(
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `validate_file_snapshots` is never used
+   --> src\application\project_projection_service.rs:992:4
+    |
+992 | fn validate_file_snapshots(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `is_hash` is never used
+    --> src\application\project_projection_service.rs:1035:4
+     |
+1035 | fn is_hash(value: &str) -> bool {
+     |    ^^^^^^^
+
+warning: function `file_plan` is never used
+    --> src\application\project_projection_service.rs:1042:4
+     |
+1042 | fn file_plan(
+     |    ^^^^^^^^^
+
+warning: function `invalid` is never used
+    --> src\application\project_projection_service.rs:1059:4
+     |
+1059 | fn invalid(message: &str) -> CommandError {
+     |    ^^^^^^^
+
+warning: function `conflict` is never used
+    --> src\application\project_projection_service.rs:1062:4
+     |
+1062 | fn conflict(message: &str) -> CommandError {
+     |    ^^^^^^^^
+
+warning: function `unsupported` is never used
+    --> src\application\project_projection_service.rs:1065:4
+     |
+1065 | fn unsupported(message: &str) -> CommandError {
+     |    ^^^^^^^^^^^
+
+warning: function `keychain_error` is never used
+    --> src\application\project_projection_service.rs:1068:4
+     |
+1068 | fn keychain_error() -> CommandError {
+     |    ^^^^^^^^^^^^^^
+
+warning: struct `ProjectPublicationAuthorization` is never constructed
+  --> src\application\project_projection_service\recovery.rs:13:8
+   |
+13 | struct ProjectPublicationAuthorization {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `resolve` and `verify` are never used
+  --> src\application\project_projection_service\recovery.rs:20:8
+   |
+19 | impl ProjectPublicationAuthorization {
+   | ------------------------------------ associated items in this implementation
+20 |     fn resolve(
+   |        ^^^^^^^
+...
+49 |     fn verify(
+   |        ^^^^^^
+
+warning: associated functions `resume` and `resume_with_authorization` are never used
+   --> src\application\project_projection_service\recovery.rs:132:19
+    |
+131 | impl ProjectProjectionService {
+    | ----------------------------- associated functions in this implementation
+132 |     pub(crate) fn resume(
+    |                   ^^^^^^
+...
+162 |     fn resume_with_authorization(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `verify_actual_files` is never used
+   --> src\application\project_projection_service\recovery.rs:391:4
+    |
+391 | fn verify_actual_files(
+    |    ^^^^^^^^^^^^^^^^^^^
+
+warning: function `checkpoint` is never used
+   --> src\application\project_projection_service\recovery.rs:418:4
+    |
+418 | fn checkpoint(cancel: &CancellationToken) -> Result<(), CommandError> {
+    |    ^^^^^^^^^^
+
+warning: function `backup_unavailable` is never used
+   --> src\application\project_projection_service\recovery.rs:428:4
+    |
+428 | fn backup_unavailable() -> CommandError {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `restore_active_with_contract`, `take_over_with_contract`, and `restore_with_contract` are never used
+   --> src\application\routing_takeover_service.rs:177:25
+    |
+103 | impl RoutingTakeoverService {
+    | --------------------------- associated functions in this implementation
+...
+177 |     pub(crate) async fn restore_active_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+239 |     pub(crate) async fn take_over_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+...
+553 |     pub(crate) async fn restore_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `run` is never used
+  --> src\application\remote_publication_service.rs:56:25
+   |
+19 | impl RemotePublicationService {
+   | ----------------------------- associated function in this implementation
+...
+56 |     pub(crate) async fn run(
+   |                         ^^^
+
+warning: function `derive_key` is never used
+   --> src\platform\backup.rs:197:4
+    |
+197 | fn derive_key(password: &str, salt: &[u8]) -> Result<Zeroizing<[u8; KEY_LENGTH]>, CommandError> {
+    |    ^^^^^^^^^^
+
+warning: function `encrypt_with_password` is never used
+   --> src\platform\backup.rs:406:8
+    |
+406 | pub fn encrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `decrypt_with_password` is never used
+   --> src\platform\backup.rs:437:8
+    |
+437 | pub fn decrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `list` is never used
+  --> src\platform\cli.rs:18:8
+   |
+18 | pub fn list(query: &CliQuery) -> Result<Page<CliView>, CommandError> {
+   |        ^^^^
+
+warning: function `check_update_cancellable` is never used
+  --> src\platform\cli.rs:22:15
+   |
+22 | pub(crate) fn check_update_cancellable(
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `inspect_target` is never used
+   --> src\platform\filesystem.rs:344:12
+    |
+183 | impl FilePublishPlan {
+    | -------------------- method in this implementation
+...
+344 |     pub fn inspect_target(&self) -> Result<(Option<String>, OperationFileState), CommandError> {
+    |            ^^^^^^^^^^^^^^
+
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+
+warning: function `write_file` is never used
+   --> src\platform\hermes.rs:200:4
+    |
+200 | fn write_file(
+    |    ^^^^^^^^^^
+
+warning: methods `cli_selection` and `commit_cli_activation` are never used
+   --> src\repository\cli_activation_repository.rs:59:19
+    |
+ 32 | impl Database {
+    | ------------- methods in this implementation
+...
+ 59 |     pub(crate) fn cli_selection(&self) -> Result<CliSelectionView, CommandError> {
+    |                   ^^^^^^^^^^^^^
+...
+122 |     pub(crate) fn commit_cli_activation(
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `review_cli_install` is never used
+  --> src\repository\cli_install_repository.rs:12:19
+   |
+11 | impl Database {
+   | ------------- method in this implementation
+12 |     pub(crate) fn review_cli_install(
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: variant `Project` is never constructed
+  --> src\repository\config_operation_repository.rs:21:5
+   |
+19 | pub(crate) enum ConfigPendingOwner {
+   |                 ------------------ variant in this enum
+20 |     Tool(ToolId),
+21 |     Project(Uuid),
+   |     ^^^^^^^
+   |
+   = note: `ConfigPendingOwner` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: constant `MAX_SOURCE_BYTES` is never used
+  --> src\repository\project_source_repository.rs:15:7
+   |
+15 | const MAX_SOURCE_BYTES: usize = 64 * 1024 * 1024;
+   |       ^^^^^^^^^^^^^^^^
+
+warning: constant `MAX_ENTITY_BYTES` is never used
+  --> src\repository\project_source_repository.rs:16:7
+   |
+16 | const MAX_ENTITY_BYTES: usize = 8 * 1024 * 1024;
+   |       ^^^^^^^^^^^^^^^^
+
+warning: fields `tool_list` and `source_sha256` are never read
+  --> src\repository\project_source_repository.rs:20:5
+   |
+19 | pub(crate) struct ProjectPublicationSources {
+   |                   ------------------------- fields in this struct
+20 |     tool_list: Vec<ProjectToolPublicationSource>,
+   |     ^^^^^^^^^
+21 |     source_sha256: String,
+   |     ^^^^^^^^^^^^^
+
+warning: methods `tool_list` and `source_sha256` are never used
+  --> src\repository\project_source_repository.rs:25:19
+   |
+24 | impl ProjectPublicationSources {
+   | ------------------------------ methods in this implementation
+25 |     pub(crate) fn tool_list(&self) -> &[ProjectToolPublicationSource] {
+   |                   ^^^^^^^^^
+...
+29 |     pub(crate) fn source_sha256(&self) -> &str {
+   |                   ^^^^^^^^^^^^^
+
+warning: fields `tool`, `provider`, `resource_list`, `ownership_list`, and `file_snapshot_list` are never read
+  --> src\repository\project_source_repository.rs:35:9
+   |
+34 | pub(crate) struct ProjectToolPublicationSource {
+   |                   ---------------------------- fields in this struct
+35 |     pub tool: ProjectToolSnapshot,
+   |         ^^^^
+36 |     pub provider: Option<ProjectProviderPublicationSource>,
+   |         ^^^^^^^^
+37 |     pub resource_list: Vec<ProjectResourcePublicationSource>,
+   |         ^^^^^^^^^^^^^
+38 |     // 已提交归属及原生快照仅是数据库观察，不能当作实际文件验证。
+39 |     pub ownership_list: Vec<ProjectOwnershipSource>,
+   |         ^^^^^^^^^^^^^^
+40 |     pub file_snapshot_list: Vec<SecretValue>,
+   |         ^^^^^^^^^^^^^^^^^^
+
+warning: fields `provider` and `credential_list` are never read
+  --> src\repository\project_source_repository.rs:44:9
+   |
+43 | pub(crate) struct ProjectProviderPublicationSource {
+   |                   -------------------------------- fields in this struct
+44 |     pub provider: ProviderView,
+   |         ^^^^^^^^
+45 |     pub credential_list: Vec<CredentialBinding>,
+   |         ^^^^^^^^^^^^^^^
+
+warning: fields `desired` and `current` are never read
+  --> src\repository\project_source_repository.rs:49:9
+   |
+48 | pub(crate) struct ProjectResourcePublicationSource {
+   |                   -------------------------------- fields in this struct
+49 |     pub desired: ProjectResourcePublicationTarget,
+   |         ^^^^^^^
+50 |     pub current: ProjectResourceContent,
+   |         ^^^^^^^
+
+warning: variants `Mcp`, `Prompt`, and `Skill` are never constructed
+  --> src\repository\project_source_repository.rs:67:5
+   |
+66 | pub(crate) enum ProjectResourceContent {
+   |                 ---------------------- variants in this enum
+67 |     Mcp {
+   |     ^^^
+...
+71 |     Prompt(Option<PromptView>),
+   |     ^^^^^^
+72 |     Skill(Option<SkillView>),
+   |     ^^^^^
+
+warning: fields `resource_kind` and `receipt` are never read
+  --> src\repository\project_source_repository.rs:76:9
+   |
+75 | pub(crate) struct ProjectOwnershipSource {
+   |                   ---------------------- fields in this struct
+76 |     pub resource_kind: &'static str,
+   |         ^^^^^^^^^^^^^
+77 |     pub receipt: SecretValue,
+   |         ^^^^^^^
+
+warning: struct `SourceHasher` is never constructed
+  --> src\repository\project_source_repository.rs:81:8
+   |
+81 | struct SourceHasher {
+   |        ^^^^^^^^^^^^
+
+warning: struct `SourceBudget` is never constructed
+   --> src\repository\project_source_repository.rs:104:8
+    |
+104 | struct SourceBudget {
+    |        ^^^^^^^^^^^^
+
+warning: method `hash` is never used
+   --> src\repository\project_source_repository.rs:109:8
+    |
+108 | impl SourceBudget {
+    | ----------------- method in this implementation
+109 |     fn hash(&mut self, value: &impl Serialize) -> Result<String, CommandError> {
+    |        ^^^^
+
+warning: function `optional_resource` is never used
+   --> src\repository\project_source_repository.rs:123:4
+    |
+123 | fn optional_resource<T>(value: Result<T, CommandError>) -> Result<Option<T>, CommandError> {
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `read_project_sources` is never used
+   --> src\repository\project_source_repository.rs:131:15
+    |
+131 | pub(super) fn read_project_sources(
+    |               ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `require_small_entity` is never used
+   --> src\repository\project_source_repository.rs:319:4
+    |
+319 | fn require_small_entity(
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `read_records` is never used
+   --> src\repository\project_source_repository.rs:333:4
+    |
+333 | fn read_records(
+    |    ^^^^^^^^^^^^
+
+warning: constant `OWNERSHIP_QUERY_LIST` is never used
+   --> src\repository\project_source_repository.rs:368:7
+    |
+368 | const OWNERSHIP_QUERY_LIST: [(&str, &str); 3] = [
+    |       ^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `project_revision`, `source_snapshot_hash`, `observed_state_hash`, `effective_snapshot_hash`, and `publication_sources` are never read
+  --> src\repository\project_repository.rs:16:5
+   |
+13 | pub(crate) struct ProjectApplyPlan {
+   |                   ---------------- fields in this struct
+...
+16 |     project_revision: u64,
+   |     ^^^^^^^^^^^^^^^^
+17 |     source_snapshot_hash: String,
+   |     ^^^^^^^^^^^^^^^^^^^^
+18 |     observed_state_hash: String,
+   |     ^^^^^^^^^^^^^^^^^^^
+19 |     effective_snapshot_hash: String,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+...
+22 |     publication_sources: Option<super::ProjectPublicationSources>,
+   |     ^^^^^^^^^^^^^^^^^^^
+
+warning: methods `operation_id`, `snapshot`, `review`, `source_state_hash`, `project_revision`, and `publication_sources` are never used
+  --> src\repository\project_repository.rs:26:19
+   |
+25 | impl ProjectApplyPlan {
+   | --------------------- methods in this implementation
+26 |     pub(crate) fn operation_id(&self) -> Uuid {
+   |                   ^^^^^^^^^^^^
+...
+30 |     pub(crate) fn snapshot(&self) -> &ProjectSnapshot {
+   |                   ^^^^^^^^
+...
+34 |     pub(crate) fn review(&self) -> &ProjectApplyResult {
+   |                   ^^^^^^
+...
+38 |     pub(crate) fn source_state_hash(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+42 |     pub(crate) fn project_revision(&self) -> u64 {
+   |                   ^^^^^^^^^^^^^^^^
+...
+46 |     pub(crate) fn publication_sources(&self) -> Option<&super::ProjectPublicationSources> {
+   |                   ^^^^^^^^^^^^^^^^^^^
+
+warning: methods `prepare_project_apply_plan`, `apply_prepared_project_plan`, and `revalidate_project_apply_plan` are never used
+   --> src\repository\project_repository.rs:352:19
+    |
+ 88 | impl Database {
+    | ------------- methods in this implementation
+...
+352 |     pub(crate) fn prepare_project_apply_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+381 |     pub(crate) fn apply_prepared_project_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+396 |     pub(crate) fn revalidate_project_apply_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `revalidate_prepared_plan` is never used
+   --> src\repository\project_repository.rs:781:4
+    |
+781 | fn revalidate_prepared_plan(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `MAX_INTENT_BYTES` is never used
+  --> src\repository\project_repository\publication.rs:26:7
+   |
+26 | const MAX_INTENT_BYTES: usize = 8 * 1024 * 1024;
+   |       ^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectPublicationFile` is never constructed
+  --> src\repository\project_repository\publication.rs:35:19
+   |
+35 | pub(crate) struct ProjectPublicationFile {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectPublicationCheckpoint` is never constructed
+  --> src\repository\project_repository\publication.rs:47:19
+   |
+47 | pub(crate) struct ProjectPublicationCheckpoint {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `PublicationIntent` is never constructed
+  --> src\repository\project_repository\publication.rs:55:8
+   |
+55 | struct PublicationIntent {
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_plan` and `pending_plan` are never used
+   --> src\repository\project_repository\publication.rs:67:8
+    |
+ 66 | impl PublicationIntent {
+    | ---------------------- associated items in this implementation
+ 67 |     fn from_plan(
+    |        ^^^^^^^^^
+...
+111 |     fn pending_plan(&self) -> Result<ConfigPendingPlan, CommandError> {
+    |        ^^^^^^^^^^^^
+
+warning: function `validate_file_list` is never used
+   --> src\repository\project_repository\publication.rs:156:4
+    |
+156 | fn validate_file_list(file_list: &[ProjectPublicationFile]) -> Result<(), CommandError> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: methods `register_project_publication` and `read_project_publication_checkpoint` are never used
+   --> src\repository\project_repository\publication.rs:242:19
+    |
+240 | impl Database {
+    | ------------- methods in this implementation
+241 |     /// 只登记完整持久意图；调用方必须另行核实实际投影、锁、CLI 和恢复点，不能据此提交成功。
+242 |     pub(crate) fn register_project_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+278 |     pub(crate) fn read_project_publication_checkpoint(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `read_intent` is never used
+   --> src\repository\project_repository\publication.rs:302:4
+    |
+302 | fn read_intent(
+    |    ^^^^^^^^^^^
+
+warning: constant `MAX_COMPLETION_BYTES` is never used
+  --> src\repository\project_repository\publication\completion.rs:13:7
+   |
+13 | const MAX_COMPLETION_BYTES: usize = 16 * 1024 * 1024;
+   |       ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ProjectNativeReceipts` is never constructed
+  --> src\repository\project_repository\publication\completion.rs:18:19
+   |
+18 | pub(crate) struct ProjectNativeReceipts {
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `completed_project_publication_recovery`, `completed_project_publication`, and `commit_project_publication` are never used
+  --> src\repository\project_repository\publication\completion.rs:25:19
+   |
+23 | impl Database {
+   | ------------- methods in this implementation
+24 |     /// 续交重试优先读取最终收据，不再依赖原来源、文件或密钥链。
+25 |     pub(crate) fn completed_project_publication_recovery(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+48 |     pub(crate) fn completed_project_publication(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+59 |     pub(crate) fn commit_project_publication(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `completed_result` is never used
+   --> src\repository\project_repository\publication\completion.rs:142:4
+    |
+142 | fn completed_result(
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `indexed_file_restore_points` is never used
+   --> src\repository\project_repository\publication\completion.rs:182:15
+    |
+182 | pub(super) fn indexed_file_restore_points(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `record_file_snapshot` is never used
+   --> src\repository\project_repository\publication\completion.rs:263:4
+    |
+263 | fn record_file_snapshot(
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `project_publication_restore_points` and `resume_project_publication` are never used
+  --> src\repository\project_repository\publication\recovery.rs:10:19
+   |
+ 8 | impl Database {
+   | ------------- methods in this implementation
+ 9 |     /// 只返回已封存、逐字段核对过索引的恢复点，不把分类阶段当成文件发布证据。
+10 |     pub(crate) fn project_publication_restore_points(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+38 |     pub(crate) fn resume_project_publication(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `verify_resume_intent` is never used
+  --> src\repository\project_repository\publication\recovery.rs:77:4
+   |
+77 | fn verify_resume_intent(
+   |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: `tauri-app` (lib) generated 87 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.10s

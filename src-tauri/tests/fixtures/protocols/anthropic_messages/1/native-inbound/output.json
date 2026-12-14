@@ -1,0 +1,16 @@
+{
+  "id": "msg-native",
+  "type": "message",
+  "role": "assistant",
+  "model": "model-a-actual",
+  "content": [{ "type": "text", "text": "中文回答" }],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 4,
+    "cache_read_input_tokens": 2,
+    "cache_creation_input_tokens": 3
+  },
+  "fixture_extension": "native-preserved"
+}

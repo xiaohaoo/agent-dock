@@ -1,0 +1,9 @@
+{
+  "scope": "I184 native Chat nonstream publication boundary",
+  "upstream": "synthetic loopback HTTP, not a real Provider account",
+  "sources": ["https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create"],
+  "validation": "existing ChatUsageObserver envelope, choice terminal and usage rules; not a new declaration of all message semantics",
+  "preservation": "response.json bytes must survive unchanged, including whitespace and unknown fields",
+  "limits": "10 MiB inclusive, per-chunk idle timeout plus original logical deadline",
+  "errors": "stable redacted Agent Dock HTTP error before publishing upstream content"
+}

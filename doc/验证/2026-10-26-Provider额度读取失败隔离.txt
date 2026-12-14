@@ -1,0 +1,23 @@
+# Provider 额度读取失败隔离验证
+
+日期：2026-10-26
+
+## 范围
+
+- Provider 详情、额度缓存和最近额度任务读取分别处理。
+- 额度缓存或最近任务失败时，已核实 Provider 仍可显示；额度保持未知，刷新入口关闭，错误使用现有 shadcn/ui destructive Alert 脱敏展示。
+- Provider ID、额度 Provider ID、连接 revision、操作 ID 和任务 owner 仍逐项核对。
+
+## 验证命令
+
+```text
+npx tsc --noEmit
+npm run build
+git diff --check
+```
+
+结果：三项通过。构建保留既有 Vite 主 chunk 超过 500 kB 警告。
+
+## 边界
+
+本证据覆盖 TypeScript 类型和生产构建；未覆盖真实额度 API、系统密钥链、Tauri/WebView、桌面屏幕阅读器、凭据过期及 macOS/Linux 联合环境。

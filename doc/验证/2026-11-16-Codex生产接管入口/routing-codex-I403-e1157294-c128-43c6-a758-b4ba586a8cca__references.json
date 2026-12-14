@@ -1,0 +1,38 @@
+[
+  {
+    "service": "agent-dock",
+    "account": "provider/5dd01f36-bc84-4fe2-8519-1fe520687ab0/api_key/048927dd-e910-4238-be3d-cded5bc8dc7c"
+  },
+  {
+    "service": "agent-dock",
+    "account": "route/codex/a1b2455c-1db5-4cc0-b2b1-ecc24497a8fc"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/75501907-5bb1-4c3f-9ec7-70dabf10ee76/d1c5be91-d1f9-446d-a955-e592cd74c7f0"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/48c2efb4-b377-42f2-ad51-f2a6a009b9a8/82625cc1-fede-4b7a-8ed1-9b957e9115a2"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/b7a123c1-c1e6-4cc6-871b-fbe3afded54f/3e6e9fbc-d31e-4332-a80b-c03af7e28707"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/a558d491-a750-44d1-9001-6a473ae51c4e/6c18b590-97bc-4567-892f-a249f90a8efb"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/b3bdf28c-265f-43db-aa08-48c8329127fc/dc5282e5-4b0e-4bfa-95c3-cc9fb54f36a7"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/a309dcb0-2972-4e1e-b36e-1964dd0a2491/0f5b2dd3-df8b-441a-b2eb-638de7140795"
+  },
+  {
+    "service": "agent-dock",
+    "account": "backup/0353e8ee-37f8-4b0c-b251-bc369d9f90e6/8bb0b43d-730c-4dd1-92e4-3ea394dd50fc"
+  }
+]

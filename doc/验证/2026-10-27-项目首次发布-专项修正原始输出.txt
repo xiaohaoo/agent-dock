@@ -1,0 +1,36 @@
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 36s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 5 tests
+test tests::project_snapshot::project_projection::publication::project_publish_durable_cancel_wins_preparing_transaction_and_forbids_resume ... ok
+
+thread 'tests::project_snapshot::project_projection::publication::project_publish_cancellation_is_honored_before_publish_and_disabled_after_boundary' (65752) panicked at src\tests\project_snapshot\project_projection\publication.rs:270:32:
+called `Result::unwrap()` on an `Err` value: CommandError { code: Cancelled, message: "项目发布在原子提交前取消；已登记操作保留恢复依据", retryable: false, operation_id: None, details: Object {} }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::project_snapshot::project_projection::publication::project_publish_cancellation_is_honored_before_publish_and_disabled_after_boundary ... FAILED
+
+thread 'tests::project_snapshot::project_projection::publication::project_publish_staging_failure_preserves_all_originals_and_explicit_recovery_after_reopen' (63908) panicked at src\tests\project_snapshot\project_projection\publication.rs:243:14:
+called `Result::unwrap()` on an `Err` value: CommandError { code: BackupUnavailable, message: "项目恢复点未封存或索引不一致", retryable: false, operation_id: None, details: Object {} }
+test tests::project_snapshot::project_projection::publication::project_publish_staging_failure_preserves_all_originals_and_explicit_recovery_after_reopen ... FAILED
+test tests::project_snapshot::project_projection::publication::project_publish_changed_hash_source_or_key_rejects_without_registering_or_writing ... ok
+test tests::project_snapshot::project_projection::publication::project_publish_previews_without_writes_then_commits_all_tools_and_replays_original_receipt ... ok
+
+failures:
+
+failures:
+    tests::project_snapshot::project_projection::publication::project_publish_cancellation_is_honored_before_publish_and_disabled_after_boundary
+    tests::project_snapshot::project_projection::publication::project_publish_staging_failure_preserves_all_originals_and_explicit_recovery_after_reopen
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 1455 filtered out; finished in 2.75s
+
+error: test failed, to rerun pass `--lib`

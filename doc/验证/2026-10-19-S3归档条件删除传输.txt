@@ -1,0 +1,9 @@
+I162 验证：S3 传输层条件删除子范围。
+
+实现位置：src-tauri/src/sync/s3/write.rs、src-tauri/src/sync/s3/http.rs、src-tauri/src/sync/s3.rs。
+
+验证结果：cargo test --offline --lib s3_http::upload::s3_delete_archive_uses_strong_etag_without_retry_or_index_scope --quiet 通过（1 通过，0 失败）；cargo test --offline --lib s3_http --quiet 通过（34 通过，0 失败）。
+
+证据范围：成功删除请求使用快照 UUID 归档对象键、强 ETag If-Match、无正文和 x-id=DeleteObject；412 返回 Conflict；索引对象、无条件删除和隐式重试被拒绝。
+
+未验证与边界：真实 S3 服务、账号/TLS、Tauri IPC、系统密钥链和跨平台网络未验证；本增量未接入远端残留清理命令、数据库收据、恢复列表或前端入口，不能表示远端对象已自动删除。

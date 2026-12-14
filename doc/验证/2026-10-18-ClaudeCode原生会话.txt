@@ -1,0 +1,125 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I66、I18、§5.5、13.1、22.13；需求 S1～S8/U1 的限定子范围，P8/T19 的数据库版本增量。
+整体开发仍未完成；77 个稳定编号的整项状态保持不变，不把一次子范围验证视为全部会话需求通过。
+
+一、开放范围与原生证据
+仅 Windows 本机、唯一 CLI 安装且精确 Claude Code 2.1.220 的主会话。
+原生可执行文件：C:/Users/Yuwan/.local/bin/claude.exe。
+SHA256：af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231。
+日志路径：{CLAUDE_CONFIG_DIR 或用户 .claude}/projects/<项目编码>/<会话 UUID>.jsonl。
+CLI 在隔离目录运行；提示、响应、会话和凭据均为本次专属合成内容，不读取用户已有认证和私人历史。
+请求仅到本机回环 SSE 服务，不访问真实模型账号；--tools 空列表，响应中不存在的工具被 CLI 自身拒绝。
+没有执行生成的工具操作。失败 tool_result 为 CLI 原生生成，并非后端补造成功或错误记录。
+原生 CLI 将同一响应的 thinking/tool_use 或 thinking/text 分成多行；message.id 和 usage 重复出现。
+因此使用带会话命名空间的 assistant message.id 去重/更正用量，不能按 JSONL 行或展开块累计请求数。
+固定夹具：src-tauri/tests/fixtures/claude_code/3/main-session/。
+包含 input.jsonl、expected_projection.json、expected_unknown_preservation.json 和 metadata.json；UUID/目录/消息 ID 已规范化。
+契约 v3 仅在本节子范围标记 sessions=verified，已有直连范围保留；Codex/Gemini 等其他来源仍拒绝生产索引。
+
+二、实现和边界
+platform/sessions.rs：复用工具目录解析，只发现 projects 两层 UUID 主日志，拒绝链接/reparse point、硬链接、越界和非普通文件。
+只读发现最多10000目录项、2000文件，单文件100MiB；不透明 source ID 是含规范化根的完整路径摘要。
+索引时重新发现并校验 ID，不接受前端任意绝对路径；Windows 受保护句柄读取期间仅允许共享读。
+忙碌、大小/mtime 改变、有界读取失败均停止；原始日志始终只读，不复制到 config/sessions。
+domain/session/claude.rs：严格 JSON/重复键拒绝，验证 UUID、版本、role、主会话标记和绝对 cwd。
+按 text/thinking/tool_use/tool_result/image 展开；明确 is_error 的工具结果为错误，未知事件/块保留系统元数据。
+保留 uuid/parentUuid/tool_use_id，不推断完整轮次或步骤；只有明确 stop_reason/end_turn 或错误标记才能判定成功/失败。
+只知道实际模型，不补造请求模型、Provider、时间或 Token；未知指标保留 null。
+application/session_index_service.rs：原通用字段猜测器仅 cfg(test)，生产必须走版本化适配器和实际唯一 CLI 版本核验。
+复用消息/用量/游标同批事务；每批最多1000展开事件，一条原始行不拆批，半尾行最多64KiB。
+每行最多10MiB、1000块；单条正文和元数据分别最多1MiB，每行展开总字节最多10MiB。
+新游标保存 sha256: 前缀的完整已观察内容摘要，检测末64KiB窗口之前的同大小改写；兼容旧尾摘要的历史限制仍存在。
+截断/改写重扫使用旧数据库 offset 做 CAS；无变化增量也提交 completed，取消/失败登记终态。
+凭据锁覆盖索引：逐行执行共享 ExportSafetyService 的受管秘密/派生编码/认证语法检查，提交前复核凭据库存和值。
+命中拒绝该行且不保存正文；凭据不可读不绕过；不能保证任意自由文本或任意编码秘密都能识别。
+repository/session_repository.rs：首用户标题、起止时间、cwd/目录摘要、精确项目目录关联与消息同事务。
+source_message_id=uuid:blockIndex 幂等更新，保留内部消息 ID 和 sequence；不同 source 不能静默合并同会话 UUID。
+FTS 同步更新，usage 历史独立去重/更正；删除会话不会顺带删除历史用量。
+application/session_service.rs：恢复预览重新核实实际唯一版本、平台及原生来源，只生成 claude --resume <UUID> 参数。
+未执行真实交互恢复；用户需要相同 CLAUDE_CONFIG_DIR 环境，当前前端仅预览和复制。
+domain/strict_json.rs/session_time.rs：从既有 Gemini/会话模块提取原实现复用，未放宽 Gemini JSON 和时间校验。
+
+三、数据库和前端
+新增迁移 0008_add_session_directory_identity.sql，主数据库 v7→v8，旧迁移不修改。
+sessions.directory_id 和 session_messages.source_message_id 可空，后者有会话内唯一索引。
+升级前仍创建一致性数据库备份；数据库恢复、候选检查及备份启动补交同步接受 v5～v8。
+完整回归曾暴露 backup_service 只接受到 v7 的遗漏，已修复后重新完整通过，不把早期失败计为成功。
+src/api.ts 与正式独立 /sessions、/sessions/:sessionID 路由复用已有第三方 shadcn/ui 组件。
+发现列表说明支持范围，原生记录工具归属锁定；目录筛选从实际索引会话选择，提交稳定摘要而非物理路径。
+索引无新增且仍等待半尾行时停止自动空转并提示继续；恢复预览期间按钮 disabled/loading，避免重复调用。
+新增主要按钮/Select 保持44px目标，窄屏使用容器换行/滚动，未新增语义 CSS 类或依赖。
+沿用项目 typeui-fundamentals 的层级、反馈、键盘/焦点、目标尺寸和对比度规范。
+本轮工具列表无可调用 TypeUI MCP，未声称调用其远端设计服务。
+
+四、自动验证
+最终 cargo test --offline --lib --quiet：780 tests，770 passed、0 failed、10 ignored，93.21秒。
+tests/claude_session.rs 新增13项普通测试随完整回归通过，1项原生环境 ignored 测试由下述脚本另行显式执行。
+普通测试覆盖：发现/索引/搜索/用量/导出与空增量、半尾/追加/重复uuid/用量更正、截断重建、
+错误版本/会话/role/负Token/重复JSON的有效前缀、认证语法与受管秘密原文/base64、密钥不可用、
+跨来源同UUID冲突、整行批事务、图片/成功工具结果/未知块、旧尾窗口外改写、SQL整批回滚、硬链接/预算和取消终态。
+普通测试使用真实文件/SQLite 和 MemoryCredentialStore，不以替身宣称系统密钥链往返已验。
+原有会话定向33项通过；cargo check --offline --lib --quiet 通过，12条既有 dead_code 提示。
+npm run build 通过，保留既有主包大于500kB提示；会话页/详情仍独立懒加载。
+夹具目录规范收尾后的定向测试、格式/脚本语法与差异检查见末尾追加记录。
+
+五、原生 CLI 与正式服务联合验证
+命令：node scripts/verify-claude-native.mjs <上述claude.exe> --user-settings '' --sessions --session-tools --session-test <test exe>。
+test exe：src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe。
+最终隔离目录：.playwright-mcp/claude-native-qS0GbN；脚本 exit0。
+会话 UUID：69e9e0f6-ccca-4281-a43b-ab66b901ad4f；实际2次回环请求，原生 CLI 自行持久化日志。
+CLI退出后通过生产发现/索引/查询/详情/用量/Markdown导出/恢复预览入口：indexed、9事件、2请求、输入6/输出2。
+思考、工具调用和错误事件均存在；导出9368bytes；恢复参数为 [--resume,上述UUID]。
+重复独立PATH候选时索引和恢复预览均拒绝；未重复写入9事件。
+session-index-report.json、session-duplicate-report.json、session-security-report.json 为非敏感摘要。
+sourceCredentialAbsent=true、databaseCredentialAbsent=true、checkedFileCount=1。
+该次连接关闭后 WAL 不存在，不能声称核验了两个文件；原始日志/数据库不含本次随机测试认证值。
+会话阶段使用生产 SystemCredentialStore 的空库存，没有在这一阶段验证真实密钥条目读取。
+
+六、共用直连回归和保留的失败现场
+schema v8 和契约 v3 后，另运行既有 Claude 直连生产服务/原生 CLI 联合脚本，不与Cargo链接并行。
+一次在 .playwright-mcp/claude-native-Urx4JO 出现 ReplaceFileW 未确认、PermissionDenied，根因尚未定位。
+只读核对：目标仍是原始 BEFORE 字节，pending.phase=recovery_required，保留1个暂存文件。
+没有自动重试或清除这个待恢复目标；不能将其归因于杀毒软件或声称替换失败问题已修复。
+测试的专属随机密钥已由 RAII 清理，因此这个隔离失败现场不作为生产可恢复演练或恢复成功证据。
+另在全新隔离目录 .playwright-mcp/claude-native-OuWC2m 独立重验通过，不是对前次 pending 的继续/重试。
+committed、pending=0、两个 ADBK 恢复点解密原文匹配、真实系统密钥链凭据匹配、数据库无测试Key、专属凭据清理读回确认。
+原生 /v1/messages 的模型/API Key 匹配，无Bearer；重复安装只读、直连/通用发布拒绝、目标不变、pending=0。
+这一独立成功不能覆盖前述未定位失败；所有请求仍仅到本机回环服务。
+
+七、界面观察与限制
+隔离 .playwright-mcp/claude-session-ui.html/.jsx 使用真实 SessionsPage/SessionViewer 和正式后端输出的 session-ui.json。
+浏览器API为回调替身，仅验证组件/布局/参数，不能作为Tauri IPC或桌面业务端到端验收。
+浏览器夹具来自同版较早原生运行 claude-native-tMMKcO，不冒充最终 qS0GbN 数据。
+390px列表和详情无整页横向溢出；原生工具Select禁用，索引回调原样携带opaque ID和claude_code。
+目录Select键盘ArrowDown/Enter选择、焦点返回trigger；筛选回调只提交真实目录摘要。
+详情显示9个原生事件，思考/调用/错误/文本顺序保留，未猜测步骤。
+恢复预览点击后立即busy/disabled，只有一次restore回调，完成后提示相同工具配置环境。
+深色使用项目实际 .dark 主题类，而非只模拟系统色彩偏好。
+截图：.playwright-mcp/claude-session-390-light.png、claude-session-detail-390-dark.png。
+最终会话内搜索/宽屏/对比度复查见末尾追加记录。
+
+八、未完成/未验证
+未完成：Codex/Gemini 原生日志、子Agent、跨平台/WSL、完整轮次契约、原生日志物理删除等全部剩余范围。
+未验证：原生图片及成功工具结果、真实交互恢复、真实账号/用量费用、完整Tauri桌面IPC、macOS/Linux和共享盘。
+原生图片/成功工具结果仅有合成格式边界测试，不能扩称真实 CLI 覆盖。
+非协作进程读取后仍可能修改日志，只能后续扫描发现；日志文件与SQLite不存在跨进程原子提交保证。
+所有整项状态继续以 doc/验收记录.md 的77行记录为准。
+
+九、收尾复查
+固定夹具移至契约v3目录，既有测试同时读取预期投影并逐项核对未知系统事件原结构，无新增生产分支。
+cargo test --offline --lib claude_native_ --quiet：15项匹配，14通过、1忽略；包含本轮13项普通测试及既有匹配项。
+cargo fmt --all -- --check、node --check scripts/verify-claude-native.mjs、git diff --check 通过。
+界面发现旧destructive按钮浅色文字对比度3.9729:1；只在既有第三方shadcn/ui Button变体中，
+用 destructive/foreground 两个主题令牌在oklab混入25%前景色，提高可读性，未新增颜色令牌或语义CSS类。
+修改后 npm run build 再次通过，既有主包大小提示不变；未因仅测试夹具/样式收尾重复全量后端回归。
+390/1100px、实际深浅色主题均无整页横向溢出；详情宽度分别358/600px，列表scrollWidth等于clientWidth。
+列表60个可见文字节点/占位文字颜色，浅色最低4.741667:1、深色最低6.231735:1。
+详情搜索态40个可见文字节点，浅色最低4.741667:1、深色普通态最低6.054099:1。
+删除按钮实际hover复查：浅色5.234961:1、深色5.016644:1，均大于4.5:1；停用控件不计文字对比度。
+颜色由浏览器canvas转sRGB，按祖先背景alpha合成和WCAG相对亮度公式计算；不把中间主题过渡值算入最终结果。
+会话内输入fixture-ok后匹配1个事件；清除恢复9个，回调保留原session UUID、查询词、分页和类型参数。
+主要按钮/事件大纲按钮/Select高度44px；关闭图标宽28px，仅符合24px AA基线，不声称所有控件均44×44。
+Escape关闭详情回到列表；浏览器控制台无error/warn。截图已按最终样式更新。
+此观察范围仍为真实组件加回调替身，不提升Tauri桌面、系统剪贴板或真实恢复命令执行的验收状态。
+需求第9.2节与交付表均为77个唯一编号，无遗漏/多余；三份文档的本地链接均存在。
+整项计数仍为14项已完成但未验证、63项未完成，未因本轮限定子范围验证提升状态。

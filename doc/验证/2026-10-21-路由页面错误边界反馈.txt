@@ -1,0 +1,23 @@
+# 路由页面错误边界反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/route-error-boundary.tsx`
+- 关联需求：P6
+- 关联实现方案：§3.4、§20.2 I225
+
+## 实现证据
+
+1. 懒加载或页面渲染失败使用 destructive `Alert`、`AlertTitle` 和 `AlertDescription` 展示。
+2. 重新加载页面按钮仍保留，提示继续明确未提交草稿不会自动发布。
+3. 路由 key 改变时的错误状态重置和 React Error Boundary 捕获范围未改变。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 Tauri/WebView 懒加载故障、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善路由页面错误边界的可见性，不改变路由装配或错误恢复语义；P6 仍按真实环境和既有契约逐项验收。

@@ -1,0 +1,50 @@
+I113 MCP 原生同步，2026-10-19。
+设计：实现方案 §12.1、§20.2 I113；验收入口：需求开发 §9，交付记录 M3/M4/T14。
+结论：已实现并验证首个限定范围；三个整项仍未完成。M4 原“已完成但未验证”只覆盖绑定事务，本轮依完整原生批量发布要求更正为“未完成”。
+
+支持范围与原生依据
+- Windows / Claude Code 精确 2.1.220 / 显式绝对 CLAUDE_CONFIG_DIR 下既有 .claude.json 用户 JSON。
+- 来源：2026-10-19-原生MCP导入.txt 中真实 CLI 保存 stdio/http/sse 的观察；https://code.claude.com/docs/en/mcp.md 官方 JSON/用户配置及 mcp get 语义。在线文档不是所有版本的保证；本轮另以精确版本读取产物确认。
+- Claude 契约 v4 增加严格 mcp_user_projection；其他工具/平台或默认/项目/本地路径拒绝。新建文件保持关闭，不绕过现有发布器的已有文件合同。
+- 手工 command 无凭据配置明确投影 stdio，手工无凭据 URL 明确采用 http；手工凭据无字段映射则拒绝。原生导入映射恢复 env/header/认证参数，空参数和空值保留。
+
+实际实现
+- Domain：src-tauri/src/domain/mcp/tool_sync.rs，选择与双 revision CAS、执行请求、无正文预览、非敏感归属收据。
+- Application：mcp_tool_projection.rs、mcp_tool_sync_service.rs。稳定节点名 agent-dock-<MCP UUID>；最新已提交 MCP/工具/规范化路径收据中的旧配置和密钥链引用重建原节点，语义匹配后才更新/删除；同名前缀或正文相同均不构成认领依据。未知节点及根设置保留。
+- Repository：mcp_tool_sync_repository.rs，operations.cursor_json 保存非敏感 config/引用/绑定状态；不存秘密正文、单独秘密摘要或原生节点明文。最终重新读取来源，归属与 committed 收据同事务。无新数据库表或迁移。
+- 复用 config_operation_repository 和安全发布器：凭据锁→备份锁→规范化目标锁、跨副本目标锁、节点级受管指纹、最多三次安全重算、完整 pending、first_write/operation_rollback ADBK 加密恢复点、临时文件/fsync/原子替换及读回。无变化也有可回放收据，但不重写文件或创建冗余备份。
+- 失败保留原 ID 和文件事实；启动只分类 recovery_required，ToolService 原 ID 校验哈希并解密回滚。MCP 的 operation_kind=mcp_sync、owner_kind=mcp、owner_id=MCP ID；共用配置恢复只放行明确配对的 mcp_tool_sync 类型。其他模块恢复语义保留。
+- 有有效原生投影或待恢复操作时，删除与凭据更新被阻止。须先禁用并逐工具同步移除，再轮换/清除凭据。外部直接换密钥造成旧节点无法证明时不盲覆盖，人工核对移除；同数据库切换覆盖目录不会自动重关联首次恢复点。
+- commands/mcp.rs 主窗口 mcp_tool_sync_preview/execute、src/api.ts 与独立 lazy /mcp/sync 路由接通，真实第三方 shadcn/ui 卡片、按钮、Badge、Radix Dialog；TypeUI MCP 无可调用项，使用本地 typeui-fundamentals 交互/可访问性原则及现有主题令牌。未新增语义 CSS 类。
+- 列表禁用绑定也可进入同步；预览显示增/改/删/不变、版本/路径标识/凭据数量，不显示秘密。二次确认、草稿守卫、执行忙碌导航/关闭守卫、真实持久阶段、原 ID 路由记录、状态归属/回执交叉核对及恢复入口齐全。提交不可强制取消，预览可取消。旧 mcp_sync DTO 缺审查依据继续拒写，提示新流程。
+
+后端验证
+1. cargo test --lib mcp_ --no-fail-fast：31 项中 29 passed / 0 failed / 2 ignored，4.39 秒。原始日志 .playwright-mcp/mcp-tool-sync-regression-final.txt。
+   新同步模块 9 项普通测试覆盖：新增/更新/禁用移除、原 ID 回放与参数冲突、未知节点保留/同名不认领、外部受管变动停止、无关变动准备期间重算到第 2 次、提交 SQL 失败保留原 ID 加密回滚并幂等、模拟中断分类/外部回滚冲突、陈旧文件哈希/错误版本/重复 JSON 键、缺密钥链值/阻止活动凭据轮换、无变化不重写/首写不重复，以及 stdio 空参数/env 空值和 SSE Header 投影。操作游标中不含合成凭据正文。
+2. cargo test --lib config_ --no-fail-fast：61 passed / 0 failed / 2 ignored，9.60 秒；.playwright-mcp/mcp-tool-sync-config-regression.txt。覆盖共用发布/恢复、多文件指纹/重算、导出安全及部分快照路径。不是全库回归，条件忽略不计通过。
+3. 显式真实 Windows 联合验证：node scripts/verify-claude-mcp-sync.mjs C:/Users/Yuwan/.local/bin/claude.exe。
+   原始记录 .playwright-mcp/mcp-tool-sync-native-unique.txt；随机根目录 .playwright-mcp/claude-mcp-sync-44a10125-d0db-44fc-8bca-a0a36b15ced6，含 native-test.txt、sync-report.json、隔离源文件/SQLite/密文恢复点。
+   实际 CLI 2.1.220 (Claude Code)，SHA256 af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231。脚本在随机 bin 复制同一真实二进制，只在子进程环境移除其他 Claude PATH 目录；不修改系统 PATH 或原安装。成功后该副本已删除，证据保留。
+   显式系统测试 1 passed / 0 failed，12.45 秒。正式 Application preview/execute + 实际 Windows 密钥链/文件/SQLite 发布通过；真实 mcp get 读取到稳定节点名、用户配置归属和合成回环 URL，退出码 0。端口 9 无实际 MCP 服务器，不能把读取配置当作 MCP 协议连接成功。
+   同 ID 重放文件不变；禁用后正式同步移除节点，真实 mcp get 不再成功；原 user-owned 服务保留。1 个导入凭据与 3 个加密恢复点引用，共 4 个系统密钥链引用逐个删除并回读确认不存在；pendingCount=0。全程无真实账号/远端上游。
+
+前端验证
+- .playwright-mcp/mcp-sync-ui.html、mcp-sync-ui.jsx 使用正式 Workspace、正式 Hash 路由/页面和第三方组件，API 与系统关闭事件为显式替身。
+- mcp-sync-ui-audit.js / mcp-sync-ui-result.json：10 组通过，草稿离开、键盘取消焦点恢复、提交期间导航/关闭与原 ID 路由记录、成功提交、原 ID 回滚、禁用移除、错预览、未核实版本、错回执及错状态归属。错状态不显示成功收据。
+- mcp-sync-accessibility-audit.js / mcp-sync-accessibility-result.json：390px/1280px × 深浅主题 4 组合，无页面/容器横向溢出；文字最低对比度浅 4.741667、深 6.938930；新增页面所有 5 个可见按钮均 44px。
+- npm run build：通过，2106 modules；原主包 >500kB 提示保留，详见 .playwright-mcp/mcp-tool-sync-build-closed.txt。格式/逐文件空白/冲突标记及稳定编号/证据链接检查另存交付审计结果。
+
+保留的失败/修正记录
+- 首次测试编译遗漏 ToolContract 新可选字段、测试 McpView 导入及 ErrorCode 非 PartialEq 断言；修正为既有结构初始化及 matches，不改公共错误类型。
+- 初次测试误用 set_enabled 新建不存在的绑定，全部被真实 CAS 拒绝；夹具改为先通过现有保存入口新增绑定，没有放宽业务逻辑。mcp-tool-sync-first.txt 保留该失败；second.txt 的 8 项通过为修正后记录，最终新增协议投影回归为 9 项普通。
+- 原生首次默认 PATH 被缺失/重复来源门禁拒绝，随机根 .playwright-mcp/claude-mcp-sync-2b45a965-03c7-45e6-97b3-dc7fdeca9dea/native-test.txt。未放宽门禁；仅验证子进程指定唯一真实二进制后通过。
+- 前端 Object.hasOwn 不在项目当前 TS 目标内，改为现有目标支持的 hasOwnProperty.call，没有改 TS 标准库版本。
+- 可访问性首轮立即采样主题动画中间态，深色对比度 1.104，保留 mcp-sync-accessibility-before-result.json；等候实际颜色动画完成后 4 组通过，没有修改主题调色板。原生浏览器 beforeunload 草稿拦截在重开夹具时确实触发，需处理后继续审计。
+- 浏览器执行环境禁止动态 import，文件系统 MCP 根目录指向旧 D:，未用于实际落盘；改用当前工作区补丁保存真实工具结果。一次 cargo fmt 在根目录找不到 Cargo.toml，改为明确 manifest 路径后通过。未以这些工具失败掩盖业务结果。
+
+剩余范围
+- 默认用户路径、新建原生文件、项目/本地级、其他工具/版本/平台、OAuth/动态变量、批量原生启停与绑定联合原子事务未实现。
+- 原生 stdio/SSE 读取与 MCP 协议连接、真实 Tauri IPC/窗口/文件选择器/退出、强杀后进程重启联合恢复未验证；本轮启动恢复为数据库模拟分类和真实文件回滚测试，不称强杀验收。
+- 系统外部不参与目标锁的写入仍存在最终哈希核对后的竞态；密钥链外部变化同理，遵循实现方案原有边界。
+- 单机归属收据和旧引用不是跨设备恢复协议，不随便携/云快照作为异机可写归属证明；跨设备重新关联仍按既有未完成事项处理。数据库备份本机恢复的过时归属会由原节点语义核对拒绝，不盲覆盖。
+- M3/M4/T14、全部 77 稳定需求及项目整体不因本轮子范围通过而标记完成。

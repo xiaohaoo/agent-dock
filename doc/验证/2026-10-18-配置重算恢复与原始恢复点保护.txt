@@ -1,0 +1,63 @@
+日期：2026-10-18
+范围：I54 配置重算的发布前恢复依据；I55 原始工具恢复点清理保护。
+关联需求：P3、P6、P7、P8、T13、T14；六项整体仍为未完成。
+
+问题与实现
+1. 原字段发布器重算后可能先发布新内容、再更新 pending.after_hash。发布后中断或 SQL 失败时，旧哈希不能识别新文件；原回滚密文也无法保留已接受的外部未知字段修改。
+2. config/writer.rs 每次准备临时文件前调用 Application 检查点；repository/config_operation_repository.rs 同事务更新本次 before/after、活动恢复基线和尝试序号，再由既有 ADBK/1 管线建立本次独立加密回滚点。原始首次恢复点和旧索引不被重建或覆盖。
+3. 发布后只允许核对结果与既有检查点一致并标记 published，不再修改预期 after_hash。整个发布/重算沿用备份锁→规范化目标锁顺序，持锁到终态，避免恢复点清理交错。
+4. config/reader.rs 对受管字段的实际语义生成仅进程内使用的指纹，包含 secret 字段；缺失、null、空字符串和不同值区分。指纹不写入 pending/日志/IPC，界面仍保持凭据脱敏。JSON/TOML/YAML 均有定向断言。
+5. 同一规范化目标存在 pending 时返回 recovery_required，不能重建原操作或用另一工具身份绕过。当前模式只能修改自身受管字段，不能借用未核实模式的字段权限。
+6. 发现原清理测试把超龄 tool_first_write 当成可删除项，与方案 §5.6 不清理原始恢复点的约束冲突；I55 明确首次/接管恢复点持续 protected。候选查询和索引删除双重拒绝，常规清理只处理无活动引用的 operation_rollback。
+
+实施位置
+- src-tauri/src/config/reader.rs、config/writer.rs
+- src-tauri/src/application/tool_service.rs、application/backup_service.rs
+- src-tauri/src/repository/config_operation_repository.rs、repository/backup_repository.rs
+- src-tauri/src/tests/config_operation/publication.rs（12 项）
+- src-tauri/src/config/reader.rs 内部测试（新增 3 项）
+- src-tauri/src/tests/restore_point.rs（新增 1 项，调整旧清理测试为已结束操作的无引用回滚点）
+
+新增 16 项断言范围
+1. 安全重算真实发布，保留未知字段与凭据；首次恢复点仍解密得到原始字节。
+2. 第二次发布完成后注入失败，关闭数据库并重开，回滚到已接受的外部基线。
+3. 重算事务最后的游标更新 SQL ABORT，文件基线/恢复引用等前序语句一并回滚；不准备第二代目标暂存，不覆盖外部修改。
+4. 最终成功收据 SQL ABORT，保留真实已发布哈希和新回滚点，可明确回滚。
+5. secret 实际改变时停止；前后 UI 都显示相同脱敏值也不认为凭据未变。
+6. 三次暂存均遇到外部变化后停止，保留最后一次外部内容；不能猜测恢复。
+7. 第三次发布后中断，仍能用最后接受的基线回滚。
+8. 新一代备份密钥写入失败不发布第二代目标；目标已等于 before 时可以安全结束回滚，不依赖缺失密钥猜测正文。
+9. 原 pending 重交、新工具身份及 Windows 大小写路径别名不能绕过目标占用。
+10. 未核实契约在备份/文件修改前拒绝。
+11. 直连请求不能修改未核实 routing 模式的字段。
+12. 重算后清理只移除超龄无引用旧回滚点；首次恢复点、活动回滚点保留且可解密/实际恢复。
+13～15. JSON/TOML/YAML 字段指纹语义、类型和秘密变化；JSON/YAML 缺失/null 区分。
+16. 没有活动引用且超龄的首次/接管恢复点仍受保护；直接索引删除也被拒绝，密文和密钥可继续解密原始字节。
+
+其他断言
+- 每次目标 TemporarySynced 时 pending 的 before/after 已分别匹配目标和暂存正文，备份锁仍被持有。
+- 成功后锁释放；历史成功收据重放不覆盖用户后续修改。
+- 加密信封及操作游标不含固定测试秘密正文。
+- 原无引用操作回滚点的正文→密钥→索引清理回归继续通过。
+
+执行结果
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- --quiet
+  698 项；694 passed，4 ignored，0 failed；运行 74.48 秒。
+  4 个 ignored 沿用原工程配置，未计为通过。
+cargo check --manifest-path src-tauri/Cargo.toml
+  通过；12 组 dead_code 警告保留，独立 capture_tool_file 入口目前仅测试调用。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+  通过。
+git diff --check
+  通过；Git 检查范围限追踪文件，新/未追踪 Rust 文件另由 rustfmt 检查。
+验收编号检查
+  仍为 77 个唯一稳定编号；六项状态保持未完成。
+
+环境与证据边界
+- Windows 本机隔离真实 SQLite、私有文件、文件 fsync/原子发布、ADBK 加解密和进程内 CredentialStore 替身；故障由既有 FilePublishBoundary 与真实 SQLite trigger 注入。
+- 测试合成契约仅进入内部 Application 管线，不是生产工具适配器，不通过测试契约解除正式门禁。
+- 本轮中断证据为发布后受控错误与真实数据库关闭/重开，未执行本轮真实进程终止；不宣称崩溃窗口穷尽覆盖。
+- 未验证真实 Tauri IPC、系统密钥链、Provider 账号、生产工具及 macOS/Linux；D03/D07/D09 门禁保留。Provider 原生投影及凭据投影尚未完成。
+- 未改前端、路由或组件，无新增 UI 设计；本轮未调用 TypeUI MCP，也未重复执行前端构建。
+- 非协作进程在最后哈希核对后的写入竞态仍存在；检测到第三方内容不匹配时保留现场，不能自动覆盖。
+- 原始恢复点释放、跨设备恢复及其他同步残留生命周期仍需后续实现和验收。

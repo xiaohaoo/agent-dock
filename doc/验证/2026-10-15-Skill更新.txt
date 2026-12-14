@@ -1,0 +1,18 @@
+Skill 更新验证
+
+实现位置：`src-tauri/src/domain/skill.rs`、`src-tauri/src/application/skill_install_service.rs`、`src-tauri/src/repository/skill_repository.rs`、`src-tauri/src/commands/skill.rs`、`src/api.ts`、`src/App.tsx`
+
+验证范围：
+
+- Skills 页面可对已关联 GitHub 仓库的 Skill 执行批量更新检查或批量应用；每项结果区分 `up_to_date`、`update_available`、`updated` 和 `failed`，不会把失败项汇总为成功。
+- 更新读取仓库 Git Tree SHA 作为版本标识，沿用安装时的分支和仓库子目录；请求按 Skill revision CAS 读取来源，版本变化时拒绝使用旧更新目标。
+- 应用更新先下载到 `config/skills` 内私有暂存目录并扫描 `SKILL.md`、文件路径、链接类型、数量、大小和清单哈希；校验失败不触碰当前实体。
+- 发布更新时将旧 Skill 目录移动到带 operation ID 的恢复目录，再发布新目录；数据库提交成功后清理旧目录，提交失败保留新旧目录并把操作标记为 `recovery_required`。
+- 相同 operation ID 重放已完成的批量结果，参数不同返回 operation ID 冲突；批量中单项下载或结构失败只记录该项失败并继续其他项。
+
+验证结果：
+
+- `cargo test --offline --lib skill_install_service`：5 项通过、0 项失败。
+- `skill_update_operation_reports_each_item_and_replays_result`：1 项通过，覆盖批量结果持久化和重放。
+- `update_directory_swap_keeps_previous_version_until_cleanup`：通过，覆盖旧目录保留和清理边界。
+- ZIP 更新、真实 GitHub 网络、跨平台目录替换和桌面端到端交互尚未验证。

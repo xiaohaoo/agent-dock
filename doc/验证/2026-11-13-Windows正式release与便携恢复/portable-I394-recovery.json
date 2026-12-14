@@ -1,0 +1,35 @@
+{
+  "phase": "recovery",
+  "officialRelease": true,
+  "realProductBackup": true,
+  "apiReplacement": false,
+  "cases": [
+    {
+      "name": "真实坏主库启动后，正式release创建的原数据库恢复点独立校验为有效候选",
+      "candidates": [
+        {
+          "backupId": "ed83f596-24fe-475d-8860-7d65ced49d55",
+          "relativePath": "backups/database/ed83f596-24fe-475d-8860-7d65ced49d55.db",
+          "contentHash": "e3edd488a6370cbff62ffb4f5f3f02312d1aae9dd1e66ede70fdc37cc75d23ba",
+          "fileSize": 708608,
+          "createdAt": 1794549967155,
+          "status": "valid",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "真实UI明确确认后发布恢复点，保留损坏原库并要求完整重启"
+    },
+    {
+      "name": "正常关闭先一次真实退出准备，按是否存在运行时返回明确结果",
+      "responses": [
+        {
+          "status": 200,
+          "body": "null"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

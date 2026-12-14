@@ -1,0 +1,60 @@
+Agent Dock I297 项目模型绑定快照
+日期：2026-10-26
+稳定需求：P13/P14（局部）。唯一验收入口：需求开发.md §9.2。
+设计位置：实现方案.md §12.4 I297；§20.2 I296 输入缺口的后续处置。
+
+已完成且已验证的内部业务范围
+- 原 ProjectToolSnapshot 增加可选 providerBinding；选中 Provider 的默认模型、全部模型映射、绑定启停和顺序随项目采集、保存、导出、导入、预检、内部应用及回滚。
+- 缺失 providerBinding 保持旧快照 JSON/摘要和“不修改模型绑定”的语义；providerBinding 对象内 revision/configuration 分别表达观察版本和目标配置，null 明确表示观察不存在/目标不存在。无 Provider 不能附带绑定。
+- config_patch_json 只接受空对象，数组、未知字段、重复模型键、超限和非法映射稳定拒绝，不把原字段或 JSON 解析错误返回前端。映射最多 200 项，键值非空、最多 200 字符、无控制字符。采集和实际提交均核对当前 Provider 的模型归属；按 Provider 一次读取模型集合，不逐模型查询。
+- provider_binding 冲突按工具/Provider 单独决议；使用当前版本只更新观察版本，仍应用快照目标，支持接受当前不存在后重建，或接受新增后删除。保留绑定跳过该项写入，保留 Provider 父项时也保留其模型绑定；父子选择不一致整批拒绝。
+- sourceBindingExists 明确区分“历史绑定不存在”与实际版本 0，避免用数字 0 作为 UI 的缺失状态。未携新字段的历史回执仍可读取。
+- 工具内全部 Provider 绑定（最多 512 项）的身份/完整行摘要进入 currentStateHash，包括未选中 Provider；未知专属 JSON 仅参与内部摘要，不返回差异。准备后正文变化（即使 revision 未变）及快照外新增均拒绝提交。
+- 原单 SQLite 事务对选中绑定 CAS 更新、新增或删除，其他 Provider 的绑定保留；与工具指针、MCP、Prompt、Skill 绑定及收据整批提交/回滚。真实 SQL 或外层 COMMIT 失败不留下绑定变化或成功收据，原操作可重试。
+- 回滚点只保存白名单配置，检查发布后的版本/不存在状态再整批恢复；新增的绑定可恢复为不存在，删除的绑定可恢复原配置。原存在版本 r 更新后 r+1，回滚后 r+2；删除后恢复同样 r+2。写入前预留回滚版本，接近 i64 上限且无法预留时整批拒绝。
+- 项目导出 v3；导入 v1/v2/v3，旧版本不接受有值的新模型绑定。主窗口导入、旧 ADSN 配置子集导出/验证/导入也接通 v3。便携配置保持原归档协议，新增可选项目字段；导入按绑定稳定身份重映射实际版本，保留项目的目标模型配置，无法对应的同号版本冲突不猜测。
+- 前端复用实际项目编辑、配置差异与冲突组件；显示默认模型、完整映射、绑定启停/顺序和版本。旧快照或选择保留时明确本次不修改模型绑定，目标不存在明确显示无绑定。
+
+可审查输入/输出样例
+1. 捕获已有 codex/Provider 绑定 revision=11、enabled=true、sortOrder=7、modelMapping={default:现有模型,other:现有模型}；项目目标改为 enabled=false、sortOrder=-4、仅保留 default。预检返回当前/目标两份配置；确认绑定 revision=12、other 被移除，其他 Provider 绑定 revision=21 不变；回滚恢复全部原映射和顺序，revision=13。
+2. 捕获不存在时 {revision:null,configuration:null}；应用无变化不创建占位行。明确目标 configuration 有值、观察 revision=null 时新增 revision=1；回滚移除新增行。
+3. 捕获 revision=11 后目标 configuration=null：确认删除该选中绑定，原生状态仍 pending；回滚检查绑定仍不存在，恢复原配置 revision=13。不存在期间被新增或原存在绑定被删除/增版时拒绝整批回滚。
+4. 原快照 revision=11，当前绑定删除：预检 missing，canUseCurrent=true；接受当前版本后以观察 null 应用原目标并重建。keep_local 不重建；不经决议直接替换返回 Conflict。
+5. config_patch_json={authorization:PRIVATE-INPUT} 或 []、重复 default 键：捕获返回 UnsupportedFormat，错误序列化不含 PRIVATE-INPUT。快照模型不属于当前 Provider：确认 Conflict，不变更任何绑定或操作收据。
+
+源码位置
+- src-tauri/src/domain/project.rs：绑定快照/白名单配置、校验、差异、存在性选项及可空回滚预期版本。
+- repository/project_provider_repository.rs：真实 SQLite 绑定读取、冲突、模型核对、CAS 应用、回滚点与恢复。
+- repository/project_repository.rs、project_diff_repository.rs、project_resolution_repository.rs：接入原采集、计划、完整摘要、决议、提交和回滚。
+- application/project_service.rs、snapshot_service.rs、repository/snapshot_repository.rs：v3/旧格式及配置子集兼容。
+- domain/portable_import/versioning.rs、portable_snapshot/validation.rs：绑定版本映射和模型引用验证。
+- src/api.ts、components/project-configuration-diff.tsx、project-snapshot-editor.tsx、project-conflict-choices.tsx、agent-dock-workspace.tsx：原类型化 API、真实差异与导入入口。
+- tests/project_snapshot/provider_binding.rs 新增 13 项；tests/portable_metadata.rs 新增 2 项。旧构造补 None，既有模型改名夹具同步其项目模型引用。
+- 无新命令、依赖、迁移、外部文件写入、凭据投影或上游网络能力。
+
+验证记录（实际执行）
+1. 项目首轮回归：84 passed、0 failed、0 ignored；含最初 11 项新增。
+2. 联合项目/便携/快照回归 cargo test --offline --lib --quiet -- project_ portable_ snapshot_：300 passed、0 failed、3 ignored，1071 filtered out，79.51 秒。该轮早于最后的存在性 UI 字段、回滚版本预留和模型查询调整，不冒充最终版本全库结果。
+3. 增补用例后的联合回归 cargo test --offline --lib --quiet -- project_ portable_metadata portable_import snapshot_：183 passed、0 failed、3 ignored，1192 filtered out，46.01 秒；含新增 15 项。忽略项为 github_snapshot_production_discovers_installs_and_replays_in_isolated_root（公网 GitHub DNS/TLS 和隔离安装）、skills_sh_search_source_review_and_snapshot_install_production_pipeline（公网 skills.sh/GitHub DNS/TLS 和隔离安装）、cli_managed_isolated_candidates_cancellation_and_snapshot_change_use_production_service（脚本提供隔离 PATH/目录别名和真实 Node 进程）；本轮未提供其显式隔离环境，不计为本轮通过。
+4. 最后采集模型归属检查和模型集合查询调整后 cargo test --offline --lib --quiet -- project_ portable_metadata：102 passed、0 failed、0 ignored，1276 filtered out，24.86 秒。覆盖最终修改，未重复无关全库测试。
+5. cargo check --offline --quiet：exit 0；保留 23 项既有 dead_code 警告（含 I296 的 4 项未接生产准备接口/字段），本增量未新增 dead_code。
+6. 最终 npm run build：exit 0，2148 modules，7.25 秒；保留既有主 chunk 体积提示。
+7. 变更模块定向 rustfmt --check 与 git -c core.safecrlf=false diff --check 通过。增补片段只定向格式化，未重排无关大文件。
+8. 浏览器使用真实 ProjectConfigurationDiffView、ProjectProviderConfigurationView、ProjectConflictChoices 和项目主题；固定输入为显式隔离验收夹具，无 Tauri/产品模拟接口：
+   - 显示提交前/目标默认模型、enabled、顺序及完整映射；展开长模型名保留全部内容。
+   - 未记录模型绑定提示和明确不存在的配置分别呈现；历史绑定不存在显示“不存在”，不显示 0。
+   - 键盘展开选择器，使用当前版本/保留绑定均回传 provider_binding、工具和 Provider 的正确决议。
+   - 390/1100px × 深浅主题：页面 clientWidth/scrollWidth 分别 375/375、1085/1085；文章、模型映射和选择器无自身横向溢出，选择器高 44px。
+   - 模型说明前景/背景对比度：浅色 19.7981、深色 18.9680；0 个浏览器运行错误。最初隔离夹具的调试 JSON 输出未换行导致整页溢出，修正夹具后重测通过，未改动产品布局来掩盖问题。
+   - 临时 .playwright-mcp/project-i297.html/.jsx 已删除，浏览器和本次 Vite 进程已关闭。
+9. 文档维护后已核对需求声明/§9.2 的 77 项编号、唯一性和顺序一致；P13/P14 均映射 I297 设计与本证据。新增/未跟踪相关源码行尾空白核对通过；P13/P14 只追加本增量证据，不改整项状态。
+
+已完成但未验证
+- 真实 Tauri IPC/WebView、真实 CLI、系统密钥链与原生工具目录联合；macOS/Linux、读屏软件和真实用户数据迁移。
+- 浏览器证据是实际组件的隔离展示/选择交互，不代表项目主窗口到原生文件发布的端到端验收。
+
+未完成/待决
+- 项目多工具/多资源与 Skills 目录联合原生发布、ownership/文件收据/SQLite 的恢复编排；历史正文恢复、跨设备完整重关联。
+- 非空工具专属 config patch 尚无白名单契约，继续 UnsupportedFormat；旧快照没有保存的模型不能用于推断历史原生投影。
+- 新增/删除的内部存在状态受 SQLite 事务与版本约束；不协作修改者的删后再增 ABA 不能被单一版本号完全消除，未声称跨进程外部文件竞态已解决。
+- 内部提交仍返回 committed_pending_native_projection，不把该结果视为工具原生配置已生效。P13/P14 与全部 77 项整体交付仍未完成。

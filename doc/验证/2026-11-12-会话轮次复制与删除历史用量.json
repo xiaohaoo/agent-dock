@@ -1,0 +1,414 @@
+{
+  "date": "2026-11-12",
+  "increment": "I389",
+  "requirements": [
+    "S7",
+    "S9"
+  ],
+  "environment": {
+    "scenario": "verify",
+    "processID": 66600,
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112",
+    "debugPort": 61389,
+    "cacheOverrideEnvironment": false,
+    "nativeSessionHomesIsolated": true,
+    "executableSha256": "7363df9507442916303287c4617ad70d35d0f6a1c95f5dc3e2170eaf349121f2",
+    "startedAt": "2026-11-12T03:35:49.2573573Z"
+  },
+  "bootstrap": {
+    "realTauri": true,
+    "result": {
+      "configDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112\\config",
+      "databasePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112\\config\\config.db",
+      "backupDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112\\config\\backups",
+      "logDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112\\config\\logs",
+      "skillsDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112\\config\\skills",
+      "sessionsDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I389-sessions-20261112\\config\\sessions"
+    },
+    "url": "http://tauri.localhost/#/overview"
+  },
+  "syntheticIndex": true,
+  "apiReplacement": false,
+  "clipboardFailureInjected": true,
+  "sessionList": [
+    {
+      "id": "51a0a70d-8db7-499c-8cb4-e8e6503952aa",
+      "source": "codex/I389-shared.jsonl",
+      "title": "I389 完整轮次桌面验证",
+      "count": 277,
+      "sourceId": "e0c541d3-88c7-42f1-8a9b-15b2e0753d31"
+    },
+    {
+      "id": "d5f992b2-1c65-4b63-847f-496e3d7fb8fe",
+      "source": "codex/I389-shared.jsonl",
+      "title": "I389 同来源保留会话",
+      "count": 2,
+      "sourceId": "630576ab-5d2b-4919-8271-f40312830da7"
+    }
+  ],
+  "sourceSha256": "58368dc0260ac69f8f2d1bb64a470129e91efdf714eb26906fce840e284343cc",
+  "historicalRowsBefore": {
+    "requestLogs": [
+      {
+        "attempt_id": "8d1f1712-9101-4516-8c95-54e2b9a8401e",
+        "request_id": "I389-request",
+        "tool_id": "codex",
+        "data_source": "codex_session",
+        "session_id": "51a0a70d-8db7-499c-8cb4-e8e6503952aa",
+        "provider_id": null,
+        "requested_model": "I389-model",
+        "actual_model": "I389-model",
+        "pricing_model": null,
+        "is_final_attempt": 1,
+        "is_success": 1,
+        "status_code": null,
+        "input_tokens": 12,
+        "output_tokens": 4,
+        "cache_read_tokens": 2,
+        "cache_write_tokens": 0,
+        "latency_ms": 100,
+        "first_byte_ms": 20,
+        "request_latency_ms": 100,
+        "request_first_byte_ms": 20,
+        "cost_nano_usd": 42,
+        "pricing_status": "priced",
+        "pricing_snapshot_json": "{}",
+        "error_code": null,
+        "error_summary": null,
+        "created_at": 1794441600000,
+        "request_outcome": "success",
+        "request_error_code": null,
+        "attempt_number": 1,
+        "dispatch_state": "responded"
+      }
+    ],
+    "dedup": [
+      {
+        "tool_id": "codex",
+        "data_source": "codex_session",
+        "source_event_id": "I389-event",
+        "semantic_id": "I389-response",
+        "request_id": "I389-request",
+        "attempt_id": "8d1f1712-9101-4516-8c95-54e2b9a8401e",
+        "created_at": 1794441600000
+      }
+    ]
+  },
+  "copySubcases": [
+    {
+      "name": "首屏仅200条时真实按钮复制完整272事件轮次，系统剪贴板核对边界与无标签系统事件",
+      "systemClipboardRead": true,
+      "normalizedLineEndingsMatch": true,
+      "actualSha256": "ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376",
+      "artifactSha256": "65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db",
+      "utf16Length": 99298,
+      "artifactUtf16Length": 93038
+    },
+    {
+      "name": "仅一个筛选事件时轮次复制仍取同一完整后端产物",
+      "systemClipboardRead": true,
+      "normalizedLineEndingsMatch": true,
+      "actualSha256": "ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376",
+      "artifactSha256": "65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db",
+      "utf16Length": 99298,
+      "artifactUtf16Length": 93038
+    },
+    {
+      "name": "注入浏览器剪贴板拒绝时保留真实IPC完整轮次，系统剪贴板仍为前次内容",
+      "clipboardFailureInjected": true,
+      "systemClipboardRead": true,
+      "normalizedLineEndingsMatch": true,
+      "actualSha256": "ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376",
+      "artifactSha256": "65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db",
+      "utf16Length": 99298,
+      "artifactUtf16Length": 93038
+    },
+    {
+      "name": "剪贴板拒绝时完整277事件会话不受当前筛选影响",
+      "byteSize": 103930,
+      "sha256": "58bd77ad8654b3a41c605582c80d263cc29fb45ab45f5e4aa8ea54022a7c3115"
+    },
+    {
+      "name": "切换会话清除旧手动复制正文"
+    },
+    {
+      "name": "真实IPC读取删除前非空历史用量与单请求详情",
+      "beforeSummary": {
+        "requestCount": 1,
+        "attemptCount": 1,
+        "successCount": 1,
+        "failedCount": 0,
+        "outcomeSampleCount": 1,
+        "failureRate": 0,
+        "cacheHitRate": 0.14285714285714285,
+        "outputTokensPerSecond": 40,
+        "outputRateSampleCount": 1,
+        "inputTokens": 12,
+        "outputTokens": 4,
+        "cacheReadTokens": 2,
+        "cacheWriteTokens": 0,
+        "costNanoUsd": "42",
+        "unknownUsageAttemptCount": 0,
+        "unpricedAttemptCount": 0,
+        "latencyAverageMs": 100,
+        "firstByteAverageMs": 20
+      },
+      "beforeDetail": {
+        "anchorAttemptId": "8d1f1712-9101-4516-8c95-54e2b9a8401e",
+        "requestId": "I389-request",
+        "attemptList": [
+          {
+            "attemptId": "8d1f1712-9101-4516-8c95-54e2b9a8401e",
+            "requestId": "I389-request",
+            "toolId": "codex",
+            "dataSource": "codex_session",
+            "sessionId": "51a0a70d-8db7-499c-8cb4-e8e6503952aa",
+            "providerId": null,
+            "requestedModel": "I389-model",
+            "actualModel": "I389-model",
+            "pricingModel": null,
+            "isFinalAttempt": true,
+            "isSuccess": true,
+            "requestOutcome": "success",
+            "requestErrorCode": null,
+            "attemptNumber": 1,
+            "dispatchState": "responded",
+            "requestLatencyMs": 100,
+            "requestFirstByteMs": 20,
+            "statusCode": null,
+            "inputTokens": 12,
+            "outputTokens": 4,
+            "cacheReadTokens": 2,
+            "cacheWriteTokens": 0,
+            "latencyMs": 100,
+            "firstByteMs": 20,
+            "costNanoUsd": "42",
+            "pricingStatus": "priced",
+            "pricingReason": null,
+            "errorCode": null,
+            "errorSummary": null,
+            "createdAt": 1794441600000
+          }
+        ],
+        "hasFinalAttempt": true,
+        "outputTokensPerSecond": 40
+      }
+    }
+  ],
+  "combinedAuditFailure": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('heading', { name: 'I389 完整轮次桌面验证', exact: true }) to be visible\u001b[22m\n",
+  "deletion": {
+    "realTauri": true,
+    "apiReplacement": false,
+    "syntheticIndex": true,
+    "cases": [
+      {
+        "name": "真实IPC读取删除前非空历史用量与单请求详情",
+        "beforeSummary": {
+          "requestCount": 1,
+          "attemptCount": 1,
+          "successCount": 1,
+          "failedCount": 0,
+          "outcomeSampleCount": 1,
+          "failureRate": 0,
+          "cacheHitRate": 0.14285714285714285,
+          "outputTokensPerSecond": 40,
+          "outputRateSampleCount": 1,
+          "inputTokens": 12,
+          "outputTokens": 4,
+          "cacheReadTokens": 2,
+          "cacheWriteTokens": 0,
+          "costNanoUsd": "42",
+          "unknownUsageAttemptCount": 0,
+          "unpricedAttemptCount": 0,
+          "latencyAverageMs": 100,
+          "firstByteAverageMs": 20
+        },
+        "beforeDetail": {
+          "anchorAttemptId": "8d1f1712-9101-4516-8c95-54e2b9a8401e",
+          "requestId": "I389-request",
+          "attemptList": [
+            {
+              "attemptId": "8d1f1712-9101-4516-8c95-54e2b9a8401e",
+              "requestId": "I389-request",
+              "toolId": "codex",
+              "dataSource": "codex_session",
+              "sessionId": "51a0a70d-8db7-499c-8cb4-e8e6503952aa",
+              "providerId": null,
+              "requestedModel": "I389-model",
+              "actualModel": "I389-model",
+              "pricingModel": null,
+              "isFinalAttempt": true,
+              "isSuccess": true,
+              "requestOutcome": "success",
+              "requestErrorCode": null,
+              "attemptNumber": 1,
+              "dispatchState": "responded",
+              "requestLatencyMs": 100,
+              "requestFirstByteMs": 20,
+              "statusCode": null,
+              "inputTokens": 12,
+              "outputTokens": 4,
+              "cacheReadTokens": 2,
+              "cacheWriteTokens": 0,
+              "latencyMs": 100,
+              "firstByteMs": 20,
+              "costNanoUsd": "42",
+              "pricingStatus": "priced",
+              "pricingReason": null,
+              "errorCode": null,
+              "errorSummary": null,
+              "createdAt": 1794441600000
+            }
+          ],
+          "hasFinalAttempt": true,
+          "outputTokensPerSecond": 40
+        }
+      },
+      {
+        "name": "真实二次确认删除277事件，保留同来源会话、非空历史用量、请求详情和原始文件",
+        "operationId": "14db0775-fb49-4018-b79d-cee2d59654a9",
+        "receipt": {
+          "operation": {
+            "operationId": "14db0775-fb49-4018-b79d-cee2d59654a9",
+            "operationKind": "session_delete",
+            "ownerKind": "session",
+            "ownerId": null,
+            "status": "completed",
+            "phase": "completed",
+            "result": null,
+            "progressCurrent": 1,
+            "progressTotal": 1,
+            "cancellable": false,
+            "cancelRequested": false,
+            "recoveryState": "none",
+            "errorCode": null,
+            "files": [],
+            "revision": null,
+            "cleanupStatus": "none",
+            "remoteEtag": null,
+            "remoteManifestHash": null,
+            "runtimeStatus": "unknown"
+          },
+          "request": {
+            "operationId": "14db0775-fb49-4018-b79d-cee2d59654a9",
+            "sessionIdList": [
+              "51a0a70d-8db7-499c-8cb4-e8e6503952aa"
+            ],
+            "indexScope": "indexed_sessions",
+            "expectedScopeSha256": "1c6dabe15280f36bb137681e0e8fe12ecc0c3be2fc596b266eb782258cf0d823",
+            "confirm": true
+          },
+          "preview": {
+            "indexScope": "indexed_sessions",
+            "sessionCount": 1,
+            "messageCount": 277,
+            "sourceFileCount": 1,
+            "sourcePathList": [
+              "codex/I389-shared.jsonl"
+            ],
+            "scopeSha256": "1c6dabe15280f36bb137681e0e8fe12ecc0c3be2fc596b266eb782258cf0d823"
+          },
+          "result": {
+            "deletedCount": 1,
+            "indexScope": "indexed_sessions"
+          }
+        }
+      },
+      {
+        "name": "正式窗口关闭"
+      }
+    ],
+    "deleteURL": "http://tauri.localhost/#/sessions/delete?scope=indexed_sessions&sessionId=51a0a70d-8db7-499c-8cb4-e8e6503952aa&operationId=14db0775-fb49-4018-b79d-cee2d59654a9&scopeSha256=1c6dabe15280f36bb137681e0e8fe12ecc0c3be2fc596b266eb782258cf0d823"
+  },
+  "restart": {
+    "realTauri": true,
+    "syntheticIndex": true,
+    "cases": [
+      {
+        "name": "正式重启后已删/保留会话、历史用量、单请求详情和原删除收据一致",
+        "operationId": "14db0775-fb49-4018-b79d-cee2d59654a9"
+      }
+    ]
+  },
+  "offline": {
+    "offlineReadonly": true,
+    "requestLogRowsExactlyPreserved": true,
+    "dedupRowsExactlyPreserved": true,
+    "sessions": 1,
+    "messages": 2,
+    "originalSourceSha256": "58368dc0260ac69f8f2d1bb64a470129e91efdf714eb26906fce840e284343cc",
+    "applicationExited": true
+  },
+  "clipboard": {
+    "turn": {
+      "systemClipboardRead": true,
+      "normalizedLineEndingsMatch": true,
+      "actualSha256": "ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376",
+      "artifactSha256": "65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db",
+      "utf16Length": 99298,
+      "artifactUtf16Length": 93038
+    },
+    "filteredTurn": {
+      "systemClipboardRead": true,
+      "normalizedLineEndingsMatch": true,
+      "actualSha256": "ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376",
+      "artifactSha256": "65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db",
+      "utf16Length": 99298,
+      "artifactUtf16Length": 93038
+    },
+    "fallbackUnchanged": {
+      "systemClipboardRead": true,
+      "normalizedLineEndingsMatch": true,
+      "actualSha256": "ffcef75a1d8d3f0066ac33c359cba3d95552099422e1d1ce8ac6cee0b84dc376",
+      "artifactSha256": "65da4731f38bb4dd1b26a79896e540b88a59ef95c72c9f613187da773bbe22db",
+      "utf16Length": 99298,
+      "artifactUtf16Length": 93038
+    }
+  },
+  "localArtifacts": [
+    {
+      "path": ".playwright-mcp/session-desktop-I389-build.ps1",
+      "sha256": "769c010d8796c987849bed54e0fdbf789a89cdeb95543557e64260f65bf9d3a7"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-launch.ps1",
+      "sha256": "c7e18311a7e83cac5d3ee9835ccd8b7ee6f99819504f14f85ccd470fd20ec848"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-clipboard.ps1",
+      "sha256": "68bc5cbffbb35807f75b85d8aeaa9bb7d1d06986ab90d2975f15d9a6f5e0ec61"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-seed.cjs",
+      "sha256": "2483fb51ecc4ec56b0e6478f152f0ed7738b6ae1e1b7066723e8473feae8b870"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-connect.cjs",
+      "sha256": "2c9eab401de55e0554b9a10042f21950a36191b082b250a353c5eff066b763c6"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-audit.cjs",
+      "sha256": "537d7b6cf1498ca58adae888925aa0b3ac5533ab85d30051b04774cf71160605"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-delete.cjs",
+      "sha256": "9d674d10a519c0828b255acf2d0b06257b839d3da9d73f5d4b412788b1d52656"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-restart.cjs",
+      "sha256": "1e44f26dbe8072a18d4b4c372ef27ded38981dd03b8e7f11565a95e6b3030044"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-offline.cjs",
+      "sha256": "e1e30c130939d0f9ba4d7cffd349d28e2a3be5a45c23d3cb91dc0a724edfcf96"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-frontend-build-final.log",
+      "sha256": "3017ab5b5e33f7ccb488426f5e6c1c347597b88ffcedc7a97fee322440d967a2"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I389-native-build.log",
+      "sha256": "990fcf17abc96cedb85e0a7136a0d8bd7cabc88243d59975d0bc5761970e09a1"
+    }
+  ]
+}

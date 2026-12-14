@@ -1,0 +1,39 @@
+配置导出统一内容检查（I33）
+日期：2026-10-17
+对应需求：P5、P13、M5、M8、T19；原有完成状态保持不变。
+
+实现与边界
+- application/export_safety_service.rs 从完整 profile 导出的既有检查中提取共享会话；保留受管凭据清单、4MiB 模式预算、64KiB 单密钥上限、编码匹配、认证语法和前后复核，不建立另一套安全规则。
+- ProviderService/McpService/PromptService/ProjectService::export 现在必须传入 CredentialStore，通过共享检查后才返回原有 JSON DTO。
+- SnapshotService::export 在 ZIP 编码前检查同事务采集的 ConfigSnapshot，避免只检查 Base64 归档而漏掉明文 JSON 中的凭据。
+- portable_export_service.rs 复用同一检查；应用凭据锁仍保持到数据库终态提交，检查失败仍写入原操作的失败终态，没有把密钥链失败移到操作登记之前。
+- commands/provider.rs、mcp.rs、prompt.rs、project.rs、snapshot.rs 中五个配置导出命令均限定主窗口，并由后端注入真实 CredentialStore；前端 API 和导出格式不变。
+- 任何受管槽位缺失/不可读、pending、代次或值变化、预算不足或内容命中都停止；即便导出类型不引用该槽位，也不能跳过全局检查。错误不回显命中正文/文件名/凭据，失败不返回部分导出正文。
+- 空库和无受管凭据场景继续检查认证语法；无强制放行确认项，不删除或替换正文来伪装成功。
+- 不新增业务表/迁移/后台进程/配置明文文件；旧入口保持同步导出及原有格式，不声称具备完整 profile 的清单/到期/操作恢复流程。
+
+验证
+1. 新增 tests/export_safety.rs 共 9 项（每项可含五种实际服务入口及多个输入）：
+   - 五种真实导出保留格式；项目仍为 v2，旧子集仍为 ADSN/1。实际 ZIP 解包 database.json 后验证四类对象各一项、无密钥和 keychain 字段。
+   - 在 Provider 名称、MCP 参数、Prompt 正文、项目名称及子集正文中嵌入受管密钥原文或 Base64，均返回 credential_conflict，错误无秘密回显，归档暂存目录无文件。
+   - 缺失全局密钥链条目时，全部五种实际导出返回 keychain_unavailable，不跳过无直接关联的槽位。
+   - 存在真实 credential_pending_operations 时全部五种导出返回 recovery_required。
+   - 空库重复导出全部通过，不创建 operations，不写密钥链。
+   - 无受管引用时认证 Header 语法仍拒绝。
+   - 凭据锁占用时不调用采集，采集期间锁保持，成功/失败均释放，可继续真实导出。
+   - 在采集与复核之间修改内存密钥链值或 SQLite 凭据 revision，返回 external_modified，无秘密回显。
+   - MCP 相邻 --token 非空参数拒绝，空值和普通帮助参数允许且保留原值。
+2. 首轮 7 项定向测试通过。新增空库/pending 两项后纳入最终全量回归。
+3. cargo test --offline --lib --quiet：444 项，440 passed、4 ignored、0 failed；39.34s。包括既有 14 项完整导出、只读预览、旧格式导入/导出和原子冲突处理回归。
+4. cargo check --offline --lib：通过；47 条既有/未接生产入口 dead-code 警告保留。
+5. 本增量未修改前端文件和类型化 API，无新增依赖；沿用 I32 已通过的前端构建。未重复进行无变更的前端构建或浏览器夹具验证。
+
+限制与后续
+- 主窗口限制已在命令代码接入，真实 Tauri IPC、系统密钥链和 macOS/Linux 未执行端到端验收。
+- 共享检查继承 I32 的保守误报与覆盖边界，不能证明不存在任意拆分/加密/混合编码或未登记的无格式秘密；不宣称第三方自动机全部内存副本可清零。
+- 最后复核后外部密钥链仍可能变更，应用内互斥不能锁住不参与协作的外部进程。检查对象是已采集的不可变值，后续不重新读取原始正文。
+- 单类导出维持各自原有采集方式；本增量不把其分页读取宣称为跨资源 SQLite 一致性快照。
+- 会话 Markdown、复制和原生投影不属于本次配置出口，未据此标记统一安全目标全部完成；完整 profile 确认导入、凭据/目录重关联、生产 WebDAV/S3 与跨平台仍未完成或验证。
+- I32 历史证据中旧配置出口尚未覆盖是当时事实；本 I33 记录更新该项，不改写历史验收记录。
+
+最终收尾：cargo fmt --all -- --check、git diff --check 通过；需求及验收表均为 77 个稳定编号，无缺项或多项。I32/I33 证据文件和链接目标存在。

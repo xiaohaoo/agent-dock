@@ -1,0 +1,80 @@
+{
+  "phase": "recovery-restart",
+  "programExitedZero": true,
+  "readOnly": true,
+  "integrity": "ok",
+  "schema": 10,
+  "sessionList": [
+    {
+      "sessionId": "1e102d95-29bf-4e9f-9df9-32a4d892fff3",
+      "toolId": "claude_code",
+      "messageCount": 9,
+      "rawRowsSha256": "dbc8056c162d7cd7ac48c44e94ba2f2fbc2a138b94a57f71b1b431af7d7ce933"
+    },
+    {
+      "sessionId": "814cc63c-4478-4a86-8e3b-16bddaaf72a2",
+      "toolId": "codex",
+      "messageCount": 30,
+      "rawRowsSha256": "fe3a9bf2af24b3fecd3eba22e401667cc6c9abcccf7d86e88daef5e1188a8db5"
+    },
+    {
+      "sessionId": "6dc429d6-6225-46ea-9aea-ed7306dbb0ee",
+      "toolId": "gemini_cli",
+      "messageCount": 21,
+      "rawRowsSha256": "fa9b690944924f591a0cff4cddddbbb569db3b1a05e49e9f34b1e7d7f4c7c8ca"
+    }
+  ],
+  "provider": {
+    "id": "3e88c29d-a628-46fb-8c17-8ee1e7855ad0",
+    "name": "I394 保留连接已编辑",
+    "name_zh": "",
+    "base_url": "https://keep-i394.invalid/v1",
+    "protocol": "openai_chat",
+    "auth_type": "none",
+    "revision": 1
+  },
+  "project": {
+    "id": "d8e6e5d4-25f7-4b29-8af7-cf9022a8eac6",
+    "name": "I394 引用保护项目",
+    "directory": "projects/i394-release",
+    "revision": 1
+  },
+  "usage": {
+    "count": 6,
+    "input_tokens": 30,
+    "output_tokens": 18,
+    "cache_read_tokens": 16
+  },
+  "providerCredentials": 0,
+  "pendingOperations": 0,
+  "originalIndexReceiptsKept": true,
+  "sourceHashes": [
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch\\projects\\C--Users-Yuwan-Documents-Codespace-agent-dock--playwright-mcp-claude-native-k6kxch\\d29edf7d-fbe2-424e-9170-9a2df58047c1.jsonl",
+      "sha256": "6424832d9933103ac46ef85e89c36b73411f3c78ff1a580ced5d9c0cc7c63afa"
+    },
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\\chats\\session-2026-11-12T05-13-7b872ee7.jsonl",
+      "sha256": "585a484012a67eacdce0481d72a95bc67df17196e657c975dcbafd25eb10890d"
+    },
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-24-01-01a1ce36-845d-7ae0-b3d2-350b11d43551.jsonl",
+      "sha256": "cc4b32b5df34c9b141795b4052b2b25b685aee75e9241442947dc28e60fa3c82"
+    },
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-12-45-01a1ce2c-30a3-7ae0-8ace-f1d032ae625e.jsonl",
+      "sha256": "f28f9d3c90f01fccbc7f7e372fbfb126817dc97c21e67735a7faa27504e3ff3b"
+    }
+  ],
+  "cleanReleaseConfigStillEmpty": true,
+  "releaseExecutableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+  "recovery": {
+    "realProductBackupSha256": "e3edd488a6370cbff62ffb4f5f3f02312d1aae9dd1e66ede70fdc37cc75d23ba",
+    "sourceAndCandidateHashesKept": true,
+    "originalCorruptPrimaryQuarantined": true,
+    "quarantinedPrimary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-recovery-20261113\\config\\recovery\\quarantine\\fbf65af9-a9c8-4b89-a14c-3f860533a471\\config.db",
+    "quarantinedSha256": "e46f5fbfbd6fb5093a4db425241eb0703e13ab69a16fe7ce46d7ff2b91b0cebc",
+    "recoveryOperationId": "fbf65af9-a9c8-4b89-a14c-3f860533a471",
+    "recoveryIntentCompleted": true
+  }
+}

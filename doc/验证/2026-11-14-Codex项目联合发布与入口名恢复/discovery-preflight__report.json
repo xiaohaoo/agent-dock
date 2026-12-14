@@ -1,0 +1,64 @@
+{
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-skills-a5d3ab5b-5a37-4243-9ee3-c43ccf943419",
+  "preflight": true,
+  "version": "0.162.1",
+  "executableSha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+  "remoteAccountUsed": false,
+  "nativeSharedRootAbsent": true,
+  "requestList": [
+    {
+      "phase": "catalog",
+      "model": "fixture-skill-model",
+      "keyMatches": true,
+      "descriptionObserved": true,
+      "bodyObserved": false,
+      "updatedBodyObserved": false,
+      "workspaceObserved": false
+    },
+    {
+      "phase": "enabled",
+      "model": "fixture-skill-model",
+      "keyMatches": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "updatedBodyObserved": false,
+      "workspaceObserved": false
+    },
+    {
+      "phase": "updated",
+      "model": "fixture-skill-model",
+      "keyMatches": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "updatedBodyObserved": true,
+      "workspaceObserved": false
+    },
+    {
+      "phase": "native-name-disabled",
+      "model": "fixture-skill-model",
+      "keyMatches": true,
+      "descriptionObserved": false,
+      "bodyObserved": false,
+      "updatedBodyObserved": false,
+      "workspaceObserved": false
+    },
+    {
+      "phase": "native-path-disabled",
+      "model": "fixture-skill-model",
+      "keyMatches": true,
+      "descriptionObserved": false,
+      "bodyObserved": false,
+      "updatedBodyObserved": false,
+      "workspaceObserved": false
+    },
+    {
+      "phase": "disabled",
+      "model": "fixture-skill-model",
+      "keyMatches": true,
+      "descriptionObserved": false,
+      "bodyObserved": false,
+      "updatedBodyObserved": false,
+      "workspaceObserved": false
+    }
+  ]
+}

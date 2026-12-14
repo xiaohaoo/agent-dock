@@ -1,0 +1,13 @@
+# Provider 连接测试验证
+
+范围：P1，Provider 连接测试请求、密钥链引用和超时边界。
+
+验证结果：
+
+- `provider_connection_test_uses_keychain_reference_without_persisting_request_data` 通过。
+- `provider_test_connection` 接受类型化 `ConnectionTestRequest`，校验 Provider ID、期望 revision、1～60 秒超时、凭据槽位及凭据操作阶段。
+- 测试使用隔离回环 HTTP 服务和内存凭据存储，确认 API Key 只通过 Provider 凭据引用读取并发送认证 Header；返回状态码和耗时，不返回响应正文或凭据。
+- 网络错误映射为 `upstream_timeout` 或 `upstream_unavailable`，HTTP 状态码作为可达性结果返回；客户端拒绝重定向。
+- 前端 Provider 列表提供“测试连接”入口，`npm run build` 通过。
+
+未验证：真实 Provider 账号、外部网络策略、各 Provider 实际 API 路径和真实桌面交互。连接测试不等同于工具原生配置投影或模型调用兼容性验证。

@@ -1,0 +1,6 @@
+# TypeUI 输入焦点轮廓验证
+
+- 变更：共享 `src/components/ui/input.tsx` 移除会覆盖全局焦点样式的 `outline-none`，补充 `focus-visible:outline-2`、`focus-visible:outline-offset-2` 和主题 `focus-visible:outline-ring`。
+- 目的：键盘聚焦时同时保留可见 2px 轮廓与 2px 间距，满足 TypeUI/WCAG 焦点可见性约束；输入框继续保持 `min-h-11` 触达高度。
+- 验证：`npm run build` 通过；`git diff --check` 通过。
+- 未验证：真实 Tauri 窗口、键盘遍历、屏幕阅读器、系统高对比度和 200% 缩放下的实际渲染。

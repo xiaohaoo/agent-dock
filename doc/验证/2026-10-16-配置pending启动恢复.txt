@@ -1,0 +1,21 @@
+本轮实现配置发布 pending 的启动分类。
+
+- `Database::open` 在建立数据库连接并完成结构校验后调用 `recover_interrupted_config_operations`。
+- 对进程退出时仍处于 `accepted`、`running` 或 `cancel_requested` 的 `config_publish` 操作，统一标记为 `recovery_required`，并将 `pending_operations` 与 `pending_operation_files` 保留为恢复状态。
+- 启动流程只分类和保留恢复依据，不重放未核实的工具原生写入。
+- 配置 pending 创建与完成重试先读取 `config_operation_results`，再读取 pending；相同参数的已完成结果可重放，结果或请求哈希不一致返回 `operation_id_conflict`。
+- 新增 `tool_recover_pending` 回滚命令和工具配置页确认入口。回滚前要求操作处于 `recovery_required`，逐文件核对当前 `after_hash`；已有文件通过 ADBK 加密操作级恢复点解密、路径/源哈希校验后使用临时文件、刷新和原子发布恢复，原先不存在的文件按哈希核对后删除。失败会继续保留 pending 和恢复状态。
+- 新增 `interrupted_config_pending_is_marked_for_recovery_on_next_start`，通过关闭并重新打开测试数据库验证操作、恢复状态和文件状态均可读取。
+- 新增 `config_pending_rollback_restores_encrypted_original_file` 和 `config_pending_rollback_removes_file_created_by_failed_publish`，覆盖两类回滚结果和 `rolled_back` 终态。
+
+验证：
+
+- `cargo fmt --all -- --check`：通过。
+- `cargo test --offline --lib config_pending --quiet`：4 项通过，0 项失败。
+- 完整 `cargo test --offline --lib --quiet`：300 项测试中 296 项通过、4 项按既有约定忽略、0 项失败。
+- 回滚增量后的完整 `cargo test --offline --lib --quiet`：302 项测试中 298 项通过、4 项按既有约定忽略、0 项失败。
+- `npm run build`：通过（Vite 保留既有单 chunk 体积警告）。
+- `git diff --check`：通过。
+- 回滚安全边界补充：目标哈希读取使用普通文件核验，符号链接、特殊文件和权限异常不会被当成缺失文件处理。
+
+未验证真实 Tauri 重启、工具原生配置契约和跨平台文件恢复；这些门禁保持未完成。

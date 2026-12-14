@@ -1,0 +1,20 @@
+# 路由接管与恢复修订溢出门禁（I345）
+
+日期：2026-10-28
+
+## 实现
+
+- `src-tauri/src/repository/routing_resume_repository.rs`：恢复计划计算预期绑定修订时使用 `checked_add(1)`，达到 `u64` 上限返回稳定冲突错误。
+- `src-tauri/src/repository/routing_takeover_repository.rs`：接管令牌修订、工具绑定修订及活动接管收据修订校验统一使用 checked arithmetic，溢出时拒绝继续接管。
+- `src-tauri/src/repository/routing_restore_repository.rs`、`src-tauri/src/repository/routing_repository.rs`：直连恢复和启动恢复意图的修订递增与重复恢复比较使用 checked arithmetic，并限制到 SQLite 可表示范围。
+
+## 验证
+
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib routing_takeover -- --test-threads=4`：18 项通过，0 失败，1484 项过滤。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo check --manifest-path src-tauri/Cargo.toml --lib`：通过；仅有既有 dead-code 警告。
+- `git diff --check`：通过。
+
+## 结论与边界
+
+本轮确认修订溢出不会推进路由文件、数据库终态或监听状态，属于已完成且已验证的局部门禁。验证使用 Windows 隔离测试数据库和 Rust 单元测试；真实 Provider、系统密钥链、Tauri/WebView、跨进程非协作竞争、macOS/Linux 联合以及完整 77 项需求仍未验证。非 ASCII 路径、目录形状转换、默认路径跨设备重关联继续保持既有门禁。

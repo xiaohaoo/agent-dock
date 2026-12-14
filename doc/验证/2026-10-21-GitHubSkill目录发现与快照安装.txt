@@ -1,0 +1,34 @@
+I168 GitHub Skill 目录发现与快照安装
+日期：2026-10-21（Asia/Shanghai；浏览器 UTC 日志时间可能为 2026-10-20）。
+关联需求：M9/M10，整项仍未完成。
+设计位置：doc/实现方案.md §20.2 I168，编码前已登记合同；命令清单和逐项追踪已同步。
+生产代码：src-tauri/src/domain/skill.rs、application/skill_install_service.rs、application/skill_recovery_service.rs、commands/skill.rs、lib.rs；src/api.ts、src/routes.ts、src/components/skill-github-installer.tsx。
+
+实现：仅主窗口可请求固定 GitHub API 的递归目录树；四活动上限、UUID v4 原 ID 取消、30 秒总预算、8 MiB 响应、100000 条目及 256 候选限制。严格 JSON 拒绝重复键、不完整树和不安全候选整批拒绝；无 blob 下载、无数据库/目录写入、无 Skill 执行。发现结果携带树 SHA 和安全普通 SKILL.md 目录。安装可选 expectedTreeSha 固定请求对象并核对返回 SHA，分支继续作为更新来源；无 SHA 保持旧序列化与操作哈希。沿用原安装暂存、原子目录发布、收据及恢复管线。
+页面：第三方 shadcn/ui Card/Button/Alert/Progress 和现有主题令牌；唯一候选自动选择，多候选不自动安装。已检查列表外目录、空列表和在途发现禁止安装，表单提交再次核对。确认树 SHA 写入原操作地址，刷新仅查询；回执核对树 SHA 和所选目录，包括空串根目录。来源变化和离页按原 ID 取消、迟到结果失效，取消未确认不假报取消。旧无 SHA 手填目录安装兼容。
+
+实际执行：
+1. 单编译任务，CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0，cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -- -C debuginfo=0 通过。
+   .playwright-mcp/skill-directories-test-compile.txt；保留 write_memory dead_code 警告。
+2. 最终编译产物执行 application::skill_install_service::：24 passed、0 failed、2 ignored、1151 filtered；两个公网条件项均另行显式执行通过。
+   .playwright-mcp/skill-directories-rust-tests.txt。新增覆盖目录树只读、根/多目录排序、空目录、安全字段/重复/截断/257候选/重定向/严格 JSON、确认 SHA 请求与错配拒绝、旧序列化和哈希、等待头部取消及四槽/原 ID/schema。
+3. 最终产物恢复回归：13 passed、0 failed、1 ignored、1163 filtered；ZIP 回归：14 passed、0 failed、1163 filtered。
+   .playwright-mcp/skill-directories-recovery-tests.txt、skill-directories-zip-tests.txt。辅助 ignored 子进程由父测试显式运行并验证退出码，不能解读为未验证进程恢复。
+4. 显式执行 github_directories_production_read_only_discovers_public_repository --ignored --nocapture：1 passed、0 failed、1175 filtered。
+   .playwright-mcp/skill-directories-native.txt。使用生产 SkillInstallService::directories 和生产 HTTPS 客户端，真实 https://github.com/anthropics/skills、main，取得树 dbd4588f9e1033efb41dad4bef2f7947c8993d44，20 个目录；无认证、无正文下载、无安装、无执行。该外部快照仅代表实测时刻。
+5. 最终 cargo check --manifest-path src-tauri/Cargo.toml --offline 通过，保留 19 条既有 dead_code 警告。
+   .playwright-mcp/skill-directories-check.txt。
+6. 最终 npm run build、cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check、git -c core.safecrlf=false diff --check 通过。
+   .playwright-mcp/skill-directories-build.txt、skill-directories-fmt.txt、skill-directories-diff-check.txt。保留主 chunk 超过 500 kB 的既有构建警告。
+7. 真实组件、API 替身共 14 组交互通过：列表外手填/表单绕过；多目录/Enter/dirty/固定 SHA；原操作状态重读；唯一候选；空列表；读取失败/错误来源/非法路径；原 ID 取消；未确认取消；来源切换迟到；离页；无 SHA 旧安装；显式根目录错配回执。
+   .playwright-mcp/skill-directories-harness.html、skill-directories-harness.tsx、verify-skill-directories.js、skill-directories-ui.json。
+   与构建同时运行的两次浏览器尝试在目录结果等待处超时；独立重跑完整 14 组通过，最终报告只采用完成后的结果，不将超时尝试计为通过。
+8. 默认/候选/错误 × light/dark × 1100/390 px，共 12 组无横向溢出；按钮最低 44 px，已检查文字浅色最低 4.741667、深色最低 6.207064，无低于 4.5:1 的检查项。
+   .playwright-mcp/verify-skill-directories-visual.js、skill-directories-visual.json；六张 skill-directories-{default|candidate|error}-{light|dark}-390.png。已目视候选深色窄屏截图，目录和 SHA 换行、按钮与状态可见。
+
+9. 追加公网安装联合用例后，同一单编译命令再次通过；生产代码未变，最终定向安装/恢复/ZIP 三组重新执行并通过，结果如第 2/3 项。
+   .playwright-mcp/skill-snapshot-integration-compile.txt；保留 write_memory dead_code 警告。
+10. 显式执行 github_snapshot_production_discovers_installs_and_replays_in_isolated_root --ignored --nocapture：1 passed、0 failed、1176 filtered，3.02 秒。
+    .playwright-mcp/skill-snapshot-integration-native.txt。真实生产目录发现和 SkillInstallService::install：anthropics/skills main、skills/brand-guidelines、树 dbd4588f9e1033efb41dad4bef2f7947c8993d44，共 2 个文件。真实 DNS/TLS 下载、目录暂存/原子发布、扫描哈希与 SQLite 收据通过；重开数据库后同 ID 返回原收据，同 ID 改 SHA 返回 operation_id_conflict，原 SKILL.md 字节与修改时间不变。安装/数据库仅在随机隔离根目录，夹具结束后清理；没有执行下载的 Skill 或修改用户工具配置。
+
+验证限制：未运行完整 Rust 库回归。公网完整安装仅覆盖上述实测仓库/目录/快照；恢复和 ZIP 使用隔离夹具。真实 Tauri IPC、桌面 WebView/完整键盘与屏幕阅读器、macOS/Linux 尚未验证。skills.sh 来源安装未开放；未新增支持范围或将 M9/M10 整项提升为已完成。

@@ -1,0 +1,17 @@
+I163 远端归档清理（2026-10-19）
+
+实现：
+- `RemoteArchiveCleanupRequest` 强制 UUID v4、强 ETag、SHA-256、大小、版本和明确确认。
+- WebDAV/S3 统一远端快照删除抽象，禁止删除索引；删除使用 If-Match/x-id=DeleteObject，未登记重试。
+- 清理前读取并核对归档 ETag，登记 deletion intent 后才执行删除；删除前可取消，登记后不可强制取消；未知结果保存 recovery_required。
+- Tauri 命令已注册：`sync_archive_remote_cleanup`、`sync_archive_remote_cleanup_resume`、`sync_archive_remote_cleanup_status`、`sync_archive_remote_cleanup_pending`。
+- `/sync/archives` 显示强 ETag、远端清理资格、状态卡、二次确认、取消和恢复入口；本地/远端清理状态分开显示，前端使用第三方 shadcn/ui 组件。
+
+验证证据：
+- `cargo check --offline`：通过。
+- `cargo test --offline --lib remote_cleanup_request --quiet`：3 passed，0 failed。
+- `npm run build`：通过；Vite 保留既有主 chunk >500 kB 警告。
+- `git diff --check`：通过。
+- 完整 `cargo test --offline --lib --quiet`：1099 passed、34 ignored、1 failed；失败为既有 `provider_network_pinned_host_ignores_proxy_environment_and_does_not_follow_redirects` 在 Windows 非阻塞 socket `WouldBlock`，与本增量无关。
+
+未验证：真实 WebDAV/S3、Tauri IPC、系统密钥链、真实中断/重启、桌面无障碍、macOS/Linux。远端清理整项需求保持未完成或已完成但未验证的逐项状态，不以本记录替代第 9 章完整验收。

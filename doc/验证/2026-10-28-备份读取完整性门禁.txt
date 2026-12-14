@@ -1,0 +1,21 @@
+# 备份读取完整性门禁
+
+- 编号：I320
+- 日期：2026-10-28
+- 关联需求：P2、T13
+- 设计位置：`src-tauri/src/repository/backup_repository.rs`；《实现方案》§9、§20.2 I320。
+
+## 实现
+
+`read_backup` 严格解析 `backup_records.id` 和非空 `operation_id`，`file_size` 负值或无法转换为 `u64` 时返回 SQLite 转换错误。数据库备份和工具备份清理候选读取同样拒绝负文件大小，避免静默生成 nil、None 或 0。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib restore_point::backup_listing_rejects_corrupt_identity_and_negative_size_instead_of_silent_defaults --quiet`：通过。
+- 回归夹具覆盖损坏备份 ID、损坏非空操作 ID、负文件大小；每种记录均在 `list_backups` 读取阶段失败关闭。
+- `git diff --check`：通过。
+
+## 边界
+
+真实生产 SQLite 损坏恢复、备份目录并发变化、系统密钥链、Tauri/WebView、桌面无障碍及 macOS/Linux 联合未验证。本增量不改变备份加密、恢复点保护、清理授权或保留策略；P2/T13 与全部 77 项整体状态不提升。

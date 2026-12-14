@@ -1,0 +1,85 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { spawnSync } = require('node:child_process');
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+const base = 'doc/验证/2026-11-14-项目真实桌面联合发布与路径身份';
+const prefix = '.playwright-mcp/project-desktop-I399-';
+const runLog = process.argv[2];
+const root = JSON.parse(fs.readFileSync(runLog, 'utf8').split(/\r?\n/)[0]).root;
+const desktop = read(path.join(root, 'report.json'));
+assert(desktop.passed && desktop.audit.allReferencesAbsent && desktop.audit.originalConfigDecryptedMatch);
+assert(desktop.launches.every(launch => launch.exitCode === 0));
+const build = read(prefix + 'release-build.json');
+assert(build.buildExitCode === 0 && build.sourceCheckExitCode === 0);
+assert.equal(build.executableSha256, desktop.executableSha256);
+const portable = 'dist-portable-windows-0.1.0-20261114-I399r2';
+assert.equal(sha(fs.readFileSync(portable + '/Agent Dock.exe')), build.executableSha256);
+assert.equal(fs.readdirSync(portable + '/config').length, 0);
+const regression = read(prefix + 'regression.json');
+assert(regression.exitCode === 0 && regression.sourceUnchanged);
+const tests = fs.readFileSync(prefix + 'regression.log', 'utf8').match(/test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored;[^\r\n]+/);
+assert(tests);
+const requirements = ['P6', 'P7', 'P8', 'P13', 'P14', 'M4', 'M8', 'M12', 'T1', 'T14'];
+const description = '修复直连切换保留Windows原生路径拼写、项目输入使用规范化身份造成的完整目标集误拒绝。组合通过既有Platform规则核对路径身份，仍检查全部摘要并拒绝重复身份；联合提交在冻结来源中定位原快照键，原行递增与更新哈希，避免陈旧别名记录。新目标仍用规范化键；预览不写库，不迁移旧pending、不改变IPC、依赖或工具资格。';
+const validation = `两项新增回归覆盖旧路径预览/发布/再次预检、原行递增和幂等重放、SQL完成失败事务回滚、重开原ID续交，以及摘要外改/重复身份/额外目标拒绝。相关默认并发回归${tests[1]}通过/${tests[2]}失败/${tests[3]}忽略（非全库，忽略不算通过）。正式release前端与Rust构建通过，${read(prefix + 'source-after.json').fileRecordList.length}份生产/测试/资源构建前后摘要一致。真实嵌入Tauri页面经正常IPC创建起点并安全上传随机凭据，完成项目采集保存、离开草稿取消、应用/原生预检、确认后外改拒绝、重新预检确认联合发布、SQL完成故障后正常退出/重启页面原ID续交、删除故障后页面二次确认回滚并重建中文目录/空文件、干净禁用及再启用。固定官方Codex0.162.1在五阶段实际加载Provider认证/模型、用户与受管AGENTS.md、Skill正文及MCP调用，MCP从真实中文资源读取结果回到后续模型请求。含认证首写点通过系统密钥链实际解密核对；导出/应用树凭据扫描、独立SQLite与WinCred审计通过，${desktop.audit.referenceCount}个本轮随机凭据引用已清理，pending为0。`;
+const limits = '已完成但未验证：真实Provider账号/公网与自然系统故障、macOS/Linux、默认路径和其他工具的桌面项目联合流程未验；真实CLI使用本机合成模型，不代表远端兼容。未完成/受待决事项阻塞：其余77项全范围交付、I378历史并发失败根因和Messages跨协议流式初始用量待决保持。名称校正和设备断电持久性、非协作外写竞态不新增保证。';
+const failures = '前五轮保留原报告和日志：早期脚本定位/忙碌等待问题与草稿采集等待已修正；第五轮真实预检暴露路径身份缺陷，未将超时当成功。新增测试首轮编译因续交参数不匹配失败，已按现有签名修正，定向重跑通过；合成模型缺失assert导入在调用前补齐。';
+const link = `[项目真实桌面联合发布与路径身份](验证/${path.basename(base)}.txt)`;
+fs.mkdirSync(base);
+const archiveList = [];
+const archive = (source, name) => {
+  const bytes = fs.readFileSync(source);
+  assert(!/synthetic-desktop-(?:project|original|auth)-[a-f0-9-]{36}/i.test(bytes.toString('utf8')), `合成凭据出现在归档：${source}`);
+  const target = base + '/' + name;
+  fs.writeFileSync(target, bytes, { flag: 'wx' });
+  archiveList.push({ sourcePath: source.replaceAll('\\', '/'), archivePath: target, sha256: sha(bytes), bytes: bytes.length });
+};
+const sources = ['src-tauri/src/application/project_projection_service.rs', 'src-tauri/src/repository/project_repository/publication/completion.rs', 'src-tauri/src/tests/project_snapshot/project_projection/publication.rs', 'src-tauri/src/tests/project_snapshot/project_projection/publication/snapshot_identity.rs', 'scripts/verify-desktop-project.mjs', 'scripts/verify-desktop-project-model.mjs', 'scripts/verify-desktop-project-audit.py'];
+for (const source of sources) archive(source, 'source__' + source.replaceAll('/', '__'));
+for (const name of fs.readdirSync('.playwright-mcp').filter(name => name.startsWith('project-desktop-I399-') && fs.statSync('.playwright-mcp/' + name).isFile())) archive('.playwright-mcp/' + name, name);
+const runList = [];
+for (const name of fs.readdirSync('.playwright-mcp').filter(name => name.startsWith('project-desktop-I399-') && fs.statSync('.playwright-mcp/' + name).isDirectory())) {
+  const candidate = '.playwright-mcp/' + name;
+  if (!fs.existsSync(candidate + '/report.json')) continue;
+  const report = read(candidate + '/report.json');
+  runList.push({ root: candidate, passed: report.passed, failure: report.failure, cases: report.cases.length });
+  for (const file of ['report.json', 'independent-audit.json', 'mcp-calls.jsonl', 'desktop-final.png', 'desktop-resume.png', 'desktop-rollback.png']) {
+    if (fs.existsSync(candidate + '/' + file)) archive(candidate + '/' + file, name + '__' + file);
+  }
+}
+const report = { increment: 'I399', requirements, description, validation, limits, failures, desktopRoot: root, desktop, build, portable, regression, tests: { passed: +tests[1], failed: +tests[2], ignored: +tests[3], summary: tests[0] }, runList, archiveList, goalComplete: false };
+fs.writeFileSync(base + '.json', JSON.stringify(report, null, 2));
+fs.writeFileSync(base + '.txt', `I399 项目真实桌面联合发布与路径身份（2026-11-14）\n\n设计：实现方案§9、§12.4 I399、§20.2 D09；关联：${requirements.join('/')}\n\n${description}\n\n已完成且已验证（Windows固定版本子范围）：${validation}\n\n${failures}\n\n${limits}\n\n全新便携目录：${portable}\n程序SHA256：${build.executableSha256}\n正式发布目录从未启动、config为空；真实运行另用随机夹具目录。历史I394和首次I399包保留。\n\n证据：同名JSON、附件目录；构建和测试日志、源码摘要、真实窗口报告/截图与独立审计均归档。全部77项整项状态保持，整体目标未完成。\n`);
+let acceptance = fs.readFileSync('doc/验收记录.md', 'utf8');
+assert(!acceptance.includes('## I399 '));
+acceptance = acceptance.replace('## I398 ', `## I399 项目真实桌面联合发布与路径身份（2026-11-14）\n\n- 关联${requirements.join('/')}；设计§9、§12.4 I399、§20.2 D09。${description}\n- 已完成且已验证：${validation}\n- 中间失败：${failures}\n- ${limits}\n- 新便携目录为${portable}，SHA256 ${build.executableSha256}，config为空且从未启动；运行目录分离，历史产物保留。全部77项整项状态保持，整体目标未完成。证据：${link}、[结构化事实与附件摘要](验证/${path.basename(base)}.json)。\n\n## I398 `);
+fs.writeFileSync('doc/验收记录.md', acceptance);
+let design = fs.readFileSync('doc/实现方案.md', 'utf8');
+const amendment = design.match(/\nI399 桌面预检复现后的修订[^\r\n]+/);
+assert(amendment);
+design = design.replace(amendment[0], '').replace(/(I399 D09 桌面联合验收合同[^\r\n]+)/, '$1\n\n' + amendment[0].trim());
+design = design.replace('### 20.2 待明确事项', `### 20.2 待明确事项\n\nI399 D09 局部实现与验收（2026-11-14）：${description}${validation}${limits}见${link}。\n`);
+fs.writeFileSync('doc/实现方案.md', design);
+const specification = fs.readFileSync('doc/需求开发.md', 'utf8');
+const start = specification.indexOf('### 9.2 逐项验收映射'), end = specification.indexOf('### 9.3 验证记录', start);
+let mapping = specification.slice(start, end);
+for (const id of requirements) {
+  const row = mapping.match(new RegExp(`^\\| ${id} \\|[^\\r\\n]+`, 'm'))?.[0]; assert(row);
+  const columns = row.split('|'); assert.equal(columns.length, 6);
+  columns[3] += '；§9/§12.4/§20.2 D09 I399 ';
+  columns[4] += ` I399：固定Windows/Codex真实release页面采集/确认联合发布、外改拒绝、重启原ID续交/回滚及禁用再启用已验证，修复直连快照路径身份误拒绝并保持原行更新；真实密钥链/中文资源MCP/合成上游实测通过。相关${tests[1]}通过/${tests[2]}失败/${tests[3]}忽略；真实账号/其他平台与其余范围未验，整项状态保持。见${link}。 `;
+  mapping = mapping.replace(row, columns.join('|'));
+}
+fs.writeFileSync('doc/需求开发.md', specification.slice(0, start) + mapping + specification.slice(end));
+let readme = fs.readFileSync('README.md', 'utf8');
+readme = readme.replace(/当前 Windows 正式 release 便携目录为 \[[^\]]+\]\([^)]+\)[^\r\n]*?I358/, `当前 Windows 正式 release 便携目录为 [${portable}](${portable}/)，可运行其中的 Agent Dock.exe（未签名，需 WebView2），包含I395至I399项目原生发布与路径身份修复；发布目录config为空且从未启动。真实桌面项目联合验收使用独立同哈希程序，范围及未验证项见[交付记录](doc/验收记录.md)。该目录替代I394发布包，历史产物保留。I358`);
+fs.writeFileSync('README.md', readme);
+const trace = spawnSync(process.execPath, ['.playwright-mcp/session-export-I382-traceability.cjs'], { encoding: 'utf8', windowsHide: true });
+assert.equal(trace.status, 0, trace.stdout + trace.stderr);
+report.traceability = JSON.parse(trace.stdout);
+fs.writeFileSync(base + '.json', JSON.stringify(report, null, 2));
+assert(fs.statSync(base + '.txt').size > 100 && fs.statSync(base + '.json').size > 1000);
+console.log(JSON.stringify({ tests: report.tests, traceability: report.traceability, archives: archiveList.length, portable, desktopRoot: root }, null, 2));

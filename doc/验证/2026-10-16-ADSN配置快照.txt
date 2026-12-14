@@ -1,0 +1,17 @@
+# ADSN/1 配置快照验证
+
+日期：2026-10-16
+
+## 已实现
+
+- 新增 `ADSN/1` ZIP 配置快照，固定包含 `manifest.json`、`database.json` 和 `resources/`，其中包含 Provider、MCP、Prompt 和项目元数据的非敏感快照。
+- 导出结果不包含 API Key、OAuth 正文、密钥链账号或设备绝对路径。
+- 导入先执行预览，报告各资源数量和内容哈希冲突；当前可执行策略为“保留本地冲突”，相同对象沿用已有导入幂等逻辑。
+- 快照内容通过类型化 Tauri 命令传输，导入前校验归档 SHA-256、清单版本、条目集合和数据库快照哈希；前端只在用户明确确认后执行导入。
+
+## 验证
+
+- `cargo test --offline --lib tests::snapshot`：1 项通过，覆盖 ADSN/1 归档编码、冲突预览、保留本地导入和篡改哈希拒绝。
+- 本轮全量 `cargo test --offline --lib`：236 passed，4 ignored，0 failed；`cargo fmt --all -- --check`、`git diff --check` 和 `npm run build` 均通过。
+- `npm run build`：通过。
+- 未实现 WebDAV、S3、跨设备凭据重关联和“替换本地/逐对象选择”策略；这些仍按 T19/D06 待完成记录处理。

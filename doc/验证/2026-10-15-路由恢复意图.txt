@@ -1,0 +1,21 @@
+路由恢复意图验证
+
+实现位置：
+
+- `src-tauri/src/repository/routing_repository.rs`
+- `src-tauri/src/application/routing_runtime.rs`
+- `src-tauri/src/lib.rs`
+- `src-tauri/src/domain/mod.rs`
+- `src/api.ts`
+- `src/App.tsx`
+
+验证范围：
+
+- 路由启动控制登记前，把当前 routing/aggregation 工具的模式、当前 Provider、直连 Provider 和绑定 revision 写入 `settings.routing.restore_modes`。
+- 恢复意图只保存非敏感标识，不复制凭据、Header、原生配置正文或绝对路径。
+- 显式路由启动控制失败会清理本次启动产生的恢复意图并保留错误；重启自动接管失败会保留意图，便于下次启动重试；路由控制停止成功时清理意图。
+- 数据库状态接口暴露待恢复标志和脱敏错误文本；桌面页面显示“待恢复”和“恢复失败”状态。
+- 应用启动时发现未清空的恢复意图，会按固定监听端口重新启动进程内 Axum 路由；失败原因写入状态供页面读取。
+- 定向路由测试 48 项通过，新增 `routing_start_persists_restore_intent_and_failed_start_clears_it`。
+
+边界：工具原生配置的直连恢复投影、原子发布、读回验证、失败时阻止正常退出和真实桌面重启仍未完成或验证；本记录不能替代 R10 全量验收。

@@ -1,0 +1,96 @@
+tool_id = "codex"
+contract_version = 7
+verified_versions = ["0.162.1"]
+verification_date = "2026-11-16"
+verification_sources = ["doc/验证/2026-11-16-Codex原生路由与退出恢复.txt", "scripts/verify-native-codex-routing.mjs", "doc/验证/2026-10-19-Codex原生Skills同步.txt", "scripts/verify-codex-skills.mjs", "https://github.com/openai/codex/blob/rust-v0.162.1/codex-rs/ext/skills/src/host_roots.rs", "doc/验证/2026-10-19-Codex原生MCP同步.txt", "scripts/verify-codex-mcp.mjs", "doc/验证/2026-10-19-Codex原生Prompt管理.txt", "doc/验证/2026-10-18-Codex原生直连契约.txt", "doc/验证/2026-10-18-Codex原生会话.txt", "scripts/verify-codex-native.mjs", "src-tauri/tests/fixtures/codex/0.162.1/config-before.toml", "src-tauri/tests/fixtures/codex/3/main-session/metadata.json"]
+config_format = "toml"
+requires_restart = "yes"
+capabilities = { direct = "verified", routing = "verified", aggregation = "unsupported", mcp = "verified", prompt = "verified", skills = "verified", sessions = "verified" }
+mcp_user_projection = { platform = "windows", path_template = "{codex_home}/config.toml", path_id = "codex.config", format = "codex_user_mcp_v1" }
+skills_user_projection = { platform = "windows", path_template = "{codex_home}/skills", format = "codex_skill_markdown_v1" }
+prompt_user_projection = { platform = "windows", path_template = "{codex_home}/AGENTS.md", target_path = "AGENTS.md" }
+session_source = { format = "codex_rollout_jsonl_v1", platform = "windows", path_template = "{codex_home}/sessions" }
+session_restore_executable = "codex"
+session_restore_arguments = ["resume", "{session_id}"]
+route_path_strategy = "contract_defined"
+route_base_url_template = "http://127.0.0.1:{port}/agent-dock/codex"
+route_suffix_strategy = "tool_declared"
+route_suffix_template = "/v1/responses"
+route_auth = "api_key_token"
+route_auth_header = "authorization"
+route_api_key_path = ["model_providers", "agent_dock", "experimental_bearer_token"]
+route_token_slot = "route-token"
+replay_policy = "never"
+idempotency_header = ""
+redirect_policy = "reject"
+
+[[paths]]
+platform = "windows"
+kind = "user"
+path_template = "{codex_home}/config.toml"
+priority = 1
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["model"]
+value_type = "model"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["model_provider"]
+value_type = "string"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["model_providers", "agent_dock", "name"]
+value_type = "string"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["model_providers", "agent_dock", "base_url"]
+value_type = "url"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["model_providers", "agent_dock", "wire_api"]
+value_type = "string"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["model_providers", "agent_dock", "experimental_bearer_token"]
+value_type = "secret"
+secret_slot = "api_key"
+
+[[direct_provider_profiles]]
+protocol = "openai_responses"
+auth_type = "api_key"
+base_url_path = ["model_providers", "agent_dock", "base_url"]
+model_path = ["model"]
+credential_path = ["model_providers", "agent_dock", "experimental_bearer_token"]
+blocked_field_path_list = [
+  ["profile"],
+  ["model_providers", "agent_dock", "env_key"],
+  ["model_providers", "agent_dock", "requires_openai_auth"],
+  ["model_providers", "agent_dock", "auth"],
+  ["model_providers", "agent_dock", "http_headers"],
+  ["model_providers", "agent_dock", "env_http_headers"],
+  ["model_providers", "agent_dock", "query_params"],
+  ["model_providers", "agent_dock", "supports_websockets"],
+]
+
+[[direct_provider_profiles.literal_field_list]]
+key_path = ["model_provider"]
+value = "agent_dock"
+
+[[direct_provider_profiles.literal_field_list]]
+key_path = ["model_providers", "agent_dock", "name"]
+value = "Agent Dock"
+
+[[direct_provider_profiles.literal_field_list]]
+key_path = ["model_providers", "agent_dock", "wire_api"]
+value = "responses"

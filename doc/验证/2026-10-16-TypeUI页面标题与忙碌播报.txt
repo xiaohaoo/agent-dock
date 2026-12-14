@@ -1,0 +1,13 @@
+验证日期：2026-10-16
+
+范围：前端应用壳层 TypeUI 可访问性与触达优化。
+
+实现位置：
+- `src/App.tsx`：页面切换时同步 `document.title` 为“页面 · Agent Dock”；应用执行异步操作时提供屏幕阅读器可读的 `role=status` 忙碌播报；全局提示图标标记为装饰性，关闭按钮触达区域调整为 44px。
+- `src/components/ui/dialog.tsx`：通用对话框关闭按钮触达区域调整为 44px，保留焦点环和关闭禁用语义。
+
+验证结果：
+- `npm run build`：通过，TypeScript 检查和 Vite 生产构建成功。
+- `git diff --check`：通过；仅报告既有工作区文件的换行格式提示，无空白错误。
+
+边界：尚未进行真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放实机验证；TypeUI MCP 本轮返回“需要重新连接”，本轮依据项目内 `typeui-fundamentals` 规范完成优化。

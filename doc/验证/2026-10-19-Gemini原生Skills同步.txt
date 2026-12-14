@@ -1,0 +1,104 @@
+I125：Gemini CLI 原生 Skills 同步
+日期：2026-10-19
+状态：固定子范围已实现且已验证；M12/P8/T14 整项仍未完成。
+
+实施合同先登记于实现方案 §12.3，剩余兼容边界在 §20.2。
+范围：Windows / Gemini CLI 0.64.0 / 显式绝对 GEMINI_CLI_HOME / 既有 .gemini 根。
+固定目标：skills/agent-dock-<Skill UUID>。复用 I124 的 name/description 单行
+frontmatter、文件预算、双修订与源/目标审查、受管增改删、未知文件保留、加密
+恢复点、原 ID 继续/回滚、准备取消和单文件原子发布。数据库版本仍为 9。
+Gemini 契约升级为 v7，仅增加已核实的用户 Skills 投影，不修改既有直连/MCP 格式。
+
+实现位置：
+- application/skill_sync_service.rs：按实际工具选择精确版本与配置根；恢复不依赖
+  CLI 仍可运行，按对应工具显式根重新构造路径并核对原计划归属。
+- domain/skill_sync.rs：恢复点工具和 path_id 必须一致；Gemini 使用
+  gemini_cli.skill.<UUID>.<index>，Claude 历史 v1 格式保持不变。
+- platform/native_skills.rs：启用前拒绝用户 .agents/skills 同名项、用户严格 JSON
+  settings.json 中 skills.disabled 的对应名称或 admin.skills.enabled=false；
+  格式无法核实也拒绝。准备后再次核实，禁用与回滚不受启用门禁阻挡。
+- platform/tool_paths.rs、config/contract.rs、contracts/tools/gemini_cli.toml：
+  显式目录解析与已核实契约；默认目录/其他版本/平台不开放。
+- tests/skill_native_sync.rs、tests/skill_native_sync/gemini.rs：共享 Claude 夹具
+  按工具扩展，覆盖工具身份隔离、用户覆盖/禁用、SQL 失败恢复与旧内容回滚。
+- src/components/skill-tool-sync-page.tsx：独立 /skills/sync；直接使用现有第三方
+  shadcn/ui Select/Card/Dialog/Button/Badge/Progress，增加 Gemini 工具选择，
+  路由携带工具归属；重进可读取 Gemini 历史原请求，待恢复列表显示对应工具。
+无新增依赖、迁移或平行发布状态机；既有 repository 的密文、状态事务和清理保护复用。
+
+原生发现依据：
+官方 npm @google/gemini-cli@0.64.0 包内 cli/skills.md、tools/activate-skill.md
+及 bundle 源码：GEMINI_CLI_HOME/.gemini/skills 为用户目录；同层 .agents/skills
+优先，受信任项目 Skill 优先于用户 Skill；正文通过 activate_skill(name) 加载。
+本次原生探测实际验证了上述用户别名覆盖、项目覆盖和 skills.disabled 行为。
+投影成功只表示受管文件已提交，不替代原生权限批准；不修改工具权限、管理员、
+系统和项目配置，也不承诺项目/扩展的最终名称优先级。用户同名别名选择先停止。
+
+运行时与失败现场：
+Node 24.19.0 下两次原生激活已经产生包含正文的后续模型请求，但退出触发
+libuv UV_HANDLE_CLOSING 断言，exit 3221226505，均按失败保留，不计通过：
+ .playwright-mcp/gemini-skills-65542e17-e1c2-4bef-8f56-cba292888045/
+ .playwright-mcp/gemini-skills-60964742-1d05-41d8-ade7-995cb03f701b/
+查看 phase-enabled.txt 与 request-report.json。该运行时退出问题未解决，页面提示。
+改用官方 Node 22.21.1 隔离副本，不替换系统 Node 或项目依赖；下载 zip 对照官方
+SHASUMS256.txt 验证，记录在 .playwright-mcp/node22/checksum.txt。
+Node exe SHA-256：471961cb355311c9a9dd8ba417eca8269ead32a2231653084112554cda52e8b3
+Gemini JS 入口 SHA-256：ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f
+仅声明 Node 22.21.1 的原生联合链通过；未修复或宣称 Node 24 退出正常。
+隔离 system.json 被 CLI 安全策略跳过的警告仍原样保留，不能当作成功加载系统配置。
+
+验证结果：
+1. 原生前置：Node22 执行 scripts/verify-gemini-skills.mjs <绝对官方入口> --preflight。
+   .playwright-mcp/gemini-skills-preflight.txt
+   .playwright-mcp/gemini-skills-1fa5780d-1adc-4129-b2be-ddd2e80ea901/report.json
+   6 阶段、10 次回环模型请求：启用/更新/alias/workspace 均实际调用 activate_skill
+   并在 functionResponse 观察到对应正文；原生禁用与文件移除后不再发现夹具。
+   首个三阶段 Node22 探测现场 4d2c7a22-c823-4aeb-9dac-d816c75cbfab 也保留。
+
+2. 正式服务 + 真实 CLI + Windows 系统密钥链：同脚本不传 --preflight。
+   .playwright-mcp/gemini-skills-production.txt
+   .playwright-mcp/gemini-skills-08ec8942-5538-44c4-878d-e0d014dc6a3e/
+   cargo-output.txt：gemini_skill_production_and_system_keychain 1 passed，19.07 秒。
+   启用、更新、禁用三阶段正式入口；更新阶段注入 SQLite 绑定提交失败，原 ID 通过
+   正式 recover 继续后提交；同 ID execute 重放不重复发布。5 次模型请求认证匹配；
+   前两阶段实际调用 activate_skill 并读取相应正文，禁用阶段不再发现夹具。
+   settings.json/.env 哈希未变，6 个真实系统密钥链引用全部清理并回读不存在，pending=0。
+   使用随机根、子进程环境、合成凭据和回环模型；无真实账号，无原用户配置写入。
+
+3. Rust：最初 Skills 定向 11 passed / 2 ignored；新增 Gemini 两项普通测试通过。
+   最终完整 cargo test --lib --no-fail-fast -- --test-threads=8：
+   .playwright-mcp/gemini-skills-full.txt
+   1073 项：1041 passed / 0 failed / 32 ignored，174.49 秒。
+   条件忽略的原生链另行显式执行，不能把条件跳过当通过。
+   Claude 原生正式服务/CLI/系统密钥链回归：
+   .playwright-mcp/gemini-skills-claude-regression.txt
+   .playwright-mcp/native-skills-e420eb61-4bde-4d5e-a6ad-ecd551d2399e/
+   三阶段正文与禁用、6 引用清理、pending=0 通过。既有测试 warning 保留。
+   本次有限并发通过不表示修复 I122 的默认并发路由不稳定。
+
+4. 前端 npm run build 通过，既有 >500 kB chunk 提示保留：
+   .playwright-mcp/gemini-skills-build.txt
+   正式组件/真实 Hash 路由，明确 API 与关闭事件替身：
+   .playwright-mcp/gemini-skills-ui.html / gemini-skills-ui.jsx
+   .playwright-mcp/gemini-skills-interactions.json：20 项通过，覆盖工具切换与 URL、
+   双工具审查、工具锁定、取消确认、Gemini 提交/绑定修订刷新、重进历史、草稿离页、
+   原 ID 继续/回滚、禁用删除确认、准备取消、忙碌返回和状态归属拒绝。
+   一次浏览器检查未等待返回 Skills 路由完成就 goBack，导致跨文档重置夹具后断言
+   超时；加上真实路由标题等待再检查通过。此为检查时序问题，不计入产品通过。
+   .playwright-mcp/gemini-skills-layout.json / gemini-skills-layout-check.js：
+   两工具 × 390/1280 × 深浅共8组；无页面横向溢出，按钮最小44px，文本最低对比度
+   浅色4.62097、暗色6.67188。截图前回到页首避免 fullPage 捕获滚动中 sticky 页眉。
+   doc/验证/2026-10-19-GeminiSkills同步-浅色.png
+   doc/验证/2026-10-19-GeminiSkills同步-暗色窄屏.png
+
+5. 最终交付审计：
+   node .playwright-mcp/gemini-skills-delivery-audit.mjs
+   .playwright-mcp/gemini-skills-delivery-audit.json
+   77 个稳定编号一致，824 个证据链接存在，16 个本次文本文件无冲突标记/行尾空白；
+   两原生现场共44个应用自有文件未发现对应合成认证明文。完整回归、两原生联合链、
+   20 项浏览器交互及8组布局结果均重核，M12/P8/T14 仍为未完成。
+
+尚未完成或未验证：其他工具/版本/平台、默认/项目写入、其他 YAML 字段、非 ASCII
+文件名、目录整体原子性、非协作外写最后哈希之后的竞态、原生权限与真实账号、
+Tauri 桌面 IPC、系统/管理员设置和扩展组合、Node24退出、历史恢复点删除与跨设备
+密钥链恢复。容量沿用 I124 固定保护与 2 GiB 上限；本机恢复点不参与云同步。

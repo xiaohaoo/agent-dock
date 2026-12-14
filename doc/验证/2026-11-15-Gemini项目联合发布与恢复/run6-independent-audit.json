@@ -1,0 +1,151 @@
+{
+  "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-24fce922-abed-4c2c-bdf4-1fa20a6f4e5d",
+  "integrity": "ok",
+  "pendingCount": 0,
+  "encryptedBackupCount": 22,
+  "referenceCount": 23,
+  "allReferencesAbsent": true,
+  "databaseUnchanged": true,
+  "databaseSha256": "736f00206d53cd545add2eb24e55324b636381a661c4cda327c7b70cb440ac8c",
+  "referenceList": [
+    {
+      "service": "agent-dock",
+      "account": "backup/1c0e23ad-92df-4da6-8458-55fb148fcbb6/29524a74-e037-41b2-b217-d11b28e366a5",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/34579d54-06fb-47e3-a1b1-6aa97c4896d3/dc98a7e7-4516-47cc-9ba9-0055346cad16",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/36092625-8e19-439f-b00d-5e7883a9d256/9f472666-0ca8-49df-9944-b5b7b45053bf",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/396757ee-1847-46ae-9b78-a8c8232c072e/9157b3f4-ad8d-4b83-860c-22910ae2a8d5",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/555592e6-658d-49f3-aeef-6d2f52854c33/4dbb4622-60b3-43ad-9244-01978b0efd13",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/59f7cd34-090c-4670-bf4d-fcf197e355f8/703a8041-a6dd-4d62-8622-001408cf6c62",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/5a99b879-0f7c-430a-9fdf-3874d4910386/b208016d-57e0-48d8-b3ce-59305b9cd3a8",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/5aaef569-c645-4a73-ac6b-16ffcec73a01/4c54c299-6e18-47c1-a96a-972375004dba",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/6a02c8c8-1966-4a04-8ada-5f63166ed242/102f943e-8ce7-4788-a2d8-2a71843c544d",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/87660e1b-cf13-408e-a95e-44128f1039c4/f68e4699-631a-44f7-ae2f-b377fd575309",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/95539f51-fa29-4c30-8838-cdb2d5f21ecc/f8cb5c0a-89af-4b54-b09b-14fa3c7b7334",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/a1be904c-f7cb-4fb1-a009-d0653e0b339e/60b74e2e-cf96-4424-a2f5-20582a65550f",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/a46c100f-3fe3-46e3-8a1f-da5081c7beb6/33107619-3e3a-406a-882f-e7392cb80c6f",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/a9ee5959-87a0-4759-8df9-1449a930ca21/f12923ef-cb77-45bf-a350-b07566505c2f",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/b23d524c-2196-411e-88cd-3d5f54d95e2a/83a1910d-3745-4aca-842c-70f1b8c7744a",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/b264dd39-72c0-4421-8289-3d73a4bba05d/8eef1cb9-ebce-4e40-942e-6bea41bb4c31",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/c973f211-23bf-4d37-a42a-d063ad6e5e8f/fb08377f-9ff4-4c95-bad5-f0c68a5213d1",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/c9e89749-5743-476b-8f96-07ab3f5ced3f/6fee2eff-5050-457a-a73e-68a7cedf89a7",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/dbde3bf4-9908-43a7-ad68-17007b7834ad/e71b2d5e-7f5b-42e8-9790-1193fba2a7ce",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/de8d5cc0-2e6c-4b81-9b3f-5deb45a74526/6dbe7862-ab28-4af9-abd9-4aae09592e49",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/ebf9cfc4-77bc-4f2a-9e3a-64a3b3d64f32/410e620d-6ae0-43b9-b5ff-8e3fb02642d1",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/fe8a115e-02ee-4b99-849c-bf02134e1458/214cb5c9-f94f-4574-ae13-ae2a67e219bd",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "provider/ef1290bb-0396-4cc2-811b-d85b0530589b/api_key/4f767564-a168-4973-a152-e24ebaf197a2",
+      "absent": true,
+      "errorCode": 1168
+    }
+  ],
+  "exactNativeMetadataName": true
+}

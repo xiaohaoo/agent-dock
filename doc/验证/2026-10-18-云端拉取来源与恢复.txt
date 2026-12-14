@@ -1,0 +1,54 @@
+日期：2026-10-18
+范围：I51 云端快照选择拉取、持久来源与原操作恢复；关联 T3/T4/M16/T19。
+
+设计与实现
+- 实现方案 §20.2 I51 先明确协议、成功下载证明、历史版本语义、预约、失败与恢复合同。
+- 复用 I42 的 Application/Repository、加密恢复点、资源暂存与联合提交；没有新增数据库或平行任务状态机。
+- RemoteImportSource 进入原导入父身份摘要；未传来源时不序列化该字段，兼容历史请求和记录摘要。
+- 登记事务核验协议、目标版本、成功下载/原审查、head、snapshot、manifest、archive 和大小。失败不登记父操作、不写恢复点。
+- 父任务登记后共用 ensure_idle，保护目标编辑、删除、凭据变更及新远端读写；父完成状态未成功落库时继续保留预约。
+- 恢复按原选择和来源进行，准备阶段要求相同归档，已有真实子提交收据时仅修复父状态，不重放导入或重新下载。
+- 独立 /sync/pull 使用现有第三方 shadcn/ui 组件与主题令牌；/sync/import 继续支持本地文件。来源可展开查看，远端应用需明确确认原下载版本。
+
+后端实际验证
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib cloud_pull
+结果：8 passed，0 failed。
+位置：src-tauri/src/tests/webdav_http/snapshot/pull.rs。
+1. 伪造下载、协议、目标、head、快照、manifest、原审查均拒绝，父记录/备份数量/元数据保持原样。
+2. 下载后目标 revision 变化，原来源拒绝登记。
+3. failed/cancelled/cancel_requested 或归档摘要被改写的收据不能授权导入。
+4. 准备阶段 SQL ABORT 后，目标编辑、删除、读取、上传登记均被保护；重开数据库继续保护；错误归档拒绝，原归档恢复成功后释放预约。
+5. 准备中断后显式取消与回滚保留原元数据，释放目标预约，不执行远端写入。
+6. 子联合提交成功、父状态提交被 SQL ABORT 拒绝时继续占用目标；重开数据库后以原收据修复，保留提交后的用户修改。
+7. 已成功下载的历史审查过期仍可使用本机有效预览执行；同 ID 去掉来源被拒绝，不换用后续远端版本。
+8. 无来源请求序列化不新增字段，历史形式可反序列化、保持请求摘要并完成本地导入。
+上述夹具实际通过本地 HTTP 下载归档；HTTP 请求保持 4 次（索引审查、下载前索引、归档、下载后索引），恢复不增加请求。
+已有 WebDAV/S3 完整快照下载导入测试扩展为携带实际来源，验证应用后的持久视图与原来源一致。
+
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib -- --quiet
+结果：660 项；656 passed，4 ignored，0 failed；运行 63.79 秒。
+命令：cargo check --manifest-path src-tauri/Cargo.toml
+结果：通过，保留 12 条既有 dead-code 警告。
+命令：cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+结果：通过。
+命令：npm run build
+结果：通过，保留既有主 chunk 大于 500 kB 提示。
+命令：git diff --check
+结果：通过，保留既有 LF/CRLF 提示。
+
+浏览器组件验证（API 替身，不是真实 Tauri IPC）
+- 正常应用直接访问 #/sync/pull，显示独立路由、标题和导航。
+- 在浏览器内临时挂载 PortableImportPage 并替换 API；未向产品源码加入替身。
+- 云端入口没有本地文件选择按钮。下载确认前按钮禁用，execute 调用数为 0。
+- 完成下载后依次进入预览、逐项选择、审查；未勾选“确认应用上方已下载的云端版本”时 execute 仍为 0。
+- 确认后只调用一次 execute；remoteSource.download 与原 download 请求完全相同，snapshotId 与所选远端一致；应用后 dirty=false。
+- 挂载带来源的待恢复任务后展示原来源，继续使用原 operationId 和空归档；下载调用数保持 1，成功显示“云端拉取已应用”。
+- 390px viewport：clientWidth=scrollWidth=375，无横向溢出。展开来源后仍无溢出。
+- 使用浏览器 canvas 将实际计算色转换为 sRGB，合成透明背景并计算文本对比度；浅色稳定状态最低 4.62:1，暗色稳定状态最低 6.67:1，无低于 4.5:1 的可用文本。
+- 已卸载临时组件、还原所有 API 函数、删除测试全局变量、重载真实应用并还原 1280x720 viewport。
+
+限制与未验证
+- TypeUI MCP 当前没有可调用工具；使用仓库 typeui-fundamentals 的交互与无障碍原则，未声称调用 TypeUI MCP。
+- HTTP/SQLite/文件使用 Windows 隔离目录与内存密钥链；不代表真实 WebDAV/S3 服务、TLS/DNS、系统密钥链、Tauri IPC、真实进程崩溃或 macOS/Linux 验证。
+- 拉取应用的是确认的历史下载版本，不证明执行时仍为远端最新；不写远端，也不传播删除。
+- 通用 sync_execute、双向合并结果上传、远端残留清理及其完整验收继续未完成，关联整项状态不提升。

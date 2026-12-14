@@ -1,0 +1,56 @@
+{
+  "checkedAt": "2026-11-13T06:18:44.6165326Z",
+  "nodeScriptList": [
+    "portable-I394-archive.cjs",
+    "portable-I394-artifact.cjs",
+    "portable-I394-desktop.cjs",
+    "portable-I394-document.cjs",
+    "portable-I394-gemini-inspect.cjs",
+    "portable-I394-offline-before.cjs",
+    "portable-I394-offline.cjs",
+    "portable-I394-recovery-setup.mjs",
+    "portable-I394-recovery.cjs",
+    "portable-I394-restart.cjs",
+    "portable-I394-source.cjs",
+    "portable-I394-verify.cjs"
+  ],
+  "powerShellScriptList": [
+    "portable-I394-build.ps1",
+    "portable-I394-final.ps1",
+    "portable-I394-launch.ps1",
+    "portable-I394-package.ps1",
+    "portable-I394-profile.ps1"
+  ],
+  "processRecordList": [
+    {
+      "scenario": "first",
+      "processId": 85060,
+      "exitCode": 0,
+      "noProcessRemaining": true,
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    },
+    {
+      "scenario": "restart",
+      "processId": 9988,
+      "exitCode": 0,
+      "noProcessRemaining": true,
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    },
+    {
+      "scenario": "recovery",
+      "processId": 64552,
+      "exitCode": 0,
+      "noProcessRemaining": true,
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    },
+    {
+      "scenario": "recovery-restart",
+      "processId": 48288,
+      "exitCode": 0,
+      "noProcessRemaining": true,
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    }
+  ],
+  "listeningPorts": [],
+  "gitDiffCheck": "passed"
+}

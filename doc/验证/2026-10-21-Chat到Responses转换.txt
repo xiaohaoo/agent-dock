@@ -1,0 +1,64 @@
+Agent Dock I182 Chat→Responses 消息、结构化输出与响应转换
+日期：2026-10-21
+需求：P4、R2、R8；唯一验收入口：需求开发.md 第9章。
+设计：实现方案.md §11.3、§20.2 I182（已在本轮编码前登记）。
+
+实施位置
+- src-tauri/src/router/protocols/adapters.rs：请求内容/格式、JSON输出、Responses SSE转换。
+- src-tauri/src/router/protocols/adapters_responses_tests.rs：6项新测试。
+- src-tauri/src/tests/routing_responses_conversion.rs：1项真实回环HTTP联合测试。
+- src-tauri/src/tests.rs：注册测试模块。
+- src-tauri/tests/fixtures/protocols/openai_responses/1/chat-conversion/：input、expected_projection、expected_unknown_preservation及metadata。
+- Application RoutingRuntime现有encode_request/decode_response/ProtocolStreamAdapter调用直接使用该实现；无占位API或新增生产资格。
+
+已验证范围
+1. system/developer/user/assistant文本与数组文本。使用EasyInputMessage的input_text，不把Chat内容数组原样发送。
+2. 用户图片：HTTPS URL或经现有16 MiB解码边界验证的image/* base64 data URL，detail=auto/low/high；只转引用，不在Agent Dock下载。
+3. assistant正文与function_call独立有序发布，不将tool_calls夹带在消息对象中；工具结果须有实际字符串，缺失不伪造空结果。
+4. response_format text/json_object/json_schema→text.format；schema名称、描述、schema和strict（含false/null）保留，未知字段/格式和非法类型拒绝。
+5. JSON output_text/refusal、正式message added/content part/delta/done流、中文UTF-8按1/7/整包分片；done快照不重复正文。
+6. refusal写入Chat message.refusal或delta.refusal；incomplete(max_output_tokens/content_filter)映射length/content_filter。failed、未知状态/原因/内容事件、终态后新事件失败，不回显原始错误。
+7. 拒绝历史refusal、命名消息、音频、文件、非user图片、未知内容字段、数组工具结果和畸形Schema；无静默降级。部分工具参数仍要求完整JSON对象，不声明支持所有未完成工具调用。
+
+真实本机HTTP证据（合成上游，不是真实Provider）
+- Tokio/Axum在实际127.0.0.1 TCP端口提供/v1/responses；客户端实际HTTP访问RoutingRuntime的/agent-dock/codex/v1/chat/completions。
+- 固定完整请求带developer、远程/data图片、assistant正文+工具调用、工具结果、strict Schema；上游逐次精确比对expected_projection。
+- 普通、拒绝、长度截断、内容过滤四类 × JSON/SSE = 8条成功请求，SSE上游按7字节分片；断言正文/拒绝恰好一次、终态和[DONE]恰好一次。
+- 额外不支持消息1次在上游发送前拒绝；上游failed请求1次返回502/unsupported_format，不重试，不回显fixture-sensitive-response-error。总计10次入站、9次上游调用。
+- 停服排空后SQLite核对8条成功的provider_id/requested_model=model-a/actual_model=actual-model/output_tokens=3/status_code=200；缺失cache_read_tokens仍NULL，另1条上游失败错误码及失败状态核对。
+- 上游未收到客户端私有Header/路由Token；错误响应和已检查日志标识字段无上游原始敏感错误文本。
+- 资格只授予隔离测试数据库，使用MemoryCredentialStore；不修改生产工具契约、不开放未知Provider、不读取真实凭据。
+
+最终执行结果
+1. CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0，src-tauri中执行：
+   cargo rustc --offline --lib --profile test -- -C debuginfo=0
+   成功，2m43s；既有write_memory dead_code 1条。
+   日志：.playwright-mcp/responses-conversion-compile-final.txt
+2. src-tauri/target/debug/deps/tauri_app_lib-b56a22326e873c38.exe protocols::adapters --test-threads=1
+   27 passed、0 failed、0 ignored；0.02s，1234 filtered out。
+   日志：.playwright-mcp/responses-conversion-adapters-final.txt
+3. 同测试产物 routing_responses --test-threads=1
+   17 passed、0 failed、1 ignored；15.52s，1243 filtered out。
+   包含新HTTP转换测试和既有I80原生Responses回归；真实Codex CLI/系统密钥链联合测试默认忽略，不算本轮已验证。
+   日志：.playwright-mcp/responses-conversion-http-final.txt
+4. cargo check --offline
+   成功，43.77s；既有19条dead_code警告。
+   日志：.playwright-mcp/responses-conversion-check-final.txt
+5. 三个受影响Rust实现/测试文件定向rustfmt及git diff --check通过；无前端变更，未重复前端构建或视觉测试。
+合计44 passed、1 ignored、0 failed；库共1261项，本轮未全库运行。
+初次适配器回归暴露旧json_object应拒绝的过期断言，本轮已将其改为xml不支持断言；初次失败记录保留，不作为最终结果。
+
+官方依据与访问限制
+使用已读取OpenAI Docs技能，通过官方站点文档索引核对：
+- https://developers.openai.com/api/docs/guides/responses-vs-chat-completions
+- https://developers.openai.com/api/docs/guides/structured-outputs
+- https://developers.openai.com/api/reference/resources/responses/methods/retrieve
+- https://developers.openai.com/api/reference/resources/responses/streaming-events
+索引返回EasyInputMessage、input_text/input_image、text.format的schema属性、message output_item.added和refusal/incomplete事件定义。
+直接访问migrate-to-responses及responses-vs-chat-completions均返回403 Forbidden，不声明直接网页读取成功。
+原始索引结果及直接403：.playwright-mcp/responses-conversion-official-docs.json。
+
+验收边界
+本机HTTP请求是真实网络调用，上游内容为明确合成夹具，不能替代真实账号、多模态推理或生产Provider验收。
+尚未验证真实Tauri/WebView/系统密钥链、全部协议方向与参数、真实账号或macOS/Linux；不改变I80原生Responses同协议终态/计费规则，缺失缓存/推理分类不补造。
+本增量已完成的受测子范围不使P4/R2/R8或全部77项交付完成，目标继续active。

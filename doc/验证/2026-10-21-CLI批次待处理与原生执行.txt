@@ -1,0 +1,53 @@
+I175 CLI 批次待处理与原生执行
+日期：2026-10-21；稳定需求T7；整体仍未完成。
+
+实现范围
+- cli_batch_list 可省略 pendingOnly，默认false；SQL中仅筛选accepted/running/cancel_requested/recovery_required。
+- 沿用created_at/UUID游标，允许游标任务结束后继续原位置；未知/其他任务游标拒绝，limit 1..50。
+- 独立/cli/batches历史复用第三方shadcn/ui按钮；全部/待处理、空态、原ID重开、切换隔离、分页互斥和失败重试。
+- 不增加迁移、生产下载替身、工具/OS兼容；历史查询不读文件/凭据、不联网或执行任务。
+
+后端验证
+编译：CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -- -C debuginfo=0
+最终编译2分31秒通过，1条既有dead_code；.playwright-mcp/cli-batch-native-compile.txt。
+最终测试二进制src-tauri/target/debug/deps/tauri_app_lib-b56a22326e873c38.exe：
+  tests::cli_batch 16通过，包含新增过滤、终态游标续页、未知/其他任务游标、超限和原回归。
+  tests::cli_change:: 7通过，覆盖原升级/恢复事务和历史不倒退。
+原始输出cli-batch-pending-rust.txt、cli-batch-pending-change-regression.txt。
+
+真实Windows x86_64缓存执行
+运行：node scripts/verify-cli-change.mjs <上述二进制绝对路径> batch
+源：C:/Users/Yuwan/.codex/packages/standalone/releases，仅只读。
+固定官方清单来自既有official-0.161.0.json和official-release.json，不宣称当前latest。
+逐一核对两个版本codex.exe、codex-command-runner.exe、codex-windows-sandbox-setup.exe大小/完整SHA256，共717519640字节，前后不变。
+最终随机根：.playwright-mcp/cli-batch-native-b8wQnw
+  test-output.txt：显式ignored原生测试1通过，0失败，289.87秒；两批次真实执行。
+  batch-native-report.json：完整审查、子/父收据、故障状态、重开状态与前后原生发现。
+  source-integrity-before.json、source-integrity-report.json：六文件摘要前后相同，unchanged=true。
+  CLI发现使用受管真实exe --version，未执行沙箱helper或改变PATH。
+单Codex批次4518f94d-10d1-4c5c-b67e-796ae8ef651f：accepted→completed，原生0.162.1；随后真实恢复0.161.0，重开历史重放不覆盖revision=3的新选择。
+混合批次3a7956c6-fe8b-4009-bbc3-7b77b383c8c6：Claude/Gemini明确unsupported；Codex真实升级0.162.1并提交子选用后，隔离触发器拒绝父逐项完成提交，父recovery_required、子completed；移除触发器，真实恢复0.161.0后释放Database并重开，原ID恢复仅补父结果，最终failed，已完成子和不支持项保留，revision=5的新选择不变。
+固定清单审查由测试显式登记，缓存经生产writer写入，使用正式CliBatchService/安装/激活/版本进程/SQLite；没有生产公网latest和完整网络下载调用，不计为真实Tauri联用。
+最初根cli-batch-native-xDuCH3保留失败test-output.txt和源完整性报告：测试未释放Database即重开导致LockBusy；修正测试生命周期后重跑，不改生产目录锁。
+顶层输出cli-batch-native-final-run.txt通过；cli-batch-native-run.txt保留初次失败。
+
+浏览器
+正式Workspace/HashRouter/第三方shadcn组件；IPC和原生关闭显式替身。
+verify-cli-batch-pending.js：9组通过；cli-batch-pending-interaction.json。
+verify-cli-batch.js：18组原流程回归通过；cli-batch-pending-regression.json。
+verify-cli-batch-pending-visual.js：history/pending/empty/history-error×浅深色×1100/390px=16组；cli-batch-pending-visual.json。
+无页面横向溢出，有效点击区最小44px，启用文字最低对比度浅4.741667/深6.938930；Checkbox整行label为点击区，内部16px图形不单独计目标尺寸。
+390px浅/深色待处理截图人工查看通过；并非完整屏幕阅读器、键盘、桌面WebView验收。
+初次视觉脚本内部Checkbox误测记录cli-batch-pending-visual-first.json，修正目标测量；导航确认和重复错误标题定位均为脚本修正，不改产品实现。
+
+工程
+npm run build通过，Vite6.58秒，既有主chunk>500kB提示；cli-batch-pending-build.txt。
+cargo check --offline通过17.80秒，19条既有dead_code提示；cli-batch-pending-check.txt。
+4个涉及Rust文件rustfmt --check、git diff --check通过，保留Git既有LF/CRLF提示。
+
+未验证/未完成
+- 真实Tauri IPC、桌面关闭、完整无障碍、macOS/Linux。
+- 公网latest→完整载荷下载→真实Tauri批次联合流程。
+- Claude Code/Gemini CLI及其他平台受管安装升级。
+- 未执行全部1215项库测试，不以本局部通过替代全部77项验收。
+- 未修改原用户安装、PATH或真实配置，未运行管理员沙箱helper；未提交或清理既有未提交文件。

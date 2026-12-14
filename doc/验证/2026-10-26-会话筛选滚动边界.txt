@@ -1,0 +1,44 @@
+# 会话筛选滚动边界
+
+日期：2026-10-26
+
+## 范围
+
+- 使用真实 `SessionViewer`、`VirtualMessageList`、React Router/工作区组件和第三方 shadcn/ui；仅 IPC/会话 API 使用显式夹具。
+- 目标是核对筛选、追加分页和无关状态的滚动边界，不替代真实 Tauri、桌面 WebView、原生日志和屏幕阅读器验收。
+
+## 实现
+
+- `VirtualMessageList` 接收显式 `resetKey`。
+- `resetKey` 由当前会话 ID、规范化搜索词、事件类型和展示页组成。
+- 会话、搜索词、事件类型或页码变化回到顶部；追加下一页、恢复命令和其他无关状态保留当前位置。
+
+## 浏览器回归
+
+Playwright 通过 `http://127.0.0.1:1420/.playwright-mcp/session-navigation-ui.html` 加载正式组件夹具，结果：
+
+```json
+{
+  "beforeFilter": 2400,
+  "afterFilter": 0,
+  "beforeRestore": 2200,
+  "afterRestore": 2200,
+  "beforeAppend": 1800,
+  "afterAppend": 1800,
+  "beforeEventTypeFilter": 2000,
+  "afterEventTypeFilter": 0
+}
+```
+
+通过项：
+
+- 同一首事件的新搜索结果从旧滚动位置回到顶部。
+- 复制恢复命令等无关状态不重置滚动。
+- 追加下一页事件不重置滚动。
+- 事件类型切换从旧滚动位置回到顶部。
+
+## 其他检查
+
+- `npx tsc --noEmit`：通过。
+- 本轮未修改 Rust，未运行 Rust 检查。
+- 真实 Tauri/WebView、真实 SQLite/日志、桌面读屏和 macOS/Linux：未验证。

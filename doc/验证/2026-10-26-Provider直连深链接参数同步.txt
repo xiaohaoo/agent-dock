@@ -1,0 +1,23 @@
+# Provider 直连深链接参数同步验证
+
+日期：2026-10-26
+
+## 范围
+
+- `/providers/switch` 同一路由的 `providerId`、`toolId` 查询变化会同步直连页目标并清理旧预览、确认和草稿。
+- 查询切换按新的 Provider 身份触发读取；手动工具下拉选择不被旧查询参数覆盖。
+- 发布仍受全部首屏读取、Provider revision、配置哈希、凭据和原操作收据校验约束。
+
+## 验证命令
+
+```text
+npx tsc --noEmit
+npm run build
+git diff --check
+```
+
+结果：三项通过。构建保留既有 Vite 主 chunk 超过 500 kB 警告。
+
+## 边界
+
+本证据覆盖 TypeScript 类型和生产构建；未覆盖真实 Router 历史导航、Tauri 窗口关闭守卫、桌面 IPC、工具原生文件并发、系统密钥链、屏幕阅读器及 macOS/Linux 联合环境。

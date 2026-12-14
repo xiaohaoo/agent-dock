@@ -1,0 +1,13 @@
+Prompt 工具绑定编辑验证
+
+实现位置：`src/App.tsx`、`src/api.ts`、`src-tauri/src/domain/prompt.rs`、`src-tauri/src/repository/prompt_repository.rs`
+
+验证范围：
+
+- Prompt 编辑窗口可新增工具绑定，选择工具、填写受控相对目标路径并设置启用状态。
+- 已发布绑定的工具和目标路径保持稳定，仅允许通过 revision CAS 修改启用状态；新增绑定使用 revision 0。
+- 前端先拒绝空路径、绝对路径、父目录片段和重复工具/目标组合，后端继续执行最终校验。
+- 保存请求只携带正文、绑定元数据和 revision，不写入工具原生文件；已有的“全部启用/全部禁用”继续复用单绑定 CAS。
+- `npm run build` 通过。
+
+边界：原生 Prompt 文件路径契约、文件投影、原子发布和真实工具加载仍未核实，M8/M15 仍不能标记为全项完成。

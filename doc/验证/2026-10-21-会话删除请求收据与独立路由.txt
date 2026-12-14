@@ -1,0 +1,37 @@
+I179 会话删除请求收据与独立路由
+日期：2026-10-21；关联 S9；局部交付不提升整项验收状态。
+
+设计与实现
+- 实现方案 §20.2 I179、§13.2、命令表；页面 → api.ts → Tauri命令 → SessionService → Repository。复用SQLite及operations，不增加依赖或迁移。
+- 预览在同一只读SQLite快照核对实际会话数、消息数、来源集合和范围摘要，拒绝空、nil、重复或超过200项选择；拒绝损坏、控制字符或超长来源，绝对路径按现有规则转换为哈希标识。
+- 只删除SQLite会话及消息索引。indexed_sessions只影响所选索引，不重置来源游标；source_files删除同来源全部索引并重置游标。原始日志、config/sessions缓存、request_logs历史用量和usage_dedup保留。
+- IMMEDIATE事务内重新核对摘要，删除真实索引、可选重置游标，将version=1的规范化原请求、预览及真实结果同事务写入完成收据。任何失败回滚，不留下虚假成功。
+- 相同operationId只在原选择集合、范围和摘要相同时幂等；集合排序和摘要大小写规范化。原ID不再次删除重建的索引。错操作类型、归属、状态、进度或损坏收据拒绝。旧版仅有result的收据保持只读，不推断原请求，不授权重试。
+- 新增session_delete_status，只读同一SQLite快照核对原请求、实际范围、完成收据与操作状态；不访问外部日志、CLI、密钥链或执行删除。
+- 正式列表多选仅导航至独立/sessions/delete；勾选理解范围后仍需shadcn Dialog二次确认。提交前地址登记原ID与scopeSha256，刷新/重进只读，不自动重发。
+- 响应未知先查原ID；not_found不代表成功。原选择完整且重新预览与原摘要一致，才可再次明确确认原ID重试；变化或无法核对时停止，准备新预览清除旧ID及摘要，重新确认时用新UUID。
+- 提交期不可强行取消或离页；确认草稿离页提示；迟到预览/收据不覆盖新页面。主动重新核对清除旧提示，核对失败不会残留旧成功文字。
+- 直接使用第三方shadcn/ui、Tailwind现有令牌与本地TypeUI Fundamentals/accessibility。远程TypeUI MCP未调用，不宣称联网设计成功。
+
+后端验证
+- 新增tests/session_delete.rs覆盖规范化幂等、重扫后原ID重放不删除、改选择/范围/摘要/owner拒绝、旧收据只读、范围变化及提交失败回滚、历史用量保留、重复/nil/空实际范围、数据库重开、各独立收据损坏、损坏来源及操作元数据不一致。
+- 扩展Codex原生日志联合回归：正式解析→SQLite→同源删除及游标重置→持久收据→重扫→再次原ID重放；核对原始日志及缓存字节不变、历史请求与usage_dedup计数不变。索引重建产生新内部UUID，按原生source_session_id匹配，不能假定旧行ID存续。
+- 首轮联合测试错误使用旧内部UUID读取重建会话，报not_found；查明既有重建语义后修正断言，保留首轮日志session-delete-rust-native-first.txt。最终session_delete筛选10项通过、0失败、0忽略、1.42秒，含8项新增专用数据库测试、1项新增Codex原生日志联合及1项既有删除测试；session-delete-rust-final.txt。
+- 索引直接依赖回归tests::session_index筛选26项通过、0失败、4.71秒，包含17项索引与9项持久状态；session-delete-index-regression.txt。当前总库1246项，未运行全库回归。
+- 最终定向测试编译通过2分57秒，session-delete-compile-native-final.txt；先前编译也通过，保留既有write_memory dead_code提示。
+
+浏览器与布局
+- 正式React工作区、HashRouter、shadcn页面；只有IPC与窗口关闭事件使用显式替身，不替代真实Tauri验收。
+- 21组交互通过：正式列表入口、两种实际范围、勾选/二次确认与草稿守卫、提交前原ID/摘要登记、完成收据查询、刷新深链接只读、返回列表重新读取、提交后响应未知、提交前失败原ID重试、范围变化新ID、错owner/request/count/hash拒绝、旧记录只读、读取失败、重复/无效/逗号合并/nil/超限/重复范围地址拒绝、无选择无法重试、旧成功提示清理、提交期间离页/关闭保护、迟到预览及收据隔离。
+- .playwright-mcp/verify-session-delete.js、session-delete-workspace.html/jsx、create-session-delete-fixture.mjs；结果session-delete-interaction.json。
+- new/source/completed/no-receipt/wrong-owner/legacy/dialog七状态×浅深主题×1100/390px共28组通过；无横向溢出，有效按钮及复选框标签至少44px。已检查启用文字最低对比度浅色4.653055、深色5.994295；dialog另检查portal中实际文字。
+- .playwright-mcp/verify-session-delete-visual.js、create-session-delete-visual.mjs；最终结果session-delete-visual-final.json；截图session-delete-{state}-{theme}-390.png。已查看390px浅色二次确认与深色错误态截图；发现的残留成功提示已修正并重跑21组交互及28组布局。
+
+工程检查与边界
+- 最终前端npm run build通过，Vite14.44秒，session-delete-build-final.txt；保留既有主chunk>500kB及Tailwind耗时提示。
+- cargo check --manifest-path src-tauri/Cargo.toml --offline通过31.62秒，session-delete-check-final.txt，保留既有19条dead_code提示。
+- 本轮6个Rust文件的Rust2024定向rustfmt --check与git diff --check通过；session-delete-format-final.txt、session-delete-diff-final.txt。CRLF转换提示不代表检查失败。
+- 已完成且已验证：以上索引删除、收据、恢复确认、原生日志隔离联合、直接依赖回归与局部布局范围。
+- 已完成但未验证：真实Tauri IPC/WebView/窗口关闭完整生命周期、真实CLI及真实账号联合、完整键盘/屏幕阅读器、macOS/Linux。原生日志联合使用隔离文件/SQLite与凭据替身，不是生产CLI或账号验证。
+- 受待决事项阻塞：D14原始文件/缓存/统计删除范围及部分失败恢复策略；本轮不授权这些操作。
+- 未完成：S9整项和全量稳定编号交付；不修改既有整项状态，不以局部通过宣称全部目标完成，goal保持active。

@@ -1,0 +1,51 @@
+I381 首次项目准备取消
+日期：2026-11-10；关联需求P13/P14/M12/T14；设计：实现方案§12.4、§20.2 D09 I381。
+
+一、输入、输出、失败与事务边界
+
+既有project_native_preview/project_native_apply新增可选IPC参数preparationId，必须UUID v4，缺省由后端生成；原ProjectApplyRequest、ProjectNativeApplyRequest及完整意图摘要保持。每次前端调用使用新ID，准备ID不写SQLite、工具文件或恢复点。Application注册表最多8个活动调用，operationId互斥、准备ID冲突拒绝；租约在排队前登记并持有至真实阻塞工作返回，返回/失败自动释放。等待路由控制锁也可由令牌结束，不等同于强制中断发布。
+
+新增主窗口命令project_native_cancel_preparation(preparationId)，结果含preparationId、operationId、projectId、source=preparation/operation，只确认请求归属与来源，不作为成功/取消终态。取消入口不占一般工作队列许可，避免8个工作任务占满时取消也被拒绝。未登记/已释放ID返回NotFound；错误/非v4身份InvalidInput；重复活动准备IDOperationIdConflict；同操作并行或容量超限LockBusy。注册表只保存ID、动作、令牌，不保存凭据、正文或物理路径。
+
+预检只取消运行令牌，不影响同ID的历史操作。首次发布取消使用SQLite单事务：无操作行才退回运行令牌；已有合法本项目pending且可取消则持久登记，重复登记幂等；错误归属/终态/不可取消阶段明确失败且不发令牌。无操作行判定之后仍可能并发登记完整意图，此时既有令牌检查阻止发布，但可以留下原意图和恢复点供明确重试/回滚；只有source=operation表示持久取消禁止正向续交。原子发布后的令牌不会被新接口绕过，完成/恢复沿原状态机。
+
+前端首次预检和首次发布准备显示取消入口，发送精确准备ID并核对回执三重归属；请求确认后等待原调用，不能直接显示已完成或放开关闭/重试。新一轮使用新准备ID，迟到旧回执不覆盖新结果。未登记的NotFound仍是取消失败、可重试；准备中的持久状态NotFound是预期状态，保留忙碌提示，原调用返回后不无限轮询不存在记录。既有恢复流程继续用持久取消API。
+
+二、实现位置
+
+src-tauri/src/domain/project.rs：取消来源枚举及专用确认DTO，显式camelCase/snake_case映射，无秘密字段。
+src-tauri/src/application/project_preparation_runtime.rs：有界活动注册表、租约、精确取消与持久边界优先。
+src-tauri/src/application/project_service.rs：预检/首次发布接收真实调用方令牌，不再另建令牌。
+src-tauri/src/application/project_projection_service/publication.rs：初始只读准备前检查取消，原收据重放语义保持。
+src-tauri/src/repository/project_repository/publication.rs：cancel_project_preparation_if_registered同事务核对归属/权限及登记持久取消。
+src-tauri/src/commands/project.rs：排队前登记、移动租约到真实阻塞调用、等待控制锁时select取消；专用取消命令只组装应用调用。
+src-tauri/src/lib.rs、application/mod.rs：运行上下文与命令注册；无新依赖、迁移或外部资格。
+src/api.ts、src/components/project-native-publication-dialog.tsx：类型API、每轮准备ID、初始入口、归属/迟到回执处理和不存在状态轮询边界，沿既有Tailwind/shadcn主题。
+
+三、实际验证与中间失败
+
+新增tests/project_snapshot/project_projection/publication/preparation_cancel.rs四项：
+1. 非法身份、空注册表、最多8个租约、同操作并行/重复准备ID拒绝、重复取消、释放后旧ID不能影响新调用、零SQLite操作行。
+2. 无pending时取消预检及首次发布，真实目标和数据库不变，不创建pending。
+3. 预检取消不污染已有pending，错误项目归属拒绝且不发令牌；匹配pending持久取消幂等、正式发布事务拒绝，离开可取消阶段后拒绝。
+4. 真实文件发布边界与通道确定性并发取消：待全部ADBK恢复点完成、真实目标TemporarySynced时由另一线程调用新运行接口，持久取消阻止全部目标发布并原ID回滚；Published边界取消明确冲突、不发令牌，原提交完成且实际目标哈希为after。注入须确认命中，不靠计时抢跑或模拟发布结果。
+
+首轮任务cd4565b4-2f75-4e6f-8b72-7ff59ce7bd52，日志.playwright-mcp/project-first-cancel-I381-targeted.log：测试编译E0277，线程闭包借用Receiver而其不实现Sync，exit101，测试未运行。修正为移动接收端并显式借用数据库/运行表，无生产行为变更。
+
+修正后任务8229b00c-3399-481b-a80a-7f1a52b19116，日志.playwright-mcp/project-first-cancel-I381-targeted-final.log：编译2分45秒，5通过/0失败/0忽略/1706过滤，1.64秒，completed/exit0。过滤器preparation_cancel包含4项新增项目测试及1项既有WebDAV准备取消测试，不把5项全部当作新增。测试RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1，命令cargo test --offline -j 1 --lib -- preparation_cancel --nocapture；1条既有write_memory未使用告警。
+
+扩大相关回归任务296c6c7d-8dce-4da9-afbd-b0744774ca1e：同一最终程序target/debug/deps/tauri_app_lib-93539bb6d483a727.exe执行project_snapshot application::project_projection_service tests::skill_capture tests::skill_native_sync tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point tests::portable_ platform::snapshot_resources tests::snapshot tests::prompt_sync tests::mcp_tool_sync --nocapture，不指定test-threads、不跳过大目录。518通过/0失败/6忽略/1187过滤，473.95秒，completed/exit0，日志.playwright-mcp/project-first-cancel-I381-regression.log。包含10000文件/20000业务条目、64MiB以及40MiB业务与40MiB暂存的SQL失败重开续交。6项忽略仍为3工具Skills、Claude MCP/Prompt及恢复点的真实CLI/系统密钥链测试，不计外部验收。不累计定向与整轮通过数；观测超时期间确认原进程仍活跃，未重复启动或把超时当作终态。
+
+生产检查任务c1f1aa5d-1185-488e-93ba-b17ee90ab40a：cargo check --offline -j 1 --lib，1分08秒，28条既有未使用告警，completed/exit0，日志.playwright-mcp/project-first-cancel-I381-production-check.log。
+
+前端首轮构建任务1b9aad94-7976-4dcf-b043-b0ad44f4144d：npm run build，TypeScript/Vite通过，Vite 19.36秒，completed/exit0，日志.playwright-mcp/project-first-cancel-I381-frontend-build.log。后续清除取消重试的旧错误，并把面向用户的“持久取消”文案改为“取消原操作”；最终构建任务f1d6db0c-9ef5-4cf2-ad68-b547db659d3e同命令通过，Vite 8.11秒，completed/exit0，日志.playwright-mcp/project-first-cancel-I381-frontend-build-final.log。保留既有大chunk告警，不新增依赖或改包配置。
+
+正式组件独立Chrome审计，仅IPC为显式替身，不读取用户浏览器目录。新首次流程任务6c9d2a05-1d0f-4c9a-a1bb-14f8b26166a6初轮10项通过；文案/旧错误清理后，最终任务42ae66a0-cd5e-41b3-8729-9547bc3cf7a8取得11项通过（不累计两轮数）：首次预检ID及关闭保护、未登记取消失败可重试、错误归属回执拒绝、请求确认后等待原结果/禁重复、成功重试清旧错误、重新预检新ID、发布与预检ID隔离/无持久记录仍有入口、迟到旧回执不覆盖新调用、保留原操作ID重试且新准备ID、取消确认不伪造完成、最终取消保留恢复入口且无提交成功提示。日志.playwright-mcp/project-first-cancel-I381-initial-browser-final.log，UTF-8 DOM/结构化结果project-first-cancel-I381-initial.html、project-first-cancel-I381-initial-result.json。
+
+既有恢复流程任务195da252-974f-4e1a-b37a-f1dc846a28e2复用I380正式组件夹具，8项通过：未开始不开放取消、核验中关闭保护、延迟权限轮询发现、通用取消API一次、取消后无续交、二次确认回滚、不可取消阶段保护、正常提交归属/回执。日志.playwright-mcp/project-first-cancel-I381-recovery-browser.log，UTF-8 DOM/结构化结果project-first-cancel-I381-recovery.html、project-first-cancel-I381-recovery-result.json。三个浏览器任务均completed/exit0，开发服务器5b2c7f87-2e5f-463b-8fa3-679d54086a9a已显式停止。驱动project-first-cancel-I381-browser.mjs；首次输入project-first-cancel-I381-ui.jsx/html。只证明组件交互，不等于生产Tauri/工具/密钥链验收。
+
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check与git diff --check均exit0，日志.playwright-mcp/project-first-cancel-I381-fmt.log、project-first-cancel-I381-diff.log；既有CRLF提示保持，不作无关格式化。所有长任务已有终态，无遗留运行任务。已同步需求四项映射、实现方案合同/决议与逐项交付记录；77项稳定编号无缺失/额外/重复，255处本地证据链接全部存在，日志.playwright-mcp/project-first-cancel-I381-traceability.log。
+
+四、范围与待验证
+
+上述使用Windows真实隔离文件/SQLite/ADBK与内存凭据，不等于系统密钥链或生产CLI验收。真实Tauri窗口IPC、工作队列耗尽/主窗口关闭及正式工具/账号、非协作跨进程竞争、macOS/Linux仍需对应外部环境验证；命令编译、应用/文件测试和组件替身只证明其各自边界。I378三项间歇失败根因继续待定位，不能由本轮通过关闭。全部77项整项状态及其他业务/兼容门禁保持，未重建release/便携发布目录。

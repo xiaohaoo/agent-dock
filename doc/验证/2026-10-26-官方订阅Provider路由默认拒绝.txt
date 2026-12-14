@@ -1,0 +1,13 @@
+I288 官方订阅 Provider 路由默认拒绝
+日期：2026-10-26
+
+变更：新增 `is_official_subscription(category, auth_type)` 领域规则，官方分类且 OAuth 认证的 Provider 视为官方订阅账号。路由队列、聚合、模型别名、工具聚合默认项、原生接管和运行时候选查询均执行同一规则。
+
+证据：
+- `cargo test --offline --lib routing_queue`：14 项通过，0 项失败。
+- `cargo check --offline`：通过；保留既有 dead-code 警告。
+- `git diff --check`：通过。
+- 新增夹具：`routing_queue_rejects_official_subscription_provider_even_when_marked_allowed` 与 `route_selection_skips_official_subscription_provider_even_if_member_was_injected`。前者确认队列写入返回 `conflict`，后者先注入成员再调用运行时选择，确认返回 `route_not_found`。两者均先将官方 OAuth Provider 人为标记为 `allowed/verified`。
+
+边界：真实官方 OAuth/Codex 账号、系统密钥链、Tauri/WebView、工具接管和 macOS/Linux 仍未验证；Codex 官方账号例外需另有兼容性证据，当前保持拒绝。
+

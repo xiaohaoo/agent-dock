@@ -1,0 +1,13 @@
+MCP 工具绑定编辑验证
+
+实现位置：`src/App.tsx`、`src/api.ts`、`src-tauri/src/domain/mcp.rs`、`src-tauri/src/repository/mcp_repository.rs`
+
+验证范围：
+
+- MCP 编辑窗口可新增工具绑定并设置启用状态；已有绑定的工具标识保持稳定，只提交启用状态变化。
+- 保存请求携带每个绑定的 `expectedRevision`，后端在同一 MCP 事务中执行重复工具检查和 CAS 更新。
+- 页面批量启用/禁用继续使用独立单绑定 CAS，新增绑定和已有绑定编辑共用同一保存入口。
+- MCP 凭据槽位仍只保存引用元数据，不在界面或快照中显示凭据值。
+- `npm run build`、`git diff --check` 通过。
+
+边界：MCP 原生配置导入、文件投影、密钥链凭据提取和真实工具同步仍未完成或验证。

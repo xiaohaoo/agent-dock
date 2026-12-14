@@ -1,0 +1,55 @@
+I176 OpenRouter 密钥额度与预算重置
+日期：2026-10-21；稳定需求 U7、U8；两项整体均未完成。
+
+设计与实现
+- 编码前合同：实现方案 §20.2 I176，复用既有 Provider 余额任务、15 秒/64KiB 网络预算、密钥链凭据引用、持久收据、确认/取消/原 ID 核对和中断分类。
+- 仅已启用 API Key 且精确官方地址支持 GET https://openrouter.ai/api/v1/key；不接受镜像、端口、query 或其他路径，不使用管理密钥，不查询 /credits。
+- domain/quota.rs 新增来源及 allowanceList；application/quota_service/openrouter.rs 直接从 JSON Number 解码精确十进制，不经过 f64，最多 32 整数位/18 小数位，超限失败。
+- 上限与剩余成对 null 表示未设置上限，零/负剩余如实显示；不推导口径不明确的 Key 周期已用，仅 effective_budget 采用来源 spend_usd。
+- 重置周期限定 daily/weekly/monthly/null；仅明确有效 UTC resets_at 显示具体时间，不根据周期猜测，不将预算当成账号余额或付费订阅。
+- 未选标签、账号/组织/预算 ID、原始响应、认证 Header 和凭据不写入收据或日志；受管重复字段、非法日期和不兼容作用域拒绝。收据提交核对 Provider、修订和数据源。
+- 前端沿用独立 /providers/quota 路由、类型化 API、第三方 shadcn/ui 与本地 TypeUI Fundamentals；复用已确认的任务取消、草稿和状态恢复边界。未调用远程 TypeUI MCP。
+- 无新依赖、无迁移；未修改外部工具配置、用户 PATH 或真实 Provider 凭据。
+
+官方合同与真实公网证据
+规范：https://openrouter.ai/openapi.json
+本地原件：.playwright-mcp/openrouter-openapi-2026-10-21.json
+SHA256：2A5FD8EC4D5B31DD9EBADBC962ED69402E2BD1F539CEAB307AC1313495C4C7EE
+官方 server 为 https://openrouter.ai/api/v1；/key 使用当前 Bearer API Key；/credits 要求管理密钥，故未接入。
+无凭据 GET /api/v1/key 返回 HTTP 401、application/json；.playwright-mcp/quota-openrouter-public-probe.json。
+该探测只证明真实地址拒绝无凭据请求，没有真实账号额度成功证据。
+
+后端定向验证
+编译：CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -- -C debuginfo=0
+最终编译通过，2 分 28 秒；.playwright-mcp/quota-openrouter-compile.txt。
+测试二进制：src-tauri/target/debug/deps/tauri_app_lib-b56a22326e873c38.exe
+定向 tests::quota::：28 通过、0 失败、0 忽略，6.49 秒，1194 过滤；.playwright-mcp/quota-openrouter-rust.txt。
+新增 7 项覆盖：精度/有效预算；null、指数及零；坏字段/非法日期/重复键；精确来源门禁；数据库重开与旧 DeepSeek 收据兼容；来源/Provider/修订错配拒绝；回环 HTTP 多种终态。
+回环 HTTP 覆盖成功、401、302、不兼容 MIME、坏 JSON、超过大小上限、取消和提交失败，使用显式隔离 fixture 和测试凭据；并非真实账号。
+精确示例包含 100.000000000000000001、99.999999999999999999、-0.000000000000000001、50.000000000000000001；显式 UTC 重置 2026-10-26T00:00:00Z，不做前端浮点计算。
+凭据样例、响应 label、账号和预算字段未输出至收据。
+
+前端与视觉验证
+组件真实页面/HashRouter，IPC 显式替身；不是完整工作区或真实 Tauri 验证。
+新增交互 10 组通过，覆盖精度/负额度/有效预算/UTC、确认/草稿/原 ID 取消、未设上限、未知时间不推导、零、过期、坏日期/错来源拒绝和认证失败无旧额度。
+旧 DeepSeek success/auth/stale 回归 3 组通过，每次仅刷新一次。
+5 状态 effective/key-only/unlimited/stale/authentication × 2 主题 × 1100/390px，共 20 组检查通过。
+无横向溢出，按钮有效高度至少 44px；已检查启用文字最低对比度 4.653055471119925，未据此宣称完整无障碍通过。390px 浅色与深色 effective 截图已人工查看。
+脚本：.playwright-mcp/verify-quota-openrouter.js、verify-quota-openrouter-visual.js；夹具 quota-openrouter.html/jsx。
+结果：.playwright-mcp/quota-openrouter-interaction.json、quota-openrouter-deepseek-regression.json、quota-openrouter-visual.json。
+截图：.playwright-mcp/quota-openrouter-{state}-{theme}-390.png。
+
+工程检查
+npm run build 最终通过，Vite 8.82 秒；.playwright-mcp/quota-openrouter-build-final.txt。保留既有主 chunk >500kB 提示。
+首次前端检查发现 Object.hasOwn 与现有 ES 目标不兼容，已在原函数改用 Object.prototype.hasOwnProperty.call，未升级 tsconfig；初次失败输出 quota-openrouter-build.txt 保留。
+cargo check --manifest-path src-tauri/Cargo.toml --offline 通过，31.69 秒，保留既有 dead_code 提示；.playwright-mcp/quota-openrouter-check.txt。
+5 个本轮 Rust 文件使用项目 edition 2024 的 rustfmt --check 通过；.playwright-mcp/quota-openrouter-format.txt。
+曾误以 edition 2021 检查产生格式差异，仅检查未改文件；核对 Cargo.toml 后以正确 edition 重查通过。
+git diff --check 通过；.playwright-mcp/quota-openrouter-diff.txt 的 CRLF 提示为既有环境提示。
+未运行完整 Rust 库回归；不重复计算之前批次的测试证据。
+
+交付状态与限制
+已完成且已验证：以上精确来源、解析/持久化、旧收据兼容、错误门禁和页面隔离验证子范围。
+已完成但未验证：真实账号成功查询、Tauri IPC/系统密钥链联合链路、生产 TLS/DNS 与应用客户端联用、完整键盘/屏幕阅读器、桌面 WebView 和 macOS/Linux。
+未完成：其他账号余额/付费订阅来源及完整 U7/U8；不开放未知兼容接口，不将 HTTP fixture、浏览器替身或无凭据 401 计为真实账号成功。
+全局开发目标保持 active，不能以本增量替代全部稳定需求逐项验收。

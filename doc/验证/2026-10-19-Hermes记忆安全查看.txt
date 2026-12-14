@@ -1,0 +1,80 @@
+Agent Dock I121：Hermes 记忆安全查看与独立路由
+日期：2026-10-19
+关联：S13、T14；整项仍未完成。
+设计：实现方案 §12.2、§20.2 I121；唯一验收入口为需求开发第 9 章。
+
+变更与范围
+在 I84/I87 已有当前 profile 只读读取基础上补齐输出安全和独立页面。
+hermes_memory_read 无前端路径或正文输入；命令通过 Application Service 访问数据库/凭据库。
+正式 HermesService::read_memory 使用既有 ExportSafetyService::json：
+凭据锁、库存/代次与系统密钥链值采集、整批正文检查、返回前库存/密钥值复核。
+两份文件分别可能包含受管秘密、账号或明确认证材料，任一失败均不返回整批正文。
+不写工具文件、数据库正文、操作记录或明文副本；既有 UTF-8/2 MiB/链接/外改校验保留。
+检查覆盖本机已登记秘密的既定编码及明确认证语法，不承诺检测任意未登记自由秘密。
+应用锁不能约束外部密钥链写入；返回前复核不消除之后的非协作修改竞态。
+
+前端 /prompts/hermes 使用正式 Hash 路由和第三方 shadcn/ui Card/Badge/Button。
+Prompt 列表改为路由入口，不再内嵌两份文件；侧栏提供直接入口。
+读取只在该页按需发生，其他页面的全局刷新不再隐式调用 Hermes。
+显示两种正文、原始文件哈希、当前 profile 规则、缺失/空文件及明确只读状态。
+重新读取先撤下旧正文；失败后保持无正文并提供重试，不再静默吞错和保留旧成功结果。
+同批重复点击只发一次；离页重建后忽略旧成功/失败/finally，普通查看允许离页。
+离页不声称后端读取已取消；未提供不可实现的取消成功结果。
+生产 write_supported=false，移除原不可达的前端编辑器；原写命令和请求格式保持兼容，仍返回 unsupported_version。
+不将这次只读交付视为 S13 原生编辑、pending、加密恢复或冲突恢复完成。
+
+实现位置
+src-tauri/src/application/hermes_service.rs
+src-tauri/src/commands/hermes.rs
+src-tauri/src/tests/hermes_memory.rs；src-tauri/src/tests.rs
+src/components/hermes-memory-page.tsx；prompts-page.tsx；agent-dock-workspace.tsx
+src/routes.ts
+复用 platform/hermes.rs、platform/tool_paths.rs 和 application/export_safety_service.rs。
+未新增依赖、迁移、可写版本或目标路径。
+
+后端验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib hermes_memory --no-fail-fast
+.playwright-mcp/hermes-memory-rust.txt：2 passed / 0 failed / 1 ignored，4.02 秒。
+2 项为路径规则及新增父测试；父测试实际启动 15 个隔离子进程执行正式 HermesService。
+唯一 ignored 是需要隔离环境的子进程入口，父测试已逐场景显式 --ignored --exact 运行，不冒充 15 个顶层测试。
+场景：安全 UTF-8 BOM/CRLF、空文件、两份缺失、MEMORY 中秘密、USER 中秘密、Base64秘密、
+账号标识、未登记认证语法、密钥链缺失、凭据待恢复、锁忙、外部秘密轮换、凭据库存代次变化、非 UTF-8、超限。
+安全重复读取内容/哈希一致；失败错误不含正文/秘密/完整 profile 路径。
+所有场景前后文件字节和操作数量保持不变，锁均释放。
+父进程只向子进程设置随机 HERMES_HOME，不改本进程/用户环境、不读取用户实际记忆文件。
+使用真实临时文件、SQLite 和内存凭据库；本轮未访问真实系统密钥链或 Hermes CLI。
+
+cargo test --manifest-path src-tauri/Cargo.toml --lib export_safety --no-fail-fast
+.playwright-mcp/hermes-memory-shared.txt：11 passed / 0 failed，3.10 秒。
+共享出口边界回归通过；本增量未再次执行全量 Rust，不用 I120 的完整套件替代当前定向结果。
+
+前端验证
+npm run build：通过，.playwright-mcp/hermes-memory-build-final.txt，5.69 秒。
+夹具 .playwright-mcp/hermes-memory-ui.{html,jsx}：正式 Workspace、Router、页面和第三方组件，API/关闭事件为显式替身。
+hermes-memory-ui-audit.js / hermes-memory-ui-result.json：8 组通过，
+独立路由/两份正文/只读门禁、加载隐藏旧正文与重复点击、失败清空与重试、空/缺失、
+离页后旧成功、离页后旧失败、历史导航与按需读取、从未调用写入。
+hermes-memory-accessibility-audit.js / hermes-memory-accessibility-result.json：
+长无断点正文、缺失、失败 × 390/1280 × 浅/深主题，12 组无文档或内容横向溢出。
+两项页内操作均高 44px；最低文本对比度 4.741667（浅）/6.938930（深），正文可键盘聚焦且轮廓≥2px。
+hermes-memory-gemini-regression.json：既有 Gemini Prompt 13 组交互回归通过。
+浏览器/API 替身不作为真实 Tauri、系统密钥链或原生编辑证据。
+TypeUI MCP 当前无可调用工具；使用已读取的 TypeUI fundamentals/accessibility 及现有主题令牌。
+
+过程记录
+首次新增测试误用 ErrorCode 的 PartialEq（该枚举没有此实现），改用判别值比较，未修改公共错误类型。
+第二轮误以为共享资源夹具没有既有操作；实际有 6 条，改成读取前后数量比较，未删除夹具记录。
+首次浏览器断言需要 heading，但原 CardTitle 为 div；补充真实三级标题语义后重跑通过。
+日志 hermes-memory-rust-first.txt、hermes-memory-rust-second.txt 保留失败过程。
+
+交付核对
+node .playwright-mcp/hermes-memory-delivery-audit.mjs
+.playwright-mcp/hermes-memory-delivery-audit.json：77 个稳定编号与 77 行验收对应；
+77 行需求优先级保持纯 P0/P1/P2，三文档 783 处证据链接存在，无缺失。
+12 个相关文件无尾随空白或冲突标记；定向、共享、浏览器和构建证据均核对通过。
+S13/T14 保持未完成，编号和证据完整不代表业务验收已全部通过。
+
+未完成/未验证
+Hermes 原生写入、确认版本/整文件归属、pending、加密恢复点与冲突恢复继续受门禁限制。
+真实 Hermes CLI、Tauri/系统密钥链联合链、macOS/Linux、强杀恢复与跨设备恢复未验收。
+未将只读独立页面或输出安全通过计为 S13 编辑功能完成，整体 77 项状态不提升。

@@ -1,0 +1,7 @@
+{
+  "phase": "recovery-restart",
+  "exitCode": 1,
+  "cause": "测试只枚举quarantine直接文件；产品按operation UUID子目录隔离原库",
+  "log": ".playwright-mcp/portable-I394-quarantine-failure.log",
+  "productChange": false
+}

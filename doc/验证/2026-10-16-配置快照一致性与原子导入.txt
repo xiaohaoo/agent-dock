@@ -1,0 +1,37 @@
+日期：2026-10-16
+需求：T19；设计：实现方案 §12.5、§22.6、§22.13、I24。
+
+实现：
+- Repository 使用同一 Deferred 读事务收集 Provider、MCP、Prompt 和项目元数据，再编码归档。
+- 导入在同一 IMMEDIATE 事务中复核冲突，校验并写入四类资源、派生子操作及父结果。
+- 资源写入、父结果更新或 SQLite COMMIT 失败均整批回滚；独立记录父操作失败，保留原 operation ID 重试。
+- 同 ID 并发重放读取权威结果；新 ID 重复导入已存在的相同 Prompt 不再复制。
+- 启动仅分类带 commitMode=atomic 的中断操作；旧版半提交记录保留进度和恢复依据。
+
+自动验证（本轮前段已执行）：
+- cargo test --offline --lib snapshot --quiet：33 passed，0 failed。
+- 本轮全量 cargo test --offline --lib --quiet：278 项，274 passed，0 failed，4 ignored；新增 Hermes 写入夹具后复跑通过。
+- cargo fmt --all -- --check：通过。
+- git diff --check：通过（仅已有换行符提示；不涵盖未跟踪文件内容）。
+- 保留现有 QuotaStatus 未构造变体警告；本轮前端改动后 npm run build 通过。
+
+tests/snapshot.rs 的 10 项测试覆盖：
+1. 冲突预览、保留本地、操作幂等与归档哈希拒绝。
+2. MCP 写入失败全批回滚、子结果无残留、重开数据库后同 ID 重试，以及四类资源导出导入往返和新 ID 去重。
+3. 预览后新增本地冲突，写事务内重算并保留本地。
+4. 最后阶段项目领域输入非法时无资源写入。
+5. 父结果 UPDATE 故障导致资源和子结果全部回滚。
+6. 延迟外键故障触发真正 COMMIT 失败，返回 DatabaseCommitFailed，回滚后可重试。
+7. 四线程同 ID 并发只提交一次，结果一致。
+8. 启动分类 atomic 中断且保留 legacy 进度和 recovery_required。
+9. 独立 WAL 写连接同时更新 Provider/Prompt，当前读事务保持旧代，下一快照读取新代。
+10. 重复 Provider 名称和项目目录在预览/编码边界拒绝，避免同一归档内身份被静默覆盖。
+
+前端 TypeUI 增量：设置页快照预览扩展为更宽的响应式区域，冲突项使用可键盘聚焦的明细表，展示资源、身份、导入哈希、本地哈希及“保留本地”处理，并保留屏幕阅读器 caption。
+
+范围限制：
+- 当前 ADSN/1 是本地非敏感元数据子集，不是 §22.12 完整云同步 manifest。
+- 逐对象冲突选择、替换本地、跨设备稳定身份及引用/凭据重关联、资源实体、WebDAV/S3 未完成。
+- 未全面验证旧版任意半提交操作的续跑；本轮只保证旧恢复依据不被清零。
+- 未进行快照专用子进程强退/断电、真实桌面 IPC、macOS/Linux 实机验证。
+- T19 保持未完成，不以这些局部测试代替全部需求验收。

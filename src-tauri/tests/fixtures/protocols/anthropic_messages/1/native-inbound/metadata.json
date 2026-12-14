@@ -1,0 +1,43 @@
+{
+  "fixture_version": 1,
+  "increment": "I362",
+  "date": "2026-10-28",
+  "scope": "Native Anthropic Messages ingress and same-protocol JSON/SSE relay only",
+  "sample_location": [
+    "src/router/protocols/anthropic_messages/tests.rs",
+    "src/tests/routing_chat_stream/messages_native.rs"
+  ],
+  "sources": [
+    "https://raw.githubusercontent.com/anthropics/anthropic-sdk-typescript/50572e0dd036a85347dc870010ad313490df6830/src/resources/messages/messages.ts",
+    "https://platform.claude.com/docs/en/api/messages/create",
+    "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  ],
+  "source_evidence": {
+    "sdk_commit": "50572e0dd036a85347dc870010ad313490df6830",
+    "git_blob_sha1": "1bf1cc102a8f421eb529d2ff2d97fda16fb5a6e5",
+    "sdk_sha256": "e4a57d12f91fa40aecaa14304e93132eab36b2427741030d720e92cd913c8cb9",
+    "sdk_bytes": 229770,
+    "snapshot": ".playwright-mcp/messages-I362-official-sdk-pinned.ts",
+    "fetch": "Initial raw URL transport failure and partial timeout; GitHub contents API later returned the complete pinned SDK, matching the earlier main snapshot SHA256",
+    "official_pages": "HTTP 200 but App unavailable in region; not counted as successful documentation reads",
+    "raw_index_results": [
+      ".playwright-mcp/messages-I362-events.json",
+      ".playwright-mcp/messages-I362-input.json",
+      ".playwright-mcp/messages-I362-stream.json"
+    ]
+  },
+  "path": "/agent-dock/{tool}/v1/messages",
+  "version": "2023-06-01",
+  "usage": "input_tokens excludes read/write caches; non-null delta counters are cumulative, missing/null categories are never inferred as zero; interrupted output or absent final output count remains unknown",
+  "terminal": "message_stop held until upstream EOF and state/frame validation; no Chat DONE marker",
+  "limits": { "request_bytes": 10485760, "sse_event_bytes": 1048576, "aggregate_content_bytes": 10485760, "content_blocks": 1024 },
+  "unsupported": [
+    "Cross-protocol upstreams for Messages ingress",
+    "Beta headers, alternate versions, query parameters and undeclared request fields",
+    "Server tools, documents, URL images and cache_control",
+    "Unknown output block/event kinds or incomplete function JSON",
+    "Pricing TTL breakdowns and other undeclared categories use unsupported_pricing; native bytes are preserved"
+  ],
+  "verification_environment": "Production RoutingRuntime over localhost TCP HTTP, isolated SQLite, synthetic upstream and MemoryCredentialStore; no paid account, native CLI, keychain, desktop or cross-platform claim",
+  "production_gates": "Tool versions, exact route suffix, provider verification, network consent, credential recovery and native takeover gates remain unchanged"
+}

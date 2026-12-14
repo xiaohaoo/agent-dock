@@ -1,0 +1,21 @@
+# 资源绑定版本完整性门禁
+
+- 编号：I322
+- 日期：2026-10-28
+- 关联需求：M1、M6、M8
+- 设计位置：`src-tauri/src/repository/mcp_repository.rs`、`prompt_repository.rs`、`skill_repository.rs`；《实现方案》§12、§20.2 I322。
+
+## 实现
+
+MCP、Prompt 和 Skill 绑定读取的 `revision` 严格转换为 `u64`。负值返回 SQLite 转换错误，不再静默使用 0 作为绑定版本。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib mcp_editor --quiet`：2 项通过、0 失败。
+- 回归夹具 `mcp_editor_rejects_corrupt_binding_revision_instead_of_using_zero` 将 MCP 绑定版本改为负值，读取失败关闭。
+- `git diff --check`：通过。
+
+## 边界
+
+真实生产 SQLite 损坏恢复、Prompt/Skill 原生目录、系统密钥链、Tauri/WebView、桌面无障碍及 macOS/Linux 联合未验证。本增量不改变资源编辑、同步、CAS、原生投影或恢复策略；M1/M6/M8 与全部 77 项整体状态不提升。

@@ -1,0 +1,23 @@
+# 会话筛选校验反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/session-filters.tsx`
+- 关联需求：U1、S1
+- 关联实现方案：§13、§20.2 I216
+
+## 实现证据
+
+1. 开始日期晚于结束日期时，校验信息通过第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription` 的 destructive 变体展示。
+2. 日期输入继续使用 `aria-invalid`，并通过 `aria-describedby` 指向同一校验区域；清除日期或重置筛选会清除错误。
+3. 查询参数、会话索引、分页和统计口径未改变，错误时不会发起查询请求。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 Tauri/WebView、Claude Code/Codex/Gemini CLI 原生日志、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善会话筛选日期校验的状态反馈，不扩大会话日志兼容范围；U1/S1 仍按工具契约和真实环境逐项验收。

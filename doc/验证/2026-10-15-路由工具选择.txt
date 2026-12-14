@@ -1,0 +1,9 @@
+验证目标：路由设置页可分别选择四个需求范围内的工具：Claude Code、Codex、Gemini CLI、Grok Build。
+
+实现位置：`src/App.tsx` 路由工具选择器及值校验。
+
+验证命令：`npm run build`
+
+结果：TypeScript 类型检查和 Vite 构建通过；四个选项均映射到既有 `ToolId` 和 `routing_get_config`/路由控制命令。
+
+限制：工具原生接管、真实工具版本契约和桌面端到端切换仍按 D03/D08 保持未验证。

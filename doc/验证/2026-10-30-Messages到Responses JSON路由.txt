@@ -1,0 +1,28 @@
+I364 Messages → OpenAI Responses 非流式 JSON 路由（2026-10-30）
+
+范围
+
+- Messages 入站复用 I363 的原生校验和 Chat 中间结构，目标 Provider 为 OpenAI Responses；请求经既有 Responses 适配器编码并强制 `store=false`。
+- 支持 system/文本、用户 base64 图片、函数工具历史与文本结果、tool_choice、并行调用开关、temperature/top_p 和 max_tokens；目标 Gemini、stream、Thinking、签名思考及 stop_sequence 仍在上游准备前拒绝。
+- Responses JSON 先解码为 Chat，保留 `input_tokens_details.cached_tokens`、`output_tokens_details.reasoning_tokens` 的已声明细分，再由 ChatUsageObserver 和 MessagesObserver 完成终态、缓存和输出计量校验。
+
+代码位置
+
+- 请求/响应桥接：`src-tauri/src/router/protocols/messages_bridge.rs::decode_request`、`decode_response`
+- Runtime 接入：`src-tauri/src/application/routing_runtime.rs` 的 Messages 跨协议 JSON 分支
+- 单元测试：`src-tauri/src/router/protocols/messages_bridge/tests.rs`
+- 回环 HTTP 测试：`src-tauri/src/tests/routing_chat_stream/messages_bridge.rs`
+
+验证
+
+- `cargo check --offline -j 1 --tests`：通过，测试夹具和类型检查完成，既有 dead_code 警告保留。
+- I364 新增 Responses 目标单元测试：1 项通过，记录 `.playwright-mcp/messages-I364-unit.log`。
+- I364 Responses 回环 HTTP：1 项通过，覆盖文本、工具调用、length、模型、`store=false`、缓存及输出用量，记录 `.playwright-mcp/messages-I364-http-final.log`。
+- I363/I364 合并协议回归：12 项 Messages Bridge 通过，记录 `.playwright-mcp/messages-I364-tests-final2.log`；相关原生 Messages、Responses Bridge、Chat 观察器回归 71 项通过、0 失败，记录 `.playwright-mcp/messages-I364-regression-final2.log`。
+- 早期夹具分派失败和旧拒绝断言失败记录保留：`.playwright-mcp/messages-I364-http-rerun.log`、`.playwright-mcp/messages-I364-tests-final.log`、`.playwright-mcp/messages-I364-regression-final.log`；修正后结果以最终记录为准。
+
+验收结论
+
+- 已完成且已验证：Messages→Responses JSON 请求投影、Responses→Messages 文本/工具/length 响应、缓存细分、`store=false`、回环 SQLite 归属及取消/停服回归。
+- 已完成但未验证：真实 Responses Provider/SDK/CLI、Tauri/WebView、系统密钥链和非 Windows 联合。
+- 未完成：Messages→Responses 流式、Messages→Gemini、签名 thinking 和 stop_sequence 无损转换；全部 77 项整项状态保持。

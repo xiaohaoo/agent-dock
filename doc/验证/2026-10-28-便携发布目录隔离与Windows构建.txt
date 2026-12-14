@@ -1,0 +1,45 @@
+I353 便携发布目录隔离与 Windows 构建
+日期：2026-10-28
+关联需求：T1/T5；设计：技术实现方案第 4 章 I353、D01。
+
+实现：
+- scripts/prepare-portable.mjs 为 Windows/Unix 入口的共享 Node 实现，不新增依赖。
+- 输出必须为新目录，独占创建；空目录、已有发布包、运行配置目录、文件和链接一律拒绝。不递归清理或覆盖既有目录。
+- 来源为非空普通文件。复制前后核对源句柄身份、长度、mtime/ctime；临时文件排他创建，逐块复制、SHA-256、fsync，目录内 rename。清单发布前再次核对产物哈希。
+- 只创建空 config；完成前核对预期目录项、文件类型和空 config。临时清单最终发布，最后移除 .incomplete 才输出成功。失败保留现场，不作为升级器，不保证整个目录跨文件原子，也不消除不协作外部目录替换竞态。
+- PowerShell 入口保留参数/npm 命令并使用 UTF-8 BOM，兼容 Windows PowerShell 5.1；首次实跑发现无 BOM 的中文脚本被误读导致语法错误，修复后成功。Unix 薄入口未在本机运行。
+
+验证：node --test scripts/prepare-portable.test.mjs
+9 passed，0 failed，0 skipped，357.0981 ms。
+覆盖全新目录/哈希/空配置，已有空目录/数据目录/发布目录/文件不变，缺失/空/目录源拒绝，Windows junction 拒绝，README 写入失败，复制期间源增长，最终 config 污染，复制后产物修改，两个独立 Node 进程竞争同一输出。
+脚本测试使用显式非可执行二进制夹具；仅证明打包边界，不能当作实际启动证据。
+
+真实构建：npm run tauri build -- --no-bundle
+退出码 0；Rust release 19m34s；前端类型检查/Vite 构建通过。
+保留已知 chunk 大小警告、28 项 dead-code 和一项链接器提示，共 29 项 Rust warnings。
+src-tauri/target/release/tauri-app.exe：2026-10-28 11:21:38 本机时间，29430272 bytes。
+SHA256：7d1d476a87774ebda1130e30dcc5048e4f0b55e5ceafd16aede11903e3bd78c0。
+
+真实打包：npm run package:portable:windows -- -OutputDirectory dist-portable-windows-0.1.0-20261028-I353 -BinaryPath src-tauri/target/release/tauri-app.exe
+修复编码后退出 0；产物仅 Agent Dock.exe/config/README.txt/release-manifest.json，config 为空，无 .incomplete。
+源/目标/清单 SHA256 一致。对同一目标再执行 PowerShell 脚本退出 1，原二进制及清单哈希不变。
+该首包的关闭权限缺口已由实际检查暴露，不作为最终交付推荐包；I354 已修复并通过实际正常退出/重启检查，替代产物为 dist-portable-windows-0.1.0-20261028-I354，详见 2026-10-28-主窗口正常退出与Windows便携包.txt。
+
+真实 Windows 桌面检查：
+- 用同一新二进制另打 dist-portable-smoke-I353-20261028，最终发布目录始终未启动，保持空 config。
+- 仅给独立测试子进程设置回环 CDP 端口与 WEBVIEW2_USER_DATA_FOLDER=config/webview-smoke；未设置全局环境变量。
+- 通过 WebView2 CDP 检查实际 http://tauri.localhost/#/overview、#/settings；未注入 API 替身。
+- 总览显示“已连接本地数据库”；实际 app_initialize/app_get_paths 返回独立 exe 旁 config/config.db；设置页加载基础设置、固定目录和数据库备份，窗口无横向溢出。
+- app_get_runtime_status：not_listening、activeTools=[]、无恢复意图/错误、无日志丢失。
+- app_prepare_close 成功，但窗口关闭不退出；直接调用 plugin:window|destroy 返回 Command plugin:window|destroy not allowed by ACL。准确记录失败；准备退出后仅停止本轮隔离 smoke 进程，未宣称正常退出通过。问题与修复见 I354。
+- 退出测试进程后以 Node 内建 SQLite 只读打开：user_version=10，integrity_check=ok。
+
+机器记录：
+.playwright-mcp/portable-I353-launch.json
+.playwright-mcp/portable-I353-desktop.json
+.playwright-mcp/portable-I353-artifact.json
+
+限制与待决：
+未验证 macOS/Linux、签名/安装器、云盘跨设备迁移、异机密钥链和加密恢复、真实 Provider/接管退出恢复。
+检查 Tauri 2.12.3 manager/webview.rs 发现未配置 data_directory 时 Windows/Linux 默认 app_local_data_dir；当前产品未显式覆盖，该便携缓存缺口登记 D01。本次测试子进程缓存隔离不能当作产品默认行为已修复的证据。
+本增量不提升 T1/T5 整项或全部 77 项验收状态。

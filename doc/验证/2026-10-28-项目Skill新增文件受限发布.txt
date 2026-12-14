@@ -1,0 +1,35 @@
+# 项目 Skill 新增文件受限发布
+
+日期：2026-10-28
+
+## 实现
+
+项目原生授权把固定源 Skills 清单与工具目标清单合并。工具中尚不存在但源目录已有的文件以 `expected_hash = null` 进入目标锁和发布计划；组合层沿用 `before_exists=false`，发布阶段使用既有私有暂存、fsync、原子创建和读回收据。旧项目归属文件从源清单消失时保持 `unsupported_version`，不执行删除。
+
+目标与源清单在合并后按大小写折叠检查，冲突返回 `path_conflict`，避免跨平台逻辑身份不一致。
+
+## 验证
+
+```text
+cargo test --offline --lib project_projection_service::authorization::tests --quiet
+```
+
+结果：2 项通过，0 失败。
+
+```text
+cargo test --offline --lib project_snapshot::project_projection --quiet
+```
+
+结果：41 项通过，0 失败，1429 项过滤。
+
+项目快照相关套件：`cargo test --offline --lib project_snapshot --quiet`，144 项通过，0 失败，1326 项过滤。
+
+```text
+cargo check --offline --lib
+```
+
+结果：通过；保留既有 dead_code 警告。
+
+## 范围
+
+本证据覆盖清单合并、重复路径拒绝和既有项目投影回归。项目 Skill 删除、禁用清理、目录形状转换、非 ASCII 文件名、默认路径、真实工具目录、Tauri/WebView、系统密钥链、跨进程竞争及 macOS/Linux 仍未开放或未验证。

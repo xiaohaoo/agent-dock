@@ -1,0 +1,64 @@
+验证平台：Windows，本机 Rust 1.97.1
+范围：数据库、Provider/设置应用服务、只读工具契约与生产前端构建
+不代表完整 78 项验收通过；未做桌面 UI、账号、macOS/Linux、云存储验证。
+
+命令：cargo test --offline --lib
+running 34 tests
+compiled_tool_contracts_are_unique_complete_and_not_write_enabled ... ok
+higher_database_version_is_rejected_without_changing_bytes ... ok
+settings_are_cas_protected_and_survive_restart ... ok
+second_instance_cannot_write_and_reopen_preserves_provider ... ok
+model_insert_failure_rolls_back_provider_and_revision ... ok
+boundary_rejects_secret_urls_duplicate_models_and_unknown_fields ... ok
+operation_status_is_persistent_and_missing_operation_is_not_success ... ok
+initial_migration_creates_all_tables_and_verified_online_backup ... ok
+provider_cas_and_operation_id_prevent_duplicates_and_conflicts ... ok
+retained_models_keep_capabilities_and_prices ... ok
+referenced_provider_cannot_be_deleted_and_replay_does_not_delete_twice ... ok
+pagination_search_and_reorder_are_persistent_and_atomic ... ok
+encrypted_recovery_point_rejects_tampering_and_weak_password ... ok
+credential_input_is_bound_and_single_use ... ok
+atomic_publish_checks_create_update_and_external_hash ... ok
+credential_rotation_commits_reference_then_cleans_old_entry ... ok
+mcp_crud_search_binding_cas_and_delete_are_persistent ... ok
+prompt_crud_search_content_hash_binding_and_delete_are_persistent ... ok
+database_backup_create_is_indexed_and_listed_after_consistent_snapshot ... ok
+session_search_and_usage_summary_preserve_unknown_values ... ok
+pricing_user_override_uses_cas_and_operation_id ... ok
+project_snapshot_save_list_and_cas_are_persistent ... ok
+routing_config_defaults_update_replay_and_cas_are_persistent ... ok
+skill_search_reads_installed_metadata_without_exposing_install_path ... ok
+routing_runtime_binds_loopback_health_and_stops ... ok
+routing_runtime_forwards_openai_chat_and_records_attempt ... ok
+routing_control_replay_conflict_and_interrupted_record_survive_restart ... ok
+routing_control_records_port_failure_and_replays_without_starting_again ... ok
+routing_provider_selection_requires_tool_membership_and_rejects_open_circuit ... ok
+routing_health_ignores_auth_errors_and_reset_preserves_history_and_other_tools ... ok
+routing_runtime_rejects_origin_unknown_path_and_unverified_contract ... ok
+usage_metrics_count_final_outcomes_and_preserve_unknown_and_empty_samples ... ok
+pricing_rejects_unsigned_values_outside_sqlite_range ... ok
+session_preview_is_bounded_but_message_search_and_export_use_complete_history ... ok
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.99s
+
+命令：npm run build
+> tsc && vite build
+vite v8.3.4 building client environment for production...
+✓ 1935 modules transformed.
+dist/index.html 0.48 kB
+dist/assets/index-C1eNWR1t.css 19.25 kB
+dist/assets/index-Bbt3SZf0.js 322.17 kB
+✓ built in 714ms
+
+本轮路由补充：生产工具契约仍全部未核实，不能转发；OpenAI Chat 转发测试只注入 contracts/fixtures/routing_loopback_test.toml。
+覆盖：工具固定入口、Origin 拒绝、错误 route token、Content-Type、上游 API Key 不泄露本地 token、上游失败正文脱敏、默认拒绝重定向、响应读取取消、日志写入失败的可观察计数、首字节与完整耗时分别记录、成员隔离、手动熔断重置、控制失败/重放/进程中断。
+未覆盖：SSE 协议终态及跨协议转换、生产工具/系统密钥链、半开自动恢复、完整 1024 日志队列、退出直连恢复与桌面交互。
+
+本轮用量与会话补充：
+- 请求/失败按最终尝试计数，未知终态不计失败；缓存命中率、首字节和输出速率按有效样本及明确公式计算。
+- 验证空汇总、重试/未知/运行中样本、未知缓存、整数价格越界拒绝。
+- 会话列表只取前三个事件，但消息搜索和完整 Markdown 导出读取全部已索引历史，测试通过。
+- 前端已接入用量筛选、UTC 趋势图/年度热力图、模型价格编辑、会话筛选/详情/会话内搜索/当前页大纲/折叠/复制；仅通过 TypeScript/Vite 构建，桌面交互尚未验证。
+- 验收编号核对：78 行，78 个唯一编号，与需求表集合一致。
+- cargo fmt -- --check 与 git diff --check 通过；保留现有 CredentialStatusView dead_code warning。
+
+新增覆盖：会话搜索与消息读取、Markdown 导出内容保留、用量汇总未知值与 UTC 趋势、数据库恢复点创建/索引/完整性校验、Prompt CRUD/搜索/内容哈希/删除、MCP CRUD/搜索/绑定 CAS/删除级联、模型自定义价格 CAS 与操作幂等、项目快照保存/列表/版本冲突、路由策略默认值/更新/幂等/CAS、真实回环健康端点启动/停止、OpenAI Chat 转发与 request_logs、Skill 元数据搜索与绝对路径脱敏、一次性凭据输入句柄、内存密钥链轮换/清理协议、XChaCha20-Poly1305/Argon2id 恢复点错误口令与篡改拒绝、原子文件发布及外部哈希冲突。Anthropic/Responses/Gemini 转换、日志扫描、系统密钥链、工具原生资源同步和多文件 config pending 尚未验证。

@@ -1,0 +1,30 @@
+# shadcn/ui 组件接入验证
+
+日期：2026-10-16
+
+## 实现
+
+- 使用官方 `shadcn` CLI 初始化 Vite 项目配置（`components.json`），并从官方 registry 生成 `button`、`input`、`label`、`select`、`textarea`、`checkbox`、`dialog` 组件。
+- 组件依赖使用 `radix-ui`、`class-variance-authority`、`cn`、`tw-animate-css` 和官方 `shadcn` CLI；前端通过 `@/*` 别名引用组件目录。
+- 工具内部模式选择器改为 shadcn Select 的 `SelectTrigger`、`SelectValue`、`SelectContent`、`SelectItem` 组合，保留稳定控件 ID、显式标签、键盘操作和待投影状态播报。
+- 会话分组、用量筛选、Provider/MCP/Prompt/Skill 编辑、路由计价模型和基础设置等页面的原生下拉框均已迁移到同一套 shadcn Select；空筛选值通过内部哨兵值映射，业务 API 仍保持空字符串语义。
+- Provider、MCP、Prompt、Hermes 编辑器及会话/凭据/价格/路由表单中的文本域和复选框均已迁移到 shadcn Textarea、Checkbox，保留受控值、校验、禁用和确认逻辑。
+- 现有即开即用弹窗通过 shadcn Dialog/Radix primitives 实现，保留关闭确认、忙碌期间禁止关闭和焦点回收行为。
+- 主导航按钮也统一改用 shadcn Button，保留窄屏横向导航、桌面分组、当前页指示和待处理数量徽标。
+- 工具配置差异预览字段标签改用 shadcn Label，并为动态字段生成稳定 `htmlFor`/`id` 关联，保留键盘聚焦和屏幕阅读器名称。
+- 在官方组件默认尺寸基础上保留 TypeUI 触达要求：Button、Input 和 SelectTrigger 统一至少 44px 高度；焦点环由 shadcn 的 Ring 样式提供。
+
+## 验证结果
+
+- `npm run build`：通过。
+- `cargo fmt --all -- --check`（工作目录 `src-tauri`）：通过。
+- `cargo test --offline --lib --quiet`（工作目录 `src-tauri`）：298 项测试，294 通过、4 忽略、0 失败。
+- `git diff --check`：通过。
+- `rg -n '<select|</select>' src --glob '*.tsx'`：无结果，前端 TSX 未保留原生下拉框。
+- `rg -n '<textarea|</textarea>|type="checkbox"' src --glob '*.tsx'`：仅命中 shadcn 组件实现文件，业务页面未保留原生文本域或复选框。
+- `rg -n '<button|</button>' src --glob '*.tsx'`：业务页面无原生按钮，原生按钮元素仅存在于 shadcn Button 组件实现之外的浏览器语义边界。
+
+## 未验证范围
+
+- 未在真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放环境执行端到端检查。
+- shadcn/ui 官方组件以 CLI 生成源码方式发布，项目没有可直接运行的独立 `@shadcn/ui` React 运行时包；`shadcn` CLI 作为开发依赖保留用于组件升级。

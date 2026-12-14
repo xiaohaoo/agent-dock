@@ -1,0 +1,14 @@
+验证标题：重试趋势输出速率一致性
+验证日期：2026-10-28
+关联需求：U3
+关联实现：实现方案 §13.3、I325；`src-tauri/src/repository/usage_repository.rs`；`src-tauri/src/tests/usage_request.rs`
+
+固定夹具：隔离 SQLite 中写入同一 `request_id` 的两次 `routing` 尝试。第一次不是最终尝试，输出 Token 为 20；第二次是最终尝试，输出 Token 为 20，完整请求耗时为 3000 毫秒。查询使用 UTC 日趋势默认路径，使在线明细与日汇总合并 SQL 被执行。
+
+预期断言：趋势只计 1 个逻辑请求的输出速率样本；输出速率使用两次尝试合计 40 Token 除以最终尝试记录的 3000 毫秒，即 `40 / 3` Token/s。最终结果不得只使用最终尝试的 20 Token。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --offline --lib usage_request --quiet`
+
+结果：10 项通过，0 项失败；新增回归 `usage_trend_counts_all_retry_output_tokens_on_live_daily_path` 通过。`git diff --check` 通过。
+
+边界：该证据覆盖在线 UTC 日趋势 SQL 的重试累计口径和隔离 SQLite；真实路由长期运行、真实 Provider 用量、归档大数据量、Tauri/WebView、桌面无障碍及 macOS/Linux 联合仍未验证。U3 整项及全部 77 项验收状态不提升。

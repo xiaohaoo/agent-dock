@@ -1,0 +1,6 @@
+# 自动备份策略边界验证（2026-10-18）
+
+- 对应需求：T13；实现方案 §5.5、§22.9、§23.15、I19。
+- 新增 `automatic_backup_respects_daily_window_and_manual_policy`，通过真实 SQLite 测试数据库验证 `daily` 在无有效近期恢复点时创建、24 小时窗口内不重复创建、窗口到期后再次创建；切换到 `manual` 后，即使产生已提交 Provider 变更也不自动创建恢复点。
+- 验证：`cargo test --offline --lib automatic_backup_respects_daily_window_and_manual_policy --quiet` 通过（1 项）；`cargo fmt --all` 已执行。
+- 未验证：桌面进程长期调度、休眠/唤醒后的真实计时、跨平台后台生命周期、Tauri IPC 和完整数据库恢复流程。该用例不覆盖受管文件首次写入等细粒度触发；T13 整项保持未完成。

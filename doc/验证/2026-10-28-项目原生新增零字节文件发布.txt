@@ -1,0 +1,30 @@
+# 项目原生新增零字节文件发布
+
+日期：2026-10-28
+
+## 范围
+
+验证项目原生发布的文件变更判定：新增文件即使正文为空、`before_hash` 与 `after_hash` 相同，也必须进入发布流程；已有文件同哈希仍不重复写入。
+
+## 实现位置
+
+- `src-tauri/src/application/project_projection_service/publication.rs`
+- `src-tauri/src/application/project_projection_service/recovery.rs`
+
+统一判定为 `!before_exists || before_hash != after_hash`，用于预览、暂存、暂存校验、原子发布和续交前的 Skill 父目录核验。
+
+## 验证结果
+
+执行：
+
+```text
+cargo test --offline --lib project_projection_service::publication::tests::new_empty_file_still_requires_publication -- --nocapture
+```
+
+结果：1 passed，0 failed，1471 filtered out。
+
+测试同时检查新增空文件返回需要发布，以及既有同哈希文件返回无需重写。随后执行项目投影定向回归：42 passed，0 failed，1430 filtered out，既有发布和续交链保持通过。
+
+## 边界
+
+本证据是后端判定回归，不代表真实生产 Skill 目录、CLI、Tauri/WebView、系统密钥链、跨进程竞争或 macOS/Linux 联合验证。项目 Skills 删除/禁用清理、目录形状转换、非 ASCII 文件名、默认路径和跨设备重关联仍按既有门禁处理。

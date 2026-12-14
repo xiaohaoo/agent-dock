@@ -1,0 +1,20 @@
+# MCP 批量启停事务验证
+
+日期：2026-10-17
+
+## 修改
+
+- 新增 `McpSetBindingsEnabledRequest`，携带单个 operation ID、MCP ID、绑定工具及各自 expected revision。
+- 新增 `mcp_set_bindings_enabled` Tauri 命令、Application Service 和 Repository 实现；所有绑定在同一个 SQLite 事务中执行 CAS 更新，任一绑定冲突时整批回滚。
+- MCP 页面批量启用/禁用改为一次调用；没有实际变化时不提交无效 revision 更新。
+- 同一 operation ID 和请求哈希重放返回原结果，不重复递增绑定 revision。
+
+## 验证
+
+- `mcp_batch_enable_is_atomic_and_idempotent`：通过，覆盖冲突整批回滚、成功批量启用和幂等重放。
+- `cargo test --offline --lib --quiet`：322 项测试，318 通过、4 项忽略、0 项失败。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+原生工具文件同步仍受工具契约门禁限制；本轮只修复 Agent Dock 数据库内绑定状态的事务边界。

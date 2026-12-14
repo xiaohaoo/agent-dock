@@ -1,0 +1,15 @@
+# 应用图标与路由浏览器检查
+
+日期：2026-10-17
+
+## 验证范围
+
+- Vite 开发服务器：`http://127.0.0.1:1420/`
+- 浏览器检查 `/#/overview`、`/#/providers`、`/#/tools`、`/#/mcp`、`/#/prompts`、`/#/skills`、`/#/projects`、`/#/routing`、`/#/sessions`、`/#/usage`、`/#/settings`。
+- 每个页面均出现对应的 `main` 标题，路由导航保留在 HashRouter 内。
+- Lighthouse 快照的 Accessibility 与 Best Practices 均为 100；控制台无 error/warn。
+- 页面刷新请求 `/agent-dock.svg` 返回 200，修复此前 `/favicon.ico` 404。
+
+## 限制
+
+本检查使用浏览器开发服务器，未覆盖真实 Tauri WebView、IPC、原生日志契约、外部 Provider 和屏幕阅读器端到端交互。Lighthouse 的 SEO/Agentic Browsing 项目不作为桌面应用验收项。

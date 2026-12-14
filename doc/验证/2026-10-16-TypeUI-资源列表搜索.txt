@@ -1,0 +1,11 @@
+日期：2026-10-16
+范围：Providers、MCP、Prompt、Skills 和项目列表的搜索/排序入口。
+
+实现证据：
+- 各列表搜索输入增加稳定 ID；Provider 排序下拉框增加稳定 ID和 44px 最小触达高度。
+- 搜索过滤、排序、分页和数据请求逻辑保持不变，继续复用统一 Input 组件焦点样式。
+
+验证结果：
+- `npm run build`：通过（TypeScript 检查与 Vite 生产构建）。
+- `git diff --check`：通过。
+- 真实 Tauri 窗口、键盘遍历、屏幕阅读器、触控设备和 320px/200% 缩放未验证。

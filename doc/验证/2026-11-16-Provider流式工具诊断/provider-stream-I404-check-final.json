@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-11-16T07:21:08.418Z",
+  "endedAt": "2026-11-16T07:24:50.710Z",
+  "pid": 32092,
+  "args": [
+    "check",
+    "--manifest-path",
+    "src-tauri/Cargo.toml",
+    "--offline",
+    "--lib",
+    "-j",
+    "1"
+  ],
+  "code": 0,
+  "signal": null
+}

@@ -1,0 +1,18 @@
+# 用量明细损坏 ID 门禁
+
+日期：2026-10-28
+
+## 变更
+
+`repository/usage_repository.rs` 的 `read_log` 对数据库中的 `attempt_id` 执行严格 UUID 解析。损坏值现在转换为脱敏数据库内部错误，不再静默生成 `Uuid::nil()`。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib usage_request --quiet`：8 passed / 0 failed / 0 ignored。
+- 新增回归：`usage_details_rejects_corrupt_attempt_id_instead_of_returning_nil`。
+- `git diff --check`：通过（仅有工作区既有换行风格告警，无 whitespace error）。
+
+## 边界
+
+本证据覆盖用量明细列表读取；真实生产 SQLite 损坏恢复、Tauri/WebView、桌面无障碍、外部 Provider 和 macOS/Linux 联合未验证。

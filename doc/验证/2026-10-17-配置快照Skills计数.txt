@@ -1,0 +1,15 @@
+# 配置快照 Skills 计数验证
+
+日期：2026-10-17
+
+- `SnapshotPreview` 增加 `skillCount`，按项目快照中显式 `ProjectResourceKind::Skill` 绑定计数。
+- 设置页导入预览同时显示 Provider、MCP、Prompt、Skills 绑定和项目数量，避免把 Skills 资源隐藏在项目总数中。
+- 新增 `config_snapshot_preview_reports_skill_bindings_from_project_resources`，确认包含一个 Skill 绑定的快照返回 `skillCount=1`。
+- `cargo test --offline --lib config_snapshot_preview_reports_skill_bindings --quiet`：1 项通过，0 项失败。
+- `cargo test --offline --lib snapshot --quiet`：36 项通过，0 项失败。
+- `cargo fmt --all -- --check`、`npm run build`、`git diff --check`：通过。
+
+限制：Skills 实体目录与工具原生投影仍受 D03/D06 契约门禁；本次计数只反映快照中已保存的项目绑定元数据，不宣称跨设备复制 Skill 文件。
+- 全量 Rust 回归：`cargo test --offline --lib --quiet` 共 335 项，331 项通过、4 项忽略、0 项失败；保留既有 quota 枚举 dead-code 警告。
+- 设置页快照说明同步明确包含 Skills 绑定；前端重新构建通过。
+- 项目配置页说明同步列出 Provider、MCP、Skills、Prompt 资源引用；`npm run build`、`git diff --check` 通过。

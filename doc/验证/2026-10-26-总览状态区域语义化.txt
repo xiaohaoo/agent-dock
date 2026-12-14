@@ -1,0 +1,17 @@
+# 总览状态区域语义化
+
+## 变更
+
+`src/components/overview-page.tsx` 将工作区状态卡包装为 `section`，使用隐藏标题“工作区状态”和 `aria-labelledby` 暴露区域名称；数据、布局和第三方 shadcn/ui Card 组件保持不变。
+
+## 验证
+
+```text
+npm run build
+```
+
+结果：TypeScript 检查和 Vite 生产构建通过；保留既有主 chunk 超过 500 kB 警告。
+
+## 边界
+
+真实桌面屏幕阅读器、键盘完整流程、Tauri/WebView 和 macOS/Linux 尚未验证。

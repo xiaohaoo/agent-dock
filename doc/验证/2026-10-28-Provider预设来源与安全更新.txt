@@ -1,0 +1,53 @@
+I359 Provider 预设来源与安全更新
+日期：2026-10-28；关联需求 P1/P2/P14；设计位置 实现方案§5.3.2、§7.2 I359、§14.1、§20.2 D02、§22.15。
+
+实现：
+1. 使用既有 providers.metadata_json.presetSource 保存 formatVersion=1、presetId、seedVersion、baseline、userFieldSet；schema 保持 10，没有新增依赖/迁移。新建模板仍是既有非敏感本地模板，初始种子版本为 0。
+2. 预设创建、来源与幂等收据原子提交；新收据摘要基于预设创建意图，因此升级模板后重放仍返回原结果。历史种子 0 的普通新增摘要只读兼容重放，不补造来源。
+3. 普通编辑和 ADSN 对已有 Provider 的替换记录真正改变的模板字段；ADSN 在模型临时改名前记录来源，避免暂存名称误标用户字段。用户字段集合永久保留，改回原值也不跟随模板。当前值与旧基线不符时，更新再次保护该字段，涵盖未递增版本的外部漂移。
+4. 七个模板字段为名称、中文名称、分类、协议、地址、认证方式、模型集合。启用、排序、凭据、价格和路由核验不属于模板字段；连接身份变化仍调用原核验撤销，旧模型引用和凭据待恢复仍拒绝更新。
+5. provider_preset_update_preview 只读返回来源/版本、当前值/合并目标值、用户字段标志和摘要；provider_preset_update 携带原 operation ID、expectedRevision、previewHash 和 confirm，主窗口门禁后由 Service/Repository 事务重算。仅接受递增版本；同版本内容漂移、降级、未知来源、版本或摘要变化稳定失败。
+6. Provider 更新、来源和收据同事务，SQL 或 COMMIT 失败全部回滚；原请求 ID 重试完成或重放。普通 Provider 导出与 ADSN 省略本机来源，不将其冒充跨设备来源；未知 metadata 仍拒绝导出。
+7. 详情页提供手动检查、字段差异/来源和勾选确认；提交时禁用编辑/重载及正常离页，失败保留原 ID，只能原请求重试或重新加载实际状态。成功后精确重读 Provider，而非一直显示历史收据中的值。异步预览在切换 Provider/卸载后失效。
+
+主要代码：
+src-tauri/src/domain/preset.rs
+src-tauri/src/domain/mod.rs（复用 ProviderPatch 原输入校验规则，移至 Domain 供 Service/Repository 共享，避免 Repository 依赖 Application）
+src-tauri/src/application/provider_service.rs
+src-tauri/src/repository/provider_preset_repository.rs
+src-tauri/src/repository/provider_repository.rs
+src-tauri/src/repository/portable_snapshot_repository.rs
+src-tauri/src/repository/portable_import_repository.rs
+src-tauri/src/commands/provider.rs、src-tauri/src/lib.rs
+src/api.ts、src/components/provider-record-page.tsx、src/components/provider-preset-update-panel.tsx
+src-tauri/src/tests/provider_presets.rs、src-tauri/src/tests/portable_metadata.rs
+
+后端验证（真实隔离 SQLite，凭据只用内存夹具）：
+- 首轮编译：测试误用了 MemoryCredentialStore::default（该既有夹具未实现 Default），且新增未使用 Transaction 导入。编译 exit 1；修正为既有 tuple 初始化并移除导入后再运行，没有把失败记为通过。
+- 第一轮修正后预设测试：8 passed、0 failed。随后补充真正延迟外键 COMMIT 失败、新种子创建收据重放与 ADSN 导入来源测试。
+- cargo test --offline --lib provider_presets：10 passed、0 failed；编译 1m58s（包含与 check 的锁等待），测试 2.08s。日志 .playwright-mcp/provider-preset-I359-tests.log。
+- 最后生产改动后 cargo test --offline --lib provider_ -- --test-threads=4：112 passed、0 failed、1 ignored；编译 1m12s，测试 30.81s。忽略项为既有 provider_network_proxy_child，由父测试按既有规则在隔离子进程显式运行。日志 .playwright-mcp/provider-preset-I359-provider-regression.log。
+- cargo test --offline --lib portable_metadata -- --test-threads=4：20 passed、0 failed；编译 1.18s，测试 2.69s。日志 .playwright-mcp/provider-preset-I359-portable-regression.log。
+- 新增测试共 10 项：预设模块 9 项、便携元数据模块 1 项；不同过滤范围存在重叠，不将测试数量相加冒充唯一测试数。
+- 覆盖创建来源/导出排除未知 metadata、普通编辑后改回、来源重开持久化、用户字段保护、系统字段更新、启用/排序保留、版本上限、同版本/降级/无来源/未确认拒绝、外部漂移/旧预检拒绝、模型引用冲突、SQL 失败、真正 COMMIT 失败、原 ID 重试/冲突、新种子创建收据重放、旧收据不补造来源及 ADSN 导入暂存前保护。
+
+构建与格式：
+- cargo check --offline --lib：Windows target 通过，39.51s，保留 28 项既有 dead-code 告警。该检查完成后仅移动既有本地 Provider Map 的构造位置以供导入来源跟踪复用；最终相关代码又由上述两组回归编译/执行通过。日志 .playwright-mcp/provider-preset-I359-check.log。
+- npm run build：最终 TypeScript/Vite 通过，Vite 7.79s；保留既有大 chunk 提示。日志 .playwright-mcp/provider-preset-I359-build.log。
+- 对本增量涉及的 13 个 Rust 文件执行 rustfmt --check --edition 2024 --config skip_children=true：通过。
+- git diff --check 通过，仅保留既有行尾转换提示；另核对本增量 13 个核心源码/证据文件无冲突标记或行尾空白。需求源表与§9.2 映射均为 77 个唯一编号，无缺失/重复；5 处新证据链接均存在，新命令已注册，Repository 无 Application 反向依赖。定向交付报告 .playwright-mcp/provider-preset-I359-delivery.json。
+
+界面验证（真实 ProviderRecordPage/更新组件，显式 API 替身，不是 Tauri IPC/SQLite 联合）：
+.playwright-mcp/provider-preset-I359-ui.html、provider-preset-I359-ui.jsx、provider-preset-I359-ui-audit.js。
+实际报告 .playwright-mcp/provider-preset-I359-ui-final.json；最终截图 .playwright-mcp/provider-preset-I359-dark.png。
+确认前禁止更新；键盘 Space 勾选；提交期间编辑与重新加载禁用；成功后读回版本 4/新字段；失败不调用成功反馈，保留原 ID 重试；无来源、最新、读取失败及错误归属不显示更新按钮；切换 Provider 后旧异步响应不污染新页面。
+320/768/1280 × 明暗主题六组均无横向溢出，按钮及确认标签高度均为 44px；文字最低对比度浅色 4.741667、暗色 6.938930。已实际查看最终截图。
+初次暗色测量在 Badge 颜色过渡尚未结束时失败；检查确认静态颜色正常，等待有限 CSS 动画结束后重新运行完整审计通过。保留首轮失败说明和报告，不调整主题令牌掩盖测量前置问题。随后成功回调改为实际重读并显示友好的枚举标签，再运行最终完整审计通过。
+应用 typeui-fundamentals 的现有主题令牌、文字对比度、明确状态文字、键盘操作及触达尺寸规则，没有新增语义化 CSS 类。
+本轮启动的本地 Vite 检查服务已通过原会话 Ctrl-C 停止，端口 1420 无监听；没有强制终止桌面程序。
+
+状态与限制：
+已完成且已验证：上述本地业务/事务子范围与组件替身交互。
+已完成但未验证：真实 Tauri/WebView IPC 与系统关闭守卫联合、真实账号/原生工具、macOS/Linux、桌面屏幕阅读器。
+未完成/待决：预设目录/更新来源及上游模型兼容性仍受 D02/D03/D04 核实边界约束。生产内置模板仍全为版本 0；next_seed 的版本 1/2 和示例地址只属于测试夹具，未用于生产目录或制造虚假更新。
+没有调用真实上游、写入系统凭据或工具原生配置；没有重建/替换 I356 Windows release 与便携产物。P1/P2/P14 和全部 77 项整项状态保持，目标继续推进。

@@ -1,0 +1,107 @@
+{
+  "intentHash": "c11be972011005865c1dc9b926c42520581ee994b08ab8ec83ede99b92267ee8",
+  "review": {
+    "operationId": "196d22e2-58f3-4edd-a5b1-8a409962bfef",
+    "projectId": "36de11dc-d710-474a-b18e-b5336b775791",
+    "snapshotId": "36de11dc-d710-474a-b18e-b5336b775791",
+    "status": "preview",
+    "nativeProjectionPending": false,
+    "nativeProjectionBlockReason": null,
+    "configurationDiff": {
+      "currentStateHash": "39c646f05b7dda6c498575c56e3bd72cc4870e4024a02ee3ae66d5f1d4d1845b",
+      "toolList": [
+        {
+          "toolId": "codex",
+          "current": {
+            "mode": "direct",
+            "providerId": "bacd55ad-e381-4da8-a08b-eaa5111cd030"
+          },
+          "desired": {
+            "mode": "direct",
+            "providerId": "bacd55ad-e381-4da8-a08b-eaa5111cd030"
+          },
+          "providerBindingChange": {
+            "providerId": "bacd55ad-e381-4da8-a08b-eaa5111cd030",
+            "current": {
+              "enabled": true,
+              "sortOrder": 0,
+              "modelMapping": {
+                "default": "fixture-project-model"
+              }
+            },
+            "desired": {
+              "enabled": true,
+              "sortOrder": 0,
+              "modelMapping": {
+                "default": "fixture-project-model"
+              }
+            }
+          },
+          "resourceChangeList": []
+        }
+      ]
+    },
+    "conflictList": [],
+    "toolConflictList": [],
+    "validatedToolList": [
+      "codex"
+    ]
+  },
+  "fileList": [
+    {
+      "toolId": "codex",
+      "pathId": "codex.prompt_user",
+      "beforeHash": "4283334fbe2c35140878156951ad1c1e3a3d24e8e3c9e640973c6c29db95a35c",
+      "afterExists": true,
+      "afterHash": "4283334fbe2c35140878156951ad1c1e3a3d24e8e3c9e640973c6c29db95a35c",
+      "contractVersion": 6,
+      "observedVersion": "0.162.1",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "codex",
+      "pathId": "codex.config",
+      "beforeHash": "8e67dd43622f5db68f3269f8ab5a37c15cb4e8a1f3f6907f7a0d59f10258bc27",
+      "afterExists": true,
+      "afterHash": "8e67dd43622f5db68f3269f8ab5a37c15cb4e8a1f3f6907f7a0d59f10258bc27",
+      "contractVersion": 6,
+      "observedVersion": "0.162.1",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "codex",
+      "pathId": "codex.skill.3bafa5b1-8b1b-4ee1-9332-1accb3f48a4e.skill.md",
+      "beforeHash": "e96a6607c6bd29aed4d66342a2299449d8c467ebf069af18ead7608c17c63450",
+      "afterExists": true,
+      "afterHash": "e96a6607c6bd29aed4d66342a2299449d8c467ebf069af18ead7608c17c63450",
+      "contractVersion": 6,
+      "observedVersion": "0.162.1",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "codex",
+      "pathId": "codex.skill.3bafa5b1-8b1b-4ee1-9332-1accb3f48a4e.参考资料/空白.txt",
+      "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "afterExists": true,
+      "afterHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractVersion": 6,
+      "observedVersion": "0.162.1",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "codex",
+      "pathId": "codex.skill.3bafa5b1-8b1b-4ee1-9332-1accb3f48a4e.参考资料/说明.md",
+      "beforeHash": "d0180777a6e23b42e139882e22a3d0001bbd4616954b3c631a395d344cf088c7",
+      "afterExists": true,
+      "afterHash": "2b6991e993e1a5defcbced9860c7ef11e46887edc225bbca528953662f957686",
+      "contractVersion": 6,
+      "observedVersion": "0.162.1",
+      "cliRevision": null,
+      "hasChange": true
+    }
+  ]
+}

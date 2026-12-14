@@ -1,0 +1,10 @@
+验证主题：请求详情输出速率展示（I198）
+日期：2026-10-21
+
+实现位置：src-tauri/src/domain/usage.rs、src-tauri/src/repository/usage_repository.rs、src/components/usage-request-page.tsx、src/api.ts
+
+固定口径：同一逻辑请求的输出速率为所有上游尝试的已知输出 Token 之和，除以唯一最终尝试的完整请求耗时（毫秒换算为秒）。任一尝试输出用量缺失、没有唯一最终尝试或最终耗时缺失/为零时返回 null；不从单次尝试或零值推断。
+
+验证结果：隔离 SQLite `usage_request` 定向用例 6 项通过，覆盖跨 Provider 重试、无终态未知、缺失尝试用量、归属冲突、上限和重开稳定性；前端 `npm run build` 通过；`git diff --check` 通过。
+
+未验证：真实 Tauri/WebView、真实 Provider、系统密钥链、桌面屏幕阅读器及 macOS/Linux 联合操作。

@@ -1,0 +1,15 @@
+
+running 1 test
+test tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources ... 
+thread 'tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources' (89432) panicked at src\tests\project_snapshot\project_projection\native_claude.rs:151:14:
+原生CLI超时: Elapsed(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1750 filtered out; finished in 92.47s
+

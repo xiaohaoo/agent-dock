@@ -1,0 +1,67 @@
+I128：Provider 连接身份与凭据代际核验失效
+日期：2026-10-19
+状态：本轮事务失效及恢复子范围已实现且已验证，整项验收状态不提升。
+
+问题：普通 Provider 编辑和凭据引用提交没有清除旧路由资格；四类快照替换
+虽重置部分状态，但遗漏分类变化、核验时间与来源。完整便携导入遗漏分类变化。
+旧版本已提交引用、尚未完成清理的计划在升级恢复时也可能继续保留旧代际核验。
+生产资格授予仍未接通，本次不将隔离测试设置的资格视为生产兼容性证明。
+
+实施合同先登记于实现方案 §7.4（I128）；需求见 P1、P5、R4、R11 的逐项记录。
+分类、协议、Base URL、认证方式变化，或凭据引用实际变化时：
+route_eligibility=unknown；verification_state=unverified；
+verified_at=NULL；verification_source=NULL。
+失效和原修改在同一事务提交，CAS/后续写入/外层提交失败一起回滚。
+名称、中文名、排序与模型描述不撤销连接核验；不由此授予新增模型能力。
+准备、暂存、回滚及清空缺失槽位不提前失效；设置同一秘密也产生新引用代际。
+已有队列和别名保留，提交后的运行时选择拒绝失效成员：普通选择可用合格后备，
+固定模型别名返回 route_not_found，不静默切到另一个 Provider。
+已选中的在途请求沿用原上下文结束，不声称撤销已发出的网络请求。
+GET 可达性测试不授予或恢复路由资格。
+
+实现位置：
+- repository/provider_repository.rs：正常保存比较四类连接身份；事务内集中失效。
+  状态已为 unknown/unverified 且无来源时不重复更新行；原 CAS、模型引用保护、
+  operation ID 幂等与收据事务不变。
+- repository/credential_repository.rs：引用提交同时失效；完成清理收据时补偿
+  升级前已经提交的旧计划。回滚保留旧证据，清理失败保留 pending 和新代际失效。
+- repository/snapshot_repository.rs：四类快照替换复用正常保存，去除不完整重复规则。
+- repository/portable_import_repository.rs：连接指纹包含分类，复用同一失效写入。
+- tests/provider_verification.rs、credentials.rs、portable_metadata.rs、snapshot.rs：
+  使用随机隔离目录、真实 SQLite 和内存故障密钥链验证；不修改真实工具配置。
+无新依赖、数据库迁移、前端页面或接口协议变化。
+
+新增 12 项测试全部通过（provider_verification 名称前缀）：
+1. 四种连接身份分别变化后，原队列普通选择转合格后备，固定别名拒绝；
+   数据库重开保持失效；旧 operation ID 重放不撤销后续独立核验。
+2. 修改名称、中文名与排序保留核验状态、时间和来源。
+3. 最外层 SQLite 提交失败回滚连接、核验与操作收据，同 ID 可正常重试。
+4. 旧 revision 和后续模型插入失败保留原连接、模型、版本与全部证据，重开不变。
+5. 凭据设置、同值轮换、清除导致失效；原请求重放和清空缺失槽位不误失效。
+6. 引用提交内失效 SQL 失败时保留旧引用/版本/证据及 pending，重启前滚后失效。
+7. 密钥链暂存回读不一致，失败及补偿回滚保留旧证据并清理新条目。
+8. 旧代凭据清理失败保持已提交新代失效；恢复成功不重新放行。
+9. 模拟升级前已提交引用但仍保留旧证据，重开后清理恢复撤销旧证据；
+   后续独立核验不会被无活动计划的恢复再次撤销。
+10. 完整便携导入仅改名称/模型描述保留证据，仅改分类使全部证据失效并持久化。
+11. 完整便携导入后续价格写入失败，原身份、元数据和核验一起回滚。
+12. 四类快照仅改分类时也清除全部证据，重开保持失效。
+
+最终回归命令：
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- provider_verification provider_ credentials:: snapshot:: portable_metadata:: routing_queue:: model_insert_failure retained_models --test-threads=8
+结果：181 passed / 0 failed / 1 ignored，执行 17.87 秒，编译 45.71 秒。
+证据：.playwright-mcp/provider-verification-regression.txt
+其中 1 项为需显式调用的真实 Windows 系统密钥链往返，本轮未执行。
+真实账号、桌面 IPC、工具接管及跨平台未验证，本轮未运行完整 Rust 套件或前端构建。
+已有 CliInstallRuntime 未使用、QuotaStatus 未构造及 check_update 未使用的三个编译警告保留。
+
+过程证据：首批 10 项定向通过；补最外层提交失败后 180 通过/1跳过；
+发现旧版本已提交计划恢复边界后补齐实现和第12项，最终重新运行相同回归。
+.playwright-mcp/provider-verification-target.txt
+.playwright-mcp/provider-verification-regression-before-legacy-recovery.txt
+不将前一阶段结果或 I126 全量结果作为本轮完整验证。
+
+交付核对：.playwright-mcp/provider-verification-delivery-audit.mjs/json，
+核对全部77编号、相关逐项状态及证据链接、最终回归终态和12项新增结果。
+后续未完成：生产 Provider 协议/资格授予、生产原生接管入口、真实账号证据、
+完整工具/版本/平台兼容与全部77项验收；本轮不解除 D03/D16 门禁。

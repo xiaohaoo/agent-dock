@@ -1,0 +1,21 @@
+# TypeUI 用量趋势明细表验证（2026-10-16）
+
+实现位置：`src/components/usage-visualization.tsx`。
+
+变更：
+
+- 在趋势图下增加默认展开的逐日明细表，使用真实 `UsageTrendPoint` 数据，不改变后端统计口径。
+- 表格提供 `caption`、列标题 `scope`、行标题和 UTC 日期，输入/输出 Token、费用等缺失值明确显示“未知”，不把未知值当作 0。
+- 表格外层支持键盘聚焦和横向滚动，适配桌面窄窗口；`details/summary` 提供可折叠入口，焦点环沿用项目 TypeUI 令牌。
+- 图表原有 `aria-label` 与屏幕阅读器逐日摘要保留，图形和表格形成冗余信息通道。
+
+验证：
+
+```text
+npm run build
+通过
+git diff --check
+通过（仅有既有换行转换提示）
+```
+
+限制：未在真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放下完成端到端验证。

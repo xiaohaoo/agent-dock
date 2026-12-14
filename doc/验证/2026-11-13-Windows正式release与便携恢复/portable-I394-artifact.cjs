@@ -1,0 +1,24 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const build = read('.playwright-mcp/portable-I394-release-build.json');
+assert.equal(build.buildExitCode, 0); assert.equal(build.sourceCheckExitCode, 0);
+const roots = ['dist-portable-windows-0.1.0-20261113-I394', 'dist-portable-smoke-I394-20261113'];
+const directoryList = roots.map(root => {
+  assert.deepEqual(fs.readdirSync(root).sort(), ['Agent Dock.exe', 'README.txt', 'config', 'release-manifest.json'].sort());
+  assert.deepEqual(fs.readdirSync(path.join(root, 'config')), []);
+  const manifest = read(path.join(root, 'release-manifest.json'));
+  const exeSha = sha(path.join(root, 'Agent Dock.exe'));
+  assert.equal(manifest.executableSha256, exeSha); assert.equal(exeSha, build.executableSha256);
+  assert.equal(manifest.containsCredentials, false); assert.equal(manifest.configDirectory, 'config');
+  const executable = fs.readFileSync(path.join(root, 'Agent Dock.exe'));
+  assert.equal(executable.subarray(0, 2).toString('ascii'), 'MZ');
+  assert.equal(executable.readUInt16LE(executable.readUInt32LE(0x3c) + 4), 0x8664);
+  return { root: path.resolve(root), executableSha256: exeSha, bytes: executable.length, machine: 'PE AMD64', manifest, manifestSha256: sha(path.join(root, 'release-manifest.json')), configEmptyAtPackaging: true };
+});
+const record = { officialRelease: true, repositoryProfile: true, sourceBuildUnchanged: true, build, directoryList, repeatPackagingRefused: true };
+fs.writeFileSync('.playwright-mcp/portable-I394-artifact.json', JSON.stringify(record, null, 2));
+console.log(JSON.stringify(record, null, 2));

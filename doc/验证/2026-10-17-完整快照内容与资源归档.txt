@@ -1,0 +1,57 @@
+日期：2026-10-17
+范围：I30；T3/T4 的共用完整快照内容、真实资源采集与内部归档校验增量。
+环境：当前 Windows 工作区；真实隔离 SQLite、临时固定 config 目录和文件；未调用外部账号、密钥链或网络。
+
+实现位置
+- domain/portable_snapshot.rs、domain/portable_snapshot/validation.rs：独立 portable v1 白名单 DTO，稳定 UUID/revision、引用完整性、跨平台路径、模型能力/定点价格、资源清单及边界校验。
+- repository/portable_snapshot_repository.rs：所有相关表在同一 Deferred 只读事务内读取；显式列名及类型映射，不导出 SQLite 文件、WAL 或凭据表。未知 metadata/patch、重复模型映射和旧版独立项目资源快照不静默丢弃。
+- platform/snapshot_resources.rs：固定 Skills 路径、受检查句柄、有界正文、链接/重解析点/硬链接拒绝、清单哈希和执行位采集。
+- application/portable_snapshot_service.rs：真实 SQLite 与资源双重核对、采集进度与安全取消，ADSN/1 ZIP 编码、完整目录预检和内存校验；不在工具/配置目录中解压，不开放写入 IPC。
+- platform/skill_archive.rs：复用既有标准 ZIP 尾记录校验，只扩大 crate 内可见性。
+- tests/portable_snapshot.rs：15 项 Windows 定向测试；另有 1 项 cfg(unix) 执行权限往返测试，本机未执行。
+
+内容合同
+- 完整 portable profile 与已有 ConfigSnapshot 四类本地子集区分，保留现有导入/导出兼容。没有新增平行主存储、迁移或依赖。
+- Provider 保留模型 UUID、能力、窗口及四项定点价格，未知价格仍为 null，零值仍为零；用户模型价格另行保存，不与 Provider 价格混淆。
+- 包含工具模式/Provider 绑定、MCP 与槽位声明、Prompt 正文和绑定、Skills 仓库/版本/绑定/正文、项目快照及路由策略/成员/别名。项目历史资源版本落后允许保留，不篡改为当前版本；本体或绑定缺失则停止。
+- 明确排除系统密钥链引用、设备安装/来源绝对路径、同步/健康/监听状态、操作记录、任意 settings、日志和会话。MCP 可执行绝对路径及参数中可识别的设备路径需重关联，当前拒绝采集。
+- 资源文件使用跨平台相对路径，数据库正文承载执行能力布尔值，manifest 每文件记录 skill_file 归属和资源 revision。Windows 采集执行能力为 false，不声称保留来源 Unix 权限。
+- database.json 8 MiB、manifest.json 4 MiB、ZIP 64 MiB、资源总计 64 MiB、单文件 8 MiB、文件 9,997 个；ZIP 仅 Stored/Deflated 标准单卷格式。
+
+验证场景
+1. 通过业务服务创建真实 Provider/MCP/Prompt/Skill/项目，再补充真实 SQLite 模型能力、四项价格、用户价格、仓库、工具绑定、路由成员和别名。实际文件正文编码/解码往返，UUID、revision、正文和引用一致。
+2. 故意写入虚构的密钥链引用、设备来源路径、同步状态、健康及设置标记，验证不出现在白名单快照；槽位名称仍保留。测试不写真实凭据，不将“排除引用”描述为任意秘密检测。
+3. 空数据库生成并往返包含三个固定 ZIP 条目的快照。
+4. 使用真实采集进度回调在初次文件读取后改写价格元数据或 Skill 文件，确认停止且不落盘归档。
+5. 真实硬链接、缺失 SKILL.md、资源预算不足、未完成 Skill 恢复操作拒绝采集。
+6. 未定义 Provider metadata/工具 patch、重复模型映射、旧无类型项目引用、资源/模型/仓库引用缺失与重复身份拒绝；未知字段不透传。
+7. 路径越界、绝对路径、大小写冲突、保留设备名（含 COM¹）、价格溢出、缺失/多余资源拒绝。
+8. 归档总哈希、manifest 字段/数量/文件归属/删除标记/路径篡改、文件正文篡改拒绝。攻击夹具重新计算外层哈希及 manifest 自身哈希，不能仅靠外层摘要提前拦截伪装通过。
+9. 修改 ZIP 中央目录伪造链接、执行能力与 DTO 不一致、超限解压大小，拒绝；原始同名重复条目即使被 ZIP 库索引折叠，也会通过尾记录计数核对拒绝。
+10. 采集、编码、解码取消返回 cancelled；成功进度结束于 4/4。
+
+执行结果
+首次定向编译发现测试使用错误 ProviderView 字段名 id，修正为现有 provider_id 后通过；未修改生产接口。
+cargo test --offline --lib portable_snapshot --quiet
+  初次 11 项通过；补充 ZIP/预算/设备路径场景后以完整回归验证。
+cargo test --offline --lib --quiet
+  running 405 tests
+  401 passed; 0 failed; 4 ignored; finished in 30.77s
+  4 项忽略保留既有外部/原生环境门禁，不计为通过。
+完整回归后补充跨平台 COM¹ 路径规则及断言：
+cargo test --offline --lib portable_snapshot --quiet
+  running 15 tests
+  15 passed; 0 failed; 0 ignored; 390 filtered out; finished in 1.71s
+cargo check --offline --lib
+  通过，13.47s；119 条 dead-code 警告，包含原有未接入能力及本次尚无生产入口的完整快照内部模块，未隐藏或按通过功能计数。
+本轮无前端改动，未重跑前端构建或浏览器验证。
+cargo fmt --all -- --check、git diff --check 通过；新增文件无尾空格；验收表 77 行且编号唯一。
+
+未完成/未验证
+- 本轮实现的是完整快照内容及内部归档，不是云同步端到端交付。sync_preview/sync_execute 仍返回 unsupported_version；未将测试归档上传或伪装为外部同步成功。
+- 自由 Prompt、MCP 参数、Skill 文本/二进制可能包含用户自行嵌入的敏感信息；白名单及引用排除不能证明可检测任意秘密，秘密审查与明确的内容确认流程尚未完成。
+- 逐对象预览/选择、凭据与目录重关联、可恢复资源导入、删除传播、归档清理 UI、生产同步编排及 S3 官方 SDK 仍待实现。
+- 当前元数据含尚无可移植合同的字段时明确拒绝，不宣称所有已有配置均可成功导出。
+- 双重核验不能锁住不协作外部进程，最终核对后的外部竞态仍存在；归档只使用已核验内存正文，不再次按源路径读取。
+- Windows 文件/硬链接/ZIP 路径经过隔离验证；macOS/Linux 实际权限、真实 Tauri IPC、TLS/公网 DNS、WebDAV/S3 账号和跨设备恢复均未验证。
+- T3/T4 及项目整体继续保持未完成。

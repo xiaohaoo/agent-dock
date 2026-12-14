@@ -1,0 +1,2238 @@
+{
+  "increment": "I391",
+  "date": "2026-11-12",
+  "requirements": [
+    "S3",
+    "S4",
+    "S5"
+  ],
+  "productionChange": "会话详情正文继续trigram FTS，OR补充限定会话与序列的metadata_json字面匹配；无新依赖、IPC或迁移。",
+  "metadataSemantics": "序列化metadata_json字面子串；SQLite lower只折叠ASCII，其他Unicode按字面匹配；不是解析后JSON字段全文检索。",
+  "runtime": {
+    "url": "http://tauri.localhost/#/sessions",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+    "viewport": {
+      "width": 1280,
+      "height": 820
+    },
+    "hasInvoke": true,
+    "origin": "http://tauri.localhost/",
+    "embeddedFrontend": true,
+    "realTauri": true,
+    "apiReplacement": false,
+    "imageResultReplacement": false,
+    "nativeHomesIsolated": true,
+    "cacheOverrideEnvironment": false,
+    "systemThemePreferenceEmulated": true,
+    "settingsThemePersistenceTested": false
+  },
+  "upgrade": {
+    "applicationStopped": true,
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I391-messages-20261112",
+    "previousExecutableSha256": "6f2d8223b11d9069af4760d66659cb1f8c4851dce0bf6dc833d2131eb02480b1",
+    "preservedPreviousExecutable": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I391-messages-20261112\\Agent Dock.before-I391-search.exe",
+    "executableSha256": "61b5a55a63e283a0a7e8bf236355ac334646f45749e03f392337e77278d0826d",
+    "sourceHashList": [
+      {
+        "path": "src/components/session-viewer.tsx",
+        "sha256": "23add50bc2adf7908f8c343c5b29c76c9df42b0b63306773333f11eaa4d647fb"
+      },
+      {
+        "path": "src-tauri/src/repository/session_repository.rs",
+        "sha256": "e19a45228377139d6056483cd4fcc6b3dd443ec6b08ac551ace048c6da3469c2"
+      },
+      {
+        "path": "src-tauri/src/tests/session_navigation.rs",
+        "sha256": "6440d03cb77f38f82f80df6cdbba9eb41fd4cf12f4e57bb5d653356c3b10ef30"
+      },
+      {
+        "path": "src-tauri/tauri.conf.json",
+        "sha256": "5724e52af806344c7c1f231fc0c3e7ba15423658080029f3b559da5ac814b66e"
+      }
+    ]
+  },
+  "fixture": {
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I391-messages-20261112",
+    "syntheticIndex": true,
+    "messages": 675,
+    "sessionList": [
+      {
+        "id": "4dc44b12-19d8-431f-8821-201318fc47ee",
+        "toolId": "claude_code",
+        "count": 225
+      },
+      {
+        "id": "746da695-2d2b-4599-8fb4-7b27f2c1b392",
+        "toolId": "codex",
+        "count": 225
+      },
+      {
+        "id": "6c366973-18c9-4767-8a1b-6f9adf139447",
+        "toolId": "gemini_cli",
+        "count": 225
+      }
+    ],
+    "sourceList": [
+      {
+        "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I391-messages-20261112\\config\\sessions\\claude_code\\I391-messages.jsonl",
+        "sha256": "3d18d0359a46aad089d9d50aa1801b46fa83555dee7b29a4c0c1753604d746f5"
+      },
+      {
+        "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I391-messages-20261112\\config\\sessions\\codex\\I391-messages.jsonl",
+        "sha256": "3d18d0359a46aad089d9d50aa1801b46fa83555dee7b29a4c0c1753604d746f5"
+      },
+      {
+        "sourcePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I391-messages-20261112\\config\\sessions\\gemini_cli\\I391-messages.jsonl",
+        "sha256": "3d18d0359a46aad089d9d50aa1801b46fa83555dee7b29a4c0c1753604d746f5"
+      }
+    ],
+    "messageRowsSha256": "72b88f69fd1f6235701edb001b608d77f27b172689039be4798dd298de16f2ee",
+    "parserValidation": false
+  },
+  "audit": {
+    "realTauri": true,
+    "apiReplacement": false,
+    "imageResultReplacement": false,
+    "syntheticIndex": true,
+    "cases": [
+      {
+        "name": "claude_code 首屏与显式工具失败/待结果摘要",
+        "loaded": 200,
+        "total": 225
+      },
+      {
+        "name": "claude_code 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+      },
+      {
+        "name": "claude_code valid-image正式CSP下真实解码",
+        "sequence": 6,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/png;base64,"
+      },
+      {
+        "name": "claude_code unloaded-valid-image正式CSP下真实解码",
+        "sequence": 201,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/png;base64,"
+      },
+      {
+        "name": "claude_code jpeg-image正式CSP下真实解码",
+        "sequence": 204,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/jpeg;base64"
+      },
+      {
+        "name": "claude_code gif-image正式CSP下真实解码",
+        "sequence": 205,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/gif;base64,"
+      },
+      {
+        "name": "claude_code webp-image正式CSP下真实解码",
+        "sequence": 206,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/webp;base64"
+      },
+      {
+        "name": "claude_code jpg-image正式CSP下真实解码",
+        "sequence": 207,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/jpg;base64,"
+      },
+      {
+        "name": "claude_code broken-image解码失败提示与原始元数据",
+        "sequence": 7
+      },
+      {
+        "name": "claude_code unloaded-broken-image解码失败提示与原始元数据",
+        "sequence": 202
+      },
+      {
+        "name": "claude_code 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+      },
+      {
+        "name": "claude_code 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+        "measurements": [
+          {
+            "toolId": "claude_code",
+            "colorScheme": "light",
+            "systemPreferenceEmulated": true,
+            "left": 379,
+            "right": 886,
+            "viewport": 1280,
+            "contrast": 4.741667181590045
+          },
+          {
+            "toolId": "claude_code",
+            "colorScheme": "dark",
+            "systemPreferenceEmulated": true,
+            "left": 379,
+            "right": 886,
+            "viewport": 1280,
+            "contrast": 6.938930345767489
+          }
+        ]
+      },
+      {
+        "name": "claude_code 真实读取200→225并分页到尾页图片解码"
+      },
+      {
+        "name": "codex 首屏与显式工具失败/待结果摘要",
+        "loaded": 200,
+        "total": 225
+      },
+      {
+        "name": "codex 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+      },
+      {
+        "name": "codex valid-image正式CSP下真实解码",
+        "sequence": 6,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/png;base64,"
+      },
+      {
+        "name": "codex unloaded-valid-image正式CSP下真实解码",
+        "sequence": 201,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/png;base64,"
+      },
+      {
+        "name": "codex jpeg-image正式CSP下真实解码",
+        "sequence": 204,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/jpeg;base64"
+      },
+      {
+        "name": "codex gif-image正式CSP下真实解码",
+        "sequence": 205,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/gif;base64,"
+      },
+      {
+        "name": "codex webp-image正式CSP下真实解码",
+        "sequence": 206,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/webp;base64"
+      },
+      {
+        "name": "codex jpg-image正式CSP下真实解码",
+        "sequence": 207,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/jpg;base64,"
+      },
+      {
+        "name": "codex broken-image解码失败提示与原始元数据",
+        "sequence": 7
+      },
+      {
+        "name": "codex unloaded-broken-image解码失败提示与原始元数据",
+        "sequence": 202
+      },
+      {
+        "name": "codex 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+      },
+      {
+        "name": "codex 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+        "measurements": [
+          {
+            "toolId": "codex",
+            "colorScheme": "light",
+            "systemPreferenceEmulated": true,
+            "left": 379,
+            "right": 886,
+            "viewport": 1280,
+            "contrast": 4.741667181590045
+          },
+          {
+            "toolId": "codex",
+            "colorScheme": "dark",
+            "systemPreferenceEmulated": true,
+            "left": 379,
+            "right": 886,
+            "viewport": 1280,
+            "contrast": 6.938930345767489
+          }
+        ]
+      },
+      {
+        "name": "codex 真实读取200→225并分页到尾页图片解码"
+      },
+      {
+        "name": "gemini_cli 首屏与显式工具失败/待结果摘要",
+        "loaded": 200,
+        "total": 225
+      },
+      {
+        "name": "gemini_cli 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+      },
+      {
+        "name": "gemini_cli valid-image正式CSP下真实解码",
+        "sequence": 6,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/png;base64,"
+      },
+      {
+        "name": "gemini_cli unloaded-valid-image正式CSP下真实解码",
+        "sequence": 201,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/png;base64,"
+      },
+      {
+        "name": "gemini_cli jpeg-image正式CSP下真实解码",
+        "sequence": 204,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/jpeg;base64"
+      },
+      {
+        "name": "gemini_cli gif-image正式CSP下真实解码",
+        "sequence": 205,
+        "naturalWidth": 1,
+        "naturalHeight": 1,
+        "complete": true,
+        "sourcePrefix": "data:image/gif;base64,"
+      },
+      {
+        "name": "gemini_cli webp-image正式CSP下真实解码",
+        "sequence": 206,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/webp;base64"
+      },
+      {
+        "name": "gemini_cli jpg-image正式CSP下真实解码",
+        "sequence": 207,
+        "naturalWidth": 2,
+        "naturalHeight": 2,
+        "complete": true,
+        "sourcePrefix": "data:image/jpg;base64,"
+      },
+      {
+        "name": "gemini_cli broken-image解码失败提示与原始元数据",
+        "sequence": 7
+      },
+      {
+        "name": "gemini_cli unloaded-broken-image解码失败提示与原始元数据",
+        "sequence": 202
+      },
+      {
+        "name": "gemini_cli 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+      },
+      {
+        "name": "gemini_cli 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+        "measurements": [
+          {
+            "toolId": "gemini_cli",
+            "colorScheme": "light",
+            "systemPreferenceEmulated": true,
+            "left": 379,
+            "right": 886,
+            "viewport": 1280,
+            "contrast": 4.741667181590045
+          },
+          {
+            "toolId": "gemini_cli",
+            "colorScheme": "dark",
+            "systemPreferenceEmulated": true,
+            "left": 379,
+            "right": 886,
+            "viewport": 1280,
+            "contrast": 6.938930345767489
+          }
+        ]
+      },
+      {
+        "name": "gemini_cli 真实读取200→225并分页到尾页图片解码"
+      },
+      {
+        "name": "三种工具完成；无图片CSP违规、未授权图片请求或页面脚本错误"
+      },
+      {
+        "name": "正式窗口关闭"
+      }
+    ],
+    "requestList": [
+      "http://tauri.localhost/",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/session_get",
+      "http://ipc.localhost/app_initialize",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/provider_list",
+      "http://ipc.localhost/tool_detect",
+      "http://ipc.localhost/settings_get",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/backup_list",
+      "http://ipc.localhost/backup_pending_operations",
+      "http://ipc.localhost/backup_storage_usage",
+      "http://ipc.localhost/mcp_list",
+      "http://ipc.localhost/prompt_list",
+      "http://ipc.localhost/skill_search",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/project_pending_applies",
+      "http://ipc.localhost/tool_pending_operations",
+      "http://ipc.localhost/routing_get_config",
+      "http://ipc.localhost/session_search",
+      "http://ipc.localhost/session_discover_report",
+      "http://ipc.localhost/usage_summary",
+      "http://ipc.localhost/usage_trend",
+      "http://ipc.localhost/usage_details",
+      "http://ipc.localhost/cli_list",
+      "http://ipc.localhost/wsl_discover",
+      "http://ipc.localhost/session_outline",
+      "http://ipc.localhost/session_get",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/app_initialize",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/provider_list",
+      "http://ipc.localhost/tool_detect",
+      "http://ipc.localhost/settings_get",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/backup_list",
+      "http://ipc.localhost/backup_pending_operations",
+      "http://ipc.localhost/backup_storage_usage",
+      "http://ipc.localhost/mcp_list",
+      "http://ipc.localhost/prompt_list",
+      "http://ipc.localhost/skill_search",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/project_pending_applies",
+      "http://ipc.localhost/tool_pending_operations",
+      "http://ipc.localhost/routing_get_config",
+      "http://ipc.localhost/session_search",
+      "http://ipc.localhost/session_discover_report",
+      "http://ipc.localhost/usage_summary",
+      "http://ipc.localhost/usage_trend",
+      "http://ipc.localhost/usage_details",
+      "http://ipc.localhost/cli_list",
+      "http://ipc.localhost/wsl_discover",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/session_directories",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/session_get",
+      "http://ipc.localhost/app_initialize",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/provider_list",
+      "http://ipc.localhost/tool_detect",
+      "http://ipc.localhost/settings_get",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/backup_list",
+      "http://ipc.localhost/backup_pending_operations",
+      "http://ipc.localhost/backup_storage_usage",
+      "http://ipc.localhost/mcp_list",
+      "http://ipc.localhost/prompt_list",
+      "http://ipc.localhost/skill_search",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/project_pending_applies",
+      "http://ipc.localhost/tool_pending_operations",
+      "http://ipc.localhost/routing_get_config",
+      "http://ipc.localhost/session_search",
+      "http://ipc.localhost/session_discover_report",
+      "http://ipc.localhost/usage_summary",
+      "http://ipc.localhost/usage_trend",
+      "http://ipc.localhost/usage_details",
+      "http://ipc.localhost/cli_list",
+      "http://ipc.localhost/wsl_discover",
+      "http://ipc.localhost/session_outline",
+      "http://ipc.localhost/session_get",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/app_initialize",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/provider_list",
+      "http://ipc.localhost/tool_detect",
+      "http://ipc.localhost/settings_get",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/backup_list",
+      "http://ipc.localhost/backup_pending_operations",
+      "http://ipc.localhost/backup_storage_usage",
+      "http://ipc.localhost/mcp_list",
+      "http://ipc.localhost/prompt_list",
+      "http://ipc.localhost/skill_search",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/project_pending_applies",
+      "http://ipc.localhost/tool_pending_operations",
+      "http://ipc.localhost/routing_get_config",
+      "http://ipc.localhost/session_search",
+      "http://ipc.localhost/session_discover_report",
+      "http://ipc.localhost/usage_summary",
+      "http://ipc.localhost/usage_trend",
+      "http://ipc.localhost/usage_details",
+      "http://ipc.localhost/cli_list",
+      "http://ipc.localhost/wsl_discover",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/session_directories",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/session_get",
+      "http://ipc.localhost/app_initialize",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/provider_list",
+      "http://ipc.localhost/tool_detect",
+      "http://ipc.localhost/settings_get",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/backup_list",
+      "http://ipc.localhost/backup_pending_operations",
+      "http://ipc.localhost/backup_storage_usage",
+      "http://ipc.localhost/mcp_list",
+      "http://ipc.localhost/prompt_list",
+      "http://ipc.localhost/skill_search",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/project_pending_applies",
+      "http://ipc.localhost/tool_pending_operations",
+      "http://ipc.localhost/routing_get_config",
+      "http://ipc.localhost/session_search",
+      "http://ipc.localhost/session_discover_report",
+      "http://ipc.localhost/usage_summary",
+      "http://ipc.localhost/usage_trend",
+      "http://ipc.localhost/usage_details",
+      "http://ipc.localhost/cli_list",
+      "http://ipc.localhost/wsl_discover",
+      "http://ipc.localhost/session_outline",
+      "http://ipc.localhost/session_get",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/session_messages",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/app_initialize",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/provider_list",
+      "http://ipc.localhost/tool_detect",
+      "http://ipc.localhost/settings_get",
+      "http://ipc.localhost/app_get_runtime_status",
+      "http://ipc.localhost/backup_list",
+      "http://ipc.localhost/backup_pending_operations",
+      "http://ipc.localhost/backup_storage_usage",
+      "http://ipc.localhost/mcp_list",
+      "http://ipc.localhost/prompt_list",
+      "http://ipc.localhost/skill_search",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/project_pending_applies",
+      "http://ipc.localhost/tool_pending_operations",
+      "http://ipc.localhost/routing_get_config",
+      "http://ipc.localhost/session_search",
+      "http://ipc.localhost/session_discover_report",
+      "http://ipc.localhost/usage_summary",
+      "http://ipc.localhost/usage_trend",
+      "http://ipc.localhost/usage_details",
+      "http://ipc.localhost/cli_list",
+      "http://ipc.localhost/wsl_discover",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/tool_get_binding",
+      "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+      "http://ipc.localhost/project_list",
+      "http://ipc.localhost/session_directories",
+      "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+      "http://ipc.localhost/plugin%3Aevent%7Clisten",
+      "http://ipc.localhost/plugin%3Awindow%7Cclose",
+      "http://ipc.localhost/app_prepare_close",
+      "http://ipc.localhost/plugin%3Awindow%7Cclose",
+      "http://ipc.localhost/plugin%3Awindow%7Cdestroy"
+    ],
+    "pageErrorList": [],
+    "runtime": {
+      "url": "http://tauri.localhost/#/sessions",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+      "viewport": {
+        "width": 1280,
+        "height": 820
+      },
+      "hasInvoke": true
+    },
+    "contentSecurityPolicy": "form-action 'self'; default-src 'self'; object-src 'none'; connect-src 'self' ipc: http://ipc.localhost; base-uri 'none'; script-src 'self' 'sha256-+A27yrOYf+xqt94quiTfZijFcimmZiplpDQQ/hwlrqM=' 'sha256-+DDTGxedK5L2Xx0Pe04bRbBWQgLQNWpa1i/Yyu1R8JQ=' 'sha256-+xSLmwwYfBTZMXibDL7Xg+TL3FCZd5rcSuJuEgkZayg=' 'sha256-/FQA2VLM4Q1i3xw2a3ONcIBvdb/uodpu7cyzJIMVlQg=' 'sha256-1/UrWmI3RS1tJklo7KDHziAF5PuimiVzv8IFvYvxy9Q=' 'sha256-2+gS/2eeckTJxi37FabB87yaEeWIbkvUIyHLIEOI0oo=' 'sha256-2Drzf3PZZI0L2hQwgqL+w1qdLylPWOoZjhiUFhSSwwY=' 'sha256-2MxisrpQBnO3jWUB7GR86wOJWQK0AszNdxvXiEOJYyE=' 'sha256-2oY41KZskzkXMqqmVItMvd3KlsJzt+oYKdrRz2kOqHg=' 'sha256-2s5cysZKd62kzSt836cw7HzPlTv81lM9LlLDOlOxtKo=' 'sha256-2siJKd/QxvI8NtrvSZHpjkWM9SaTvjVne0UpJ0yS0A0=' 'sha256-3mudhxfaSVuRuNZCKG+nuKmtBoC0dB+vm7ezYl30Ht8=' 'sha256-43l7TXQ7PPcIiBnxnZJqth6EllcgwCxmNpxZdMskFSA=' 'sha256-4GcA56wFG6S+mdpQeguU5yydnCTsOVMImLkEqoysmX8=' 'sha256-4Rh6QJjdPYcZWKQd94SL9XG9hxy5rKxF4imP2guM1v0=' 'sha256-4aUITbC7q27pDM8Gy9KhYnRmP8/tBKnHWO1fbRVVW18=' 'sha256-9+LCQbiubclbFXCEvzqotdmsSdm4y7LDFnnuH9Ogy2M=' 'sha256-93Injegv8TDzDUghE6Dniq82VEZrPSFMrB7W1jDsicY=' 'sha256-96gJf8w598DRin3r1OkgBX3CKbCFyGtMtz6JqcTS72Q=' 'sha256-9Pik079EOYwJP4vViIsKjP+O2JEojn95ByDGbOFc/0Q=' 'sha256-9PwSipYL3V9USpHJWb1awKzLpEb47Wh5CrLYa6gJRbo=' 'sha256-A7PBJ8i1JbueVXrrCTt8JSR/EdfwQBxMdNwGdrZzRpc=' 'sha256-CgfXpL8Mx6a7BichWADA0nJDtHsstbWu8OFYyVRElDs=' 'sha256-DeylC1oDpi0qt+8CZTqfsCQGdkX5Rv+2BOvHdwf8QZo=' 'sha256-DpWFYhL7oG8Z5/7Xkdp0SB4kKrl7hnkUUIgroPbBv2Q=' 'sha256-Dpjj2cMQFyvXeuDhptKH/x2jc7H9HrT45VVUpmnZ9ZI=' 'sha256-DxZ3Cu3X/TXLn6vLKQ8+eB6nhDoD+RzCf8aw9DD/21c=' 'sha256-Eg4IppaC4ydEKUkcHPwn/zKiPDG860/NdXL1Py/si2s=' 'sha256-EmWCJadFlGBjVSmKIOpbFqVInZVeQxJ4mvKQbhOCDmo=' 'sha256-HE7cpQo/KIKGfz8IMf8kUaVAGQrErSkYw9DAv8YH7IA=' 'sha256-I3GzvaDU5NkpST4ArrhVRKFpFlcxUccG7jWPD0LeIJ4=' 'sha256-LWlMhtyWtHuZVopQGQBpw76OqQBKGf/6Vwr+hPTd6DI=' 'sha256-MB01rkWg/kRsuSuC8f0xg1bEF0Q1L3COGhqlN8aLXA8=' 'sha256-MyH+BF0CHqkEUys99ij9LticOxO90u/6E2zUhuc4JGY=' 'sha256-OTS26a49371F+wHMSGf7Mru23ucPXWmHQ9q+cb4Q++w=' 'sha256-Oxg1ZZBIt+uTqkqZ46LC8shshxhdE6A+0en8TNrgrtY=' 'sha256-QfrFgng51v/8Ih68N04JBhr/kXlYk0WfaXdbhuaCdPc=' 'sha256-R1t0UOiAjV4AiI209rk9+aKbvaMJI/z78w32OOuKHTg=' 'sha256-UzjS4XAKDuWhcH+6h3Y1FcdozHS2ilWPwMuVfANkwAs=' 'sha256-Uzknxk++ociPVyK7wlRATDD+AbfunnMFyAAHnwnkSV0=' 'sha256-VlXK5Q89VOSUG3OwyPGNtitD+QG5i9NOwiJFrNSyQ3s=' 'sha256-Y1weMHrmZ0vL3YRXIuy9d/Iji1fYhYnJweUo3CLHDFM=' 'sha256-YArc7N53Xo99JaM/BPlhLzoiMzrVduEDS88pd8Ix3Uc=' 'sha256-YCXav3g4XHdL3PLh33G+QqtbpCHVHRa08g7EhDAtc8E=' 'sha256-YVIUN/cYl0lwx34WtIxYZgEKqGaoXQ8u0jIORfcvJk4=' 'sha256-ZVoasr7kroPaefDbLGl6eSZ/gdBLcP9WyZaqUNlBdNQ=' 'sha256-Ze/RUf375ZykIKTU61ojTG4wPAG6ZvuAmRdj4sQnuYo=' 'sha256-ajdElnuYGMI1Pc7Fbfqxg1b7kjdCVTpX4Pz2sPJKhb0=' 'sha256-caAoi+asgoq2hcHwe+o9Wyrc3D/DoJH2C1919PeOlps=' 'sha256-dK/ok04ipL3c0C+TTQe/FeGQ80J+b9ptAFSMH2EbIWk=' 'sha256-dpZM1RUxEJzQ6hTi/Fh+epQqFKQkN6ydzwYADFNXYlc=' 'sha256-gN39yXdLhEq8EJ0sVhdsiuJYTR0efZfekY3JwYbczb0=' 'sha256-gV9Da9qwjA9rgg+FwBx0V4a3gTOOaB2ehQOcCfHa6y4=' 'sha256-ijRML8nlA5fTED8flocYIKLlM56uOLdpmeI/ZT0Scp4=' 'sha256-kMC/24xSojqIJHiLhAeIphuzwwwPGqx+TKrkl/Yn66A=' 'sha256-lo8NOzK4fkop1kLh3NpXT/gaQjcSisUMcxSgkzcgd0Q=' 'sha256-m6R+CxLgUQbmOof3QFfcy+HiW7iCSlODai3lVptpeso=' 'sha256-mDG15aRdWJ7DqkZ247ziTbmYb6//S/Ihm36NAHVjNI4=' 'sha256-mPonmpYRbu6PWu6xAL4ZI6xmk5gNZUyilR6KEBSHQ9Y=' 'sha256-mSf16xhpT1IhgqdaCZJ9xLdHgSwaffzQ2rEJEAWjhvY=' 'sha256-mWPRbIVJgKU8WPuWpoLlT5csdGbh9tWdYlB99uCcyY8=' 'sha256-nyRn32UsUmJb1nXr5OyBlS/ig+G/71jK+Nu/8Q6gHqk=' 'sha256-oEty+4fAYYEeAPEcpxkpCGur04Fz6J9Gh9rC8jzCxfs=' 'sha256-sO3f8wHsfsocYg4qYiBM+iPF8f3VAIlc/BR12TIXpYg=' 'sha256-sz5/NgLrEZgK/bFc3/aRCJ7plPdS8EcPIEwKJSBMsmU=' 'sha256-tC1e1JKaI6I/7yh02dMEeCgYeTGWljLiZ4WcfQgQVh4=' 'sha256-tW96T4vhZDEOrXcC2DWNEwrbcDME2PknY4pfIqYuyg0=' 'sha256-yDnLOr0qiS6fRzOSK2pKTJ6MWUg2IdQOgdsDW8Lru94=' 'sha256-zswUwDsMY1vm4FQ13b6BZ1WnIRaA6JfEwofcyNV75js='; img-src 'self' asset: https://asset.localhost data:; style-src 'self' 'unsafe-inline'; font-src 'self'",
+    "cspViolationList": []
+  },
+  "restart": {
+    "realTauri": true,
+    "apiReplacement": false,
+    "sessionReadList": [
+      {
+        "sessionId": "4dc44b12-19d8-431f-8821-201318fc47ee",
+        "messageCount": 225,
+        "search": {
+          "items": [
+            {
+              "messageId": "85c18b5e-b548-4963-8d67-f409783ebae4",
+              "sequence": 202,
+              "messageType": "image",
+              "content": null,
+              "metadataJson": {
+                "fixtureCase": "I391-claude_code-unloaded-broken-image",
+                "source": {
+                  "data": "bm90LWFuLWltYWdl",
+                  "media_type": "image/png",
+                  "type": "base64"
+                }
+              },
+              "createdAt": 1794441802000
+            }
+          ],
+          "nextCursor": null,
+          "hasMore": false
+        }
+      },
+      {
+        "sessionId": "746da695-2d2b-4599-8fb4-7b27f2c1b392",
+        "messageCount": 225,
+        "search": {
+          "items": [
+            {
+              "messageId": "a76dfa29-583c-4e52-8ca8-d18ca39f1b37",
+              "sequence": 202,
+              "messageType": "image",
+              "content": null,
+              "metadataJson": {
+                "fixtureCase": "I391-codex-unloaded-broken-image",
+                "source": {
+                  "data": "bm90LWFuLWltYWdl",
+                  "media_type": "image/png",
+                  "type": "base64"
+                }
+              },
+              "createdAt": 1794441802000
+            }
+          ],
+          "nextCursor": null,
+          "hasMore": false
+        }
+      },
+      {
+        "sessionId": "6c366973-18c9-4767-8a1b-6f9adf139447",
+        "messageCount": 225,
+        "search": {
+          "items": [
+            {
+              "messageId": "137a7243-2077-4205-8a48-6dea9e8dcc6a",
+              "sequence": 202,
+              "messageType": "image",
+              "content": null,
+              "metadataJson": {
+                "fixtureCase": "I391-gemini_cli-unloaded-broken-image",
+                "source": {
+                  "data": "bm90LWFuLWltYWdl",
+                  "media_type": "image/png",
+                  "type": "base64"
+                }
+              },
+              "createdAt": 1794441802000
+            }
+          ],
+          "nextCursor": null,
+          "hasMore": false
+        }
+      }
+    ],
+    "metadataSearchPreserved": true,
+    "decodeFailureFeedbackAfterRestart": true,
+    "normalWindowClose": true
+  },
+  "offline": {
+    "offlineReadonly": true,
+    "applicationExited": true,
+    "sessions": 3,
+    "messages": 675,
+    "messageRowsSha256": "72b88f69fd1f6235701edb001b608d77f27b172689039be4798dd298de16f2ee",
+    "sourceFilesPreserved": true,
+    "credentials": 0,
+    "requestLogs": 0
+  },
+  "queryPlan": {
+    "offlineReadonly": true,
+    "needle": "I391-claude_code-empty-text",
+    "oldRows": [],
+    "newRows": [
+      {
+        "id": "fca232fc-50b6-48fc-8e2e-441ba8cf2187",
+        "sequence": 11
+      }
+    ],
+    "queryPlan": [
+      {
+        "id": 7,
+        "parent": 0,
+        "notused": 50,
+        "detail": "SEARCH m USING INDEX sqlite_autoindex_session_messages_2 (session_id=? AND sequence>?)"
+      },
+      {
+        "id": 26,
+        "parent": 0,
+        "notused": 0,
+        "detail": "LIST SUBQUERY 1"
+      },
+      {
+        "id": 29,
+        "parent": 26,
+        "notused": 156,
+        "detail": "SCAN session_message_fts VIRTUAL TABLE INDEX 0:M1"
+      },
+      {
+        "id": 38,
+        "parent": 26,
+        "notused": 0,
+        "detail": "CREATE BLOOM FILTER"
+      }
+    ]
+  },
+  "oldBinaryLongTextMeasurement": {
+    "realTauri": true,
+    "apiReplacement": false,
+    "measurement": {
+      "width": 524,
+      "scrollWidth": 524,
+      "clientWidth": 524,
+      "viewport": 1280,
+      "bodyScrollWidth": 1280,
+      "bodyClientWidth": 1280,
+      "preWidth": 492
+    }
+  },
+  "priorFailureList": [
+    {
+      "name": "metadata-search-failure",
+      "realTauri": true,
+      "apiReplacement": false,
+      "imageResultReplacement": false,
+      "syntheticIndex": true,
+      "cases": [
+        {
+          "name": "claude_code 首屏与显式工具失败/待结果摘要",
+          "loaded": 200,
+          "total": 225
+        }
+      ],
+      "requestList": [
+        "http://tauri.localhost/assets/session-viewer-DqB8A59w.js",
+        "http://tauri.localhost/assets/progress-CT4Rw4IK.js",
+        "http://tauri.localhost/assets/textarea-meDYF8Rm.js",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/session_outline",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status"
+      ],
+      "pageErrorList": [],
+      "runtime": {
+        "url": "http://tauri.localhost/#/overview",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 820
+        },
+        "hasInvoke": true
+      },
+      "failure": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#session-event-fca232fc-50b6-48fc-8e2e-441ba8cf2187') to be visible\u001b[22m\n",
+      "url": "http://tauri.localhost/#/sessions/4dc44b12-19d8-431f-8821-201318fc47ee",
+      "dom": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n已连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / 会话\n\n会话\n本地已连接\n刷新\n\nI391 claude_code 真实桌面消息\n\nclaude_code · 6638460d-ffcd-4501-8c90-a09b9e2ede8e\n目录：C:\\I391-fixture\\项目 · 225 个事件\n\n复制完整已索引会话\n下载 Markdown\n复制恢复命令\n全部折叠\n删除索引\n事件类型\n全部类型\n清除会话内筛选\n已加载 0 个匹配事件，已读取全部匹配结果\n事件大纲\n覆盖整个已索引会话，每页 50 项；独立于正文分页与筛选。选择事件可定位并查看前后上下文。\n重新读取大纲\n\n第 1 页 · 50 个事件，还有更多\n\n#0 系统事件I391-claude_code-system\n#1 文本I391-claude_code-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n#2 思考I391-claude_code-thinking 思考内容\n#3 工具调用I391-claude_code-tool-call\n#4 工具结果I391-claude_code-failed-result\n#5 错误I391-claude_code-error\n#6 图片引用\n#7 图片引用\n#8 图片引用\n#9 图片引用\n#10 图片引用\n#11 文本\n#12 文本I391-claude_code-long-text XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\n#13 工具调用I391-claude_code-pending-call\n#14 工具结果I391-claude_code-unpaired-result\n#15 文本I391-claude_code-event-15\n#16 文本I391-claude_code-event-16\n#17 文本I391-claude_code-event-17\n#18 文本I391-claude_code-event-18\n#19 文本I391-claude_code-event-19\n#20 文本I391-claude_code-event-20\n#21 文本I391-claude_code-event-21\n#22 文本I391-claude_code-event-22\n#23 文本I391-claude_code-event-23\n#24 文本I391-claude_code-event-24\n#25 文本I391-claude_code-event-25\n#26 文本I391-claude_code-event-26\n#27 文本I391-claude_code-event-27\n#28 文本I391-claude_code-event-28\n#29 文本I391-claude_code-event-29\n#30 文本I391-claude_code-event-30\n#31 文本I391-claude_code-event-31\n#32 文本I391-claude_code-event-32\n#33 文本I391-claude_code-event-33\n#34 文本I391-claude_code-event-34\n#35 文本I391-claude_code-event-35\n#36 文本I391-claude_code-event-36\n#37 文本I391-claude_code-event-37\n#38 文本I391-claude_code-event-38\n#39 文本I391-claude_code-event-39\n#40 文本I391-claude_code-event-40\n#41 文本I391-claude_code-event-41\n#42 文本I391-claude_code-event-42\n#43 文本I391-claude_code-event-43\n#44 文本I391-claude_code-event-44\n#45 文本I391-claude_code-event-45\n#46 文本I391-claude_code-event-46\n#47 文本I391-claude_code-event-47\n#48 文本I391-claude_code-event-48\n#49 文本I391-claude_code-event-49\n上一页大纲\n下一页大纲\n显式步骤摘要\n已加载事件包含 0 个步骤，按原始事件序号排列。Codex 完整轮次复制由后端核实起止，不受当前分页或筛选影响。\n\n当前已加载事件没有显式轮次 ID 或可唯一匹配的工具调用 ID；为避免误判，事件仍按原始顺序逐条展示。\n\n没有匹配事件。\n\n上一页\n第 1 / 1 页，每页 50 个事件\n下一页\n\n按原始事件展示；工具轮次和步骤契约未核实时，不推断完整轮次或执行成功。\n\n关闭"
+    },
+    {
+      "name": "navigation-failure",
+      "realTauri": true,
+      "apiReplacement": false,
+      "imageResultReplacement": false,
+      "syntheticIndex": true,
+      "cases": [
+        {
+          "name": "claude_code 首屏与显式工具失败/待结果摘要",
+          "loaded": 200,
+          "total": 225
+        },
+        {
+          "name": "claude_code 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+        },
+        {
+          "name": "claude_code valid-image正式CSP下真实解码",
+          "sequence": 6,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "claude_code unloaded-valid-image正式CSP下真实解码",
+          "sequence": 201,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "claude_code jpeg-image正式CSP下真实解码",
+          "sequence": 204,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpeg;base64"
+        },
+        {
+          "name": "claude_code gif-image正式CSP下真实解码",
+          "sequence": 205,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/gif;base64,"
+        },
+        {
+          "name": "claude_code webp-image正式CSP下真实解码",
+          "sequence": 206,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/webp;base64"
+        },
+        {
+          "name": "claude_code jpg-image正式CSP下真实解码",
+          "sequence": 207,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpg;base64,"
+        },
+        {
+          "name": "claude_code broken-image解码失败提示与原始元数据",
+          "sequence": 7
+        },
+        {
+          "name": "claude_code unloaded-broken-image解码失败提示与原始元数据",
+          "sequence": 202
+        },
+        {
+          "name": "claude_code 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+        },
+        {
+          "name": "claude_code 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+          "measurements": [
+            {
+              "toolId": "claude_code",
+              "colorScheme": "light",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 4.741667181590045
+            },
+            {
+              "toolId": "claude_code",
+              "colorScheme": "dark",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 6.938930345767489
+            }
+          ]
+        },
+        {
+          "name": "claude_code 真实读取200→225并分页到尾页图片解码"
+        }
+      ],
+      "requestList": [
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://tauri.localhost/",
+        "http://tauri.localhost/assets/session-viewer-DqB8A59w.js",
+        "http://tauri.localhost/assets/progress-CT4Rw4IK.js",
+        "http://tauri.localhost/assets/textarea-meDYF8Rm.js",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/session_outline",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://tauri.localhost/assets/sessions-page-Dl1_iEzL.js",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/session_directories",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status"
+      ],
+      "pageErrorList": [],
+      "runtime": {
+        "url": "http://tauri.localhost/#/overview",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 820
+        },
+        "hasInvoke": true
+      },
+      "contentSecurityPolicy": "img-src 'self' asset: https://asset.localhost data:; base-uri 'none'; script-src 'self' 'sha256-+A27yrOYf+xqt94quiTfZijFcimmZiplpDQQ/hwlrqM=' 'sha256-+DDTGxedK5L2Xx0Pe04bRbBWQgLQNWpa1i/Yyu1R8JQ=' 'sha256-+xSLmwwYfBTZMXibDL7Xg+TL3FCZd5rcSuJuEgkZayg=' 'sha256-/FQA2VLM4Q1i3xw2a3ONcIBvdb/uodpu7cyzJIMVlQg=' 'sha256-1/UrWmI3RS1tJklo7KDHziAF5PuimiVzv8IFvYvxy9Q=' 'sha256-2+gS/2eeckTJxi37FabB87yaEeWIbkvUIyHLIEOI0oo=' 'sha256-2Drzf3PZZI0L2hQwgqL+w1qdLylPWOoZjhiUFhSSwwY=' 'sha256-2MxisrpQBnO3jWUB7GR86wOJWQK0AszNdxvXiEOJYyE=' 'sha256-2oY41KZskzkXMqqmVItMvd3KlsJzt+oYKdrRz2kOqHg=' 'sha256-2s5cysZKd62kzSt836cw7HzPlTv81lM9LlLDOlOxtKo=' 'sha256-2siJKd/QxvI8NtrvSZHpjkWM9SaTvjVne0UpJ0yS0A0=' 'sha256-3mudhxfaSVuRuNZCKG+nuKmtBoC0dB+vm7ezYl30Ht8=' 'sha256-43l7TXQ7PPcIiBnxnZJqth6EllcgwCxmNpxZdMskFSA=' 'sha256-4GcA56wFG6S+mdpQeguU5yydnCTsOVMImLkEqoysmX8=' 'sha256-4Rh6QJjdPYcZWKQd94SL9XG9hxy5rKxF4imP2guM1v0=' 'sha256-4aUITbC7q27pDM8Gy9KhYnRmP8/tBKnHWO1fbRVVW18=' 'sha256-9+LCQbiubclbFXCEvzqotdmsSdm4y7LDFnnuH9Ogy2M=' 'sha256-93Injegv8TDzDUghE6Dniq82VEZrPSFMrB7W1jDsicY=' 'sha256-96gJf8w598DRin3r1OkgBX3CKbCFyGtMtz6JqcTS72Q=' 'sha256-9Pik079EOYwJP4vViIsKjP+O2JEojn95ByDGbOFc/0Q=' 'sha256-9PwSipYL3V9USpHJWb1awKzLpEb47Wh5CrLYa6gJRbo=' 'sha256-A7PBJ8i1JbueVXrrCTt8JSR/EdfwQBxMdNwGdrZzRpc=' 'sha256-CgfXpL8Mx6a7BichWADA0nJDtHsstbWu8OFYyVRElDs=' 'sha256-DeylC1oDpi0qt+8CZTqfsCQGdkX5Rv+2BOvHdwf8QZo=' 'sha256-DpWFYhL7oG8Z5/7Xkdp0SB4kKrl7hnkUUIgroPbBv2Q=' 'sha256-Dpjj2cMQFyvXeuDhptKH/x2jc7H9HrT45VVUpmnZ9ZI=' 'sha256-DxZ3Cu3X/TXLn6vLKQ8+eB6nhDoD+RzCf8aw9DD/21c=' 'sha256-Eg4IppaC4ydEKUkcHPwn/zKiPDG860/NdXL1Py/si2s=' 'sha256-EmWCJadFlGBjVSmKIOpbFqVInZVeQxJ4mvKQbhOCDmo=' 'sha256-HE7cpQo/KIKGfz8IMf8kUaVAGQrErSkYw9DAv8YH7IA=' 'sha256-I3GzvaDU5NkpST4ArrhVRKFpFlcxUccG7jWPD0LeIJ4=' 'sha256-LWlMhtyWtHuZVopQGQBpw76OqQBKGf/6Vwr+hPTd6DI=' 'sha256-MB01rkWg/kRsuSuC8f0xg1bEF0Q1L3COGhqlN8aLXA8=' 'sha256-MyH+BF0CHqkEUys99ij9LticOxO90u/6E2zUhuc4JGY=' 'sha256-OTS26a49371F+wHMSGf7Mru23ucPXWmHQ9q+cb4Q++w=' 'sha256-Oxg1ZZBIt+uTqkqZ46LC8shshxhdE6A+0en8TNrgrtY=' 'sha256-QfrFgng51v/8Ih68N04JBhr/kXlYk0WfaXdbhuaCdPc=' 'sha256-R1t0UOiAjV4AiI209rk9+aKbvaMJI/z78w32OOuKHTg=' 'sha256-UzjS4XAKDuWhcH+6h3Y1FcdozHS2ilWPwMuVfANkwAs=' 'sha256-Uzknxk++ociPVyK7wlRATDD+AbfunnMFyAAHnwnkSV0=' 'sha256-VlXK5Q89VOSUG3OwyPGNtitD+QG5i9NOwiJFrNSyQ3s=' 'sha256-Y1weMHrmZ0vL3YRXIuy9d/Iji1fYhYnJweUo3CLHDFM=' 'sha256-YArc7N53Xo99JaM/BPlhLzoiMzrVduEDS88pd8Ix3Uc=' 'sha256-YCXav3g4XHdL3PLh33G+QqtbpCHVHRa08g7EhDAtc8E=' 'sha256-YVIUN/cYl0lwx34WtIxYZgEKqGaoXQ8u0jIORfcvJk4=' 'sha256-ZVoasr7kroPaefDbLGl6eSZ/gdBLcP9WyZaqUNlBdNQ=' 'sha256-Ze/RUf375ZykIKTU61ojTG4wPAG6ZvuAmRdj4sQnuYo=' 'sha256-ajdElnuYGMI1Pc7Fbfqxg1b7kjdCVTpX4Pz2sPJKhb0=' 'sha256-caAoi+asgoq2hcHwe+o9Wyrc3D/DoJH2C1919PeOlps=' 'sha256-dK/ok04ipL3c0C+TTQe/FeGQ80J+b9ptAFSMH2EbIWk=' 'sha256-dpZM1RUxEJzQ6hTi/Fh+epQqFKQkN6ydzwYADFNXYlc=' 'sha256-gN39yXdLhEq8EJ0sVhdsiuJYTR0efZfekY3JwYbczb0=' 'sha256-gV9Da9qwjA9rgg+FwBx0V4a3gTOOaB2ehQOcCfHa6y4=' 'sha256-ijRML8nlA5fTED8flocYIKLlM56uOLdpmeI/ZT0Scp4=' 'sha256-kMC/24xSojqIJHiLhAeIphuzwwwPGqx+TKrkl/Yn66A=' 'sha256-lo8NOzK4fkop1kLh3NpXT/gaQjcSisUMcxSgkzcgd0Q=' 'sha256-m6R+CxLgUQbmOof3QFfcy+HiW7iCSlODai3lVptpeso=' 'sha256-mDG15aRdWJ7DqkZ247ziTbmYb6//S/Ihm36NAHVjNI4=' 'sha256-mPonmpYRbu6PWu6xAL4ZI6xmk5gNZUyilR6KEBSHQ9Y=' 'sha256-mSf16xhpT1IhgqdaCZJ9xLdHgSwaffzQ2rEJEAWjhvY=' 'sha256-mWPRbIVJgKU8WPuWpoLlT5csdGbh9tWdYlB99uCcyY8=' 'sha256-nyRn32UsUmJb1nXr5OyBlS/ig+G/71jK+Nu/8Q6gHqk=' 'sha256-oEty+4fAYYEeAPEcpxkpCGur04Fz6J9Gh9rC8jzCxfs=' 'sha256-sO3f8wHsfsocYg4qYiBM+iPF8f3VAIlc/BR12TIXpYg=' 'sha256-sz5/NgLrEZgK/bFc3/aRCJ7plPdS8EcPIEwKJSBMsmU=' 'sha256-tC1e1JKaI6I/7yh02dMEeCgYeTGWljLiZ4WcfQgQVh4=' 'sha256-tW96T4vhZDEOrXcC2DWNEwrbcDME2PknY4pfIqYuyg0=' 'sha256-yDnLOr0qiS6fRzOSK2pKTJ6MWUg2IdQOgdsDW8Lru94=' 'sha256-zswUwDsMY1vm4FQ13b6BZ1WnIRaA6JfEwofcyNV75js='; form-action 'self'; default-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; font-src 'self'",
+      "failure": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('heading', { name: 'I391 codex 真实桌面消息', exact: true }) to be visible\u001b[22m\n",
+      "url": "http://tauri.localhost/#/sessions",
+      "dom": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n已连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / 会话\n\n会话\n本地已连接\n刷新\n\n操作正在执行，请等待结果后离开；当前操作不会被中断。\n会话\n\n仅展示已写入本地索引的会话和消息；未扫描的外部日志不会伪装成已读取。\n\n会话日志文件\n\nWindows 支持 Claude Code 2.1.220、Codex 0.162.1 和 Gemini CLI 0.64.0 主会话日志。发现只读取文件信息，点击索引后才读取正文。Codex 可使用已选受管版本；其他情况需要唯一且匹配版本的 CLI 安装。原始日志始终只读，其他工具及 config/sessions 中的文件仍按已核实能力开放。\n\n重新发现\n\nclaude_code/I391-messages.jsonl\n\n未索引\n32 bytes\n修改于 2026-11-12 04:34:49.116Z\n选择工具\n索引\n\ncodex/I391-messages.jsonl\n\n未索引\n32 bytes\n修改于 2026-11-12 04:34:49.117Z\n选择工具\n索引\n\ngemini_cli/I391-messages.jsonl\n\n未索引\n32 bytes\n修改于 2026-11-12 04:34:49.117Z\n选择工具\n索引\n会话筛选\n按项目、工具、时间和已索引内容检索本地会话。\n会话筛选条件\n标题\n消息正文\n工具\n全部工具\n全部工具\nclaude_code\nclaude_desktop\ncodex\ngemini_cli\ngrok_build\nopen_code\nopen_claw\nhermes\npi\nminimax_code\n项目\n全部项目\n全部项目\n查找项目\n\n从全部已保存项目查找；选择后点击“查询已索引会话”。\n\n已加载 0 个项目\n\n目录\n全部目录\n全部目录\nC:\\I391-fixture\\项目（3 个会话）\n查找目录\n\n从全部已索引会话查找目录；选择后点击“查询已索引会话”。\n\n已加载 1 个目录\n\n原始会话 ID\n内部会话 UUID\n开始日期（UTC）\n结束日期（UTC）\n查询已索引会话\n清除筛选\n选择已加载结果\n分组\n不分组\n已选择 0 个\n批量删除索引\n\n当前筛选已加载 3 个会话。分组和数量仅基于已加载结果。\n\n全部会话\n已加载 3 个\nI391 codex 真实桌面消息\n\ncodex · ef126d9f-070b-48e0-8bfe-4656f55456d2\n\n2026-11-12 00:00:00Z · C:\\I391-fixture\\项目\n\n225 个事件\n\nI391-codex-system\n\nI391-codex-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n\nI391-codex-thinking 思考内容\n\n详情 / 搜索 / 复制\nI391 gemini_cli 真实桌面消息\n\ngemini_cli · 13de06f6-94e0-44ad-8f07-6c1afca83f47\n\n2026-11-12 00:00:00Z · C:\\I391-fixture\\项目\n\n225 个事件\n\nI391-gemini_cli-system\n\nI391-gemini_cli-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n\nI391-gemini_cli-thinking 思考内容\n\n详情 / 搜索 / 复制\nI391 claude_code 真实桌面消息\n\nclaude_code · 6638460d-ffcd-4501-8c90-a09b9e2ede8e\n\n2026-11-12 00:00:00Z · C:\\I391-fixture\\项目\n\n225 个事件\n\nI391-claude_code-system\n\nI391-claude_code-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n\nI391-claude_code-thinking 思考内容\n\n详情 / 搜索 / 复制"
+    },
+    {
+      "name": "close-failure",
+      "realTauri": true,
+      "apiReplacement": false,
+      "imageResultReplacement": false,
+      "syntheticIndex": true,
+      "cases": [
+        {
+          "name": "claude_code 首屏与显式工具失败/待结果摘要",
+          "loaded": 200,
+          "total": 225
+        },
+        {
+          "name": "claude_code 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+        },
+        {
+          "name": "claude_code valid-image正式CSP下真实解码",
+          "sequence": 6,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "claude_code unloaded-valid-image正式CSP下真实解码",
+          "sequence": 201,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "claude_code jpeg-image正式CSP下真实解码",
+          "sequence": 204,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpeg;base64"
+        },
+        {
+          "name": "claude_code gif-image正式CSP下真实解码",
+          "sequence": 205,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/gif;base64,"
+        },
+        {
+          "name": "claude_code webp-image正式CSP下真实解码",
+          "sequence": 206,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/webp;base64"
+        },
+        {
+          "name": "claude_code jpg-image正式CSP下真实解码",
+          "sequence": 207,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpg;base64,"
+        },
+        {
+          "name": "claude_code broken-image解码失败提示与原始元数据",
+          "sequence": 7
+        },
+        {
+          "name": "claude_code unloaded-broken-image解码失败提示与原始元数据",
+          "sequence": 202
+        },
+        {
+          "name": "claude_code 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+        },
+        {
+          "name": "claude_code 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+          "measurements": [
+            {
+              "toolId": "claude_code",
+              "colorScheme": "light",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 4.741667181590045
+            },
+            {
+              "toolId": "claude_code",
+              "colorScheme": "dark",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 6.938930345767489
+            }
+          ]
+        },
+        {
+          "name": "claude_code 真实读取200→225并分页到尾页图片解码"
+        },
+        {
+          "name": "codex 首屏与显式工具失败/待结果摘要",
+          "loaded": 200,
+          "total": 225
+        },
+        {
+          "name": "codex 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+        },
+        {
+          "name": "codex valid-image正式CSP下真实解码",
+          "sequence": 6,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "codex unloaded-valid-image正式CSP下真实解码",
+          "sequence": 201,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "codex jpeg-image正式CSP下真实解码",
+          "sequence": 204,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpeg;base64"
+        },
+        {
+          "name": "codex gif-image正式CSP下真实解码",
+          "sequence": 205,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/gif;base64,"
+        },
+        {
+          "name": "codex webp-image正式CSP下真实解码",
+          "sequence": 206,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/webp;base64"
+        },
+        {
+          "name": "codex jpg-image正式CSP下真实解码",
+          "sequence": 207,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpg;base64,"
+        },
+        {
+          "name": "codex broken-image解码失败提示与原始元数据",
+          "sequence": 7
+        },
+        {
+          "name": "codex unloaded-broken-image解码失败提示与原始元数据",
+          "sequence": 202
+        },
+        {
+          "name": "codex 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+        },
+        {
+          "name": "codex 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+          "measurements": [
+            {
+              "toolId": "codex",
+              "colorScheme": "light",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 4.741667181590045
+            },
+            {
+              "toolId": "codex",
+              "colorScheme": "dark",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 6.938930345767489
+            }
+          ]
+        },
+        {
+          "name": "codex 真实读取200→225并分页到尾页图片解码"
+        },
+        {
+          "name": "gemini_cli 首屏与显式工具失败/待结果摘要",
+          "loaded": 200,
+          "total": 225
+        },
+        {
+          "name": "gemini_cli 文本/思考/调用/失败结果/错误/系统/空正文与孤立结果保留"
+        },
+        {
+          "name": "gemini_cli valid-image正式CSP下真实解码",
+          "sequence": 6,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "gemini_cli unloaded-valid-image正式CSP下真实解码",
+          "sequence": 201,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/png;base64,"
+        },
+        {
+          "name": "gemini_cli jpeg-image正式CSP下真实解码",
+          "sequence": 204,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpeg;base64"
+        },
+        {
+          "name": "gemini_cli gif-image正式CSP下真实解码",
+          "sequence": 205,
+          "naturalWidth": 1,
+          "naturalHeight": 1,
+          "complete": true,
+          "sourcePrefix": "data:image/gif;base64,"
+        },
+        {
+          "name": "gemini_cli webp-image正式CSP下真实解码",
+          "sequence": 206,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/webp;base64"
+        },
+        {
+          "name": "gemini_cli jpg-image正式CSP下真实解码",
+          "sequence": 207,
+          "naturalWidth": 2,
+          "naturalHeight": 2,
+          "complete": true,
+          "sourcePrefix": "data:image/jpg;base64,"
+        },
+        {
+          "name": "gemini_cli broken-image解码失败提示与原始元数据",
+          "sequence": 7
+        },
+        {
+          "name": "gemini_cli unloaded-broken-image解码失败提示与原始元数据",
+          "sequence": 202
+        },
+        {
+          "name": "gemini_cli 远程/本地/SVG/非法Base64来源不创建图片且无相应网络请求"
+        },
+        {
+          "name": "gemini_cli 长正文无卡片横向溢出与系统偏好明暗主题反馈",
+          "measurements": [
+            {
+              "toolId": "gemini_cli",
+              "colorScheme": "light",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 4.741667181590045
+            },
+            {
+              "toolId": "gemini_cli",
+              "colorScheme": "dark",
+              "systemPreferenceEmulated": true,
+              "left": 379,
+              "right": 886,
+              "viewport": 1280,
+              "contrast": 6.938930345767489
+            }
+          ]
+        },
+        {
+          "name": "gemini_cli 真实读取200→225并分页到尾页图片解码"
+        },
+        {
+          "name": "三种工具完成；无图片CSP违规、未授权图片请求或页面脚本错误"
+        }
+      ],
+      "requestList": [
+        "http://tauri.localhost/",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/session_outline",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/session_directories",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/session_outline",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/session_directories",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/session_outline",
+        "http://ipc.localhost/session_get",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/session_messages",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/app_initialize",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/provider_list",
+        "http://ipc.localhost/tool_detect",
+        "http://ipc.localhost/settings_get",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/backup_list",
+        "http://ipc.localhost/backup_pending_operations",
+        "http://ipc.localhost/backup_storage_usage",
+        "http://ipc.localhost/mcp_list",
+        "http://ipc.localhost/prompt_list",
+        "http://ipc.localhost/skill_search",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/project_pending_applies",
+        "http://ipc.localhost/tool_pending_operations",
+        "http://ipc.localhost/routing_get_config",
+        "http://ipc.localhost/session_search",
+        "http://ipc.localhost/session_discover_report",
+        "http://ipc.localhost/usage_summary",
+        "http://ipc.localhost/usage_trend",
+        "http://ipc.localhost/usage_details",
+        "http://ipc.localhost/cli_list",
+        "http://ipc.localhost/wsl_discover",
+        "http://ipc.localhost/plugin%3Awindow%7Cclose",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/tool_get_binding",
+        "http://ipc.localhost/plugin%3Aevent%7Cunlisten",
+        "http://ipc.localhost/project_list",
+        "http://ipc.localhost/session_directories",
+        "http://ipc.localhost/plugin%3Adeep-link%7Cget_current",
+        "http://ipc.localhost/plugin%3Aevent%7Clisten",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status",
+        "http://ipc.localhost/app_get_runtime_status"
+      ],
+      "pageErrorList": [],
+      "runtime": {
+        "url": "http://tauri.localhost/#/sessions",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+        "viewport": {
+          "width": 1280,
+          "height": 820
+        },
+        "hasInvoke": true
+      },
+      "contentSecurityPolicy": "object-src 'none'; form-action 'self'; base-uri 'none'; script-src 'self' 'sha256-+A27yrOYf+xqt94quiTfZijFcimmZiplpDQQ/hwlrqM=' 'sha256-+DDTGxedK5L2Xx0Pe04bRbBWQgLQNWpa1i/Yyu1R8JQ=' 'sha256-+xSLmwwYfBTZMXibDL7Xg+TL3FCZd5rcSuJuEgkZayg=' 'sha256-/FQA2VLM4Q1i3xw2a3ONcIBvdb/uodpu7cyzJIMVlQg=' 'sha256-1/UrWmI3RS1tJklo7KDHziAF5PuimiVzv8IFvYvxy9Q=' 'sha256-2+gS/2eeckTJxi37FabB87yaEeWIbkvUIyHLIEOI0oo=' 'sha256-2Drzf3PZZI0L2hQwgqL+w1qdLylPWOoZjhiUFhSSwwY=' 'sha256-2MxisrpQBnO3jWUB7GR86wOJWQK0AszNdxvXiEOJYyE=' 'sha256-2oY41KZskzkXMqqmVItMvd3KlsJzt+oYKdrRz2kOqHg=' 'sha256-2s5cysZKd62kzSt836cw7HzPlTv81lM9LlLDOlOxtKo=' 'sha256-2siJKd/QxvI8NtrvSZHpjkWM9SaTvjVne0UpJ0yS0A0=' 'sha256-3mudhxfaSVuRuNZCKG+nuKmtBoC0dB+vm7ezYl30Ht8=' 'sha256-43l7TXQ7PPcIiBnxnZJqth6EllcgwCxmNpxZdMskFSA=' 'sha256-4GcA56wFG6S+mdpQeguU5yydnCTsOVMImLkEqoysmX8=' 'sha256-4Rh6QJjdPYcZWKQd94SL9XG9hxy5rKxF4imP2guM1v0=' 'sha256-4aUITbC7q27pDM8Gy9KhYnRmP8/tBKnHWO1fbRVVW18=' 'sha256-9+LCQbiubclbFXCEvzqotdmsSdm4y7LDFnnuH9Ogy2M=' 'sha256-93Injegv8TDzDUghE6Dniq82VEZrPSFMrB7W1jDsicY=' 'sha256-96gJf8w598DRin3r1OkgBX3CKbCFyGtMtz6JqcTS72Q=' 'sha256-9Pik079EOYwJP4vViIsKjP+O2JEojn95ByDGbOFc/0Q=' 'sha256-9PwSipYL3V9USpHJWb1awKzLpEb47Wh5CrLYa6gJRbo=' 'sha256-A7PBJ8i1JbueVXrrCTt8JSR/EdfwQBxMdNwGdrZzRpc=' 'sha256-CgfXpL8Mx6a7BichWADA0nJDtHsstbWu8OFYyVRElDs=' 'sha256-DeylC1oDpi0qt+8CZTqfsCQGdkX5Rv+2BOvHdwf8QZo=' 'sha256-DpWFYhL7oG8Z5/7Xkdp0SB4kKrl7hnkUUIgroPbBv2Q=' 'sha256-Dpjj2cMQFyvXeuDhptKH/x2jc7H9HrT45VVUpmnZ9ZI=' 'sha256-DxZ3Cu3X/TXLn6vLKQ8+eB6nhDoD+RzCf8aw9DD/21c=' 'sha256-Eg4IppaC4ydEKUkcHPwn/zKiPDG860/NdXL1Py/si2s=' 'sha256-EmWCJadFlGBjVSmKIOpbFqVInZVeQxJ4mvKQbhOCDmo=' 'sha256-HE7cpQo/KIKGfz8IMf8kUaVAGQrErSkYw9DAv8YH7IA=' 'sha256-I3GzvaDU5NkpST4ArrhVRKFpFlcxUccG7jWPD0LeIJ4=' 'sha256-LWlMhtyWtHuZVopQGQBpw76OqQBKGf/6Vwr+hPTd6DI=' 'sha256-MB01rkWg/kRsuSuC8f0xg1bEF0Q1L3COGhqlN8aLXA8=' 'sha256-MyH+BF0CHqkEUys99ij9LticOxO90u/6E2zUhuc4JGY=' 'sha256-OTS26a49371F+wHMSGf7Mru23ucPXWmHQ9q+cb4Q++w=' 'sha256-Oxg1ZZBIt+uTqkqZ46LC8shshxhdE6A+0en8TNrgrtY=' 'sha256-QfrFgng51v/8Ih68N04JBhr/kXlYk0WfaXdbhuaCdPc=' 'sha256-R1t0UOiAjV4AiI209rk9+aKbvaMJI/z78w32OOuKHTg=' 'sha256-UzjS4XAKDuWhcH+6h3Y1FcdozHS2ilWPwMuVfANkwAs=' 'sha256-Uzknxk++ociPVyK7wlRATDD+AbfunnMFyAAHnwnkSV0=' 'sha256-VlXK5Q89VOSUG3OwyPGNtitD+QG5i9NOwiJFrNSyQ3s=' 'sha256-Y1weMHrmZ0vL3YRXIuy9d/Iji1fYhYnJweUo3CLHDFM=' 'sha256-YArc7N53Xo99JaM/BPlhLzoiMzrVduEDS88pd8Ix3Uc=' 'sha256-YCXav3g4XHdL3PLh33G+QqtbpCHVHRa08g7EhDAtc8E=' 'sha256-YVIUN/cYl0lwx34WtIxYZgEKqGaoXQ8u0jIORfcvJk4=' 'sha256-ZVoasr7kroPaefDbLGl6eSZ/gdBLcP9WyZaqUNlBdNQ=' 'sha256-Ze/RUf375ZykIKTU61ojTG4wPAG6ZvuAmRdj4sQnuYo=' 'sha256-ajdElnuYGMI1Pc7Fbfqxg1b7kjdCVTpX4Pz2sPJKhb0=' 'sha256-caAoi+asgoq2hcHwe+o9Wyrc3D/DoJH2C1919PeOlps=' 'sha256-dK/ok04ipL3c0C+TTQe/FeGQ80J+b9ptAFSMH2EbIWk=' 'sha256-dpZM1RUxEJzQ6hTi/Fh+epQqFKQkN6ydzwYADFNXYlc=' 'sha256-gN39yXdLhEq8EJ0sVhdsiuJYTR0efZfekY3JwYbczb0=' 'sha256-gV9Da9qwjA9rgg+FwBx0V4a3gTOOaB2ehQOcCfHa6y4=' 'sha256-ijRML8nlA5fTED8flocYIKLlM56uOLdpmeI/ZT0Scp4=' 'sha256-kMC/24xSojqIJHiLhAeIphuzwwwPGqx+TKrkl/Yn66A=' 'sha256-lo8NOzK4fkop1kLh3NpXT/gaQjcSisUMcxSgkzcgd0Q=' 'sha256-m6R+CxLgUQbmOof3QFfcy+HiW7iCSlODai3lVptpeso=' 'sha256-mDG15aRdWJ7DqkZ247ziTbmYb6//S/Ihm36NAHVjNI4=' 'sha256-mPonmpYRbu6PWu6xAL4ZI6xmk5gNZUyilR6KEBSHQ9Y=' 'sha256-mSf16xhpT1IhgqdaCZJ9xLdHgSwaffzQ2rEJEAWjhvY=' 'sha256-mWPRbIVJgKU8WPuWpoLlT5csdGbh9tWdYlB99uCcyY8=' 'sha256-nyRn32UsUmJb1nXr5OyBlS/ig+G/71jK+Nu/8Q6gHqk=' 'sha256-oEty+4fAYYEeAPEcpxkpCGur04Fz6J9Gh9rC8jzCxfs=' 'sha256-sO3f8wHsfsocYg4qYiBM+iPF8f3VAIlc/BR12TIXpYg=' 'sha256-sz5/NgLrEZgK/bFc3/aRCJ7plPdS8EcPIEwKJSBMsmU=' 'sha256-tC1e1JKaI6I/7yh02dMEeCgYeTGWljLiZ4WcfQgQVh4=' 'sha256-tW96T4vhZDEOrXcC2DWNEwrbcDME2PknY4pfIqYuyg0=' 'sha256-yDnLOr0qiS6fRzOSK2pKTJ6MWUg2IdQOgdsDW8Lru94=' 'sha256-zswUwDsMY1vm4FQ13b6BZ1WnIRaA6JfEwofcyNV75js='; img-src 'self' asset: https://asset.localhost data:; default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost",
+      "cspViolationList": [],
+      "failure": "TimeoutError: page.waitForEvent: Timeout 30000ms exceeded while waiting for event \"close\"\n=========================== logs ===========================\nwaiting for event \"close\"\n============================================================",
+      "url": "http://tauri.localhost/#/sessions",
+      "dom": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n已连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / 会话\n\n会话\n本地已连接\n刷新\n\n操作正在提交，请等待结果后关闭。\n会话\n\n仅展示已写入本地索引的会话和消息；未扫描的外部日志不会伪装成已读取。\n\n会话日志文件\n\nWindows 支持 Claude Code 2.1.220、Codex 0.162.1 和 Gemini CLI 0.64.0 主会话日志。发现只读取文件信息，点击索引后才读取正文。Codex 可使用已选受管版本；其他情况需要唯一且匹配版本的 CLI 安装。原始日志始终只读，其他工具及 config/sessions 中的文件仍按已核实能力开放。\n\n重新发现\n\nclaude_code/I391-messages.jsonl\n\n未索引\n32 bytes\n修改于 2026-11-12 04:34:49.116Z\n选择工具\n索引\n\ncodex/I391-messages.jsonl\n\n未索引\n32 bytes\n修改于 2026-11-12 04:34:49.117Z\n选择工具\n索引\n\ngemini_cli/I391-messages.jsonl\n\n未索引\n32 bytes\n修改于 2026-11-12 04:34:49.117Z\n选择工具\n索引\n会话筛选\n按项目、工具、时间和已索引内容检索本地会话。\n会话筛选条件\n标题\n消息正文\n工具\n全部工具\n全部工具\nclaude_code\nclaude_desktop\ncodex\ngemini_cli\ngrok_build\nopen_code\nopen_claw\nhermes\npi\nminimax_code\n项目\n全部项目\n全部项目\n查找项目\n\n从全部已保存项目查找；选择后点击“查询已索引会话”。\n\n已加载 0 个项目\n\n目录\n全部目录\n全部目录\nC:\\I391-fixture\\项目（3 个会话）\n查找目录\n\n从全部已索引会话查找目录；选择后点击“查询已索引会话”。\n\n已加载 1 个目录\n\n原始会话 ID\n内部会话 UUID\n开始日期（UTC）\n结束日期（UTC）\n查询已索引会话\n清除筛选\n选择已加载结果\n分组\n不分组\n已选择 0 个\n批量删除索引\n\n当前筛选已加载 3 个会话。分组和数量仅基于已加载结果。\n\n全部会话\n已加载 3 个\nI391 codex 真实桌面消息\n\ncodex · ef126d9f-070b-48e0-8bfe-4656f55456d2\n\n2026-11-12 00:00:00Z · C:\\I391-fixture\\项目\n\n225 个事件\n\nI391-codex-system\n\nI391-codex-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n\nI391-codex-thinking 思考内容\n\n详情 / 搜索 / 复制\nI391 gemini_cli 真实桌面消息\n\ngemini_cli · 13de06f6-94e0-44ad-8f07-6c1afca83f47\n\n2026-11-12 00:00:00Z · C:\\I391-fixture\\项目\n\n225 个事件\n\nI391-gemini_cli-system\n\nI391-gemini_cli-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n\nI391-gemini_cli-thinking 思考内容\n\n详情 / 搜索 / 复制\nI391 claude_code 真实桌面消息\n\nclaude_code · 6638460d-ffcd-4501-8c90-a09b9e2ede8e\n\n2026-11-12 00:00:00Z · C:\\I391-fixture\\项目\n\n225 个事件\n\nI391-claude_code-system\n\nI391-claude_code-text 中文正文 <b>应显示字面文本</b> & emoji 😀\n\nI391-claude_code-thinking 思考内容\n\n详情 / 搜索 / 复制"
+    }
+  ],
+  "validation": {
+    "frontendBuild": "通过，约67秒",
+    "originalNativeBuild": "通过，3分37秒，28条既有告警",
+    "fixedNativeBuild": "通过，4分19秒，28条既有告警",
+    "navigation": {
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "seconds": 1.28
+    },
+    "sessions": {
+      "passed": 145,
+      "failed": 0,
+      "ignored": 4,
+      "seconds": 34.04
+    },
+    "fullRustRerun": false
+  },
+  "monitorTerminalList": [
+    {
+      "name": "initialbuild",
+      "taskId": "aac02cdb-3501-4072-88fa-9f64e2e50553",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "bootstraplaunch",
+      "taskId": "bfca9ebe-a339-4a09-9fcb-c0d4e4df71fd",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "bootstrapconnector",
+      "taskId": "6db8020e-66b8-4014-b798-6d4ccf972839",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "oldverifylaunch",
+      "taskId": "dc344c4e-9398-4e66-9f59-ac4e659561fa",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "metadata-failed-audit",
+      "taskId": "7bd9709d-2613-477d-8188-7e40d125b6b4",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "name": "oldcloseconnector",
+      "taskId": "75339baa-856f-48b1-b843-ad40cb757144",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "diagnoselaunch",
+      "taskId": "7db9ce0c-a936-43c7-95af-adbd52aad27f",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "layout",
+      "taskId": "7d11e863-b297-414a-8b4b-321a6d118b3e",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "navigation-tests",
+      "taskId": "77a8cb63-e03f-4124-92db-0b8828076dd7",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "session-tests",
+      "taskId": "441be27d-06d7-4835-9623-f0e70a7dcf7e",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "native-rebuild",
+      "taskId": "67c56cc1-d3d8-4fda-aebb-485a3be62d05",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "navigation-failed-audit",
+      "taskId": "14f14a72-db28-4ee8-af0d-bc66cc839a45",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "name": "close-failed-audit",
+      "taskId": "a492eff6-5060-4c93-aa88-f633517164ad",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "name": "final-audit",
+      "taskId": "229d29a4-473b-4db0-9cc9-e0e9d6288814",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "fixedverifylaunch",
+      "taskId": "5bbf8879-8c74-4581-af30-c592cd82198e",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "restartlaunch",
+      "taskId": "e52ca28d-22c5-4a80-8f95-ed78344b0354",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "name": "restartconnector",
+      "taskId": "0e77039d-22e1-4196-82d9-384577aab90d",
+      "status": "completed",
+      "exitCode": 0
+    }
+  ],
+  "limitations": [
+    "合成索引不证明三工具原生解析或完整轮次合同",
+    "未使用真实账号、密钥链或上游服务",
+    "未验证macOS/Linux、桌面读屏或所有消息组合",
+    "debug嵌入资产程序；不是正式release或最终便携交付",
+    "I378历史间歇失败、I389历史导航问题及I390原全量失败状态保持",
+    "全部77项尚未整项完成"
+  ],
+  "fileHashList": [
+    {
+      "path": "src/components/agent-dock-workspace.tsx",
+      "sha256": "cfd063645c02c8ebf03e4d84c929d6b0af65396adcae7a397fc272fc04ae33af"
+    },
+    {
+      "path": "src/components/session-viewer.tsx",
+      "sha256": "23add50bc2adf7908f8c343c5b29c76c9df42b0b63306773333f11eaa4d647fb"
+    },
+    {
+      "path": "src-tauri/src/repository/session_repository.rs",
+      "sha256": "e19a45228377139d6056483cd4fcc6b3dd443ec6b08ac551ace048c6da3469c2"
+    },
+    {
+      "path": "src-tauri/src/tests/session_navigation.rs",
+      "sha256": "6440d03cb77f38f82f80df6cdbba9eb41fd4cf12f4e57bb5d653356c3b10ef30"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "sha256": "5724e52af806344c7c1f231fc0c3e7ba15423658080029f3b559da5ac814b66e"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-frontend-build.log",
+      "sha256": "ae5e997e45f61e1aa09bcf0c1ba0cc9b73dd3e53a80f424e9d2f99ed826b4faf"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-native-build.log",
+      "sha256": "8f785f2419ce3672a1f5529856b6f059da3fc3e5cd2cb392091812a33d4e38f1"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-native-rebuild.log",
+      "sha256": "48f032edfb98cbf549a3c5e8ed725dedff49d84acdcaca038ac440cd34d2f124"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-navigation-tests.log",
+      "sha256": "78e7aaac16d7ecd230da70332e4a6e0c7f88309baf29e3975f48da46e77c8dd6"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-session-tests.log",
+      "sha256": "8ab6eac7c2060091e425faa1ff9764d88580608442798f1050de6e936a8efb20"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-audit.cjs",
+      "sha256": "97ab70c2528f29a402e0df5dc95ffbeaaea82b4699857682da155dc7349f4dbc"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-restart.cjs",
+      "sha256": "9da242feb3a8476769aaaa132ce42c4a9b27841c36b51f4ad7d6435d2765de3c"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-offline.cjs",
+      "sha256": "9be3da4c199da1ae33a0bc9ad9c08d383f53acc442b8d79df8e12d787484ef05"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-seed.cjs",
+      "sha256": "7a7a557677af9b6f9e5eae07d28197ff189cf602b0066c25eafc5f95652b5216"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-launch.ps1",
+      "sha256": "bd8f3eaa3420dbedde7905d6307e3e877510fb75bbc34fc6cc3dffdb76e31c8b"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-upgrade.ps1",
+      "sha256": "a1cc4cefb1282633df7cae6c7f71faefcf61812d7cae634531b459005278bd02"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-query-plan.json",
+      "sha256": "3612709fff57b11da3e2d5aca11a8dba5247e898fa9692eff68fef92f067d567"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-audit.json",
+      "sha256": "a3fa45a84b7a1cc40893475013b1ce73def9e4291c28636807b8e606a7ab58cf"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-restart.json",
+      "sha256": "a2a99b391878da0fa3ecab05673c77b99bf55dba838477623075e51c6122779b"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-offline.json",
+      "sha256": "d9747aad3e74415532863e4c3ede4ebef52f0ba5b82b986285d50454b9b63512"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-metadata-search-failure.json",
+      "sha256": "e94f55b56d74c754156a38243fba47e3be3668b5a1177ff8f7ed0aa9d9baabb6"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-navigation-failure.json",
+      "sha256": "d6b456d53459853561e8d17ac99d7955233f70e4b5bfd2dc65be32f8aa26e556"
+    },
+    {
+      "path": ".playwright-mcp/session-desktop-I391-close-failure.json",
+      "sha256": "eef8bfe1083103b3606298a12c1a527edced8058d6e91bda6bd28cf6aa34296d"
+    },
+    {
+      "path": "doc/验证/2026-11-12-会话消息真实桌面与元数据搜索-浅色.png",
+      "sha256": "bacbd8d095541525acf0f3162367b32e554f35311b6e570110adaa5c06e61c00"
+    },
+    {
+      "path": "doc/验证/2026-11-12-会话消息真实桌面与元数据搜索-深色.png",
+      "sha256": "82598f549640481dbfc37d54c10b43e28669045859335853e92f39489fb57082"
+    },
+    {
+      "path": "doc/验证/2026-11-12-会话消息真实桌面与元数据搜索-重启.png",
+      "sha256": "aa91c78373c35937016d991f311129e7bacdd7ed9c6bc8d2f6881a08afa6774d"
+    },
+    {
+      "path": "doc/验证/2026-11-12-会话消息真实桌面与元数据搜索-原元数据漏搜.png",
+      "sha256": "9a69644dc3bc180c05df7f4e91d97294df46aec729a4500abb0f4275ab0563d6"
+    },
+    {
+      "path": "doc/验证/2026-11-12-会话消息真实桌面与元数据搜索-导航等待失败.png",
+      "sha256": "1cdcace3144506316287b0e77f4914a103a04c74172506638b6c8c07971aadad"
+    },
+    {
+      "path": "doc/验证/2026-11-12-会话消息真实桌面与元数据搜索-关闭等待失败.png",
+      "sha256": "ded03511c69309a6d1eac6b9afd0dc8024abbc9ca1ef9764666e21a57236615d"
+    }
+  ]
+}

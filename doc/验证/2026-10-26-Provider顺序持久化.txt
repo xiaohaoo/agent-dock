@@ -1,0 +1,18 @@
+验证日期：2026-10-26
+需求：P10（Provider 顺序持久化）
+
+验证范围
+- 前端 `ProvidersPage` 在无搜索、手动排序且结果未分页时允许拖拽，并提供上移/下移按钮。
+- `provider_reorder` 通过类型化 API 进入 Provider Service/Repository，以当前 revision 做 CAS 更新。
+- SQLite 重开后按 `sort_order` 读取，未改变 Provider 其他字段或连接核验状态。
+
+验证结果
+- `cargo test --offline --lib provider_reorder_persists_across_database_reopen --quiet`：1 项通过。
+- 测试创建两个 Provider，提交反向顺序，确认提交后查询顺序，再重新打开数据库确认顺序仍为反向顺序。
+- 同一测试先提交缺少一个 Provider 的不完整列表，确认返回 `Conflict` 且未进入排序写入。
+- 既有 `cargo test --offline --lib provider_verification --quiet`：12 项通过。
+- 未满足排序前置条件时，前端禁用拖拽和排序按钮；分页或筛选不会写入不完整的排序列表。
+
+结论
+- P10 的 Provider 顺序数据库持久化和重开读取已验证。
+- 真实 Tauri/WebView 拖拽设备、桌面重启和多进程并发仍未验证；其他需求状态不因本条提升。

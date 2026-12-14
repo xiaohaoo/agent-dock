@@ -1,0 +1,12 @@
+diff --git a/.playwright-mcp/workspace-navigation-I393-api-before.ts b/src/api.ts
+index 2645c5c..114739f 100644
+--- a/.playwright-mcp/workspace-navigation-I393-api-before.ts
++++ b/src/api.ts
+@@ -638,6 +638,6 @@ export const api = {
+     if (!isTauri()) return () => {};
+     return getCurrentWindow().onCloseRequested((event) => { if (shouldBlock()) { event.preventDefault(); onBlocked(); } });
+   },
+-  prepareClose: () => invoke<RuntimeStatusView>("app_prepare_close"),
++  prepareClose: () => invoke<RuntimeStatusView | null>("app_prepare_close"),
+   closeWindow: () => getCurrentWindow().close(),
+ };

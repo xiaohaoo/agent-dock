@@ -1,0 +1,7 @@
+# 会话批量选择状态
+
+关联需求：S9
+
+`sessions-page.tsx` 的全选范围是当前已加载会话。选择或取消全选只增删这些会话 ID，并保留筛选或分页操作前已选择的其他会话。全选复选框在当前集合仅部分选中时传入第三方 shadcn Checkbox 的 `indeterminate` 状态；`checkbox.tsx` 以减号呈现混合态，避免显示成全选勾号。
+
+验证：2026-10-18 执行 `npm run build`，TypeScript 与 Vite 构建通过。未执行真实 Tauri 界面交互或桌面辅助技术检查；S9 整项状态不变。

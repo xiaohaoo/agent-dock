@@ -1,0 +1,80 @@
+I401 Provider工具能力诊断
+日期：2026-11-16
+
+I401 实施结果（2026-11-16，P3/R2/R11，Windows本机子范围）：§7.4合同已接通现有类型化API、Tauri命令、ProviderProbeService及operations仓储；无新增依赖、迁移或平行状态机。可选text_and_tools执行基础JSON/SSE、普通JSON单工具调用及随机结果回传四请求，默认text的请求/结果省略profile并兼容旧摘要。先校验原生终态与严格JSON，再规范化核对唯一名称/调用ID/challenge，只回传最小已核实调用，不执行外部工具。任何思考/签名输出均不属于本诊断支持范围（包括空正文的签名/加密reasoning），拒绝与截断/重复参数/错误终态明确失败，工具结果空调用数组允许。Provider/凭据/网络许可/DNS固定及原操作幂等/取消/预算保持；SQL完成失败下次启动归类中断，绝不重发。五项新增回归最终通过，包含四种原生JSON请求/结果关联、20个协议×失败情形、重开历史与无正文持久化；相关回归133通过/0失败/1忽略（7.51秒，非全库，与定向范围重叠不累加）。React正式组件12项IPC替身交互/390与1280浅深色检查通过，失败结果只陈述范围与实际完成数；前端生产构建、Rust生产检查、定向格式和差异检查通过，既有体积警告/28条生产未使用代码警告保留。编译内存异常、一次无终态退出和中间夹具错误均保留，关闭增量缓存的最终编译有0退出及新程序摘要；一次误用旧程序的失败不作最终源码结果。真实账号/公网、系统密钥链联合、Tauri窗口和macOS/Linux未验；工具流式诊断、资格授予编排与正式工具接管仍未完成，D03/D16及全部77项整项状态保持。见[Provider工具能力诊断](验证/2026-11-16-Provider工具能力诊断.txt)。
+
+实现位置
+- src-tauri/src/application/provider_probe_service.rs
+- src-tauri/src/application/provider_probe_service/tool_roundtrip.rs
+- src-tauri/src/domain/provider_probe.rs
+- src-tauri/src/repository/provider_probe_repository.rs
+- src-tauri/src/tests/provider_probe.rs
+- src-tauri/src/tests/provider_probe/tool_roundtrip.rs
+- src/api.ts
+- src/components/provider-probe-page.tsx
+
+验证命令
+- CARGO_INCREMENTAL=0 cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -j 1 -- -C debuginfo=0 -C codegen-units=256
+- src-tauri/target/debug/deps/tauri_app_lib-8141715cfc240107.exe tool_probe --nocapture
+- src-tauri/target/debug/deps/tauri_app_lib-8141715cfc240107.exe provider_probe provider_network router::protocols provider_credential --nocapture
+- cargo check --manifest-path src-tauri/Cargo.toml --offline --lib -j 1
+- npm run build
+- rustfmt --edition 2024 --config skip_children=true --check（6份受影响Rust文件）
+- git -c core.safecrlf=false diff --check
+- Playwright执行归档ui-check.js，正式组件与显式IPC替身；测试重置通过卸载夹具清理监听，未计入浏览器beforeunload验证。
+
+最终程序SHA256：a6396245399b28c9a4c49eb4bc603c00ae665c71fc3af94a441e8f70c1825db4
+定向5通过/0失败，相关133通过/0失败/1忽略（含前者），并非全库。唯一忽略为代理环境隔离子进程入口，由父测试另行调用；以原始日志为准。UI共12项通过。深色首张截图曾捕捉主题过渡中间态，最终截图关闭有限动画后重取并实际查看，未修改主题令牌。
+
+失败事实
+- target1: test retained database instance lock
+- compile1: missing fixture profile field
+- compile2: test Debug bound
+- target2: test moved protocol value
+- target3: rustc LLVM out of memory
+- compile4: duplicate --test compiler flag
+- target5: Messages fixture expected array rather than string
+- compile6: no successful terminal, exec exit -1073741571; root cause unproven
+- target7: accidentally executed intermediate 81c83e47 binary; not final source evidence
+
+边界
+合成上游不证明真实模型/账号支持工具；内存凭据不证明系统密钥链联合链。未知思考和签名明确失败，不能静默丢弃。结果页对失败或取消只说明检查范围与真实进度。诊断不授予路由资格；资格与正式工具接管仍未完成。未修改工具原生配置，也未生成新release，不改写历史I400源码证据。
+
+归档附件
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-build-final.log sha256=0b25e3e8ef1875cb57ead3d65a1305acb0e74b842b38d67d1ccf3020975cd946
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-build.log sha256=4a97d62e07524461f36ba75a9780960f6743b2ede2c689869e536f1d98d20eb4
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-check.log sha256=10cfbe45f018029a3a756515293ba7279d6e41654c210be699cf9d1cd3cf1c0d
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile1.log sha256=4f00d402cef8c8a61e18e1ee2dc1cd271d4dbe4b505badfeccfefe617e2f89a5
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile2.log sha256=00cd1c809582ff6c933f3ce8a20b6da67f07aadc91fd6db212f0c1cc44aa8e6f
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile4.log sha256=b73198d3a54f9a6f9e6974aaec7298300cbd82346dbe081f4cdd30822713262a
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile5.log sha256=7a9778d7430cdb131a25c8876dd435cef5071d89919807e0db692727d91178b5
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile6.log sha256=0c85a419ab8084ca4f29d772e977558e24c7003365cc3e2f8be2970326f11732
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile7.log sha256=ff6b7d3817c5db8f3e0adf6fe3678fc0015ca2ddf6352e0e2dd6512563bbeeeb
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-regression.log sha256=4c7f4db7dcfb66861e79c003a21cd9d2bdf3f960ad1eeffb387bc5b7ae1961c5
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target1.log sha256=bc1c1baaef5759e5699f7b38b4e25f4bb0b1f5a2ab8fb9ff94658cf0b9de1162
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target2.log sha256=db9b21ad026235e0520b52233ba90913178723c9f86649c36850d7ef96859426
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target3.log sha256=72b264158a94d954f7b9f4bea3e5089e6131e1ac510a71a431a2e50672dc41c3
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target5.log sha256=9820724e46757983e21591bb673c745681f5f3b4fd457be31330720824e9c4ed
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target7.log sha256=1f68ec3e49e2a5bf01881972492144cab4c9f8e66cbdc0676885f8c57affea21
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target8.log sha256=58386582fc16fe040eb5346cffc01c4a076e7d05c123216aeaf1b363b8d81f45
+doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-vite.log sha256=414c04b4490c2e27cb7dd8f7922e3b2b2a816aa72c56e650596b6b25734a7afe
+doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__application__provider_probe_service.rs sha256=ef6ec7e8d5f399259f10cae6a93e840095b37bcf4cc0e2f88c12ac6f40b538e6
+doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__application__provider_probe_service__tool_roundtrip.rs sha256=6f46a12b49140df73f2c0393a107eb69a0c810aa1fdae2c50d15187caceab315
+doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__domain__provider_probe.rs sha256=abdf4b86f9c258f2695e32b6bbbd1ab640bcdb1858394ff94de9ff6d744f372e
+doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__repository__provider_probe_repository.rs sha256=db4a2296227561bf742fd9aa5789b308b7d5f6c29dd2d345b69b3ef68473d8c2
+doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__tests__provider_probe.rs sha256=708b3925ee1ac5ddd7a983b7069d4d7b47473bab30dcd53fcaafe0796d6da465
+doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__tests__provider_probe__tool_roundtrip.rs sha256=c5f984e9e9830a49e4b17c20be099364e55cf726f66b6b6b924c18f3d445bcd0
+doc/验证/2026-11-16-Provider工具能力诊断/src__api.ts sha256=8c0ea5e391bbf2ec294df571038ada31f90ae5c899eed04a91032a3ca46cfe39
+doc/验证/2026-11-16-Provider工具能力诊断/src__components__provider-probe-page.tsx sha256=0b097a26eb76e5004899411736fe7470f3a0f95b7818ffe6546e954f29b0201e
+doc/验证/2026-11-16-Provider工具能力诊断/source.json sha256=77826bacc608b11c31add0c265d4894aa710480b6322407d36dc4545e9457c6d
+doc/验证/2026-11-16-Provider工具能力诊断/ui-12.json sha256=7967f08dacd78acebbf624784dbe94b743dcbd6e83083962a984256ecb0ffd66
+doc/验证/2026-11-16-Provider工具能力诊断/ui-check.js sha256=adf9a1ad0ec3d6c3ca292b3ced108686c57cba056755d0b53b8e58d76251cb8a
+doc/验证/2026-11-16-Provider工具能力诊断/ui.jsx sha256=c49d3af8319e784edc4b179c39ab337dab0a0040296e9a45b6fbfb23d18acbf2
+doc/验证/2026-11-16-Provider工具能力诊断/ui.html sha256=ae83031c0ad8dfe03407bdd4964fdfc91a586a54618ecae0a78a070fb412680e
+doc/验证/2026-11-16-Provider工具能力诊断/compile7.json sha256=7485a0512c2e6ada0b5b6b41364428211d39b21d29dbbae8b2ac6a2f4a3f110a
+doc/验证/2026-11-16-Provider工具能力诊断/compile.cjs sha256=fcbb6545af0366faebaacd7f250bc8029b6fd7c5f373ae6f5e1736281dd77611
+doc/验证/2026-11-16-Provider工具能力诊断/inventory.cjs sha256=e656f6a9a456d073351291d12c09f9c713a6449f8389bb6002e191028278067d
+doc/验证/2026-11-16-Provider工具能力诊断/390-light.png sha256=75afb9f97e4ca098aa6a9b3b13def1c6f13bedabbc8659da2be3eeda1906cd62
+doc/验证/2026-11-16-Provider工具能力诊断/390-dark.png sha256=60eaee61edb12ba84bbe24f00484eb1696e02200dc110b0a14dfc92a1d5a1bd8
+doc/验证/2026-11-16-Provider工具能力诊断/1280-light.png sha256=19a6ac5685536470775f5d2167e4fcba8368d44511549ce53d2fe6a24630a947
+doc/验证/2026-11-16-Provider工具能力诊断/1280-dark.png sha256=d52432153e58e5013cd4277a899ce0185a640908e099a84825f92fb0405087dd

@@ -1,0 +1,14 @@
+验证标题：用量明细数值完整性门禁
+验证日期：2026-10-28
+关联需求：U2/U3/U6
+关联实现：实现方案 §13.3、I329；`src-tauri/src/repository/usage_repository.rs`；`src-tauri/src/tests/usage_request.rs`
+
+固定夹具：隔离 SQLite 中分别将 `request_logs.status_code` 写为 70000，将 `input_tokens`、`output_tokens`、`latency_ms`、`first_byte_ms` 或 `cost_nano_usd` 写为 -1，再通过用量明细查询读取。
+
+预期断言：每个非空非法数值都必须返回内部错误；只有 SQL `NULL` 才能表示未知，不能将损坏数值静默变成 `None`。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --offline --lib usage_request --quiet`
+
+结果：11 项通过，0 项失败；新增回归 `usage_details_rejects_corrupt_optional_numeric_values_instead_of_using_unknown` 通过。`git diff --check` 通过。
+
+边界：该证据覆盖用量明细读取的状态码、Token、延迟和费用范围边界及隔离 SQLite；真实生产损坏数据库、路由日志并发、真实 Provider、Tauri/WebView、桌面无障碍及 macOS/Linux 联合仍未验证。U2/U3/U6 整项及全部 77 项验收状态不提升。

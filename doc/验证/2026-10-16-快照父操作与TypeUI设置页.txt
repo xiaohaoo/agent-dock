@@ -1,0 +1,25 @@
+# ADSN/1 父操作与 TypeUI 设置页验证
+
+日期：2026-10-16
+
+## 验证结果
+
+- `cargo test --offline --lib snapshot`：21 项通过，0 项失败。
+- 完整 `cargo test --offline --lib`：237 项通过，4 项按既有约定忽略，0 项失败。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：TypeScript 检查与 Vite 生产构建通过。
+- `git diff --check`：通过。
+
+## 快照父操作
+
+- ADSN/1 实际导入现在先登记 `sync/app` 父操作，按 Provider、MCP、Prompt、项目四个阶段持久化进度。
+- 子阶段提交后续阶段失败时，父操作保持 `failed`，保留已完成进度、错误码和 `recovery_state=required`；已提交资源不会被伪造为回滚完成。
+- 同一 UUID v4、同一归档哈希和策略重试会复用子操作结果并返回已保存的父操作结果；不同归档复用同一操作 ID 会拒绝。
+- 注入 MCP 写入失败的测试确认 Provider 已提交、父操作进度为 1 且恢复状态为 required。该记录提供重试依据，但跨资源统一事务、逐对象冲突选择和完整恢复入口仍未完成。
+
+## TypeUI
+
+- 通过 TypeUI MCP `typeui_check_access` 确认服务可用、账号已连接；创意设计能力当前未开放。
+- 设置页配置快照卡片增加 `aria-busy`、导出/校验/导入阶段文字反馈、选中文件名和可读预览区域；清除预览同步清理文件状态。
+- 基础设置表单补齐 `label` 与控件 ID 关联，窄屏使用网格布局，保持 44px 控件触达高度和可见焦点环。
+- 未进行真实桌面窗口尺寸、屏幕阅读器和系统强制配色端到端验证。

@@ -1,0 +1,29 @@
+{
+  "increment": "I403",
+  "checkedAt": "2026-11-16T03:44:05.275Z",
+  "sourceCount": 685,
+  "sourceHashesMatch": true,
+  "archiveCount": 102,
+  "archiveHashesMatch": true,
+  "historicalArchiveCount": 4,
+  "testHashMatches": true,
+  "historicalPortableUnchanged": true,
+  "historicalPortableConfigEmpty": true,
+  "rustFormat": true,
+  "scriptSyntax": true,
+  "gitDiffCheck": true,
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 385,
+    "missingLinks": []
+  },
+  "processAudit": {
+    "processList": [],
+    "listeners": []
+  },
+  "goalComplete": false
+}

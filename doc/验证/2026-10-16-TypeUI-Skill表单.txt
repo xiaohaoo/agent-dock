@@ -1,0 +1,18 @@
+日期：2026-10-16
+范围：Skills 工具绑定编辑与远程 Skill 安装确认表单的 TypeUI 可访问性优化。
+
+TypeUI MCP：
+- `typeui_check_access`：服务可用、账号已连接、请求允许。
+- `typeui_get_section_prompt`：已返回针对表单、键盘可操作性、错误反馈和窄屏布局的项目级提示；项目本地 `.agents/skills/typeui-fundamentals` 已读取并用于本轮修改。
+
+实现证据：
+- `src/App.tsx` 的 `SkillBindingForm` 为工具选择、目标路径和启用复选框增加稳定 `id` 与显式 `htmlFor` 标签关联。
+- 工具选择器增加 `min-h-11`，启用复选框所在标签保持 44px 触达区域，目标路径保留受控相对路径帮助文本。
+- 目标路径校验错误通过 `aria-invalid`、动态 `aria-describedby` 与 `role="alert"` 关联到输入控件。
+- `SkillInstallForm` 为 Skill 相对目录输入增加稳定 ID、帮助文本、错误关联和 `aria-invalid`；原有仓库根目录留空及相对路径安全校验保持不变。
+- 没有修改 Skill 安装后端路径边界、GitHub 下载、`SKILL.md` 校验、哈希校验或原子发布流程。
+
+验证结果：
+- `npm run build`：通过（TypeScript 检查与 Vite 生产构建）。
+- `git diff --check`：通过。
+- 真实 Tauri 窗口、屏幕阅读器、触控设备、320px/200% 缩放和真实 GitHub 网络安装未验证。

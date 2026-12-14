@@ -1,0 +1,25 @@
+{
+  "authUnchanged": true,
+  "cleanedReferenceCount": 9,
+  "originalConfigDecrypted": true,
+  "pendingCount": 0,
+  "phaseList": [
+    "routed",
+    "restored_before_stop",
+    "resumed",
+    "restored_after_reopen"
+  ],
+  "port": 58444,
+  "providerEligibilityIsFixture": true,
+  "providerId": "169ade74-2e8b-42ff-8245-0ba9a2e61534",
+  "realTauri": false,
+  "reopenResume": true,
+  "restoreBeforeStop": true,
+  "routeTokenAbsentFromApp": true,
+  "routingContractIsTestOverride": true,
+  "takeoverConfigDecrypted": true,
+  "tokenProjected": true,
+  "unmanagedConfigPreserved": true,
+  "wrongPathRejected": true,
+  "wrongTokenRejected": true
+}

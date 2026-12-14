@@ -1,0 +1,15 @@
+I147：本地路由状态文案与运行时一致
+
+问题：路由页面和启动后的提示曾统一写成“当前仅提供健康端点”，但 Axum 运行时在契约、凭据和工具路径均满足门禁时会处理真实请求；不满足条件的路径才返回 `unsupported_version` 或 `route_unauthorized`。
+
+实现：
+- `src/components/routing-page.tsx` 根据 `RuntimeStatusView.activeTools` 显示已启用工具或“没有已启用工具路径”。
+- `src/components/agent-dock-workspace.tsx` 启动成功提示同步显示活动工具；停止提示保持不变。
+- 页面明确说明只有已核实且已启用的路径进入转发，其余路径返回稳定不支持或未授权状态。
+
+验证：
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- Vite 保留既有主 chunk 超过 500 kB 提示。
+
+未验证：真实工具接管、Provider 账号、Tauri WebView、跨平台和生产上游请求；不提升路由整项验收状态。

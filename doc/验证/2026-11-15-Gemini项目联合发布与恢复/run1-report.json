@@ -1,0 +1,20 @@
+{
+  "increment": "I400",
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2",
+  "startedAt": "2026-11-15T04:09:36.124Z",
+  "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-dfb06fa5759292fc.exe",
+  "testSha256": "5c54ccde97b3d2b5f7a2fe28b3f623342160fb88018bbf71d9ee1170fd9b05a2",
+  "entrySha256": "ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f",
+  "nodeSha256": "471961cb355311c9a9dd8ba417eca8269ead32a2231653084112554cda52e8b3",
+  "nodeVersion": "v22.21.1",
+  "geminiVersion": "0.64.0",
+  "remoteAccountUsed": false,
+  "loopbackPort": 62561,
+  "testProcessId": 26968,
+  "exitCode": 101,
+  "serverError": "原生CLI未发现项目Skill/MCP",
+  "requestList": [],
+  "passed": false,
+  "failure": "原生Gemini联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-gemini-I400-f2339c21-06d2-4126-827b-b99fee6fedd2/backend-output.txt\n\n101 !== 0\n",
+  "finishedAt": "2026-11-15T04:11:13.944Z"
+}

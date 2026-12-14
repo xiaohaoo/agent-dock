@@ -1,0 +1,14 @@
+import type { api, SkillUpdateStatusView } from "../api";
+
+type UpdateRequest = Parameters<typeof api.updateSkills>[0];
+const skillIDPattern = /^(?!00000000-0000-0000-0000-000000000000$)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function validateSkillUpdateStatus(view: SkillUpdateStatusView, operationID: string, request?: UpdateRequest, previous?: SkillUpdateStatusView) {
+  const operation = view?.operation;
+  if (!operation || operation.operationId !== operationID || operation.operationKind !== "skill_install" || operation.ownerKind !== "app" || operation.ownerId != null || !["accepted", "running", "cancel_requested", "completed", "cancelled", "failed", "recovery_required"].includes(operation.status) || !["check", "apply"].includes(view.action) || typeof view.canResume !== "boolean" || typeof operation.cancellable !== "boolean" || typeof operation.cancelRequested !== "boolean" || !Number.isSafeInteger(operation.progressCurrent) || operation.progressCurrent < 0 || !Number.isSafeInteger(operation.progressTotal) || operation.progressTotal == null || operation.progressTotal < 1 || operation.progressTotal > 100 || operation.progressCurrent > operation.progressTotal || !Array.isArray(view.itemList) || view.itemList.length > 100) throw new Error("Skills 批量任务归属或进度无效。");
+  if (view.targetList !== null && (!Array.isArray(view.targetList) || view.targetList.length !== operation.progressTotal || new Set(view.targetList.map(item => item.skillId)).size !== view.targetList.length || view.targetList.some(item => !skillIDPattern.test(item.skillId) || !Number.isSafeInteger(item.expectedRevision) || item.expectedRevision < 0))) throw new Error("Skills 批量任务原目标无效。");
+  if (view.targetList === null && !["completed", "cancelled"].includes(operation.status) || new Set(view.itemList.map(item => item.skillId)).size !== view.itemList.length || view.itemList.some(item => !skillIDPattern.test(item.skillId) || !["updated", "update_available", "up_to_date", "failed", "cancelled"].includes(item.status) || view.action === "check" && item.status === "updated" || view.action === "apply" && item.status === "update_available" || view.targetList !== null && !view.targetList.some(target => target.skillId === item.skillId)) || ["completed", "cancelled"].includes(operation.status) && view.itemList.length !== operation.progressTotal || view.canResume !== (operation.status === "recovery_required" && view.action === "apply" && view.targetList !== null)) throw new Error("Skills 批量任务结果或恢复资格无效。");
+  const expectedTargetList = request?.targetList ?? previous?.targetList;
+  if (request && request.operationId !== operationID || request && request.action !== view.action || previous && previous.action !== view.action || expectedTargetList && (view.targetList === null || JSON.stringify(expectedTargetList) !== JSON.stringify(view.targetList))) throw new Error("Skills 批量原计划已变化，请重新读取原任务。");
+  return view;
+}

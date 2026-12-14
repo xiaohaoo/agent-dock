@@ -1,0 +1,60 @@
+验证日期：2026-10-17
+对应需求：T3、T4（均保持未完成）；关联 M16 草稿保护。
+设计合同：实现方案 §16.6 / I26。此证据是本地同步目标与凭据管理增量，不是云传输完成证明。
+
+已实现范围
+1. 类型化 WebDAV / S3 目标 CRUD，非敏感字段及引用保存于 settings 表的 sync.target.<UUID> 键；不新建主存储或迁移，不上传 SQLite。
+2. 保存和凭据变更的 revision CAS、operation ID 幂等，元数据与结果在同一事务提交；最多 64 个目标。
+3. WebDAV none/basic/bearer，S3 secret_access_key 及可选 session_token。API JSON 不接受秘密字段；一次性输入绑定 sync 所有者、目标、版本和槽位，复用 Raw IPC 上传与两分钟失效机制。
+4. 系统密钥链新引用前滚，回读验证后才提交引用；凭据写入不完整则保留旧值。复用 owner_kind=sync 的 credential_pending_operations；支持清理失败补偿、启动和手动恢复，删除清理未结束时禁止重建相同目标 ID。
+5. 有凭据时禁止更换端点、认证方式或账号；进行中/待恢复同步引用阻止修改和删除。sync_preview / sync_execute 在传输门禁前验证目标登记、类型、版本和凭据恢复状态。
+6. 新增 /sync 懒加载独立路由、导航，直接使用现有官方 shadcn/ui Card、Dialog、Select、Input、Checkbox、Button、Badge、Label。草稿接入现有离开/退出保护，操作中禁用修改，删除二次确认，失败按原 ID 重试。
+
+后端验证
+先运行新增目标定向测试：8 passed，0 failed。
+补充 S3 双槽位和元数据结果提交失败后运行完整回归：
+  cargo test --offline --lib --quiet
+  running 355 tests
+  351 passed; 0 failed; 4 ignored; finished in 28.39s
+随后补充已登记目标/类型/版本检查：
+  cargo test --offline --lib sync_ --quiet
+  19 passed; 0 failed; 0 ignored; 337 filtered out; finished in 1.28s
+这 19 项包括本轮新增的 11 项 sync_target 测试及既有同步相关测试；最终套件共 356 项，最后一次完整回归执行在新增第 356 项之前，不将定向结果写成再次完整回归。
+
+新增测试文件：src-tauri/src/tests/sync_target.rs，覆盖：
+- settings CRUD、CAS、操作参数不符、删除后数据库重开重放；
+- HTTPS、userinfo/query/fragment、本机/私网/保留地址、域名、相对前缀及未知秘密字段拒绝；
+- 写入报错但回读已成功时按实际结果提交，明文不进入 settings / operations JSON；
+- 更改认证身份前清空引用、清空后删除密钥链；
+- 回读不一致时恢复旧值并清理错误新条目，原失败操作重放稳定错误；
+- 数据库引用提交失败注入、重启后从已登记计划继续；
+- 删除清理失败保留 pending，重启后恢复并更新原操作清理结果；
+- 一次性输入的所有者/目标/版本/槽位隔离及不可重复消费；
+- 未终结远端同步引用保护；
+- S3 双槽位同批提交及重复槽位拒绝；
+- 元数据结果记录失败整批回滚，原 operation ID 可重试；
+- 未登记、类型不符、过期目标的同步请求在传输门禁前拒绝。
+
+前端验证
+npm run build：tsc 与 Vite 通过。sync-page 独立 chunk 约 18.15 kB。
+沿用既有主 chunk >500 kB 和 quota dead-code 提示，未为消除警告进行无关重构。
+
+浏览器隔离组件夹具（真实 React/shadcn 组件，替换 API 为测试回调；不是 Tauri 或真实密钥链成功证明）：
+- 正常 /sync 路由和导航出现；浏览器模式显示未连接，所有写入口禁用，无模拟业务列表。
+- 新增 WebDAV，草稿通知 dirty=true；拒绝离开后受控 Dialog 保持打开。
+- 参数明确被拒时保留表单值并恢复可编辑，随后保存参数包含目标 ID、revision 和非敏感配置。
+- 凭据初始保持不变时禁止保存；通过方向键/Enter 选择设置，确认后才可提交。
+- 延迟凭据回调期间 busy=true，所有变更/关闭按钮禁用。输入框已清空，上传用 Uint8Array 已归零，请求 JSON 不含测试密码，只包含 inputHandle。
+- 凭据成功回调后版本从 1 到 2，槽位显示可读，dirty=false。
+- 删除确认前调用数为 0；失败留在确认对话框并显示错误；第二次确认使用相同 operation ID，完成后移除目标。
+- S3 选择、区域/桶/前缀/access key ID/路径风格提交字段正确。
+- 390×844 视口下表单左右边界为 16 / 374，dialog scrollWidth=clientWidth=343，无横向溢出。
+- 浅色抽样正文对比度最低 4.58:1，暗色最低 6.55:1，均达到普通正文 AA 4.5:1。
+- 夹具仅存在专用隔离页面，验证后 reload 清除；未修改其他打开页面。
+
+限制与后续
+- 无 WebDAV / S3 实际网络传输。目标端点保存时的静态校验不构成 DNS/SSRF 网络安全验证，不能据此发送请求。
+- 无官方 AWS SDK 或自定义 SigV4。完整 ADSN/1、资源实体及跨设备重关联尚未完成。
+- 系统密钥链、Tauri Raw IPC 与桌面退出交互未实机验证；测试使用隔离 CredentialStore，不读取真实用户凭据。
+- macOS / Linux 系统密钥链及桌面行为未验证。
+- 不把元数据登记、单元测试或组件夹具当作 T3/T4 端到端验收通过。

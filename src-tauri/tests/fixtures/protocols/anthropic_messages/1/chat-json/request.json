@@ -1,0 +1,13 @@
+{
+  "model":"model-a", "max_completion_tokens":64, "stream":false,
+  "messages":[
+    {"role":"system","content":"保持顺序"},
+    {"role":"user","content":[{"type":"text","text":"分析"},{"type":"image_url","image_url":{"url":"data:image/png;base64,aW1hZ2U="}}]},
+    {"role":"assistant","content":"读取","tool_calls":[{"id":"history","type":"function","function":{"name":"read","arguments":"{\"path\":\"文件\"}"}}]},
+    {"role":"tool","tool_call_id":"history","content":"内容"},
+    {"role":"user","content":"总结"}
+  ],
+  "tools":[{"type":"function","function":{"name":"read","description":"读取文件","parameters":{"type":"object","properties":{"path":{"type":"string"}}},"strict":false}}],
+  "tool_choice":{"type":"function","function":{"name":"read"}},"parallel_tool_calls":false,
+  "temperature":0.5,"top_p":0.9
+}

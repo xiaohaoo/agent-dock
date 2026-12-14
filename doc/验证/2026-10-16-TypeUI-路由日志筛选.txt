@@ -1,0 +1,16 @@
+验证日期：2026-10-16
+
+范围：本地路由请求日志筛选的表单语义、日期边界和窄屏触达尺寸。
+
+实现位置：`src/components/routing-details.tsx`。
+
+变更：
+- Provider、请求模型和 UTC 日期控件补齐稳定 ID 与显式标签关联；Provider 下拉框统一最小触达高度。
+- 开始/结束日期互相设置 `max`/`min`，提交前阻止开始日期晚于结束日期，并通过 `aria-invalid`、`aria-describedby` 和 `role=alert` 播报错误。
+- 日期变更会清除过期校验提示，查询行为和分页请求保持原有逻辑。
+
+验证结果：
+- `npm run build`：通过；
+- `git diff --check`：通过。
+
+边界：未进行真实 Tauri 窗口、屏幕阅读器、触控设备和跨平台日期控件实机验证。

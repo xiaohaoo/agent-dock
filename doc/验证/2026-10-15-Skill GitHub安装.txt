@@ -1,0 +1,20 @@
+Skill GitHub 安装验证
+
+实现位置：`src-tauri/src/application/skill_install_service.rs`、`src-tauri/src/platform/filesystem.rs`、`src-tauri/src/platform/skills.rs`、`src-tauri/src/repository/skill_repository.rs`、`src-tauri/src/commands/skill.rs`、`src/api.ts`、`src/App.tsx`
+
+实现范围：
+
+- 从固定 HTTPS `github.com/{owner}/{repository}` 仓库读取指定分支的 Git Tree；可安装仓库根目录 Skill，也可指定包含 `SKILL.md` 的相对子目录。
+- 下载前拒绝凭据、查询参数、非 GitHub 主机、控制字符、越界目录、符号链接和非 Blob 条目，并限制目录响应、单文件 8 MiB、实体总量 64 MiB、文件数量 10,000。
+- 文件先写入程序目录下 `config/skills/.agent-dock-install-{operation_id}/` 的私有暂存目录，逐文件刷新后再次扫描 `SKILL.md`、清单和 SHA-256；校验失败不会污染正式安装目录。
+- 校验成功后将 Skill 目录发布到 `config/skills/{skill_id}`，再在 SQLite `skill_repos`、`skills` 和 `operations` 中提交来源、分支、仓库子目录、树 SHA、安装路径和内容哈希。
+- 操作在下载、暂存、发布和数据库提交阶段分别记录状态；实体已发布但数据库提交失败时返回 `recovery_required` 并保留恢复信息，不报告为成功。相同 operation ID 可重放已完成结果，参数不同返回冲突。
+- Skills 页面候选结果提供安装入口，可为多 Skill 仓库输入子目录；ZIP 安装和更新命令仍保持未实现，不返回模拟成功。
+
+验证结果：
+
+- `cargo test --offline --lib skill_install_service`：4 项通过、0 项失败。
+- 覆盖 GitHub 仓库 URL 严格校验、根目录/子目录选择、多个 Skill 根目录拒绝、暂存结构扫描、路径遍历拒绝、清单哈希生成，以及 SQLite 安装操作登记、元数据提交和 operation ID 重放。
+- 完整 `cargo test --offline --lib`：178 项中 175 项通过、3 项忽略、0 项失败；`cargo check --offline --lib`、`npm run build` 和 `cargo fmt --all -- --check` 通过。
+
+未验证范围：真实 GitHub 网络下载、真实桌面安装交互、ZIP 文件安装，以及 Windows/macOS/Linux 各平台目录发布行为。

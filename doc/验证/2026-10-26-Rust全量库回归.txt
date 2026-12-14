@@ -1,0 +1,24 @@
+# Rust 全量库回归
+
+日期：2026-10-26
+关联：I249
+
+## 命令
+
+在 `src-tauri` 目录执行：
+
+```text
+cargo test --offline --lib --quiet
+```
+
+## 结果
+
+- 1254 项通过。
+- 0 项失败。
+- 39 项忽略。
+- 总耗时约 201 秒。
+- 保留既有 `platform::hermes::write_memory` 未使用的 `dead_code` 警告。
+
+## 范围
+
+该回归覆盖离线测试夹具中的后端路由、配置发布、数据库、同步、会话、用量、凭据和恢复逻辑；未覆盖真实 Tauri/WebView、外部 Provider/CLI、系统密钥链、公网 WebDAV/S3、桌面屏幕阅读器及 macOS/Linux 联合环境。

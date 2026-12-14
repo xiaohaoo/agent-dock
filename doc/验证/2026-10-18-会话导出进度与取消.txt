@@ -1,0 +1,57 @@
+I110 会话 Markdown 导出进度与安全取消，2026-10-18
+
+关联需求 S6；保持“未完成”，不提升全部77项验收状态。
+
+实际问题与实现
+- I109的Markdown下载已做当前凭据出口检查，但长任务无持久进度/取消；17MiB单长字母串debug样例耗时82.22s。
+- 新主窗口命令session_export_markdown_task仅接收operationId(UUID v4)和sessionId，deny_unknown_fields；类型化API调用Application Service，再由Repository管理既有operations。无迁移，不新增正文暂存/导出历史。
+- operation_kind=sync、owner_kind=session、owner_id=会话UUID、cursor.action=session_markdown_export。只登记一次，任何已有ID拒绝；状态查询不能重放产物或下载。
+- 持凭据锁到最终收据事务结束，读取完整SQLite快照并生成Markdown，执行当前凭据/认证语法检查和返回前复核；旧安全导出接口保留。内存产物只有收据成功后返回，数据库提交失败不输出。
+- 逻辑工作量=读取1+每事件1+最终安全扫描/复核1，每32事件和阶段边界推进/检查取消。进度单调、总量固定；并非字节扫描百分比。
+- 取消与完成在同一事务仲裁，取消获胜不返回已生成内容；终态不可取消。完整快照读取、单事件编码和安全扫描内部不强制中断，界面说明等待当前安全边界。
+- 启动仅将本action遗留running/cancel_requested归为failed/runtime_unconfirmed或cancelled，不自动重建下载，不干扰其他sync/session任务；重放幂等。
+- 前端复用operations状态/取消API和原请求ID，750ms串行轮询；状态/取消回执核对operation/owner/kind。请求世代、取消标记/终态保持和单调进度防止晚到查询倒退；错结果ID、过期结果不下载。取消同步防重复，新任务重置取消忙碌状态。
+- 原独立会话路由中使用已有第三方shadcn/ui Card/Progress/Button和主题令牌。进度卡明确完成只表示内容生成与检查，未确认系统保存；离开页面不会停止后台任务。状态失败显示独立错误，可用原ID核对，不重新发起导出。
+- 沿用本地TypeUI Fundamentals的状态反馈、键盘焦点和触控目标原则，远端TypeUI MCP本轮未调用，不声称完成远端设计生成。
+- 认证语法正则去掉非锚定匹配中多余可选前缀；必要字段子串已覆盖原拒绝范围。已知秘密优先、精确脱敏占位、编码和认证语法边界保持。
+
+源码位置
+src-tauri/src/domain/session.rs、domain/export_safety.rs、repository/session_export_repository.rs、repository/mod.rs、application/session_service.rs、commands/session.rs、lib.rs。
+src/api.ts、src/components/session-viewer.tsx。
+新增tests/session_export.rs，扩展tests/export_safety.rs、tests/codex_session.rs；tests/session_output.rs仅开放既有夹具给同级测试。
+
+后端验证
+1. cargo test --offline --lib session_output_event_limit_and_credential_lock_do_not_create_partial_outputs：1 passed、0 failed，3.18s。
+   与I109同一17MiB人工单长行样例82.22s相比，等价正则简化后明显缩短；此为debug测试整项耗时观察，不是D15正式性能基准、峰值内存或吞吐验收。
+2. cargo test --offline --lib session_export_task：5 passed、0 failed，0.62s。
+   覆盖正常产物/范围/逻辑进度/只存action、重复ID拒绝/未知字段拒绝；channel受控暂停凭据读取时取消仍等待worker、终态无产物和锁释放；返回前凭据复读阶段取消优先；SQL trigger ABORT收据失败无产物、持久库重开只恢复本action且幂等；凭据缺失终态失败、进度倒退/总量变动拒绝、取消后不推进、重复完成和nil操作ID拒绝。
+3. cargo test --offline --lib session：90 passed、4 ignored、0 failed、871 filtered out，15.69s。
+   包含新5项任务和原生三工具解析/索引、分页/FTS/删除、单事件/完整轮次/会话出口回归；4项需特定原生环境的测试条件忽略，不计为通过。此命令在下述Codex原生测试新增task断言前执行，生产代码之后未变。
+4. 最终cargo test --offline --lib export_safety：11 passed、0 failed、954 filtered out，2.84s。
+   新增任意前缀/大小写认证字段拒绝，含TENANT_API_KEY、access_token、client_secret、password、x-api-key、secret_access_key；既有已知秘密、编码、占位和锁/pending/格式安全回归通过。最近新增Codex原生task断言已随本命令编译。
+未执行完整965项库套件；3项既有编译警告保留。
+
+真实Windows Codex新任务联合验证（随机隔离、本机合成上游、无真实账号）
+命令：node scripts/verify-codex-native.mjs C:/Users/Yuwan/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --sessions --session-resume --session-test C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri/target/debug/deps/tauri_app_lib-d8aef7ac561d7a13.exe
+- Codex 0.162.1，exe SHA256 dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+- 隔离根.playwright-mcp/codex-native-FDIxWK；随机CODEX_HOME，原安装及原生认证不变；/v1/responses请求只到本机合成上游，退出0、outputMatches=true。
+- 原生两轮会话28条日志展开为30事件、2请求、输入12/输出6；正式索引、完整/两轮复制和新export_task均通过。
+- 新任务ID 5630f20a-40bc-478d-857e-32f9409e85b0，状态completed、progress=32/32、不可取消；导出167118字节，exportTaskHashMatches=true，内容hash与旧安全导出一致。
+- session-index-report.json、session-ui.json、session-duplicate-report.json及report.json保留在隔离根；重复来源索引/恢复拒绝，数据库与源日志凭据未落盘检查通过。
+- SystemCredentialStore本次库存为空，不算真实密钥链读取验证；取消/轮换/不可读等失败由隔离数据库和MemoryCredentialStore测试覆盖。不开放正式Codex路由门禁或Provider资格。
+
+浏览器验证（正式SessionViewer，API/剪贴板/下载为显式替身）
+夹具.playwright-mcp/session-copy-ui.html/.jsx，使用已索引合成会话；新任务/状态/取消均为替身，不能当成真实Tauri IPC。
+脚本.playwright-mcp/session-export-ui-audit.js，结果session-export-ui-result.json，passed=true。
+- 进度1/32显示3.125%；取消双击只发1次，晚到running查询不会撤销取消，取消后不下载。
+- 状态查询失败或错owner独立提示，不重发导出；错误结果ID不生成下载。
+- 390/1100px × 深/浅四组合无横向溢出，取消按钮44px，键盘focus-visible；截图session-export-dark-390.png已目视查看。
+回归脚本.playwright-mcp/session-output-ui-audit.js，结果session-export-output-regression-result.json，passed=true。
+- 原单事件后端产物和下载成功、凭据/其他错误无输出、防重复点击/互斥、event/download × 切换会话/卸载的晚到结果保护全部通过。
+
+构建、检查与验收边界
+- npm run build通过：2104 modules，5.93s；session-viewer分块25.18kB，既有主包601.46kB提示保留。
+- cargo fmt --all -- --check、git diff --check通过；后者仅覆盖已跟踪文件。21个本轮新增/修改源码、夹具、结果和文档独立检查：issueList=[]，无尾部空白或冲突标记。
+- 需求/验收编号核对：requirementCount=77、acceptanceCount=77、duplicateCount=0、missingList=[]、extraList=[]；实现方案和验收记录的验证链接missingLinkList=[]。仅证明追踪集合/本地证据链接完整，不代表全部功能验收。
+- 下载仍完整读取SQLite快照、在内存构建并整体扫描；没有流式文件写入、即时取消保证或系统保存回执。大内容内存/性能正式指标未验收。
+- 原16MiB复制入口未改为本任务；Claude/Gemini完整轮次、真实Tauri/系统文件保存/退出联合链、macOS/Linux和整体业务范围仍未完成或未验证。S6/S7整项状态不提升。

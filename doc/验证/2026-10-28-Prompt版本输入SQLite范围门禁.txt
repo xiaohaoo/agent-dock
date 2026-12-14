@@ -1,0 +1,21 @@
+# Prompt 版本输入 SQLite 范围门禁（I347）
+
+日期：2026-10-28
+
+## 实现
+
+- `src-tauri/src/repository/prompt_repository.rs` 新增 Prompt CAS 版本到 SQLite `i64` 的严格转换。
+- Prompt 正文编辑、单个绑定启停、批量绑定启停和删除均在执行 SQL 前拒绝超过 `i64::MAX` 的 `u64` 版本，返回 `invalid_input`。
+- 超范围输入不会通过 `as i64` 折叠为负数，也不会推进 Prompt 或绑定的持久化版本。
+- `src-tauri/src/tests/prompt_editor.rs` 新增隔离数据库回归，直接调用仓储事务边界并确认正文与版本保持不变。
+
+## 验证
+
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib prompt_editor -- --test-threads=4`：3 项通过，0 失败。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo check --manifest-path src-tauri/Cargo.toml --lib`：通过，仅有既有 dead-code 警告。
+- `git diff --check`：通过。
+
+## 结论与边界
+
+本轮确认 Prompt CRUD 的超范围版本输入在 SQL 前稳定失败，且不会推进正文或绑定终态，属于已完成且已验证的局部门禁。真实 Tauri/系统密钥链、生产 SQLite 损坏恢复、原生 Prompt 文件发布、外部并发写入、macOS/Linux 联合及完整 77 项需求仍未验证；Prompt 原生同步整项状态不因本增量提升。

@@ -1,0 +1,50 @@
+I232 会话索引终态与持久收据核对
+日期：2026-10-25
+需求：S1/U1；验收入口：doc/需求开发.md §9.2
+设计：doc/实现方案.md §13.1、§20.2 I232
+
+实际问题与调用链
+1. index_file 的格式/凭据检查失败可提交有效前缀并返回 parse_failed；原页面统一描述结果尚需核对。
+2. error/missing 收据的 hasMore=false，原页面下一批统一显示无待处理；直接返回分支也可能描述为完成。
+3. start 只按 mountedRef 接受异步结果，同组件来源切换时 mountedRef 仍为 true，旧结果/finally 可能污染新任务。
+链路：SessionIndexPage → api.indexSession/api.sessionIndexStatus → session_index/session_index_status → SessionIndexService → Database。
+本轮只修改前端与文档/验收夹具；未新增命令、依赖、迁移、原生适配器或敏感数据落盘。
+
+实现
+- 调用失败仅只读核对原 operationId，校验来源、工具、操作归属与原收据。
+- 明确区分解析失败、来源缺失、取消、普通失败、已提交和未知；不自动重发/续批。
+- error 展示有效前缀的提交偏移和错误偏移；missing 要求返回重新发现。
+- 已有失败收据重新确认后用新 UUID，无收据失败按既有语义重试原 UUID。
+- 运行代次隔离来源变化、连接变化与卸载；旧成功、错误、取消反馈和 finally 均不污染新任务。
+- 使用现有第三方 shadcn/ui Alert、Card、Button、Badge，不增加语义化 CSS 类。
+
+已完成且已验证（局部）
+1. npx tsc --noEmit：退出 0。
+2. .playwright-mcp/session-index-receipt-audit.js：passed=true，10 组业务检查。
+   解析异常后核对有效前缀/偏移、重新读取不重发、失败收据确认后新 UUID、直接 error、missing、
+   已提交响应丢失、pending 响应丢失不续批、取消、普通失败原 UUID 重试、未知状态显式读取、
+   同组件切换来源后旧成功/错误/finally 不影响新任务（按报告合并为 10 组）。
+   结果：.playwright-mcp/session-index-receipt-result.json。
+3. .playwright-mcp/verify-session-index.js：passed=true，18 组正式工作区回归。
+   确认及草稿守卫、真实 Hash 路由、深链接只读、重新扫描确认、日志列表导航、连续批次独立 UUID、
+   不完整末行停止、响应丢失读取原 ID、活动任务门禁、失败原批次重试、pending 新批次、
+   latest-error/wrong-latest/wrong-status 拒写、错配返回核对原收据、取消、关闭/离页保护及旧来源读取失效。
+   结果：.playwright-mcp/session-index-receipt-workspace-regression.json。
+4. 320/768/1280 × light/dark 六组布局无页面横向溢出，继续索引按钮高度均 44px。
+5. git diff --check：退出 0；本轮源码/夹具/结果/文档另做行尾空白及冲突标记检查。
+
+验证过程说明
+- 浏览器第一次调用被前次残留 beforeunload 模态阻止，未视为通过；处理模态后在独立标签运行。
+- 初版断言将“不能确认当前日志索引完成”的说明文本也当成成功状态，已限定为实际完成行后重跑通过。
+- 既有工作区回归中响应丢失/错配返回的断言按新语义更新为“原批次提交已核实”；仍检查只写一次。
+- 所有浏览器 IPC/关闭事件均为显式替身，组件和 React Router 使用实际实现，不代表真实桌面验收。
+
+已完成但未验证
+- 真实 Tauri IPC/WebView 与原生日志/SQLite 失败收据联合。
+- missing 为既有返回合同的防御分支；真实来源消失可能返回 not_found，不宣称必然生成 missing 收据。
+- 系统读屏、真实交互设备、macOS/Linux 与全部已列工具的联合验收。
+- 本轮没有 Rust 改动，未执行 Rust 编译/测试或全量前端构建。
+
+未完成/门禁
+- S1/U1 整项保持未完成；D03 原生日志/版本兼容门禁保持。
+- 不以显式 IPC 替身或局部通过替代真实工具、跨平台和全部稳定需求验收。

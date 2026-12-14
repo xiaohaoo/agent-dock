@@ -1,0 +1,26 @@
+项目 Skill 中断续交父目录恢复（I313）
+
+变更：
+- `application/project_projection_service/recovery.rs` 在续交重新准备未完成 Skill 文件前调用 `publication::ensure_skill_parent`。
+- `publication::ensure_skill_parent` 提升为父模块可见，继续复用 `native_skills::directory(parent, true)` 的逐级普通目录、符号链接和 Windows 重解析点检查。
+- 已完成 after 哈希的目标仍在父目录检查前直接跳过；普通配置文件不会进入 Skill 分支。
+
+验证命令：
+
+```text
+cargo test --offline --lib missing_or_removed_skill_parent_is_created_before_staging_and_resume -- --nocapture
+```
+
+结果：1 passed / 0 failed。
+
+```text
+cargo test --offline --lib project_snapshot::project_projection --quiet
+```
+
+结果：42 passed / 0 failed / 1429 filtered。
+
+回归断言：
+- 首次调用会创建缺失的 `skills/agent-dock-<UUID>/nested` 父目录。
+- 删除上层 `skills` 目录后再次调用仍能安全重建父目录，覆盖续交前目录被外部清理的边界。
+
+限制：测试使用 Windows 临时目录和隔离 SQLite/内存凭据；真实生产 Skill 目录、CLI、系统密钥链、Tauri/WebView、非协作跨进程竞争及 macOS/Linux 未验证。删除/禁用清理、目录形状转换、非 ASCII 文件名、默认路径和跨设备重关联仍保持门禁。

@@ -1,0 +1,48 @@
+Agent Dock I298 项目发布来源冻结
+日期：2026-10-26
+稳定需求：P13/P14（局部）；唯一验收入口：需求开发.md §9.2。
+设计位置：实现方案.md §12.4 I298、§20.2 I298后续原生联合发布边界。
+
+已完成且已验证
+- prepare_apply 在原SQLite事务中生成有效计划后读取真实数据库来源，冻结Provider元数据/模型ID列表/凭据引用、MCP配置/凭据引用、Prompt正文和Skill元数据。Provider来源不含完整provider_models能力/价格行；Skill实际install_path与source_url只参与内部摘要，不返回路径或读取文件。
+- 同工具实际绑定与快照目标取联合；快照外绑定目标禁用、顺序归零。资源全局启停与目标绑定启停分别保留；多工具和多路径不混用绑定。缺失实体None，悬空快照外实体revision=None，不以0代替未知；旧模型字段缺失不推断保存时映射。
+- 冻结tool_snapshots白名单及每个实际资源/文件最新已提交MCP/Prompt/Skill归属。MCP/Prompt以真实既有读取规则的操作rowid排序，Skill以completed_at/operation_id排序；被替代和未提交收据不构成当前来源。
+- 进程内来源及整个计划无Debug/Serialize/Deserialize，正文/凭据引用/设备路径不加入公开回执、项目快照或operation cursor。仅非敏感发布目标DTO可序列化以计算摘要。
+- 延后提交先重放原成功收据，再在同一事务重建原计划与完整来源；同revision正文、凭据引用、安装版本、元数据、快照哈希或最新归属漂移均拒绝，保留原绑定和操作数量。凭据pending返回RecoveryRequired，引用所属不符返回CredentialConflict且不泄露账号。
+- 复用Repository读取；来源流式哈希总预算64MiB，单实体/收据最多8MiB，每工具当前/目标联合绑定最多1024。MCP/Prompt和归属正文在取出前执行SQL大小检查；解析/超限错误使用静态错误文本，不返回原文。预算统计序列化字节，转义后超过预算也拒绝。
+- 普通project_apply仍保持原单事务及native pending行为；准备、丢弃和拒绝不写成功收据或绑定。准备接口尚未接生产原生发布编排。
+
+可审查输入/输出与失败样例
+1. 有效codex项目改变MCP/Prompt/Skill启停与顺序：准备返回真实当前正文和独立目标，数据库与operations数量不变。重复准备相同摘要；内部提交收据不含正文或keychain account。
+2. 采集项目后移除其中Prompt快照、保留实际绑定：来源仍包含该Prompt，desired.enabled=false、sortOrder=0。另一工具绑定变化不影响本工具来源；本工具新增路径导致来源或完整绑定观察变化，旧计划拒绝。
+3. 准备后不增revision修改Provider端点/模型ID、MCP配置、Prompt正文、Skill版本/hash/install_path：apply_prepared返回Conflict，不写绑定或新收据。
+4. 准备后轮换Provider/MCP凭据引用或登记真实父操作与credential pending：旧计划拒绝；pending不访问密钥链，不投影凭据。
+5. 增加新归属或编辑当前最新归属/工具原生快照hash：拒绝旧计划。编辑已替代旧归属或增加非committed记录不改变当前归属摘要。
+6. 损坏MCP配置、畸形MCP归属节点、超过8MiB的Prompt/归属或7MiB Prompt的10个目标超过64MiB累计预算：准备/提交拒绝，不泄露PRIVATE标记，无绑定变化或成功收据。
+7. 已成功内部提交后修改资源，SQLite重开后使用同计划提交：优先返回原收据，不因新的来源变化再次执行。
+
+源码
+- src-tauri/src/repository/project_source_repository.rs：有界真实来源读取、私有进程内集合、分类型摘要与最新归属SQL。
+- src-tauri/src/repository/project_repository.rs：准备冻结与延后提交复核；原入口不额外读取完整来源。
+- src-tauri/src/repository/mod.rs：模块入口，仅测试需要的内容枚举重导出使用cfg(test)。
+- src-tauri/src/tests/project_snapshot/publication_sources.rs：新增18项实际隔离SQLite测试；project_snapshot.rs注册测试模块。
+- 无新IPC、迁移、依赖、前端流程、上游请求或外部文件写入。
+
+实际验证
+1. 首轮项目回归88通过（早期源码、不含本轮新测试），不作为最终证据。
+2. 中途含11项来源测试的项目回归98通过、1失败：pending测试夹具缺operations父记录触发真实外键约束；补齐父记录后来源专项11通过。后续将父操作状态改为实际running/preparing和正确owner_kind。
+3. 增补到17项后的来源专项17通过、0失败，1378 filtered out，9.47秒。
+4. cargo test --offline --lib project_ --quiet：105 passed、0 failed、0 ignored，1290 filtered out，23.03秒；包含当时17项来源测试及既有准备、SQL/外层COMMIT失败、回滚和项目绑定回归。
+5. 补齐损坏/超限归属及pending父操作状态后的最终 cargo test --offline --lib --quiet -- project_publication_sources：18 passed、0 failed、0 ignored，1378 filtered out，10.54秒。专项与上述105项重叠，不累计为123项。
+6. 最终 cargo check --offline --quiet：exit0；40项dead_code警告（既有23项，新增17项来自未接生产编排的来源类型/读取函数）；未隐藏未接入状态。仅测试使用的ProjectResourceContent重导出已限制到cfg(test)，无unused_import警告。测试编译仅保留既有Hermes write_memory警告。
+7. 新模块/测试定向rustfmt --check、git -c core.safecrlf=false diff --check、新增代码行尾空白和需求77项编号/唯一性/顺序核对通过。
+8. 本轮无前端改动，未重复前端构建或浏览器验证；没有访问密钥链、真实工具目录、Skill文件或外部网络。
+
+已完成但未验证
+- 真实生产SQLite/多进程、Tauri/WebView、系统密钥链、真实CLI/Skill内容及macOS/Linux联合；本轮仅Windows隔离SQLite测试。
+
+未完成/待决
+- 原生多工具/多资源和Skills目录发布未接通；ConfigPendingPlan仍单工具归属，恢复点仍按父tool_id检查。逐文件归属、加密恢复点、实际文件哈希重核、最新ownership更新与SQLite收据联合恢复待实现，已登记§20.2。
+- tool_snapshots和归属摘要是数据库观察，不是实际文件核验，也不授予契约外写入或恢复权限。
+- 模型价格/能力、Skill字节和密钥链真实值未由来源集合冻结。旧项目未记录的模型不能猜测，非空专属patch继续稳定拒绝。
+- apply_prepared仍只提交内部绑定并返回committed_pending_native_projection，不能据此报告工具已生效。P13/P14和全部77项整体交付仍未完成。

@@ -1,0 +1,268 @@
+diff --git a/.playwright-mcp/project-desktop-I399-before-projection.rs b/src-tauri/src/application/project_projection_service.rs
+index d0fceb2..7e57eb0 100644
+--- a/.playwright-mcp/project-desktop-I399-before-projection.rs
++++ b/src-tauri/src/application/project_projection_service.rs
+@@ -1554,6 +1554,7 @@ fn validate_file_snapshots(
+         .iter()
+         .map(|item| (item.file_path.as_str(), *item))
+         .collect::<HashMap<_, _>>();
++    let mut snapshot_path_set = HashSet::new();
+     for snapshot in &source.file_snapshot_list {
+         let value: serde_json::Value = serde_json::from_slice(snapshot.bytes())
+             .map_err(|_| conflict("工具文件快照记录损坏"))?;
+@@ -1564,6 +1565,11 @@ fn validate_file_snapshots(
+             .get("filePath")
+             .and_then(serde_json::Value::as_str)
+             .ok_or_else(|| conflict("工具文件快照缺少目标路径"))?;
++        // 直连快照保留原生拼写；以平台核实的身份匹配，不能只折叠字符串或忽略旧记录。
++        let normalized_path = lock::normalize_target_path(Path::new(path))?;
++        if !snapshot_path_set.insert(normalized_path.clone()) {
++            return Err(conflict("工具文件快照包含重复目标身份"));
++        }
+         for key in ["fileHash", "desiredHash"] {
+             let hash = object
+                 .get(key)
+@@ -1574,7 +1580,7 @@ fn validate_file_snapshots(
+             }
+         }
+         let input = input_map
+-            .get(path)
++            .get(normalized_path.as_str())
+             .ok_or_else(|| conflict("工具文件快照不属于当前完整目标集"))?;
+         let Some(stored_hash) = object.get("fileHash").and_then(serde_json::Value::as_str) else {
+             return Err(conflict("工具文件快照缺少原文件摘要"));
+diff --git a/.playwright-mcp/project-desktop-I399-before-completion.rs b/src-tauri/src/repository/project_repository/publication/completion.rs
+index 77eb298..a0792bf 100644
+--- a/.playwright-mcp/project-desktop-I399-before-completion.rs
++++ b/src-tauri/src/repository/project_repository/publication/completion.rs
+@@ -347,10 +347,37 @@ fn record_file_snapshot(
+ ) -> Result<(), CommandError> {
+     let changed = !file.after_exists || !file.before_exists || file.before_hash != file.after_hash;
+     let (first, _) = indexed_file_restore_points(transaction, plan, file)?;
++    let source = plan
++        .publication_sources()
++        .and_then(|sources| {
++            sources
++                .tool_list()
++                .iter()
++                .find(|source| source.tool.tool_id == file.tool_id)
++        })
++        .ok_or_else(|| CommandError::conflict("项目文件快照来源缺失"))?;
++    let mut stored_path = None;
++    for snapshot in &source.file_snapshot_list {
++        let snapshot: serde_json::Value = serde_json::from_slice(snapshot.bytes())
++            .map_err(|_| CommandError::conflict("工具文件快照记录损坏"))?;
++        let path = snapshot["filePath"]
++            .as_str()
++            .ok_or_else(|| CommandError::conflict("工具文件快照缺少目标路径"))?;
++        if crate::platform::lock::normalize_target_path(std::path::Path::new(path))?
++            == file.file_path
++        {
++            if stored_path.is_some() {
++                return Err(CommandError::conflict("工具文件快照包含重复目标身份"));
++            }
++            stored_path = Some(path.to_owned());
++        }
++    }
++    // 来源已在同一事务重新核对；保留旧键更新，避免为同一文件留下陈旧的别名快照。
++    let snapshot_path = stored_path.as_deref().unwrap_or(&file.file_path);
+     let revision: Option<u64> = transaction
+         .query_row(
+             "SELECT revision FROM tool_snapshots WHERE tool_id=?1 AND file_path=?2",
+-            params![file.tool_id.as_str(), file.file_path],
++            params![file.tool_id.as_str(), snapshot_path],
+             |row| row.get(0),
+         )
+         .optional()?;
+@@ -365,13 +392,13 @@ fn record_file_snapshot(
+     if !file.after_exists {
+         transaction.execute(
+             "DELETE FROM tool_snapshots WHERE tool_id=?1 AND file_path=?2",
+-            params![file.tool_id.as_str(), file.file_path],
++            params![file.tool_id.as_str(), snapshot_path],
+         )?;
+         return Ok(());
+     }
+     transaction.execute(
+         "INSERT INTO tool_snapshots(tool_id,file_path,file_hash,desired_hash,projection_version,last_written_at,last_verified_at,revision,restore_backup_id,sync_status) VALUES(?1,?2,?3,?3,?4,?5,?6,1,?7,'synced') ON CONFLICT(tool_id,file_path) DO UPDATE SET file_hash=?3,desired_hash=?3,projection_version=?4,last_written_at=COALESCE(?5,last_written_at),last_verified_at=?6,revision=revision+1,restore_backup_id=?7,sync_status='synced'",
+-        params![file.tool_id.as_str(), file.file_path, file.after_hash, projection, changed.then_some(now), now, first.map(|backup| backup.backup_id.to_string())],
++        params![file.tool_id.as_str(), snapshot_path, file.after_hash, projection, changed.then_some(now), now, first.map(|backup| backup.backup_id.to_string())],
+     )?;
+     Ok(())
+ }
+diff --git a/src-tauri/src/tests/project_snapshot/project_projection/publication/snapshot_identity.rs b/src-tauri/src/tests/project_snapshot/project_projection/publication/snapshot_identity.rs
+new file mode 100644
+index 0000000..cb7f096
+--- /dev/null
++++ b/src-tauri/src/tests/project_snapshot/project_projection/publication/snapshot_identity.rs
+@@ -0,0 +1,170 @@
++use super::*;
++
++fn record_native_snapshot(fixture: &ProjectionFixture, path: &str, hash: &str) {
++    fixture.database.connection.lock().unwrap().execute(
++        "INSERT INTO tool_snapshots(tool_id,file_path,file_hash,desired_hash,projection_version,revision,sync_status) VALUES('codex',?1,?2,?2,'provider-direct-v1:1',7,'synced')",
++        params![path, hash],
++    ).unwrap();
++}
++
++fn legacy_snapshot(fixture: &ProjectionFixture) -> (String, String) {
++    let path = fixture.root.root.join("config.toml");
++    let native_path = path.to_str().unwrap().to_owned();
++    assert_ne!(native_path, lock::normalize_target_path(&path).unwrap());
++    let hash = filesystem::sha256_file(&path).unwrap();
++    record_native_snapshot(fixture, &native_path, &hash);
++    (native_path, hash)
++}
++
++#[test]
++fn project_native_spelling_snapshot_updates_original_row_and_repreviews_after_commit_or_resume() {
++    for fails_completion in [false, true] {
++        let fixture = ProjectionFixture::new(ToolId::Codex);
++        let (native_path, original_hash) = legacy_snapshot(&fixture);
++        let (_, file_list, request) = prepared(&fixture);
++        let operation_id = request.application.operation_id;
++        if fails_completion {
++            fixture.database.connection.lock().unwrap().execute_batch(&format!(
++                "CREATE TRIGGER reject_identity_completion BEFORE UPDATE ON operations WHEN NEW.operation_id='{operation_id}' AND NEW.phase='completed' BEGIN SELECT RAISE(ABORT,'isolated identity completion'); END;"
++            )).unwrap();
++        }
++        let attempt = publish(&fixture, &request, &file_list, &CancellationToken::new());
++        let fixture = if fails_completion {
++            assert!(attempt.is_err());
++            let connection = fixture.database.connection.lock().unwrap();
++            assert_eq!(
++                connection
++                    .query_row(
++                        "SELECT file_hash,revision FROM tool_snapshots WHERE file_path=?1",
++                        [&native_path],
++                        |row| Ok((row.get::<_, String>(0)?, row.get::<_, u64>(1)?))
++                    )
++                    .unwrap(),
++                (original_hash, 7)
++            );
++            assert_eq!(
++                connection
++                    .query_row(
++                        "SELECT COUNT(*) FROM pending_operations WHERE operation_id=?1",
++                        [operation_id.to_string()],
++                        |row| row.get::<_, u64>(0)
++                    )
++                    .unwrap(),
++                1
++            );
++            connection
++                .execute_batch("DROP TRIGGER reject_identity_completion")
++                .unwrap();
++            drop(connection);
++            let fixture = super::super::recovery::reopen(fixture);
++            assert_eq!(
++                ProjectProjectionService::resume_in_isolation(
++                    &fixture.database,
++                    &fixture.root.paths,
++                    &fixture.store,
++                    &ConfigRecoveryRequest {
++                        operation_id,
++                        confirm: true
++                    },
++                    &CancellationToken::new(),
++                    file_list.clone(),
++                )
++                .unwrap()
++                .status,
++                "committed"
++            );
++            fixture
++        } else {
++            assert_eq!(attempt.unwrap().status, "committed");
++            fixture
++        };
++        assert_eq!(
++            publish(&fixture, &request, &file_list, &CancellationToken::new())
++                .unwrap()
++                .status,
++            "committed"
++        );
++        let expected_hash = filesystem::sha256_file(std::path::Path::new(&native_path)).unwrap();
++        let connection = fixture.database.connection.lock().unwrap();
++        assert_eq!(
++            connection
++                .query_row(
++                    "SELECT file_hash,revision FROM tool_snapshots WHERE file_path=?1",
++                    [&native_path],
++                    |row| Ok((row.get::<_, String>(0)?, row.get::<_, u64>(1)?))
++                )
++                .unwrap(),
++            (expected_hash, 8)
++        );
++        assert_eq!(
++            connection
++                .query_row(
++                    "SELECT COUNT(*) FROM tool_snapshots WHERE tool_id='codex'",
++                    [],
++                    |row| row.get::<_, u64>(0)
++                )
++                .unwrap(),
++            2
++        );
++        drop(connection);
++        let (_, files, next) = prepared(&fixture);
++        publish(&fixture, &next, &files, &CancellationToken::new()).unwrap();
++        assert_eq!(
++            fixture
++                .database
++                .connection
++                .lock()
++                .unwrap()
++                .query_row(
++                    "SELECT revision FROM tool_snapshots WHERE file_path=?1",
++                    [&native_path],
++                    |row| row.get::<_, u64>(0)
++                )
++                .unwrap(),
++            9
++        );
++    }
++}
++
++#[test]
++fn project_native_spelling_snapshot_still_rejects_hash_drift_duplicate_identity_and_other_targets()
++{
++    for change in ["hash", "duplicate", "other"] {
++        let fixture = ProjectionFixture::new(ToolId::Codex);
++        let (native_path, hash) = legacy_snapshot(&fixture);
++        let code = match change {
++            "hash" => {
++                fixture
++                    .database
++                    .connection
++                    .lock()
++                    .unwrap()
++                    .execute("UPDATE tool_snapshots SET file_hash=?1", ["0".repeat(64)])
++                    .unwrap();
++                ErrorCode::ExternalModified
++            }
++            "duplicate" => {
++                let normalized =
++                    lock::normalize_target_path(std::path::Path::new(&native_path)).unwrap();
++                record_native_snapshot(&fixture, &normalized, &hash);
++                ErrorCode::Conflict
++            }
++            _ => {
++                let other = fixture.root.root.join("other.toml");
++                fs::write(&other, CODEX_CONFIG).unwrap();
++                fixture
++                    .database
++                    .connection
++                    .lock()
++                    .unwrap()
++                    .execute(
++                        "UPDATE tool_snapshots SET file_path=?1",
++                        [other.to_str().unwrap()],
++                    )
++                    .unwrap();
++                ErrorCode::Conflict
++            }
++        };
++        fixture.assert_rejected(&fixture.prepare(fixture.snapshot()), fixture.inputs(), code);
++    }
++}

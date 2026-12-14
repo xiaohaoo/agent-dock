@@ -1,0 +1,59 @@
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+error[E0425]: cannot find type `ProjectApplyResult` in this scope
+   --> src\tests\project_snapshot\project_projection\publication.rs:34:154
+    |
+ 34 | ...ublicationFile], cancel: &CancellationToken) -> Result<ProjectApplyResult, CommandError> {
+    |                                                           ^^^^^^^^^^^^^^^^^^
+    |
+   ::: src\domain\project.rs:258:1
+    |
+258 | pub struct ProjectApplyRequest {
+    | ------------------------------ similarly named struct `ProjectApplyRequest` defined here
+    |
+help: a struct with a similar name exists
+    |
+ 34 - fn publish(fixture: &ProjectionFixture, request: &ProjectNativeApplyRequest, file_list: &[ProjectPublicationFile], cancel: &CancellationToken) -> Result<ProjectApplyResult, CommandError> {
+ 34 + fn publish(fixture: &ProjectionFixture, request: &ProjectNativeApplyRequest, file_list: &[ProjectPublicationFile], cancel: &CancellationToken) -> Result<ProjectApplyRequest, CommandError> {
+    |
+help: consider importing this struct
+    |
+  1 + use crate::tests::project::ProjectApplyResult;
+    |
+
+error[E0433]: cannot find type `ToolService` in this scope
+   --> src\tests\project_snapshot\project_projection\publication.rs:111:13
+    |
+111 | ...   ToolService::rollback_pending(&fixture.database, &fixture.root.paths, &fixture.store, &ConfigRecoveryRequest { operation_id: ...
+    |       ^^^^^^^^^^^ use of undeclared type `ToolService`
+    |
+help: consider importing this struct
+    |
+  1 + use crate::application::tool_service::ToolService;
+    |
+
+error[E0603]: function `reopen` is private
+   --> src\tests\project_snapshot\project_projection\publication.rs:104:40
+    |
+104 |         let fixture = super::recovery::reopen(fixture);
+    |                                        ^^^^^^ private function
+    |
+note: the function `reopen` is defined here
+   --> src\tests\project_snapshot\project_projection\recovery.rs:101:1
+    |
+101 | fn reopen(fixture: ProjectionFixture) -> ProjectionFixture {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0382]: borrow of partially moved value: `preview`
+  --> src\tests\project_snapshot\project_projection\publication.rs:27:38
+   |
+25 |         expected_intent_hash: preview.intent_hash,
+   |                               ------------------- value partially moved here
+26 |     };
+27 |     let json = serde_json::to_string(&preview).unwrap();
+   |                                      ^^^^^^^^ value borrowed here after partial move
+   |
+   = note: partial move occurs because `preview.intent_hash` has type `std::string::String`, which does not implement the `Copy` trait
+
+Some errors have detailed explanations: E0382, E0425, E0433, E0603.
+For more information about an error, try `rustc --explain E0382`.
+error: could not compile `tauri-app` (lib test) due to 4 previous errors

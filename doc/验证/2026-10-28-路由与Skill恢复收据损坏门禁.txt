@@ -1,0 +1,19 @@
+验证标题：路由与 Skill 恢复收据损坏门禁
+验证日期：2026-10-28
+关联需求：P8/P9/P10/P13/P14/T3/T4/M12
+关联实现：实现方案 §9、§12.4 I331、§20.2；`src-tauri/src/repository/routing_repository.rs`；`src-tauri/src/application/skill_recovery_service.rs`
+
+固定夹具：隔离 SQLite 中登记已失败的路由控制操作，将 `cursor_json.error` 改为不可反序列化的字符串；登记中断 Skill 安装，将 `installPlan` 改为字符串，另将活动恢复请求改为字符串。
+
+预期断言：路由重放返回 `internal`；Skill 列表将损坏计划标为 `plan_invalid`、损坏待处理请求标为 `recovery_request_invalid`，状态为冲突且不可完成/放弃；缺失 `installPlan` 仍保持 `plan_missing` 兼容语义。
+
+执行：
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib skill_recovery_marks_malformed_plan_and_pending_request_as_invalid`
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib skill_recovery_missing_legacy_plan_preserves_artifacts_and_only_finishes_absent_install`
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib routing_control_replay_rejects_corrupt_persisted_error`
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --all`
+- `git diff --check`
+
+结果：3 项定向测试通过，0 项失败；格式化和差异检查通过。测试保留既有 1 条 `dead_code` 警告。
+
+边界：证据仅覆盖 Windows 隔离 SQLite 与临时文件；真实生产数据库损坏恢复、运行中外部竞争、CLI、系统密钥链、Tauri/WebView、远端同步和 macOS/Linux 联合未验证。该增量不提升关联需求或全部 77 项整体状态。

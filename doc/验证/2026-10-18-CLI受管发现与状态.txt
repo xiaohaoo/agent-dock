@@ -1,0 +1,43 @@
+日期：2026-10-18；实施记录：I73；需求：T6/T7/T8（均保持未完成）。
+
+本轮把I72受管选用记录接到CLI只读发现、当前版本检查、npm最新版本查询及设置页状态。
+不开放安装/升级IPC，不改PATH，不把受管发现当作工具配置、会话恢复已经采用受管版本。
+实现前合同已登记于实现方案§20.2 I73。
+
+一、实现位置与行为
+domain/cli_managed.rs：受管视图含当前/前次准备UUID、revision、声明版本、files_verified/runtime_verified/verification_failed和稳定错误码。
+repository/cli_activation_repository.rs：同一事务读取选用及已完成且artifactsReady=true的原准备清单；坏引用/不完整/坏清单保留受管失败状态。
+platform/cli_artifact.rs：open_existing不创建缺失的候选目录、不预留下载空间；完整三件套重新核对普通单链接、私有权限、大小和完整SHA256。
+application/cli_service.rs：统一读取SQLite并保持文件保护租约。CliDiscovery同时持有快照与文件租约，覆盖npm网络等待；返回前核对原选用/原发行清单，晚取消不返回成功结果。
+platform/cli.rs：受管规范入口优先代表canonical相同目标，独立PATH候选仍为duplicate；重复时默认不执行。坏受管路径和其PATH别名不作为外部候选绕过核实。独立外部候选仅在本次明确选检后执行，不改变选用记录。受管版本仅在I72精确原生探测通过后作为实际版本；仅文件通过不填version。
+application/cli_release_service.rs、commands/cli.rs：三个查询均使用统一受管发现；受管失败保留npm latest的独立来源结果，但updateStatus固定managed_unavailable，不显示未安装/已是最新版。
+src/api.ts、src/components/cli-discovery-panel.tsx：类型化状态与来源；既有独立/settings使用第三方shadcn/ui Badge/Button/Card展示声明版本、核实状态、前次记录和错误，不提供未接通安装按钮。
+SQLite继续v8，唯一主库仍为config/config.db，无新增表或明文凭据。
+
+二、测试范围
+普通夹具使用四字节不可执行正文MZok，只验证SQLite、文件核验、拒绝原生执行及状态，不代表官方三件套安装成功。
+覆盖：无选用保持PATH发现；DB ready不能替代磁盘；缺失目录不创建且不隐式PATH回退；缺失/损坏原清单；三件套逐一摘要损坏；文件已核实不等于实际版本；不可执行文件原生拒绝；前/晚取消；返回前选用/原发行清单变化拒绝；远端查询成功/失败均不覆盖受管失败。
+另由scripts/verify-cli-managed.mjs在隔离PATH和SQLite显式执行ignored用例，观察Windows junction去重、独立候选、默认不执行、显式外部探测、坏受管别名排除、真实Node进程期间选用变化和活动取消。该用例也不证明官方载荷原生功能。
+
+最终普通回归：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib --quiet，共851项，835 passed / 16 ignored / 0 failed，112.33秒。
+此前5项初版受管定向及46项CLI定向（43 passed / 3 ignored）通过；新增晚取消/等待后快照及npm状态覆盖随最终完整回归通过。
+显式隔离用例：1 passed / 0 failed，脚本exitCode=0；根目录.playwright-mcp/cli-managed-PVze9F，test-output.txt及managed-discovery-report.json保留真实结果。
+正式npm公共DNS/TLS及既有Gemini入口回归：.playwright-mcp/verify-cli-latest.mjs，exitCode=0；根目录.playwright-mcp/cli-release-ZAvnZh。
+三来源返回Claude Code 2.1.302、Codex 0.163.0、Gemini CLI 0.64.0；隔离Gemini当前0.64.0正确显示up_to_date，其他未安装条目不执行。完整结果cli-latest-report.json。
+cargo check --offline、cargo fmt --check、npm run build均通过。仍有既有/未接IPC核心的dead_code警告及前端主chunk超过500kB提示，未扩大为无关重构。
+文档检查首先因本机python.exe入口不可用未执行，改用Node读取三份文档检查77项编号与证据链接；不把工具启动失败当作检查成功。
+最终Node检查：requirementCount=77，matchingAcceptanceIDs=true，missingEvidenceLinks=[]；git diff --check按项目既有配置通过。一次临时禁用autocrlf的检查把原有CRLF误报为行尾空白，恢复既有配置复检通过；未修改仓库配置或批量改动文件行尾。
+
+三、界面与TypeUI
+本轮会话工具目录未暴露可调用的TypeUI远端MCP工具，没有宣称远端设计成功。
+使用已安装.agents/skills/typeui-fundamentals/SKILL.md、ux-principles.md、accessibility.md，沿用现有第三方shadcn/ui和主题令牌，未新增语义CSS类。
+真实CliDiscoveryPanel通过独立展示/回调夹具检查：3种状态×深浅色×1100/390px共12种组合，无横向溢出，最小按钮44px；浅色最小文字对比4.7417，深色6.8546。颜色采样时关闭过渡动画。
+键盘焦点可见、Enter仅触发一次明确外部候选回调，忙碌禁用检查通过。
+证据：.playwright-mcp/cli-managed-test.html、cli-managed-test.jsx、cli-managed-ui-report.json及cli-managed-{light,dark}-{1100,390}.png。
+已查看390px深色截图，状态、错误和长UUID均可见且换行；浏览器夹具不替代生产Tauri IPC。
+
+四、未完成/未验证边界
+完整官方三件套仍未取得成功联合证据；此前0.163.0下载仍为6864065字节的中断现场，本轮未重复慢网下载或改变该结论。
+受管实际工具配置/会话恢复调用、辅助程序原生布局/功能、安装/前次恢复完整联动、渠道身份、安装升级/批量任务及IPC/UI仍须继续。
+macOS/Linux受管安装及真实Tauri交互未验证；不扩大I72精确原生主exe探测证据为完整安装成功。
+验收按需求第9章77项保持逐项状态；本轮只推进T6/T7/T8局部能力，不提升整项或阶段0门禁。

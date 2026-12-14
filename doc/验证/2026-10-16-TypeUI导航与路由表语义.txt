@@ -1,0 +1,7 @@
+# TypeUI 导航焦点与路由表语义验证
+
+日期：2026-10-16
+
+按本地 `typeui-fundamentals` 的键盘导航和数据表语义要求，页面切换后将焦点移到主内容 landmark，并通过 `aria-labelledby` 关联当前页面标题；Provider 列表和本地路由日志增加隐藏表格标题及 `scope="col"` 列标题，保留现有窄屏横向滚动容器。
+
+验证：`npm run build` 通过；`cargo test --offline --lib backup` 17 项通过；`cargo fmt --all -- --check` 通过。真实桌面键盘遍历、屏幕阅读器、200% 缩放和跨平台呈现仍需在桌面环境验证。

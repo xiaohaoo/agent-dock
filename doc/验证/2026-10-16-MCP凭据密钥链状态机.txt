@@ -1,0 +1,20 @@
+# MCP 凭据密钥链状态机验证
+
+## 已验证范围
+
+- `mcp_credentials` 保存 MCP 槽位的密钥链引用，不保存凭据正文。
+- MCP 凭据设置使用一次性二进制输入句柄，写入后立即回读比对；数据库提交使用 MCP revision CAS。
+- 更新、清除和删除会清理旧密钥链条目；操作失败时保留 pending 恢复元数据。
+- MCP 非敏感配置在凭据 pending 期间拒绝保存，避免配置 revision 与凭据计划交叉提交。
+- 启动恢复会扫描 `owner_kind='mcp'` 的待完成操作，并按前滚或回滚规则处理。
+- MCP 删除通过凭据状态机执行，避免级联删除数据库引用后遗留密钥链条目。
+
+## 自动化证据
+
+- `cargo test --offline --lib mcp_credentials`：2 passed，0 failed。
+- `cargo check --offline`：通过；仅保留既有 dead-code 警告。
+- `npm run build`：通过。
+
+## 未验证范围
+
+- Windows/macOS/Linux 实际系统密钥链交互、真实 MCP 工具认证 Header/环境变量投影和原生配置同步仍受 D03/D16 契约门禁约束。

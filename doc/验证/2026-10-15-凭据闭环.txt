@@ -1,0 +1,34 @@
+平台：Windows，本机 Rust 1.97.1。
+范围：Provider 凭据手动输入、轮换、清除、删除解绑、启动恢复及前端编译。
+不代表全部 78 项验收；未验证桌面交互、真实 OAuth 账号及 macOS/Linux。
+
+cargo test --offline --lib
+running 44 tests
+43 passed; 0 failed; 1 ignored; finished in 8.49s
+原有 34 项通过；新增 9 项自动测试覆盖：
+- 过期/取消/非法输入不可消费，重复上传拒绝，32 句柄上限。
+- 幂等重放不重新消费句柄，参数冲突拒绝，响应丢失但回读一致，重启结果保留。
+- OAuth 同组设置/清除及未声明 Header 拒绝。
+- 准备事务版本检查，凭据 pending 阻止 Provider 更新/排序，错误阶段禁止提交。
+- 重启前滚完整新代次，旧条目缺失但新条目完整仍能前滚，清空凭据保留 Provider。
+- 部分 OAuth 写入回滚，密钥链锁定保留恢复记录及所有秘密，恢复失败可重放。
+- 回读不一致禁止发布，恢复不能把错误值前滚，清理失败保留恢复依据。
+- 旧凭据清理失败不撤销新引用；Provider 删除后继续清理，删除与清理均幂等。
+- 同一 Provider 的并发更新在相同 revision 下只有一个代次发布，无孤立秘密和重复增版。
+
+cargo test --offline --lib windows_system_keychain_roundtrip -- --ignored
+running 1 test
+windows_system_keychain_roundtrip_uses_dedicated_random_entry ... ok
+1 passed; 0 failed; finished in 0.01s
+使用随机 credential-probe/UUID 账户，只写读删该条目，未访问已有用户凭据。
+
+npm run build
+TypeScript 与 Vite 生产构建通过；1936 modules transformed。
+dist/assets/index-C1eNWR1t.css 19.25 kB
+dist/assets/index-GMTOI_l_.js 328.51 kB
+
+cargo fmt -- --check 与 git diff --check 通过。
+验收编号核对：需求 78 个、验收 78 行且唯一，无缺漏或额外编号。
+
+尚未验证：真实桌面密码输入、二进制 IPC、关闭确认和重试交互；真实 API Key 请求、OAuth 登录/刷新；Apple/Linux 密钥链。
+旧原型 pending 若缺少恢复元数据仅保留 recovery_required，不猜测 revision 或删除意图。

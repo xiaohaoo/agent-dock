@@ -1,0 +1,23 @@
+# 项目 Skill 首次目录创建
+
+日期：2026-10-28
+
+## 实现
+
+项目原生发布在 Skill 文件进入暂存阶段前调用 `native_skills::directory(parent, true)`。该入口逐级检查父路径，拒绝符号链接、Windows 重解析点和非目录项，再创建缺失目录；普通配置文件不调用该分支。
+
+## 验证
+
+命令：
+
+```text
+cargo test --offline --lib project_snapshot::project_projection::publication --quiet
+```
+
+结果：9 项通过，0 失败，1459 项过滤。测试编译同时覆盖并修复了项目投影恢复与测试构造器遗漏的 `before_exists` 字段。
+
+补充单元测试：`cargo test --offline --lib project_projection_service::publication::tests::missing_skill_parent_is_created_before_staging --quiet`，1 项通过，验证固定 Skill 目标的缺失父目录会按安全规则创建。
+
+## 范围
+
+本证据覆盖隔离项目发布回归和编译一致性。真实 CLI 用户目录、Tauri/WebView、系统密钥链、跨进程竞争及 macOS/Linux 目录行为仍未验证；项目 Skill 新增/删除/禁用清理、目录形状转换和非 ASCII 文件名继续保持门禁。

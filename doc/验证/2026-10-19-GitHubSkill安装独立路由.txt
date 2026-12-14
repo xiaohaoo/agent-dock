@@ -1,0 +1,23 @@
+# GitHub Skill 安装独立路由（I137）
+
+日期：2026-10-19
+
+## 实现范围
+
+- Skills 候选的“安装”入口改为 `/skills/install/github` 独立 Hash 路由，使用第三方 shadcn/ui 的 Card、Button、Input、Progress 组件。
+- 地址固定本地仓库 UUID `repositoryId`、`repositoryUrl`、`branch`，可选 `repositoryPath`；搜索返回的 GitHub 数字仓库标识只用于候选展示，打开安装页时生成本地仓库 UUID，提交时原位登记新的 `operationId` 和 `skillId`。
+- 页面只在内存保留目录草稿；刷新通过 `operation_status` 查询同一 `skill_install`／`skill` 归属，不重新下载。错误归属、缺失或重复参数、查询失败不会显示成功。
+- 取消前重新读取可取消状态；`publishing`／`committing` 阶段隐藏取消，结果未知保留原操作地址并衔接既有恢复面板。
+- GitHub 后端使用固定 API 根地址、禁止环境代理和重定向，先读取 tree，再按同一 tree 中的 blob SHA 下载文件，并核对对象 ID、模式、路径、声明大小、实际大小和总大小。
+
+## 验证结果
+
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib github_download_tests -- --test-threads=4`：9 项通过，0 失败。覆盖 tree/blob 对象固定、分支路径编码、非法清单和重复路径、大小上限、缺失 blob、响应重定向、等待响应头取消、停滞流取消、数据库检查点失败及入口持久取消。
+- `npm run build`：TypeScript 检查和 Vite 生产构建通过。
+- 代码位置：`src/components/skill-github-installer.tsx`、`src/components/agent-dock-workspace.tsx`、`src/routes.ts`、`src-tauri/src/application/skill_install_service.rs`、`src-tauri/src/application/skill_install_service/github_download_tests.rs`。
+
+## 未验证及边界
+
+- 本轮未使用 TypeUI MCP；页面沿用 `typeui-fundamentals` 的可访问性原则和项目已有第三方 shadcn/ui 组件。
+- 未使用真实 GitHub 账号、公网 TLS、真实 Tauri IPC、原生关闭事件或 macOS/Linux 环境；浏览器 API 替身和本地隔离 HTTP 不能替代这些验收。
+- M10、M11、M16 仍按需求第 9 章保持未完成或已完成但未验证，不因本轮定向测试提升整项状态。

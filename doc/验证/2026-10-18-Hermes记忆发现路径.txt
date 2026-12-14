@@ -1,0 +1,25 @@
+# Hermes 记忆发现路径验证
+
+日期：2026-10-18
+
+## 官方依据
+
+- Hermes Agent 官方 Memory System 文档：<https://hermes-agent.nousresearch.com/docs/user-guide/features/memory>
+- 官方仓库最新 release 查询：v0.22.2，<https://github.com/NousResearch/hermes-agent/releases/tag/v0.22.2>
+
+Memory System 文档声明默认路径为 `~/.hermes/memories/MEMORY.md` 和 `~/.hermes/memories/USER.md`，并说明记忆按 profile 隔离。文档页面没有标注适用的确切发行版本；本机没有 Hermes CLI，未能核对已安装版本或 profile 配置。
+
+## 实现和验证范围
+
+- `platform::hermes::hermes_root` 及受限工具路径解析改为 `.hermes/memories` 默认目录。
+- 只读读取仍检查普通目录/文件、UTF-8、2 MiB 上限、读取期间变化及 SHA-256；不递归搜索其他 profile，不创建目录或文件。
+- Prompt 页面显示官方默认目录，并继续表明版本/整文件归属未核实时不会覆盖文件。
+- 写入门禁保持关闭。在线文档和 release 信息不足以证明每个安装版本、profile 或并发 memory writer 的文件所有权与覆盖语义。
+
+## 自动化验证
+
+- `cargo test --offline --lib platform::hermes --quiet`：8 passed，0 failed；临时默认目录夹具验证 `MEMORY.md` 与 `USER.md` 均从 `.hermes/memories/` 读取，且视图仍为只读。
+- `cargo fmt --all --check`：通过。
+- `npm run build`：通过；Vite 报告现有主 chunk 超过 500 kB，不影响构建。
+
+未执行真实 Hermes CLI、Tauri IPC、实际用户目录或跨平台验证；因此此记录只证明默认路径映射和隔离读取边界，不证明任意安装版本/profile 的原生集成已通过。

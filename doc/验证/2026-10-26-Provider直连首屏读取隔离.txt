@@ -1,0 +1,23 @@
+# Provider 直连首屏读取隔离验证
+
+日期：2026-10-26
+
+## 范围
+
+- 直连页面首屏的 Provider 列表、工具发现和待恢复操作请求分别处理。
+- 任一请求失败时，成功数据仍可保留，错误显示在现有 destructive Alert；`isLoaded` 关闭，不能使用旧数据生成差异或发布。
+- 全部请求成功后恢复直连预览入口，原有 Provider revision、配置哈希和操作 ID 校验保持。
+
+## 验证命令
+
+```text
+npx tsc --noEmit
+npm run build
+git diff --check
+```
+
+结果：三项通过。构建保留既有 Vite 主 chunk 超过 500 kB 警告。
+
+## 边界
+
+本证据覆盖 TypeScript 类型和生产构建；未覆盖真实 Tauri/WebView IPC、Provider 文件并发写入、系统密钥链、工具进程重启、桌面屏幕阅读器及 macOS/Linux 联合环境。

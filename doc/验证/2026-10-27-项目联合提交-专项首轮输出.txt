@@ -1,0 +1,48 @@
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 27s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 21 tests
+test tests::project_snapshot::project_projection::project_projection_reuses_old_receipts_and_preserves_bytes_on_repeated_composition ... ok
+test tests::project_snapshot::project_projection::project_pending_blocks_mcp_deletion_until_publication_or_rollback ... ok
+test tests::project_snapshot::project_projection::project_projection_composes_real_two_tool_plan_and_registers_only_nonsecret_intent ... ok
+test tests::project_snapshot::project_projection::project_projection_path_reader_uses_actual_file_and_rejects_stale_expected_hash ... ok
+test tests::project_snapshot::project_projection::project_projection_stops_when_keychain_value_changes_during_generation ... ok
+test tests::project_snapshot::project_projection::project_projection_orders_prompts_by_requested_order_and_rejects_sort_overflow ... ok
+test tests::project_snapshot::project_projection::project_projection_detects_same_revision_source_drift_before_and_during_composition ... ok
+test tests::project_snapshot::project_projection::project_projection_enforces_original_document_budget_before_parsing ... ok
+test tests::project_snapshot::project_projection::project_projection_refuses_skill_metadata_and_old_directory_ownership ... ok
+test tests::project_snapshot::project_projection::project_projection_validates_block_receipt_hashes_and_preserves_external_prompt_text ... ok
+test tests::project_snapshot::project_projection::project_projection_composes_three_native_formats_and_shared_files_without_publishing ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_unknown_or_externally_changed_managed_nodes ... ok
+test tests::project_snapshot::project_projection::project_projection_removes_disabled_omitted_and_orphaned_resources_using_old_ownership ... ok
+test tests::project_snapshot::project_projection::project_projection_checks_nonsecret_sources_and_keychain_failures_without_scanning_injected_key ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_corrupt_and_cross_path_receipts ... ok
+test tests::project_snapshot::project_projection::project_projection_checks_snapshot_hashes_and_native_parser_errors_without_publishing ... ok
+test tests::project_snapshot::project_projection::project_publication_commits_files_bindings_snapshots_and_native_receipts_once ... ok
+test tests::project_snapshot::project_projection::project_projection_refuses_unrecorded_or_ambiguous_provider_and_routed_modes ... ok
+test tests::project_snapshot::project_projection::project_projection_requires_complete_unique_file_set_and_consistent_cli_identity ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_invalid_prompt_sources_and_item_budgets ... ok
+
+thread 'tests::project_snapshot::project_projection::project_publication_rejects_drift_missing_evidence_and_restart_without_losing_pending' (100964) panicked at src\tests\project_snapshot\project_projection.rs:830:193:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 787 }, Some("FOREIGN KEY constraint failed"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::project_snapshot::project_projection::project_publication_rejects_drift_missing_evidence_and_restart_without_losing_pending ... FAILED
+
+failures:
+
+failures:
+    tests::project_snapshot::project_projection::project_publication_rejects_drift_missing_evidence_and_restart_without_losing_pending
+
+test result: FAILED. 20 passed; 1 failed; 0 ignored; 0 measured; 1423 filtered out; finished in 18.57s
+
+error: test failed, to rerun pass `--lib`

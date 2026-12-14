@@ -1,0 +1,22 @@
+# 仅供本机测试服务器使用，不加入生产工具契约目录。
+managed_fields = []
+tool_id = "codex"
+contract_version = 1
+verified_versions = ["isolated-test-1"]
+verification_date = "2026-10-15"
+verification_sources = ["本机 Axum 测试服务器；不证明任何外部工具兼容性"]
+config_format = "toml"
+requires_restart = "no"
+capabilities = { direct = "unsupported", routing = "verified", aggregation = "unsupported", mcp = "unsupported", prompt = "unsupported", skills = "unsupported", sessions = "unsupported" }
+route_path_strategy = "contract_defined"
+route_base_url_template = "http://127.0.0.1:{port}/agent-dock/codex"
+route_suffix_strategy = "tool_declared"
+route_suffix_template = "/v1/chat/completions"
+route_auth = "loopback_untrusted"
+route_auth_header = "X-Agent-Dock-Token"
+route_api_key_path = []
+route_token_slot = "route-token"
+replay_policy = "never"
+idempotency_header = ""
+redirect_policy = "reject"
+paths = []

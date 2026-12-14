@@ -1,0 +1,59 @@
+Agent Dock I374：项目 Skills 禁用、删减与恢复
+日期：2026-11-09
+关联需求：P13/P14/M12/T14；设计位置：实现方案§12.4、§20.2 D09 I374。
+状态：已完成且已验证（Windows本机隔离文件/SQLite/内存凭据子范围）；完整外部联合及未覆盖范围见第四节。
+
+一、实际问题与实现
+
+I343/I344 已有删除计划和缺失终态原语，但原端到端链仍有缺口，不能以旧局部测试替代完整生命周期。本轮沿现有 ProjectProjectionService、Repository 与 Platform，不新增 IPC、依赖、迁移或前端。
+
+实现位置：src-tauri/src/application/project_projection_service.rs（独立归属、重组、原归属/快照核验、暂存排除）；application/project_projection_service/authorization.rs（Windows目标合并和逻辑身份）；同目录recovery.rs（恢复点解密、存在性与幂等续交）、publication.rs（现有测试构造适配）；application/project_service.rs（内部compose参数适配）；repository/project_repository/publication.rs（受限删除终态）；其completion.rs（历史首写点唯一性/精确身份/索引核验）、recovery.rs（全部历史首写点纳入恢复核验）。新增集成测试在tests/project_snapshot/project_projection/skills.rs，父模块按Windows编译启用。
+
+1. Skill 归属独立于文件输出参与组合、完成前重组和同一 SQLite 联合提交。禁用后的空目录和重复禁用仍提交对应 Skill 的空清单，不挂到另一 Skill 的文件上；禁用保留最后已核实源摘要。从未有归属且无目标文件的禁用不虚构收据。
+2. 源文件删减只删除旧受管清单内且原哈希一致的普通文件，保留其他受管文件。预检后的外改或新增目标集外文件拒绝；无归属的已有文件即使与源正文相同仍拒绝接管。
+3. 首次发布完成及续交重扫时，只有冻结输入确认原先不存在、实际清单项与本次目标路径/摘要/大小/执行位一致，才认定为本次生成文件。
+4. Windows 输入、目标合并、重扫及新操作 path_id 遵循既有 ASCII 小写路径身份，SKILL.md 与生成后的 skill.md 不重复登记；保留实际目标摘要。源清单内部大小写碰撞仍拒绝；非 Windows 跨源/目标大小写冲突规则不变。
+5. 原归属和文件快照共同确认的禁用目标已外部删空时，以 before_exists=false/after_exists=false 表达不存在终态，摘要为空内容摘要，不伪造原文或备份。Repository 只允许有效 Skill 的删除终态，缺失正文摘要必须为空；其他文件不能借此删除。
+6. 再启用只复用同逻辑路径唯一、已核验且精确匹配的历史首写点，Application 实际读密文、校验哈希/大小、解密并核对目标身份；损坏、缺钥或旧 path_id 仅大小写别名不一致返回 backup_unavailable，禁止覆盖原证据。本轮不迁移历史索引。
+7. 续交同样检查全部历史首写点；当前回滚原文只使用本次回滚点或明确不存在状态。已删除文件不再调用删除或重复登记 published；文件存在性独立于内容哈希，重新启用的空文件不能因空哈希相等而漏发布。原先缺失的删除目标重新出现则拒绝。
+8. 文件完成但 SQLite 提交失败时保留原意图/密文/逐文件 pending，数据库重开后按原 ID 继续，最终收据重复读取不再写文件。原子边界不强行取消，沿既有状态机。
+9. 中断在暂存后、发布前时，目录扫描只从业务归属中排除本操作精确暂存路径且摘要/大小与目标一致的普通文件；先沿 FilePublishPlan 验证已有暂存。其他操作的同文暂存和被篡改暂存均拒绝。暂存仍计原生扫描预算，超限拒绝并保留现场，大目录恢复不据此宣称已覆盖。
+
+二、固定验收样例
+
+Windows 隔离真实文件、SQLite 和内存 CredentialStore；各测试通过独立测试子进程设置 CODEX_HOME，避免修改主测试进程环境或真实用户目录。这些子进程不是智能体，不调用真实 CLI、不使用系统密钥链。
+
+project_skills_disable_repeat_and_reenable_commit_independent_receipts：真实源 SKILL.md、extra.txt、零字节 zero.txt 首次发布，禁用删除 3 文件、提交空归属、重复禁用没有 Skill 输出文件仍保存空归属，再启用复用历史恢复点且真实创建零字节文件。
+project_skills_empty_and_missing_targets_keep_each_skills_ownership_separate：两个 Skill，先禁用其中一个，外部删空另一个，全部禁用后两个 Skill 均保存各自空清单，无收据串位。
+project_skills_source_shrink_deletes_only_previously_owned_files：真实删除源 extra.txt 并更新源摘要/修订，项目发布只删除该旧文件，SKILL.md 原字节及 zero.txt 存在性保持，归属收敛为两项。
+project_skills_deleted_files_resume_after_commit_failure_and_database_reopen：完成阶段 SQL trigger 拒绝，文件已删除、数据库未完成；移除 trigger、重开 SQLite，原 ID 续交及最终结果重放成功。该新增场景是 SQL 语句失败，不冒充真实外层 COMMIT 失败；既有项目回归另覆盖外层故障。
+project_skills_resume_reenable_before_publication_creates_empty_file：再启用在 publishing 边界用 SQL trigger 拒绝，此时三个目标文件仍缺失但合法暂存存在；移除 trigger、重开后分别加入其他操作的同文暂存、篡改本操作暂存，确认拒绝且目标未创建；恢复正确暂存后续交，三个文件均创建，zero.txt 是真实空文件，pending 清空。
+project_skills_reenable_rejects_damaged_historical_restore_point_or_missing_key：再启用时分别损坏历史密文、删除内存密钥及修改旧索引 path_id 大小写；均 backup_unavailable，目录保持空且不登记新 pending。
+project_skills_external_edits_and_new_directory_files_stop_before_deletion：无归属的同文目标拒绝接管，目标原字节保持；禁用预检后外改 extra.txt 返回 external_modified，新增 unknown.txt 返回 conflict，均不删除原文件或登记 pending。
+
+授权单元覆盖 Windows 跨源/目标大小写身份保留及源内部大小写碰撞拒绝，既有合并/缺失路径恢复回归保留。
+
+三、验证过程（保留失败记录）
+
+初轮：项目相关回归 153 通过、4 失败、0 忽略、1518 过滤；编译 2分30秒，执行53.96秒。新夹具未创建真实 Skill 父目录，规范化前置门禁正确拒绝；修正隔离夹具为已有显式目录，不扩大目录缺失授权。
+第二轮：153 通过、6 失败、0 忽略、1518 过滤；编译2分24秒，执行54.62秒。首次发布完成重扫把自身新文件误判为无历史归属。
+第三轮：153 通过、6 失败、0 忽略、1518 过滤；编译2分24秒，执行59.80秒。定位真实 Windows 发布后文件名小写与源 SKILL.md 不同，补齐平台身份核对。
+新场景中间轮：0 通过、6 失败、0 忽略、1671 过滤；编译3分16秒，执行2.81秒。旧目标/源大小写产生重复输入，修正真实授权合并与稳定 path_id，夹具相应使用平台身份。
+新场景及授权轮：8 通过、2 失败、0 忽略、1668 过滤；编译3分48秒，执行5.91秒。发现 Repository 禁止缺失到缺失终态，以及续交重复登记已发布删除；已修复并补空文件恢复场景。
+原始日志依次为 .playwright-mcp/project-skills-I374-regression-first.log、regression-second.log、regression-third.log、scenarios.log、scenarios-final.log（后四者同 project-skills-I374- 前缀）。
+
+最后一次 monitor 任务 c998e205-588c-4cf0-9647-d53d954ca49c 在启动阶段 failed/exit_code=-1，无输出、无 Cargo/rustc 进程和目标日志，不计测试运行；改用原生命令，不重复并发启动。其他 monitor 测试任务均已取得 failed/exit_code=101 终态。
+
+暂存场景补充前完整回归：160通过、1失败、0忽略、1518过滤；编译3分05秒，执行71.65秒，native会话62048终态exit_code=101。新增夹具用目录总清单断言“未发布”时包含合法暂存，修正为逐个目标不存在，并接通只排除本操作已验证暂存的重扫规则。日志.playwright-mcp/project-skills-I374-regression-before-staging.log。
+
+最终命令（src-tauri）：cargo test --offline -j 1 --lib -- project_snapshot application::project_projection_service --nocapture。
+环境：RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0；CARGO_INCREMENTAL=0；CARGO_BUILD_JOBS=1。
+最终结果：161通过、0失败、0忽略、1518过滤；编译2分50秒，执行63.29秒。native会话24128终态exit_code=0，日志.playwright-mcp/project-skills-I374-regression-final.log；仅1条既有write_memory未使用告警。7项新增真实文件/SQLite生命周期测试全部通过；授权单元新增源内部碰撞检查，并将Windows跨源/目标测试改为同一物理身份保留，非Windows仍拒绝冲突。
+
+生产检查 cargo check --offline -j 1 --lib 通过，34.66秒、28条既有未使用告警；native会话74362终态exit_code=0，日志.playwright-mcp/project-skills-I374-production-check.log。cargo fmt --all -- --check 通过，native会话58584终态exit_code=0；git diff --check通过，既有CRLF提示保留。日志project-skills-I374-fmt.log、project-skills-I374-diff.log，均位于.playwright-mcp。
+
+需求§9.2稳定编号77项，无缺失/额外/重复，227处本地证据链接全部可达；仅追加本轮四项设计/证据，不提升整项状态。首轮链接检查脚本未处理Markdown尖括号目标，误报5个链接；修正解析后通过，未改动原链接。日志.playwright-mcp/project-skills-I374-traceability-first.log及project-skills-I374-traceability.log。所有测试/编译任务均取得终态，无遗留任务。
+
+四、交付边界
+
+本轮只证明内部文件、恢复点和 SQLite 业务链，不授予真实账号/CLI、系统密钥链、Tauri/WebView 或 macOS/Linux 联合资格；缺对应实际环境证据。默认目录、非 ASCII 文件名、文件/目录形状转换、大小写敏感目录、历史索引迁移、跨设备原生恢复和历史正文快照仍未完成或受门禁约束。父目录整体缺失仍可能被规范化前置拒绝，本轮只验收已有显式父目录下的文件缺失。I356 release/便携包未重建，无前端变化。P13/P14/M12/T14 与全部77项整项状态不提升。

@@ -1,0 +1,11 @@
+# 备份待处理状态可见性（2026-10-17）
+
+- 后端新增 `backup_pending_operations` 命令，查询数据库中仍处于 accepted、running、cancel_requested 或 recovery_required 的备份操作，并复用既有脱敏 `OperationStatusResponse`。
+- 设置页在普通恢复点列表前展示待处理备份操作，显示阶段、恢复状态、进度、操作 ID 和错误码；没有待处理操作时不增加空白区域。
+- 前端使用 shadcn/ui `Card`、`Badge`，列表带 `role=list` / `role=listitem`，状态同时使用文字和 Badge，避免只用颜色表达风险。
+- 验证：`cargo test --offline --lib --quiet` 定向 `pending_backup_operations` 1 项通过；新增测试覆盖 recovery_required 保留、已完成备份排除与非备份排除。此前全量回归 336 项（332 通过、4 忽略、0 失败）；`cargo fmt --all -- --check` 通过；`npm run build` 通过；`git diff --check` 通过。
+- 未验证：真实 Tauri 窗口、损坏数据库启动流程和跨平台桌面恢复交互。
+
+
+
+- 设置页操作状态标签补齐已受理、执行中和正在取消状态，避免待处理备份操作显示原始枚举值；`npm run build` 和 `git diff --check` 通过。

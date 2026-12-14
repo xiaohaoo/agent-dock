@@ -1,0 +1,65 @@
+Agent Dock I123：Codex 原生 MCP 导入与按工具同步
+日期：2026-10-19
+关联稳定需求：M1、M2、M3、M4、T14。设计：实现方案 §12.1 I123、§9、§20.2。
+结论：Windows Codex CLI 0.162.1、显式绝对 CODEX_HOME 下既有 config.toml 的限定范围已实现并验证；五项整体需求仍未完成。
+
+一、兼容范围与实现
+真实固定二进制的 mcp add/get/list --json、help 及正常会话确定配置为 TOML mcp_servers，不是 CLI get 输出的 JSON。
+stdio：command/args/env；Streamable HTTP：url/http_headers。服务字段只接受此子集。
+显式 enabled、SSE、OAuth、bearer_token_env_var、env_vars、env_http_headers/helper、cwd、超时、工具过滤及未知字段整批拒绝，不丢弃后声称兼容。
+导入只读取 mcp_servers，允许 TOML 内联服务定义；其他顶层配置不进入资源库。不存在或空服务表、重复键、动态变量和混用传输字段拒绝。
+发布只编辑正常 TOML 表中的已归属服务；整个 mcp_servers 为内联表或其他值时拒写。非受管节点、Provider、权限、未知表及注释保留。
+归属核对使用完整原生字段语义，已有同名未知/外改节点拒写；无变化返回原字节，重复同步不会累积节点。
+移除最后一个受管服务后保留空父表，避免删除用户表注释；不声称禁用会逐字恢复最初文件。原始字节由加密恢复点单独保存。
+非空环境变量、固定 Header 和已知认证参数经共同解析器分离到系统密钥链；数据库、预览及收据只含槽位和引用。
+NativeMcpImporter 增加 Codex 预览转换，提交、取消和恢复继续使用同一状态机；新增主窗口二进制 IPC mcp_codex_import_preview。
+McpToolSyncService/McpToolProjection 按工具选择原生根节点、节点格式和字段指纹。Gemini 主契约为 dotenv，但 MCP 目标仍为 JSON，不能沿用认证文件格式。
+Codex MCP 与 Provider 共用 codex.config 首写加密恢复点、规范路径锁、pending 和原 ID 回滚；缺失原文、未知版本、重复 CLI 或凭据失效继续停止。
+没有新增数据库迁移、依赖或平行发布管线。Codex 正式契约版本 5，仅开放上述 MCP 子范围，不扩大路由、聚合或 Skills。
+
+二、代码位置
+src-tauri/src/config/codex_mcp.rs、config/contract.rs、config/mod.rs
+src-tauri/contracts/tools/codex.toml
+src-tauri/src/application/mcp_native_import_service.rs、mcp_tool_projection.rs、mcp_tool_sync_service.rs
+src-tauri/src/domain/mcp/tool_sync.rs、commands/mcp.rs、lib.rs
+src/api.ts、src/components/mcp-native-import-page.tsx、mcp-tool-sync-page.tsx
+src-tauri/src/tests/codex_mcp.rs、tests.rs
+scripts/verify-codex-mcp.mjs
+
+三、后端验证
+MCP 定向：cargo test --manifest-path src-tauri/Cargo.toml --lib mcp -- --test-threads=4
+.playwright-mcp/codex-mcp-target-final.txt：46 passed / 0 failed / 4 ignored，5.47 秒。
+新增五项普通测试：原生导入及秘密分离/未知字段整批拒绝，单/批交替和新旧操作幂等/注释保留/工具状态归属，Provider/MCP 两种写入顺序共用唯一首写点，终态 SQL 故障后数据库重开按原 ID 恢复/绑定不假成功，内联根/SSE/外改/未知版本拒写。
+初轮 codex_mcp 测试有一条证据 SQL 使用不存在的 pending_config_ops；实际表为 pending_operations，已修正，并在后续定向和完整回归中复核。
+.playwright-mcp/codex-mcp-target.txt 为中途失败记录：43 passed / 3 failed / 4 ignored。原因是误用 Gemini dotenv 主契约作为 MCP 指纹格式，生产代码已改为按 MCP 目标选 JSON/TOML；不将失败记录计为通过。
+完整回归：cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast -- --test-threads=8
+.playwright-mcp/codex-mcp-full.txt：1060 项，1030 passed / 0 failed / 30 ignored，155.49 秒。完整终态已收取；不将条件跳过计为通过，也不宣称修复 I122 默认并发的路由不稳定性。
+交付审计见 .playwright-mcp/codex-mcp-delivery-audit.json：77 个稳定编号与 77 条验收记录一致，808 个证据链接无缺失；20 个本次文件无冲突标记/行尾空白。最终隔离应用的 18 个自有文件检查未发现本次 3 个合成凭据的明文；工具原生配置和密钥链不属于该明文检查集合。
+
+四、真实原生 CLI 与 Windows 系统密钥链
+脚本执行前核对官方 Codex 0.162.1 x86_64 Windows 二进制 SHA256：dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+每次创建随机隔离根、CODEX_HOME、PATH 唯一 CLI、project、受控 Node stdio 和回环 HTTP/Responses；不读写用户配置、不用真实账号或远程模型。
+.playwright-mcp/codex-mcp-native-preflight.txt：原生正常会话分别 initialize/tools/list，stdio env/认证参数和 HTTP Header 均匹配；模型请求有两项 MCP 命名空间声明。
+最终 .playwright-mcp/codex-mcp-production-verified.txt
+现场 .playwright-mcp/codex-mcp-a7ca6744-59e6-4e29-83cd-14be590a369f
+显式 ignored 联合入口 codex_mcp_real_production_and_keychain 实际执行 1 项，1 passed / 0 failed / 0 ignored，33.46 秒。
+正式 Provider 写入→原生 TOML 导入/密钥链→批量启用→原生初始化/发现→单独禁用 HTTP→原生仅发现 stdio→批量全禁用→两种服务均不加载。
+三阶段模型请求分别含 2/1/0 项 MCP 声明，实际模型和 Provider 合成认证一致。未令模型发出工具调用，不将声明可见当实际调用成功。
+Provider/MCP 唯一首写点解密后精确等于初始字节，快照哈希与文件一致，重复操作沿用原 ID，pending=0；9 个本次新建系统引用清理后逐项回读不存在，auth.json 字节不变。
+失败记录保留：codex-mcp-production.txt / df1369ef-9db1-4875-93be-4a6e144dc3a0 首轮夹具 Provider 已与目标一致，未发生写入，不能假设已有首写备份；夹具改为先切换不同模型。
+codex-mcp-production-final.txt / 2eee2698-6d26-4056-b15c-5f89208077ac 已完成三阶段会话但最后断言误把保留空父表视为失败；修正断言后在全新目录完成最终联合链，不把前次当恢复证据。
+早期 .playwright-mcp/codex-mcp-probe.txt 只证明配置保存/读取；ENOENT 和拒绝假 binary 的 first/second 探测记录均不算成功。
+官方 developers.openai.com/codex/mcp/ 本次抓取返回 403，不能声称已读官方页面；范围依据为固定真实二进制 help、原生产物和联合观察。
+
+五、前端与交互
+独立 /mcp/import 采用现有第三方 shadcn/ui Select 选择 JSON 或 Codex TOML；预览/解析/提交/待恢复期间保护来源，清除预览后可切换。
+独立 /mcp/sync 增加 Codex 目标，核对 codex.config、精确版本、CLI 修订、来源和文件摘要；目标切换保持草稿、忙碌及工具状态归属。
+.playwright-mcp/codex-mcp-build.txt：npm run build 成功，Vite 5.38 秒；保留主包超过 500kB 的既有警告。
+真实组件/正式路由配合显式 API 替身：codex-mcp-import-ui-result.json（10 组）、codex-mcp-sync-ui-result.json（12 组）、codex-mcp-gemini-regression-result.json（12 组）、codex-mcp-claude-single-regression-result.json 和 codex-mcp-claude-batch-regression-result.json（各 10 组）。检查来源分流、确认键盘/焦点、子集单次提交、草稿和关闭保护、安全取消、按原 ID 恢复、跨工具旧成功清理、错误路径/状态/回执拒绝。codex-mcp-json-import-regression-result.json 另验证原 JSON 导入的 6 组行为和 4 组布局。
+导入、单条和批量页面的 390/1280px 深浅色共 12 组布局/对比度检查通过：codex-mcp-*-accessibility-result.json。最小对比度 4.741667（浅）/6.938930（深），无横向溢出，交互按钮至少 44px。
+TypeUI MCP 本次未提供可调用入口，沿用已读取的本地 typeui-fundamentals 与真实第三方 shadcn/ui。浏览器替身不替代 Tauri IPC、原生账号或系统发布验收。
+
+六、仍未完成或未验证
+其他工具/平台/版本、默认目录、项目级/自动发现导入、新建 config.toml、动态环境引用/OAuth/SSE、原生工具过滤仍不开放。
+模型实际 MCP 调用、真实账号、真实 Tauri UI 与跨平台未验证。Skills 原生同步、项目资源发布等仍待开发。
+本记录只证明 I123 子范围；全部 77 项仍由需求第 9 章逐项验收，M1/M2/M3/M4/T14 整项保持未完成。

@@ -1,0 +1,42 @@
+Agent Dock I371：Gemini 入站到 OpenAI Responses 上游 SSE 路由
+日期：2026-10-30（本轮回归记录于 2026-11-02）
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I371、§13.3、§20.2/20.3 D04。
+
+一、实现范围
+
+1. 在精确 `streamGenerateContent` 与唯一 `alt=sse` Gemini 入口内接通 OpenAI Responses SSE 上游。请求发送 `stream=true`、`store=false`，不发送 Chat 专用 `stream_options`。复用既有 Provider 选择、资格/网络许可、超时、取消、停服、日志和不重试边界。
+2. `GeminiResponsesEncoder` 直接消费 `ResponsesUsageObserver` 组出的完整 SSE 帧，并额外核对递增 `sequence_number`、稳定响应和 item 标识、连续 `output_index`、message content 生命周期，以及 delta、done、part、item 和最终 output 快照逐字一致。多个 function call 的参数可以交错，完整函数对象与成功终态仅在真实 EOF 后发布。
+3. 文本事件在完整校验后即时转成 Gemini candidates；文本项和内容块按序处理，不支持交错文本项或函数后文本。未知非空字段、非空 annotations/logprobs、refusal/reasoning、坏参数、坏尾、截断和未登记事件失败关闭，已响应上游不重试。无 error 的 `incomplete` 且 reason 为 `max_output_tokens` 才映射为 `MAX_TOKENS`。
+4. 单事件 1 MiB；累计文本、参数和标识 10 MiB；输出项、内容块和非空 delta 各最多 1024；最终原生/ Gemini JSON 含结构开销分别受 10 MiB 限制。有效事件刷新空闲时限，心跳不刷新。成功 EOF 校验前原生用量保持未知，缺值不补零，非零 reasoning 拒绝；计量来自 Responses 原生观察器。
+
+二、字段依据与边界
+
+沿用 I368/I369 已留存的 Google `streamGenerateContent`、固定 python-genai v1.47.0 SSE 解析和函数/用量字段依据；本轮保留 OpenAI Docs 官方索引中的 Responses create/streaming-events 摘录。直接官方页面返回 403，未把 Realtime/WebSocket 摘录用于本合同，也未以真实账号、SDK、CLI 或系统密钥链执行替代验证。依据文件为 `doc/验证/2026-10-30-Gemini到Responses-SSE字段依据.json`。
+
+三、验收样例与结果
+
+新增 9 项协议单元和 5 项实际 TCP 回环测试，共 14 项定向回归，全部通过：
+
+- 文本单字节 UTF-8、多行/CRLF 组帧、即时文本和 EOF 终态；Responses 请求的 `stream/store` 字段以及无 `stream_options`。
+- 两个并行 function call 的交错参数、完整 arguments、ID/call_id 关联和输出顺序；明确 `MAX_TOKENS`、缺 usage、缺 reasoning 细分和原生独立计量。
+- 序号/身份/快照冲突、重复或缺少 done、坏参数、未知字段、error、坏尾、截断、非零 reasoning 与 1 MiB/10 MiB/1024 项预算；失败不输出成功终态、不泄露夹具私密字符串、不重试。
+- HTTP 回环验证 `/v1/responses`、SQLite 实际模型/输入10/缓存读2/输出4/缓存写0 归属、零上游请求的输入拒绝、心跳空闲超时、客户端取消和停服回收。
+- 慢速终态与并行参数按 700ms 批次传输，参数/终态事件刷新 1 秒空闲期限但必须等待真实 EOF；文本先到、工具对象与成功 finishReason 延后到 EOF。
+
+原始日志：`.playwright-mcp/gemini-I371-regression.log`。命令：
+
+`cargo test --offline -j 1 --lib -- router::protocols::gemini_bridge::responses_stream_tests tests::routing_chat_stream::gemini_responses_stream --nocapture`
+
+结果：14 passed、0 failed、0 ignored、1634 filtered；编译约 2 分 54 秒，测试执行 6.23 秒；仅有既存 `platform/hermes.rs:162 write_memory` dead_code 警告。新增夹具只使用合成回环上游、隔离 SQLite 与内存凭据替身，不构成真实 Provider 验收。新增测试文件为 `src-tauri/src/tests/routing_chat_stream/gemini_responses_stream.rs`，协议测试为 `src-tauri/src/router/protocols/gemini_bridge/responses_stream_tests.rs`。
+
+共享协议与路由相关回归随后 146 passed、0 failed、0 ignored、1502 filtered，执行 16.13 秒，日志为 `.playwright-mcp/gemini-I371-related-regression.log`。
+
+首轮定向测试13通过、1失败：新HTTP夹具将 responseLogprobs 的入口未知字段拒绝误断言为502；实际由原生请求校验返回400/unsupported_format。改为分别断言 topK 的目标转换拒绝502和 responseLogprobs 的入口拒绝400，均检查零上游调用，未改动产品错误合同。
+
+生产 cargo check --offline -j 1 --lib 通过，48.76秒，28条既有未使用告警，原始日志为 `.playwright-mcp/gemini-I371-production-check.log`。首轮格式检查指出本次新增实现尚未格式化，限定本轮相关Rust文件修正后，cargo fmt --all -- --check 通过，见 `.playwright-mcp/gemini-I371-fmt.log`；git diff --check 通过（保留既有换行提示），见 `.playwright-mcp/gemini-I371-diff.log`。
+
+需求§9.2稳定编号77项，无缺失、额外或重复，215处本地证据链接可达；P4/R2/R7/R8仅追加设计位置和证据，不改变原优先级或整项状态，见 `.playwright-mcp/gemini-I371-traceability.log`。
+
+四、交付状态与限制
+
+本机 Windows 协议、TCP 回环、SQLite 和生命周期子范围已完成且已验证。真实 Provider/SDK/CLI、Tauri/WebView、系统密钥链、macOS/Linux 联合仍为已完成但未验证；Gemini 到 Messages 的跨协议 SSE、正式 CLI 接管、多方法契约、凭据投影和未登记语义仍未完成或受 D04 门禁约束。P4/R2/R7/R8 及全部 77 项稳定需求整项状态保持，不以本条替代核心验收；I356 release/便携包未重建。

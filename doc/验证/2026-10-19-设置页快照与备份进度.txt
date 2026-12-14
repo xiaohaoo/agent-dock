@@ -1,0 +1,18 @@
+I151 设置页快照与备份进度
+日期：2026-10-19
+
+范围
+- `src/components/settings-page.tsx`。
+- 配置快照导入状态和待处理备份操作列表均使用第三方 shadcn/ui `Progress`。
+- 进度值来源于已有 `OperationStatusResponse.progressCurrent/progressTotal`；有效总数转换为百分比并限制在 0～100，缺少有效总数时传入未确定状态。
+- 阶段文本、操作 ID、错误码、取消按钮、重试/恢复按钮和原有快照选择流程保持不变。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 源码检查确认未新增原生 `<progress>`，并保留 Progress 的中文 `aria-label`；未知总数不会伪造为 0% 或完成。
+
+边界与未验证
+- 本次只改进状态呈现，不扩大快照、备份、恢复或原子提交能力。
+- 未验证真实 Tauri IPC、桌面 WebView、真实文件发布失败注入、屏幕阅读器和 macOS/Linux 渲染。
+- T13/T19 仍按逐项记录保持原状态。

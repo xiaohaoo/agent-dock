@@ -1,0 +1,317 @@
+{
+  "realWorkspace": true,
+  "ipcReplacement": true,
+  "realTauri": false,
+  "cases": [
+    {
+      "name": "主刷新并发峰值4，6个额度与10个绑定各自峰值1，完整结果显示",
+      "max": {
+        "primary": 4,
+        "quota": 1,
+        "binding": 1
+      },
+      "callList": [
+        {
+          "name": "initialize",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "providers",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "detectTools",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "settings",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "runtime",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "backups",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "backupPendingOperations",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "backupStorageUsage",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "mcps",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "prompts",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "skills",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "projects",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "pendingProjectApplies",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "toolPendingOperations",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "routingConfig",
+          "group": "primary",
+          "args": [
+            "codex"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "sessions",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "sessionDiscoveryReport",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "usageSummary",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "usageTrend",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "usageDetails",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "cliList",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "wslDiscover",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-0"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "claude_code"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-1"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "claude_desktop"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-2"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "codex"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-3"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "gemini_cli"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-4"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "grok_build"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-5"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "open_code"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "open_claw"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "hermes"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "pi"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "minimax_code"
+          ],
+          "epoch": 0
+        }
+      ]
+    },
+    {
+      "name": "主列表与设置失败仍显示错误并保留此前列表/额度，刷新按钮恢复"
+    },
+    {
+      "name": "额度和绑定逐项失败继续处理其余条目，旧额度保留，未自动重试写入"
+    },
+    {
+      "name": "initialize 阻塞中卸载后不再发出后续批次或后续逐项读取",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "name": "primary 阻塞中卸载后不再发出后续批次或后续逐项读取",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "name": "quota 阻塞中卸载后不再发出后续批次或后续逐项读取",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "name": "binding 阻塞中卸载后不再发出后续批次或后续逐项读取",
+      "before": 25,
+      "after": 25
+    },
+    {
+      "name": "全部回归通过且无浏览器运行异常"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,13 @@
+验证目标：工具加密恢复点清理按类型保留策略执行，并在正文、密钥链和数据库索引之间保持可重试顺序。
+
+实现位置：
+- `src-tauri/src/application/backup_service.rs`：`cleanup_tool_restore_points`、固定目录路径和正文哈希/大小核验。
+- `src-tauri/src/repository/backup_repository.rs`：工具恢复点候选查询、引用保护复核和索引删除。
+- `src-tauri/src/commands/backup.rs`、`src/api.ts`、`src/App.tsx`：独立命令及设置页清理入口。
+
+验证命令：
+`cargo test --offline --lib tool_restore_point_cleanup_removes_old_unreferenced_file_and_key -- --nocapture`
+
+结果：1 passed，0 failed。测试将恢复点时间设置为过期，确认普通密文文件、密钥链条目和索引均被清理，且返回的删除数量正确。
+
+限制：本记录未覆盖真实系统密钥链失败注入、跨进程竞态和数据库主库损坏时的恢复；该记录形成时 `backup_restore` 尚未开放。I23 后续决议与数据库恢复状态机验证见[数据库恢复状态机验证](2026-10-16-数据库恢复状态机.txt)。

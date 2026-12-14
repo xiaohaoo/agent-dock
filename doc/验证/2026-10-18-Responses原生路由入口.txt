@@ -1,0 +1,84 @@
+Agent Dock I80：Responses原生路由入口
+日期：2026-10-18
+当前状态：本轮子范围已实现并验证；全部77项整体仍未完成。
+对应需求：R2、R3、R7、R8，整项状态保持未完成。
+
+实现范围
+application/routing_runtime.rs识别契约登记的工具路径/v1/responses。
+仅Responses到Responses；其他上游协议在发送前返回unsupported_version。
+保留正常请求/响应的同协议JSON字段与SSE关联字段，仅覆盖路由后的model。
+保留input_image、function_call、function_call_output、reasoning及encrypted_content；
+字段保留不等于已执行真实图片推理、工具调用或跨协议转换。
+previous_response_id、conversation、item_reference、background=true在发送前拒绝。
+当前只处理同步POST；不接通查询、后台轮询、WebSocket或服务器状态恢复。
+tool/Provider资格、候选选择、超时、取消、重试及日志复用原管线。
+原Chat入口与三种上游转换保留，不开放生产工具契约或Provider资格。
+
+认证与日志
+独立路由令牌与Provider API Key各自从CredentialStore取值。
+Bearer仅在契约明确api_key_token、authorization及非空原生槽位时接受。
+重复认证Header、错误令牌、Origin和待恢复工具凭据均失败关闭。
+不向上游转发客户端认证Header及其他任意Header；上游使用Provider独立凭据。
+日志只记录固定身份、模型、状态、耗时、计量和稳定错误码，不落原始正文。
+repository/routing_repository.rs在读取入口凭据时排除tool所有者pending。
+
+协议与计量
+router/protocols/openai_responses.rs负责请求边界、终态和原生用量观察。
+非流式最多10MiB，完整JSON/response对象/响应ID/模型/终态通过后发布。
+流式按完整SSE事件组帧，校验后发布；单事件1MiB，请求10MiB。
+支持跨网络分块UTF8及CR/LF；正常字段保留，换行规范化LF。
+心跳不重置空闲计时；响应ID/模型漂移、序号倒退、终态后事件、截断拒绝。
+非流式完整响应在空闲预算内读取，未完成响应不因零碎字节无限延长等待。
+声明范围包含文本、拒绝、function参数、推理及内容块事件；未知事件失败关闭。
+仅completed成功；failed/incomplete/error返回脱敏错误且不进行响应后重放。
+已核实的失败用量保留；取消/传输中断保留未知结果，不记作成功。
+普通输入=input_tokens-cached_tokens；output_tokens已含reasoning_tokens。
+缺计量/缓存细分保持未知；溢出、负数、总和/子类矛盾拒绝。
+非默认service_tier、未知计价细分或托管工具输出标记unsupported_pricing。
+
+测试夹具边界
+tests/routing_responses.rs包含16项普通测试与1项显式Windows原生联合测试。
+contracts/fixtures/routing_responses_loopback_test.toml不加入生产目录。
+普通测试使用真实Axum HTTP/SSE、SQLite及内存CredentialStore；上游为合成夹具。
+原生联合测试使用真实Windows Codex 0.162.1及系统密钥链随机测试引用。
+仅在临时CODEX_HOME声明的工具原生config.toml写入入口认证槽位，测试结束清理。
+Bearer模式及Provider允许资格由隔离测试SQL明确设置，不能冒充正式产品投影。
+原生安装SHA256固定核实，原安装/原生auth文件不变，最终测试凭据删除读回。
+没有访问真实远端账号，不代表生产路由兼容性、费用或额度验收。
+测试所需Tokio process仅通过dev-dependencies启用，不升级版本。
+
+外部依据
+使用OpenAI Docs技能及Context7官方文档索引，来源为：
+https://developers.openai.com/api/reference/resources/responses/streaming-events
+https://developers.openai.com/api/reference/resources/beta/subresources/responses/streaming-events
+https://developers.openai.com/api/docs/guides/agents-api/observability
+本轮直接官方页面抓取返回403，未记为成功读取，不能据此解除生产门禁。
+
+未完成/未验证
+工具原生路由配置自动接管、认证模式迁移、退出直连恢复仍未完成。
+Responses入站到其他协议、其他原生入站、真实账号、Tauri窗口及macOS/Linux待继续。
+本轮未修改前端；沿用独立/routing和已有第三方shadcn/ui组件。
+不将后端或隔离原生联合验证当作真实桌面交互验收。
+
+验证结果
+定向最终：16 passed / 0 failed / 1 ignored，4.06秒。
+显式Windows原生联合最终：1 passed / 0 failed / 0 ignored，30.31秒。
+原生报告：.playwright-mcp/responses-ingress-native-report.json；
+真实Codex发送input数组、tools数组、stream=true和reasoning.encrypted_content请求，
+上游与客户端认证隔离；6普通输入/3输出/4缓存读取，数据库无两类凭据正文。
+原生配置、auth.json和源安装摘要不变；测试引用删除后读回为空。
+首轮定向14通过/2失败/1忽略：测试重复Content-Type、大小用例短超时先触发。
+修正请求Header和独立大小测试预算后通过；原失败输出保留。
+审查另补未知流事件拒绝、嵌套错误脱敏、非流式空闲预算和超限失败日志。
+顺序全量运行中断，没有汇总结果，不能记通过；保留interrupted输出后重新运行。
+输出前缀：.playwright-mcp/responses-ingress-；targeted.txt为首轮失败，
+targeted-final.txt/native-final.txt为最终定向/原生结果。
+完整912项回归：891 passed / 0 failed / 21 ignored，168.01秒，退出0。
+其中21项显式外部/原生测试默认忽略，本轮只单独运行上述原生联合测试。
+cargo fmt -- --check和git diff --check通过。
+cargo check --offline --tests通过（157秒），现有unused/dead_code提示保留。
+文档审计：77编号集合一致、验收无重复，633处证据链接全部存在；
+R2/R3/R7/R8仍未完成，不以局部测试提升整项状态。
+审计脚本与输出：responses-ingress-delivery-audit.mjs/.json。
+完整结果：responses-ingress-regression-final.txt。
+本轮无前端修改，没有新增浏览器或Tauri桌面验证。

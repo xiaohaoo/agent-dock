@@ -1,0 +1,15 @@
+I157 Skills 批量更新状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/skill-update-panel.tsx` 的批量检查与更新结果、进度查询失败反馈。
+- 操作结果使用第三方 shadcn/ui `Alert` 与 `AlertTitle`/`AlertDescription` 分层呈现；进度读取失败使用 destructive Alert。
+- 保留真实 `skill_update` API、操作 ID、阶段 `Progress`、取消和结果表格，不改变更新范围或恢复边界。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+
+边界与未验证
+- 未验证真实 Tauri IPC、GitHub 网络、桌面 WebView、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- M9/M10/M11 继续按逐项验收记录保持原状态。

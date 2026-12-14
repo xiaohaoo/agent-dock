@@ -1,0 +1,137 @@
+日期：2026-10-18
+对应决议：实现方案I68/I18、§13.1/13.2/13.3；需求U1、S1～S8限定增量。
+本轮已接通限定的Windows/0.64.0/主会话生产索引子范围；全项目及需求整项验收仍未完成。
+
+一、开发前来源
+复用隔离安装的官方npm @google/gemini-cli@0.64.0，入口bundle/gemini.js哈希：
+ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f。
+完整npm integrity与安装依据见2026-10-18-Gemini环境文件与原生优先级.txt；入口哈希不等同全部包签名。
+精确包文档：bundle/docs/cli/session-management.md，说明自动保存、项目作用域、--resume完整UUID。
+精确包代码：bundle/chunk-J7SXW2FI.js，getProjectHash/ProjectRegistry/Storage/ChatRecordingService/createJsonlRecordAccumulator。
+原生--help确认--resume参数；本轮不读取用户现有认证和私人日志，不更改用户PATH/HOME/USERPROFILE。
+GEMINI_CLI_HOME/系统settings/defaults指向隔离目录；关闭工具/扩展/Hooks/遥测/自动更新。
+只连接本机随机回环Gemini SSE，返回固定文本/思考及合成用量；不访问真实模型账号或执行工具。
+
+二、原生观察
+gemini-native-BfQJky：沿用已有原生优先级脚本，0.64.0，三个成功请求及认证冲突零请求通过。
+该版本实际日志为tmp/<项目slug>/chats/session-<UTC分钟>-<短ID>.jsonl，非旧文档的单JSON快照。
+gemini-native-1OrTh5：--sessions --session-resume，同一UUID 93b96f9c-722c-44d3-9789-20162d8dffdc。
+14个JSONL原始记录、两次真实CLI回环请求、exit0且固定文本/模型/Key匹配，无Bearer、无工具操作。
+恢复自动追加$set.sessionId和$patch.updates，先前gemini消息content从字符串变为含thought/text的数组。
+消息thoughts仍保留相同思考摘要，不能把content里的thought副本重复展示。
+tokens={input:10,output:3,cached:4,thoughts:2,tool:0,total:15}；普通输入6、输出合计5。
+原生上下文user消息以<session_context>开头，不应作为真实用户标题。
+.project_root保存规范化小写路径，projectHash是原始目录字符串SHA256，直接比较两者哈希不成立。
+脚本会话阶段使用公开合成Key，无生产SystemCredentialStore条目读取证据。
+
+三、实施与验证
+正式契约contracts/tools/gemini_cli.toml升级v4，sessions使用gemini_chat_jsonl_v1；直连原有合同保留。
+实现位置：platform/sessions.rs、domain/session/gemini.rs、application/session_index_service.rs、
+application/session_service.rs、repository/session_repository.rs，测试tests/gemini_session.rs。
+固定夹具tests/fixtures/gemini_cli/4/main-session来自1OrTh5原生日志，ID/目录哈希/上下文已规范化。
+未新增依赖、数据库表或迁移；前端继续使用第三方shadcn/ui和独立/sessions、/sessions/:sessionID路由。
+
+发现只枚举tmp/slug/chats固定层级；旧JSON、非法时间/文件名、子目录和链接不作为已支持来源。
+索引严格核对首身份/短ID/完整UUID/kind=main，以受保护句柄读取日志和.project_root。
+提交前复核marker；日志未变而marker改变时从头重建目录身份，恢复前再次核对目录及UUID。
+本轮l6GDnW、EuC1iM及最终gJpba5都用完整UUID恢复，Windows小写cwd复用同一原生日志。
+
+增量回放已提交前缀，重复消息替换，patch更新/移除/排序及rewind与消息、usage、游标同事务。
+原始记录仍保留system审计，视图删除不删除历史计费/去重依据；未知控制不伪装成已应用。
+状态最多20000消息/规范序列化正文64MiB，不等于进程峰值内存预算；控制ID列表各4MiB/100000条。
+单行10MiB、每批1000展开事件、单条正文/元数据各1MiB，超限停止并保留已核实前缀。
+思考摘要与恢复content中的thought副本只显示一份；缺失结果/模型/耗时保持未知。
+工具结果response.error只有明确非null才标错误；null不推断失败，也不推断请求成功。
+
+tests::gemini_session普通13项覆盖：
+1. 固定黄金投影、正式发现/索引/搜索/导出/幂等及未知结构。
+2. patch移除/重排/rewind与历史计费保留。
+3. 重复消息替换、多块及usage更正。
+4. 跨批回放、半尾等待、截断和早期同大小改写。
+5. 错身份/来源、非法Token、非零tool、未知控制和重复JSON键保留有效前缀。
+6. 缺失计量/未知结构不伪造数据。
+7. 合成工具结果patch、图片、明确错误与三类error:null结果不推断失败。
+8. 敏感行拒绝入库及marker硬链接拒绝。
+9. 非法日期/文件名、旧JSON/子Agent忽略与日志硬链接拒绝。
+10. SQL失败撤销历史mutation、usage和游标。
+11. 正式取消入口不应用mutation。
+12. marker改变而日志未变时重建目录。
+13. 过大投影、ID和正文拒绝。
+早期半尾用例在append句柄未释放时读取，被Windows保护读取拒绝；用例改为扫描前释放句柄，生产保护未放松。
+
+cargo test --offline --lib --quiet：805 tests，793 passed、0 failed、12 ignored，102.50秒。
+其后error:null修正及补测：cargo test --offline --lib tests::gemini_session --quiet，13 passed、1 ignored。
+ignored需要隔离原生CLI环境，下述脚本显式运行，不能把默认ignored数当作原生已验收。
+cargo check --offline --lib --quiet与cargo fmt --all --check通过；12条既有dead_code提示仍在。
+npm run build通过，既有主包约599.77kB体积提示仍在；脚本node --check和git diff --check通过。
+
+四、原生通知及联合生产链
+SNSSPS、hSvgog、8D57CY三次验证均在严格stdout断言处失败，没有到达正式会话测试。
+原生exit0、请求/正文匹配；8D57CY stdout额外包含：
+Rename failed with EPERM, retrying in 50ms (attempt 1/5)...
+精确包chunk-J7SXW2FI.js约252923～252946的ProjectRegistry.save在临时注册表rename遇到
+EPERM/EBUSY时重试，共5次尝试，前四次延时50/100/200/400ms，并通过debugLogger.debug输出。
+这证明通知来自原生CLI项目注册表，不证明底层EPERM根因，也不等于Agent Dock发布器有相同问题。
+verifier仅剥离完整行且code/延时/attempt组合精确匹配上述版本的通知，单独保留renameRetryNoticeList；
+剩余stdout仍必须严格等于固定文本，同时核对exit0、实际请求、认证/模型及持久日志正文。
+不以includes放宽正文、不隐藏最终失败或其他输出，不改Agent Dock文件发布实现。
+
+EuC1iM在首次收紧后通过；error:null修正后的最终二进制再验目录：
+.playwright-mcp/gemini-native-gJpba5
+完整UUID：21dd4c1f-c32d-4d13-bb44-398ef0b33480。
+命令：node scripts/verify-gemini-native.mjs <官方gemini.js绝对路径> --sessions --session-resume
+      --session-test <tauri_app_lib-b4b8232c5c39a9e6.exe绝对路径>
+脚本为--session-id指定随机完整UUID，再--resume同UUID，以小写项目cwd执行第二次非交互提问。
+两次CLI均exit0，各一次真实回环请求，模型gemini-2.5-flash及x-goog-api-key匹配，无Bearer/工具操作。
+第一阶段记录一次EPERM/50ms/attempt1原生重试，rawOutputMatches=false、规范化outputMatches=true；
+恢复阶段无通知，rawOutputMatches=true。stderr长度每次2129，只记录长度，不作“无错误输出”的结论。
+同一主会话14个原始JSONL记录，2633字节；源日志未出现合成Key。
+
+真实npm wrapper/Node/系统目录组成受限PATH，CODEX_HOME/CLAUDE_CONFIG_DIR/GEMINI_CLI_HOME均隔离。
+显式执行ignored tests::gemini_session::windows_gemini_native_sessions_use_production_discovery_index_and_restore。
+正式SessionIndexService发现/索引，SessionService详情/目录正文搜索/Markdown/恢复预览及重复索引通过。
+21事件、2请求、普通输入12、缓存读8、输出10（每次3输出+2思考），Markdown9025字节。
+恢复参数[--resume,21dd4c1f-c32d-4d13-bb44-398ef0b33480]，目录来自小写.project_root。
+加入第二候选安装后，正式索引/恢复均返回unsupported_version。
+源文件及实际存在的1份config.db未发现合成Key；WAL不存在，不宣称观察到了不存在文件。
+本链用SystemCredentialStore空库存，不代表会话阶段读取了真实系统密钥链条目。
+结构化证据：report.json、session-source-report.json、session-index-report.json、
+session-duplicate-report.json、session-security-report.json及正式后端生成的session-ui.json。
+
+五、共享链回归
+Gemini直连/入口/Job生命周期：gemini-native-fqFcK0，通过。
+真实系统密钥链、正式双文件发布committed/pending0、4份ADBK解密原文、2快照/绑定、
+其他设置保留、DB无Key、专用凭据清理；原生user/inherited/project优先级和认证冲突exit41零请求通过。
+Codex会话：codex-native-tAGIKO，通过，28原始行/30事件、2请求、输入12/输出6、Markdown167076字节。
+Claude会话：claude-native-lZSl5a，通过，9事件/2请求、输入6/输出2、Markdown9368字节。
+两会话链均验证重复安装拒绝、源/DB无合成Key；Claude额外/api/hello回环探测404与两个messages请求区分记录。
+这些共享链在最后仅Gemini结果null判断修正前运行；最终Gemini专链已用修正后的二进制再次通过。
+I66既有ReplaceFileW未确认失败现场与待查根因仍保留，本轮不宣称修复或恢复该现场。
+
+六、浏览器真实组件观察
+TypeUI MCP当前工具目录无可调用入口，沿用已安装typeui-fundamentals及accessibility规范，未声称调用远端MCP。
+page14读取gJpba5/session-ui.json，实际SessionsPage/SessionViewer、第三方shadcn/ui及独立内存路由。
+API/剪贴板均为回调替身，不等于Tauri IPC、系统剪贴板或生产桌面端到端验收。
+原生来源锁定gemini_cli；索引提交不透明native:gemini_cli:摘要，不提交物理路径。
+目录Select用ArrowDown/Enter选择，提交的dir-摘要等于正式后端directoryId，键盘焦点环可见。
+21事件、2个thinking和2个回答；输入fixture-ok后远程筛选回调只匹配两条回答，未知步骤不推断。
+恢复期间文案“正在核实工具版本…”、disabled=true、aria-busy=true，重复点击只有1次restore回调。
+命令预览含安全转义目录及同UUID的gemini --resume，显示相同工具配置环境提示。
+
+初次截图发现：长目录选中后fieldset隐式min-content把全部筛选控件撑到约678px，
+父Card的overflow-hidden裁切内容；document.scrollWidth等于clientWidth不能证明内部控件没溢出。
+修正SessionFilters的fieldset min-w-0/grid-cols-1及目录SelectValue收缩，并给选中目录title保留完整路径。
+最终390/1100px、深浅色、长目录选中后逐控件边界均在表单/视口内，筛选输入/按钮高44px。
+390px浅色控件right343<375，深色right358<390；1100px三列最大right1053<1085。
+列表文字最低对比度浅4.74/深6.23；含恢复卡片详情最低浅4.58/深至少5.81，均>=4.5。
+两种宽度/主题无横向页面溢出，console error/warn为空；主操作按钮44px，分组/复选框不混作44px结论。
+截图：.playwright-mcp/gemini-session-390-light.png、gemini-session-detail-390-dark.png。
+
+七、未完成与未验证
+仅Windows本机/唯一实际CLI精确0.64.0/严格JSONL主会话子范围开放，原生日志始终只读。
+日志没有cli_version，实际安装版本与结构核实不证明任意历史日志生成版本。
+旧JSON、其他版本/平台、归档/子Agent、真实原生工具/图片、非零tool Token、完整轮次/步骤均未完成或未核实。
+Gemini消息ID去重不证明复杂工具链每个上游请求都有完整独立计数；实际模型/Provider/成功/耗时未知仍为null。
+真实账号、交互TUI恢复、完整Tauri/桌面剪贴板、跨平台未验证，不能用本机回环固定响应替代。
+本轮只增加U1/U2、S1～S8的限定子范围证据；77项整项状态保持14项已完成但未验证、63项未完成。
+最终文档核对：需求与交付均77个唯一编号，交付77行、无差集；三份文档本地文件链接无缺失。

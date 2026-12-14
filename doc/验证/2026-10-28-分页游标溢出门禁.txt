@@ -1,0 +1,18 @@
+# 分页游标溢出门禁
+
+日期：2026-10-28
+
+## 变更
+
+Provider、备份、Prompt、MCP、项目、Skills、Skill 恢复和用量分页在解析 `u32` 游标后，先以 `checked_add(offset, limit)` 核对下一页游标。无法表示时返回 `invalid`，避免 debug 构建整数溢出 panic 或 release 构建回绕到错误页。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib usage_request --quiet`：7 passed / 0 failed / 0 ignored。
+- 新增回归：`usage_details_rejects_cursor_that_cannot_advance`，使用 `u32::MAX` 游标确认在访问 SQLite 前稳定返回 `ErrorCode::InvalidInput`。
+- `git diff --check`：通过（仅显示工作区既有换行风格告警，无 whitespace error）。
+
+## 边界
+
+本证据只覆盖用量分页的最大游标输入；其余分页接口复用同一门禁但未逐接口新增测试。真实 Tauri IPC、SQLite 并发数据变化、桌面 WebView、屏幕阅读器及 macOS/Linux 联合未验证。

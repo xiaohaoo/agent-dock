@@ -1,0 +1,18 @@
+# Skills 工具同步状态反馈
+
+日期：2026-10-21
+增量：I200
+关联需求：M12、M16
+
+## 实现
+
+`src/components/skill-tool-sync-page.tsx` 将同步页原先的普通状态段落改为第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`。加载、轮询、发布、恢复和取消失败使用 destructive 变体并通过 `role=alert` 暴露；发布成功和恢复完成使用普通状态 Alert。错误提示仍保留原操作 ID和“结果待核实”语义，不清除待处理任务或绕过恢复门禁。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+## 边界
+
+本增量只改变反馈组件，不改变 Skills 原生同步、加密恢复点、取消、回滚或工具版本契约。真实 Tauri/WebView、系统密钥链、外部并发、桌面屏幕阅读器、macOS/Linux 和 M12/M16 完整验收仍未验证。

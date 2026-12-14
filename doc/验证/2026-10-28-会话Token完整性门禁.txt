@@ -1,0 +1,21 @@
+# 会话 Token 完整性门禁
+
+- 编号：I324
+- 日期：2026-10-28
+- 关联需求：U2、U3
+- 设计位置：`src-tauri/src/repository/session_repository.rs`；《实现方案》§13.3、§20.2 I324。
+
+## 实现
+
+会话详情读取保持 `input_tokens`、`output_tokens` 的 SQL `NULL` 缺失语义；非空值严格转换为 `u64`，负值返回脱敏内部错误，不再静默转换为 `None`。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_output --quiet`：6 项通过、0 失败。
+- 回归夹具覆盖 `input_tokens` 和 `output_tokens` 的负值，详情读取均失败关闭。
+- `git diff --check`：通过。
+
+## 边界
+
+真实生产 SQLite 损坏恢复、原生会话日志并发变化、Tauri/WebView、桌面无障碍及 macOS/Linux 联合未验证。本增量不改变扫描解析、统计汇总、费用口径或输出速率公式；U2/U3 与全部 77 项整体状态不提升。

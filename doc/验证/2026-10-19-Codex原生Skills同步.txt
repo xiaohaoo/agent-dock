@@ -1,0 +1,118 @@
+I126：Codex 原生 Skills 同步
+日期：2026-10-19
+状态：固定子范围已实现且已验证；M12/P8/T14 整项仍未完成。
+
+实施合同先登记于实现方案 §12.3，剩余兼容边界见 §20.2。
+范围：Windows / Codex 0.162.1 / 显式绝对 CODEX_HOME / 既有配置根。
+固定目标：skills/agent-dock-<Skill UUID>。此精确版本仍加载该兼容用户目录，
+官方源码已标记 deprecated；不据此推定新版本仍支持。沿用 I124/I125 的单行
+name/description frontmatter、ASCII 文件名、每边10000文件、8 MiB单文件和
+64 MiB总量上限，以及双修订审查、受管增改删、未知文件保留、加密双 bundle、
+准备取消、原 ID 继续/回滚和单文件原子发布。数据库版本仍为9，无新增迁移。
+Codex 契约 v5→v6，只增加该已核实用户 Skills 投影。
+
+实现位置：
+- application/skill_sync_service.rs：生产版本/平台门禁、实际工具根、原请求与恢复
+  归属核对；从安全源 SKILL.md 解析原生 frontmatter 名称，不使用数据库中由正文
+  标题派生的展示名。准备后发布前再次检查；恢复使用已固化密文中的正文与名称，
+  不因来源随后变化而丢失恢复依据。终态重放不要求重新解密已完成内容。
+- platform/native_skills/codex.rs：Win32 SHGetKnownFolderPath(FOLDERID_Profile)
+  定位共享 .agents/skills 并按接口释放内存；递归检查原生名称，排除当前受管目录，
+  跳过隐藏目录，拒绝链接/重解析点、超预算与无法核实的 SKILL.md 格式。
+  严格解析用户 config.toml 的 skills.include_instructions 和 [[skills.config]]；
+  名称或 SKILL.md 绝对路径选择器二选一，后续匹配覆盖前项。首次目录尚不存在时
+  也识别目标字面路径；不改原生禁用记录。启用受门禁保护，禁用/回滚仍可执行。
+- platform/native_skills.rs、platform/tool_paths.rs、config/contract.rs、
+  contracts/tools/codex.toml：注册适配、显式目录解析与固定兼容契约。
+- domain/skill_sync.rs：复用已有工具隔离身份校验；本次恢复点使用
+  codex.skill.<UUID>.<index>，旧 Claude/Gemini journal 保持兼容。
+- tests/skill_native_sync.rs、tests/skill_native_sync/codex.rs：三项普通测试覆盖
+  工具/恢复点隔离、SQL故障/数据库重开/回滚、原生名称和路径策略、首次目标、
+  后续重新启用、禁用清理、递归名称/隐藏目录/自身排除及格式边界。
+- src/components/skill-tool-sync-page.tsx：独立 /skills/sync 的第三方 shadcn/ui
+  Select/Card/Dialog/Button/Badge/Progress 复用，增加 Codex 选项与固定版本说明；
+  历史重进、草稿保护、准备取消、工具锁定及原 ID 恢复均按实际工具归属处理。
+- Cargo.toml：只为已有 windows-sys 增加 Win32_UI_Shell/Win32_System_Com feature，
+  未引入新依赖或平行发布状态机。
+
+原生依据与边界：
+官方 rust-v0.162.1 源树 SHA：092d3acd6bec3e3a14bdc7e7a2810ab628ab759d。
+源码缓存 .playwright-mcp/codex-skills-source/full-tree.json、tree.json；各文件按
+GitHub blob SHA获取，含 host_roots.rs、skills_config.rs、host_prompt.rs、discovery等。
+dirs 6.0.0 Windows源码另存 dirs-6.0.0-win.rs，证明 home_dir 使用 Known Folder。
+因此仅设置 USERPROFILE 不能隔离 Codex 真实共享目录；测试先核实真实共享根不存在，
+只读检查未修改 C:/Users/Yuwan/.agents/skills。ENOENT 与访问失败严格区分。
+共享目录含复杂原生格式时保守拒绝，完整共享目录/命名空间/插件组合并未验收。
+项目/系统策略与更高优先级来源可能改变最终可见性；同步完成只代表受管文件提交。
+本次正文加载是用户显式输入 $native-skill-fixture 后原生注入指令，
+不宣称验证了模型自主调用工具或所有权限策略。
+原生二进制：
+ .playwright-mcp/codex-mcp-df1369ef-9db1-4875-93be-4a6e144dc3a0/bin/codex.exe
+SHA-256：dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a
+
+验证结果：
+1. 前置原生探测：node scripts/verify-codex-skills.mjs <绝对官方二进制> --preflight
+   .playwright-mcp/codex-skills-preflight.txt
+   .playwright-mcp/codex-skills-e14b9c21-cb63-42f5-a74c-88c1ebf81ee4/report.json
+   6阶段/6次回环请求：目录描述发现但无正文、显式加载正文、更新后新正文、
+   名称禁用、路径禁用、移除后不再发现。认证匹配；无真实账号。
+
+2. 正式服务/原生 CLI/Windows 系统密钥链：同脚本不传 --preflight。
+   .playwright-mcp/codex-skills-production.txt
+   .playwright-mcp/codex-skills-4f917da8-4333-43b8-a2f3-9af869c17b30/
+   cargo-output.txt：codex_skill_production_and_system_keychain 1 passed，34.14秒。
+   启用/更新/禁用三阶段均由正式入口发布；更新时注入 SQLite 绑定提交失败，
+   随后修改源 SKILL.md，正式 recover 仍从固化密文按原ID继续并成功提交。
+   同ID execute重放不重复发布。三次模型请求认证匹配；前两次观察到对应正文，
+   禁用后无描述/正文。config.toml/auth.json哈希和真实共享根保持不变。
+   6个系统密钥链引用全部删除并回读不存在，pending=0。
+   随机根、子进程白名单环境、合成认证、回环模型；不写真实用户工具配置。
+
+3. Rust：最终定向 .playwright-mcp/codex-skills-target-final.txt，
+   14 passed / 0 failed / 3 ignored，1.88秒。
+   最终完整 cargo test --lib --no-fail-fast -- --test-threads=8：
+   .playwright-mcp/codex-skills-full.txt
+   1077项：1044 passed / 0 failed / 33 ignored，162.64秒。
+   条件跳过不能计为通过；三个 Skills 原生联合链另行显式运行：
+   Claude：.playwright-mcp/codex-skills-claude-regression.txt
+    .playwright-mcp/native-skills-2d568839-1a1a-4fe6-8d0a-4cc6b0779f2c/
+    1 passed，28.55秒，启用/更新实际正文加载、禁用停止发现，6引用清理、pending=0。
+   Gemini：.playwright-mcp/codex-skills-gemini-regression.txt
+    .playwright-mcp/gemini-skills-a352533e-411e-4cd7-a119-11725ad7cbdf/
+    Node22.21.1，1 passed，30.19秒，activate_skill正文加载/更新/禁用与
+    SQL故障恢复通过，6引用清理、pending=0，settings.json/.env保持不变。
+   既有warning保留；本次有限并发通过不表示修复I122默认并发不稳定。
+
+4. npm run build通过（7.8秒），既有>500 kB chunk提示保留：
+   .playwright-mcp/codex-skills-build.txt
+   .playwright-mcp/codex-skills-ui.html / codex-skills-ui.jsx：正式组件与真实Hash路由，
+   明确API/关闭事件替身，不替代真实Tauri IPC。
+   .playwright-mcp/codex-skills-interactions.json：23项通过，含三工具选择/URL/审查锁定、
+   取消确认、Codex提交/修订刷新/重进历史、预览错误、准备取消/原ID、执行锁工具和
+   返回、状态归属拒绝、草稿离页/取消保留、失败ID、回滚确认与继续、禁用删除确认。
+   .playwright-mcp/codex-skills-layout.json / codex-skills-layout-check.js：
+   三工具×390/1280×深浅12组通过，无横向溢出，按钮最小44px，普通文本最低
+   对比度浅4.62097/暗6.67188。两张截图已人工查看：
+    doc/验证/2026-10-19-CodexSkills同步-浅色.png
+    doc/验证/2026-10-19-CodexSkills同步-暗色窄屏.png
+
+5. 交付审计入口：node .playwright-mcp/codex-skills-delivery-audit.mjs
+   结果 .playwright-mcp/codex-skills-delivery-audit.json，核对全部77编号、三份文档
+   证据链接、回归/原生/交互/布局结果、冲突标记和行尾空白；扫描三个隔离现场的
+   应用自有文件不得包含对应合成认证明文。工具原生规定路径中的合成字段不计入
+   应用明文泄漏；不输出这些字段。
+   最终结果：77编号一致、832证据链接有效、15个本次文本文件无冲突/行尾空白；
+   三个现场共68个应用自有文件未发现对应合成认证明文，18个密钥链引用已清理；
+   官方二进制SHA-256和5个官方源码Git blob SHA核对一致。
+
+过程失败记录：首轮定向测试新增测试代码误用逗号连接let声明，编译失败已修正，
+保留 codex-skills-target.txt；最终结果以上述target-final为准。官方raw旧路径404
+和一次ECONNRESET未计成功，改用官方精确tag树与blob SHA API取得真实源码。
+交付审计首次误假设Claude也输出report.json，随后误把其request-report.json外层
+对象作为数组；改按既有真实报告结构读取后审计通过，未改写原始验证报告。
+Gemini Node24激活后的既有libuv退出异常未修复，仍只声明Node22原生链通过。
+
+尚未完成/验证：默认/项目写入、其他工具/版本/平台、完整YAML/Unicode文件名、
+插件/命名空间/预算与系统策略组合、复杂共享目录和完整原生路径选择器组合、
+真实账号/Tauri桌面、跨设备密钥链恢复、历史恢复点删除、目录整体原子性及不协作
+外写者在最后哈希复核后的竞态。M12/P8/T14整项仍未完成，不能以此替代逐项验收。

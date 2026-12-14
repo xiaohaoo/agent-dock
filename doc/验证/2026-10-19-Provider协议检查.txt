@@ -1,0 +1,89 @@
+I130：Provider 真实协议检查
+日期：2026-10-19
+状态：本轮诊断子范围已实现且已隔离验证；关联需求整项状态不提升。
+关联需求：P1/P3/P5/R2/R11；实施合同：实现方案 §7.4。
+
+实现与边界：
+- 新增 domain/provider_probe.rs、application/provider_probe_service.rs、
+  repository/provider_probe_repository.rs，复用 config/config.db 的 operations，
+  不新增迁移、凭据明文配置或依赖。两个主窗口命令通过类型化 API 调用。
+- 用户明确确认可能计费；只允许 API Key/无认证、已启用连接中登记模型，
+  5～120 秒总预算。固定 Reply with OK. 文本、普通与流式各一次、每次128输出
+  Token、单份正文最大1MiB。Chat使用max_completion_tokens，Responses使用
+  max_output_tokens，两者store=false；Anthropic消息版本Header和Gemini
+  generationConfig/alt=sse使用既有协议适配器。
+- 每次复用I129 DNS固定、禁止代理/重定向/底层重试；凭据读取前后及两次请求
+  之间核对Provider版本、模型、凭据引用/pending及本机网络许可。
+  不重试、不切换；取消/超时停止本机等待，不能撤回已发出的上游执行和费用。
+- 普通响应须有实际文本，流式须有实际文本及协议终止；严格JSON拒重复键，
+  HTML、错误、空文本、截断、过大正文和仅Gemini思考文本不能通过。
+  不保存或返回生成正文、原始上游错误、认证Header或密钥。
+- 原请求ID/哈希重放只查已有任务或结果，参数变化拒绝；每Provider1个活动任务，
+  全局最多4个。取消与结果提交在SQLite事务中决议；提交失败保留活动记录，
+  启动分类interrupted/cancelled，绝不自动重发计费请求。编辑/删除可继续，
+  观察到基线变化即失败，不覆盖新配置；最后核对后的竞态不承诺撤回已发包。
+- 诊断结果独立保存，不修改route_eligibility、verification_state、verified_at、
+  verification_source，已有核验依据也不被诊断覆盖。两次基础文本不能证明完整
+  模型、工具调用、图片、思考、官方订阅账号兼容或生产路由资格。
+- Providers列表新增入口，独立真实Hash路由/providers/check；使用既有第三方
+  shadcn/ui Card/Button/Input/Select/Checkbox与统一主题令牌。
+  模型/预算/计费确认、草稿离页保护、提交锁定、深链接操作ID、轮询、取消、
+  刷新重读、响应丢失原ID重提/查询、旧版本提示及错误归属拒显均已接API。
+
+后端验证：
+- 7个新增测试覆盖4协议普通/流式、真实本机Axum请求/认证/Token预算及URL，
+  请求重放、确认/CAS/模型/预算、单连接与全局并发上限、保存/重开/恢复、
+  结果事务失败、取消优先、在途取消、5秒总超时、第二步失败保留真实进度、
+  Provider/凭据/网络许可变化、无正文持久化与已有核验状态/来源保持。
+- 完整回归：1070 passed / 0 failed / 34 ignored，244.43秒，4线程。
+  .playwright-mcp/provider-probe-full-regression-final.txt。
+  此次编译后补入Gemini思考文本拒绝与对应断言，最终受影响回归另列。
+- ignored本轮不计为已验证，保留既有3条未使用/未构造编译警告。
+- 前端最终构建通过，.playwright-mcp/provider-probe-build-reviewed.txt；
+  保留既有bundle体积/构建耗时提示。
+
+最终受影响回归：
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- provider_probe provider_network routing_ route_ provider_connection operation_ --test-threads=4
+160 passed / 0 failed / 3 ignored，25.19秒；包含最终Gemini思考文本拒绝。
+证据：.playwright-mcp/provider-probe-regression.txt。
+随后把四协议真实HTTP成功路径改为调用正式ProviderProbeService::start入口，
+检查活动中及终态后同ID重复启动均仅2次实际请求；最终7项新增测试再次通过，
+5.85秒，见.playwright-mcp/provider-probe-dispatch-final.txt。
+最终Rust修改文件rustfmt --check通过，provider-probe-format.txt。
+
+浏览器验证：使用正式Workspace、真实Hash路由和shadcn/ui；IPC/关闭明确替身，
+不作为真实Tauri IPC、系统密钥链或付费账号证据。19项交互全部通过：
+列表入口、计费确认、预算/模型、草稿离页取消/丢弃、浏览器后退守卫、提交锁定、
+后台离页/原地址查看、真实状态进度、取消/失败再试、历史版本、准备新检查、
+响应丢失按原ID重提/只查询、读失败重试、非法ID、错误归属/认证和迟到回调。
+取消响应按查询代次及所有者核对，旧任务结果不会污染新任务。
+证据：.playwright-mcp/provider-probe-interactions.json，
+脚本provider-probe-interaction-check.js，夹具provider-probe-ui.jsx/html。
+准备/运行/通过3状态×390/1280×深浅共12组布局和文字对比度通过：
+页面无横向溢出，最小文字对比度4.620971884，确认标签44px。
+Checkbox本体仍为既有16px，不能把本次结果表述为所有旧控件均有44px本体。
+证据：.playwright-mcp/provider-probe-layout.json及provider-probe-layout-check.js。
+截图：2026-10-19-Provider协议检查-浅色.png、
+2026-10-19-Provider协议检查-暗色窄屏.png，已目视复核。
+交付核对：.playwright-mcp/provider-probe-delivery-audit.mjs/json，
+检查77个稳定编号、相关整项原状态、文档证据链接、测试/交互/布局终态与修改文件。
+
+过程失败如实保留：
+- provider-probe-target.txt：首轮3通过/2失败，Responses流式测试样例缺少object
+  与初始status；修正后provider-probe-target-retry.txt为5通过/0失败。
+- provider-probe-full-regression.txt：新增测试误从ProviderView读取未公开的核验
+  时间/来源字段，改为查询真实数据库列后完整回归通过。
+- 首轮浏览器12项中11通过，草稿确认脚本误找“丢弃并离开”；按现有“确认”
+  按钮修正。并行Rust日志/构建期间Vite发生多次HMR与domcontentloaded超时，
+  保留provider-probe-interactions-transient.json；未重启既有服务，最终静态
+  页面稳定后的交互/布局另列，不将超时算成功。
+- 最终交互首轮18/19通过，迟到读取脚本在路由URL更新后、React懒加载页面完成
+  卸载前立即断言，见provider-probe-interactions-reviewed-first.json；改为等待
+  实际旧页面卸载再释放旧读取后，19/19通过，没有修改产品来迎合该断言。
+
+依据与限制：本轮复用已有协议实现，并查询Context7的OpenAI参考；直接抓取Chat/
+Responses官方页面返回403，Anthropic/Gemini抓取失败，记录于provider-verify-doc-fetch.json。
+这些失败抓取不作为官方证据。未调用真实付费账号，未验证真实Tauri IPC/系统密钥链、
+生产订阅兼容、其他平台或完整生产资格授予。TypeUI MCP无可调用工具，沿用已加载的
+本地typeui-fundamentals及accessibility要求，不声称调用TypeUI MCP成功。
+P1/P3/P5/R2/R11整项状态不提升；整体目标仍未完成。

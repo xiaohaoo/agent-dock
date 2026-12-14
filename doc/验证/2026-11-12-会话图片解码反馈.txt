@@ -1,0 +1,39 @@
+I390 会话图片解码反馈与完整回归核对（2026-11-12）
+
+关联S3；设计§13.2与§20.2。仅修改SessionViewer图片显示及一处旧Rust测试夹具；无新依赖、IPC、迁移、外部来源、生产Rust协议或资格变更。
+
+行为与实现：
+1. 原有白名单/大小/编码边界保持：image/png、jpeg、gif、webp等现有栅格匹配；最多1400000个编码字符，合法Base64。远程URL、file路径、SVG、非法Base64、超限与非图片MIME均不创建img。
+2. 浏览器解码失败显示role=status文本“图片无法解码，已保留原始事件元数据。”，原脱敏元数据可以展开。图片引用摘要移除无条件“未加载”。不请求外部图片或引入持久失败缓存。
+3. 首版useEffect重置来源在保持挂载切换时存在竞态：真实document捕获error，img.complete=true、naturalWidth=0，失败文本缺失，img仍存在。来源状态改为提交前重置，避免随后effect清除刚到达的错误；同消息坏→好→坏与跨会话复用消息ID均验证。
+
+验证范围与结果：
+- Windows已安装Chrome，正式SessionViewer/CSS与显式api.session/sessionMessages/sessionOutline替身，真实浏览器PNG解码，不替换图片结果；不是Tauri IPC或WebView证据。
+- 浏览器9组实际检查及最终通过标记全部通过：source有效PNG、坏Base64内容解码失败/元数据、同消息新源恢复、返回旧坏源、6类禁用来源零外部请求、其他现有source/direct URL形态、跨会话隔离、工具事件保留、390/1100宽度明暗主题。来源切换保持原事件卡片DOM；无搜索清空/重挂载掩盖来源状态。
+- 窄宽两种主题文本均在视口内；浅色对比度4.741667，深色6.938930。截图与结构化测量见同名png、浏览器json。
+- 最终npm.cmd run build通过，Vite 54.17秒；仅既有chunk大小和插件耗时提示。未重新嵌入或启动Tauri程序。
+- 完整默认并发Rust首轮：test result: FAILED. 1700 passed; 1 failed; 39 ignored; 0 measured; 0 filtered out; finished in 665.00s，退出101；1740项中1700通过、1失败、39忽略，665秒。忽略不算通过。
+- 唯一失败为旧Anthropic→Chat流式夹具。独立原二进制复现；增加断言正文上下文后再次复现parse_failed。原生观察器要求message.type/role/content及合法块生命周期，旧夹具缺失；按现有I386用量合同明确缓存读/写为0，才可核对总prompt=4。补齐夹具身份、空content、块start/index/stop及缓存零，保持原正文、DONE、prompt断言，生产校验不放宽。
+- 修正后路由相关回归：test result: ok. 198 passed; 0 failed; 1 ignored; 0 measured; 1541 filtered out; finished in 84.07s。没有将原全量失败改写成全量通过，也没有再次运行无关完整库。
+- 正确edition2024、skip_children范围的Rust格式检查通过。首次误用edition2021造成大量检查差异，仅check未写入；不重排其他代码。git diff --check与脚本语法/77项映射检查另在交付记录核对。
+
+中间失败与处理：
+- Playwright内置Chromium对应版本缺失，改用本机Chrome，不下载/升级依赖。
+- 首次等待load超时；后续domcontentloaded。审计逐项向Vite目录写json引发页面重新导航，改内存记录、关闭浏览器后统一落盘；新会话默认折叠另补明确展开。
+- 保持挂载来源更新暴露上述真实error/effect竞态，原失败JSON与诊断脚本保留。
+- 一次监控命令以正斜杠启动Windows二进制失败，改反斜杠后取得独立复现结果；不计原命令为测试运行。
+- 各旧失败与当前结果分开保存于.playwright-mcp/session-images-I390-*、full-I390-*、routing-I390-*，结构化证据记录源文件和日志SHA256。
+
+限制：
+- 真实Tauri/WebView图片未验证
+- 原生日志与真实账号、密钥链、全部消息组合未联合验证
+- macOS/Linux与release/便携包未验证
+- I378与I389导航忙碌根因仍待定位
+- 完整Rust首轮仍为失败，不将定向通过改写成全量通过
+- 全部77项整项状态保持
+
+重现入口：
+npm.cmd run dev -- --host 127.0.0.1 --port 14390
+node .playwright-mcp/session-images-I390-audit.cjs
+powershell.exe -NoProfile -File .playwright-mcp/routing-I390-tests.ps1
+浏览器脚本显式依赖本机已有Playwright缓存和Chrome；无新增package依赖。

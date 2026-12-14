@@ -1,0 +1,4 @@
+{"phase":"enabled","method":"tools/call","name":"project_probe"}
+{"phase":"updated","method":"tools/call","name":"project_probe"}
+{"phase":"rolled_back","method":"tools/call","name":"project_probe"}
+{"phase":"reenabled","method":"tools/call","name":"project_probe"}

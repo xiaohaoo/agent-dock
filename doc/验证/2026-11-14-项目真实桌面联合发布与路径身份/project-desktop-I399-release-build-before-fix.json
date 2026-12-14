@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-11-14T03:52:22.6315571Z",
+  "finishedAt": "2026-11-14T04:07:56.6261522Z",
+  "buildExitCode": 0,
+  "sourceCheckExitCode": 0,
+  "profile": "repository release,codegen-units=1,lto=true,opt-level=3,panic=abort,strip=true",
+  "command": "npm run tauri build -- --no-bundle",
+  "cargoOffline": true,
+  "cargoBuildJobs": 1,
+  "executableSha256": "67aaea4bcae731867d45ddbbe2a536449d5fa7420fa5123b141ce428eb9dd16a"
+}

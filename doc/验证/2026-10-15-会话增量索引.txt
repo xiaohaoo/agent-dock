@@ -1,0 +1,25 @@
+# 会话增量索引验证
+
+日期：2026-10-15
+
+## 范围
+
+- 固定 `config/sessions/` 相对路径的 JSONL 读取。
+- 64 KiB 尾指纹、追加读取、未完成尾行和 1000 条批次边界。
+- 会话消息、文件游标和解析错误在 SQLite 事务中的提交。
+
+## 结果
+
+执行 `cargo test --offline --lib session_index`：7 项通过，0 项失败。
+
+- 未完成尾行不会提前写入消息，追加换行后可继续索引。
+- 重复扫描和追加扫描不会重复消息。
+- 有效前缀在坏行前提交，文件状态保存 `error` 和错误偏移。
+- 缺失文件会登记为 `missing`；未核实工具契约会在读取文件前返回 `unsupported_version`。
+- 原始 JSON 事件保存在 `metadata_json`，常见会话 ID、消息类型、文本和 Token 字段被提取。
+- 元数据中的 token、API key、authorization、password 和 secret 键值进入数据库前统一替换为 `<redacted>`。
+- 超过 64 KiB 的未完成尾行按解析错误处理，不无限保留内存缓冲。
+
+## 门禁
+
+`session_index` 命令要求工具契约的 `capabilities.sessions = verified`。当前 Claude Code、Codex、Gemini CLI 等生产契约仍为 `unverified`，因此命令不会扫描原生日志；本证据不代表 U1/S1 已完成，也不解除 D03 门禁。

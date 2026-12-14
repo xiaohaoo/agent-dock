@@ -1,0 +1,39 @@
+I178 会话索引持久任务与独立路由
+日期：2026-10-21；关联 S1、U1；局部交付不提升整项验收状态。
+
+设计与实现
+- 实现方案 §20.2 I178；页面 → 类型化 API → Tauri 命令 → SessionIndexService → Repository。
+- 新增 session_index_status(operation_id) 与 session_index_latest(tool_id, relative_path)，同一只读 SQLite 快照查询完整原请求、通用状态和可用结果，核对 UUID v4、操作类型/session归属、工具/来源、状态/计数/偏移/错误收据。不读取外部日志、CLI、密钥链，不修改数据。
+- latest 优先同来源活动任务，再按 rowid 登记顺序选择最近记录；避免时钟回拨、旧活动任务被新终态遮蔽。
+- 在既有 IMMEDIATE 事务内阻止同来源不同 ID/不同工具并发登记，已运行原 ID 也不得重新执行；LockBusy 与 OperationIdConflict 不得标记仍在执行的原任务失败。无结果 failed 明确确认后原 ID 重试并清理旧错误/完成时间，completed 缺失收据拒绝重启。
+- 复用既有每批最多1000事件、来源指纹、增量游标、凭据检查与事务提交，不改变解析器、价格计算、原生版本或原日志只读边界。
+- 独立 /sessions/index，正式文件列表按钮仅导航；删除旧工作区逐批执行循环，统一为新页面。地址栏保留每批原UUID，刷新/重进只读；中断任务、响应丢失和错配结果先核对原任务，不自动重发。
+- 明确确认后各批次新 UUID，核对持久收据再继续；不完整末行无事件且游标不再前进停止。已完成页可准备重新扫描，仍需再次确认并登记新操作。
+- 取消先停止后续批次，读取并核对当前原 ID 是否可取消，再申请取消；不强行中断原子提交，保留已提交数据。离页时阻止写入中导航、提示未保存确认，取消与状态的迟到响应不覆盖新来源。
+- 前端直接使用已有第三方 shadcn/ui Card/Badge/Button/Checkbox/Progress/Alert 与 Tailwind 令牌；遵循已读取本地 TypeUI Fundamentals/accessibility。当前工具目录无远程 TypeUI MCP，未宣称调用成功。
+- 无新依赖、无数据库迁移、不修改用户真实工具配置或账号。
+
+后端验证
+- tests::session_index_status:: 9 项通过，0失败，2.08秒，日志 .playwright-mcp/session-index-route-rust.txt。覆盖只读收据/latest、删除原日志后仍查询、时钟回拨、错类型/owner/路径、损坏游标/错配结果、解析有效前缀/取消、重开中断分类、同来源活动互斥/原ID重试、旧活动不被隐藏、缺失完成收据拒绝重启。
+- tests::session_index:: 17 项通过，0失败，2.38秒，日志 session-index-route-regression.txt。覆盖既有逐批原子/幂等、尾行恢复、源重写/去重、费用和取消等。
+- native_ 相关回归 98 项通过，0失败，15项显式环境测试忽略，16.16秒，日志 session-index-route-native.txt；筛选匹配部分相邻原生资源功能，不把98全部计作新增会话测试。
+- 扩展既有 codex_native_discovery_index_search_export_preserve_context_and_count_only_response_usage，正式原生日志发现→生产解析/安全检查→SQLite→新status/latest核对同来源/工具/原收据，随上述回归通过。日志文件、SQLite及生产代码真实执行，密钥链和原生来源为隔离夹具，未冒充真实账号/生产CLI或Tauri联合验收。
+- 补充原生调用归属回归：同ID重复调用、同来源新ID以及同ID错工具调用均不修改仍活动原任务。最终 tests::codex_session:: 16项通过、1项显式环境测试忽略、0失败，4.86秒；session-index-route-codex-final.txt。最终新增状态9项重跑通过，2.05秒；session-index-route-rust-final.txt。
+- 最终归属修复定向编译通过2分21秒，session-index-route-compile-ownership.txt；此前编译session-index-route-compile-final.txt也通过。当前总库1237项，未运行全库。
+
+浏览器和布局
+- 正式 React 工作区、真实 HashRouter 和页面组件，IPC和关闭事件显式替身；不代表真实Tauri。
+- 20组交互通过：明确确认/草稿守卫、首次写入原ID、刷新深链接只读、准备新扫描、文件列表最近任务入口、各批新UUID、尾行零进展停止、提交后响应未知、活动阻止新提交、中断原ID重试、pending新ID续批、latest失败/错归属、status错归属、错结果停止、当前ID取消、提交期间离页/关闭保护、来源切换后迟到错误隔离、活动任务轮询终态后明确续批、完成后准备重新扫描并提交新UUID。
+- 脚本 .playwright-mcp/verify-session-index.js；夹具 session-index-workspace.html/jsx 与 session-index-fixture-tail.txt；结果 session-index-route-interaction.json。
+- 6状态 new/completed/active/pending/interrupted/wrong-status × 浅深主题 × 1100/390px 共24组通过，无横向溢出；有效按钮/复选框关联标签至少44px，已检查启用文字最低对比度浅色4.653055/深色6.686591。
+- 脚本 verify-session-index-visual.js；结果 session-index-route-visual.json；截图 session-index-{state}-{theme}-390.png，均在.playwright-mcp/。已查看已完成浅色和活动深色390px全页截图。不据此宣称完整无障碍验收通过。
+
+工程检查
+- npm run build最终通过，Vite9.24秒，session-index-route-build-final.txt；保留既有主chunk>500kB提示。
+- cargo check --manifest-path src-tauri/Cargo.toml --offline最终通过，13.37秒，session-index-route-check-final.txt；保留既有19条dead_code提示。
+- Rust2024六个本轮文件定向rustfmt --check与git diff --check通过；session-index-route-format.txt、session-index-route-diff.txt。已有CRLF转换提示不等于差异错误。
+
+状态与边界
+- 已完成且已验证：以上持久任务、互斥登记、原生解析夹具联合、页面交互及检查过的布局子范围。
+- 已完成但未验证：真实Tauri IPC/WebView/原生关闭全生命周期、当前正式CLI与真实会话联合、完整键盘/屏幕阅读器、macOS/Linux。15项需要显式原生环境的ignored测试未计为通过。
+- 未完成：S1/U1全工具和跨平台验收、全部77项完整交付；本增量不开放未核实来源或版本。无新增外部待决阻塞，全局开发目标保持active。

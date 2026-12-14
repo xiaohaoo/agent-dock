@@ -1,0 +1,17 @@
+验证目标：工具原生配置发布入口具备类型化请求、恢复点登记、哈希校验和未核实版本拒绝。
+
+实现位置：
+- `src-tauri/src/domain/mod.rs`：`ToolConfigPublishRequest`，要求 UUID v4、工具、模式、期望配置哈希、字段 patch 和 confirm。
+- `src-tauri/src/application/tool_service.rs`：发布编排。先检查正式工具契约 capability 与受管字段，再读取并核对哈希，登记 `config_pending`；首次写入按工具与路径创建加密 ToolFirstWrite 恢复点，每次操作创建加密 OperationRollback 恢复点，随后调用原子发布器并更新文件阶段。
+- `src-tauri/src/repository/restore_point_repository.rs`：查询已验证的首次写入恢复点，避免重复生成。
+- `src-tauri/src/repository/config_operation_repository.rs`：配置发布完成结果按 operation ID 和 request hash 幂等读取，参数不一致返回 `operation_id_conflict`。
+- `src-tauri/src/commands/tool.rs`、`src-tauri/src/lib.rs`：Tauri `tool_publish_config` 命令。
+- `src/api.ts`、`src/App.tsx`：类型化 API 和工具配置对话框发布入口；只读契约下按钮保持禁用。
+
+验证结果：
+- `cargo check --offline` 通过。
+- `cargo test --offline --lib --quiet`：305 项测试，301 通过、4 忽略、0 失败。
+- `npm run build` 通过。
+- 当前正式工具契约的 direct/routing/aggregation 能力均为 `unverified` 且 `managed_fields=[]`，因此发布请求稳定返回 `unsupported_version`，不会改写原生文件或伪造成功。
+
+限制：尚无具备真实版本证据和受管字段的生产工具契约，不能据此宣称 Claude Code、Codex 或 Gemini CLI 原生配置发布已完成。

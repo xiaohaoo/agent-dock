@@ -1,0 +1,5 @@
+验证对象：`src/components/agent-dock-workspace.tsx` 工作区跳过链接。
+
+HashRouter 下跳过链接点击会阻止默认哈希导航，直接聚焦 `main-content`，避免把无障碍定位误判为应用路由切换。
+
+验证结果：`npm run build`、`git diff --check` 通过；真实 WebView、屏幕阅读器和桌面键盘端到端仍未验证。

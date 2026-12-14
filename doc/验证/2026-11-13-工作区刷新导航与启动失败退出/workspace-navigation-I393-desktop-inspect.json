@@ -1,0 +1,58 @@
+{
+  "url": "http://tauri.localhost/#/overview",
+  "runtime": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+  "descriptor": {
+    "writable": false,
+    "enumerable": false,
+    "configurable": false
+  },
+  "paths": {
+    "configDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-20261113\\config",
+    "databasePath": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-20261113\\config\\config.db",
+    "backupDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-20261113\\config\\backups",
+    "logDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-20261113\\config\\logs",
+    "skillsDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-20261113\\config\\skills",
+    "sessionsDir": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I393-navigation-20261113\\config\\sessions"
+  },
+  "report": {
+    "fileList": [
+      {
+        "filePath": "native:claude_code:e2a03a3cfa82a7b072afd7fee101e28435c15f3477a57b014be9006a65a62560",
+        "toolId": "claude_code",
+        "fileSize": 5942,
+        "modifiedAt": 1794460362902,
+        "byteOffset": 0,
+        "indexStatus": "unindexed",
+        "lastError": null,
+        "exists": true
+      },
+      {
+        "filePath": "native:codex:ebceb2b71ac8686d09b90b6bcd30dc63178d349cbd5dec2ad75c0ada0a27c4ea",
+        "toolId": "codex",
+        "fileSize": 70594,
+        "modifiedAt": 1794461053291,
+        "byteOffset": 0,
+        "indexStatus": "unindexed",
+        "lastError": null,
+        "exists": true
+      },
+      {
+        "filePath": "native:gemini_cli:f2af1f6373fa95335cd35fb77e735aecbca0d6099e5d146d79ec8018ea05b8ae",
+        "toolId": "gemini_cli",
+        "fileSize": 2633,
+        "modifiedAt": 1794460398209,
+        "byteOffset": 0,
+        "indexStatus": "unindexed",
+        "lastError": null,
+        "exists": true
+      }
+    ],
+    "failureList": []
+  },
+  "sessions": {
+    "items": [],
+    "nextCursor": null,
+    "hasMore": false
+  },
+  "alerts": []
+}

@@ -1,0 +1,14 @@
+验证标题：同步状态冲突数完整性门禁
+验证日期：2026-10-28
+关联需求：T3/T4/M16
+关联实现：实现方案 §16.6、I330；`src-tauri/src/repository/operation_repository.rs`；`src-tauri/src/tests.rs`
+
+固定夹具：隔离 SQLite 分别创建带 `conflictCount` 为 -1、字符串 `"2"` 和 `u32::MAX + 1` 的同步操作游标，调用同步状态读取。
+
+预期断言：三种非空损坏值均返回内部错误；仅缺少字段时才使用兼容默认 0。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --offline --lib sync_status_rejects_corrupt_conflict_count_instead_of_using_zero --quiet`
+
+结果：1 项通过，0 项失败；三种损坏输入均被拒绝。`cargo fmt --check`、`git diff --check` 通过。
+
+边界：该证据覆盖同步状态游标冲突数解析和隔离 SQLite；真实 WebDAV/S3 远端、网络中断、生产数据库恢复、Tauri/WebView、桌面无障碍及 macOS/Linux 联合仍未验证。T3/T4/M16 整项及全部 77 项验收状态不提升。

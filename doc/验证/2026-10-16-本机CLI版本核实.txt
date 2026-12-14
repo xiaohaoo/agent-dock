@@ -1,0 +1,15 @@
+# 本机 CLI 版本核实
+
+日期：2026-10-16
+
+## 结果
+
+- `codex --version`：`codex-cli 0.160.1`
+- `claude --version`：`2.1.296 (Claude Code)`
+- `gemini`：当前 PATH 未发现候选可执行文件。
+
+## 边界
+
+- 本次只执行固定的 `--version`，仅记录版本字符串，不读取任何工具配置正文、环境变量值或凭据。
+- 版本输出只能证明本机当前候选版本，不能证明 Agent Dock 已取得该版本的配置字段、凭据槽位、原生路径、路由归属或写入恢复契约。
+- Codex 与 Claude Code 的 `verified_versions` 仍为空，工具配置读写和原生投影继续保持只读／`unsupported_version` 门禁。

@@ -1,0 +1,20 @@
+# CLI 发现读取恢复
+
+日期：2026-10-26
+关联：T6/T7/T8 / I253
+
+## 变更
+
+- 工作区刷新将 `cli_list` 作为独立结果处理；CLI 列表读取失败不会让 Provider、资源、会话和用量等其他读取整体失败。
+- CLI 页面保留上一次成功发现结果，使用第三方 shadcn/ui destructive `Alert` 显示错误和“重试发现”按钮。
+- CLI 发现成功后清除错误；版本检查、操作 ID 校验、安装渠道和未核实能力门禁保持不变。
+
+## 验证
+
+- `npx tsc --noEmit`：通过。
+- `npm run build`：通过；Vite 仍提示既有主 chunk 超过 500 kB。
+- `git diff --check`：通过。
+
+## 范围
+
+本轮验证限于前端类型、构建和差异检查。真实 Tauri/WebView IPC、CLI 发现进程与 PATH 环境、外部网络、桌面屏幕阅读器及 macOS/Linux 尚未验证；CLI 检查、安装、升级和跨平台整体需求保持未完成。

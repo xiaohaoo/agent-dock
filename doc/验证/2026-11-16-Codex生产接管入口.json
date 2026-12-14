@@ -1,0 +1,2496 @@
+{
+  "increment": "I403",
+  "createdAt": "2026-11-16T03:30:33.659Z",
+  "sourceCount": 685,
+  "changedSource": [
+    "scripts/verify-native-codex-routing.mjs",
+    "src-tauri/contracts/tools/codex.toml",
+    "src-tauri/src/application/app_service.rs",
+    "src-tauri/src/application/mod.rs",
+    "src-tauri/src/application/routing_native_service.rs",
+    "src-tauri/src/application/routing_takeover_service.rs",
+    "src-tauri/src/commands/routing_control.rs",
+    "src-tauri/src/config/routing_projection.rs",
+    "src-tauri/src/domain/routing_takeover.rs",
+    "src-tauri/src/lib.rs",
+    "src-tauri/src/platform/tool_paths.rs",
+    "src-tauri/src/tests.rs",
+    "src-tauri/src/tests/routing_projection.rs",
+    "src-tauri/src/tests/routing_responses.rs",
+    "src-tauri/src/tests/routing_takeover.rs",
+    "src-tauri/src/tests/routing_takeover/native_codex.rs",
+    "src-tauri/src/tests/routing_takeover/production_entry.rs",
+    "src/api.ts",
+    "src/components/agent-dock-workspace.tsx",
+    "src/components/routing-native-panel.tsx",
+    "src/components/routing-page.tsx"
+  ],
+  "compilation": {
+    "startedAt": "2026-11-16T03:33:13.109Z",
+    "endedAt": "2026-11-16T03:37:15.636Z",
+    "pid": 68872,
+    "code": 0,
+    "signal": null,
+    "args": [
+      "rustc",
+      "--manifest-path",
+      "src-tauri/Cargo.toml",
+      "--offline",
+      "--lib",
+      "--profile",
+      "test",
+      "-j",
+      "1",
+      "--",
+      "-C",
+      "debuginfo=0",
+      "-C",
+      "codegen-units=256"
+    ]
+  },
+  "testBinary": "src-tauri/target/debug/deps/tauri_app_lib-8141715cfc240107.exe",
+  "testSha256": "6ad3c6256800fcc2973d4915164562a31b26023b8754e3d777fefef15139993a",
+  "regression": {
+    "passed": 290,
+    "failed": 0,
+    "ignored": 10,
+    "filtered": 1473,
+    "seconds": 85.2,
+    "wholeSuite": false
+  },
+  "ui": {
+    "records": [
+      {
+        "name": "选择后才可预览，取消不发布且认证始终隐藏",
+        "passed": true
+      },
+      {
+        "name": "确认发布保持预览请求和源摘要，刷新绑定后可以恢复",
+        "passed": true
+      },
+      {
+        "name": "版本失败不进入确认发布",
+        "passed": true
+      },
+      {
+        "name": "外部修改失败保留操作 ID 并刷新实际状态",
+        "passed": true
+      },
+      {
+        "name": "错误收据不显示发布成功",
+        "passed": true
+      },
+      {
+        "name": "预览中的操作禁用且不会重复请求",
+        "passed": true
+      },
+      {
+        "name": "无桌面连接或未监听禁用接管 &offline=1",
+        "passed": true
+      },
+      {
+        "name": "无桌面连接或未监听禁用接管 &stopped=1",
+        "passed": true
+      },
+      {
+        "name": "差异对话框布局 390 light",
+        "passed": true
+      },
+      {
+        "name": "差异对话框布局 390 dark",
+        "passed": true
+      },
+      {
+        "name": "差异对话框布局 1280 light",
+        "passed": true
+      },
+      {
+        "name": "差异对话框布局 1280 dark",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "realComponents": true,
+    "ipcSubstitute": true,
+    "realTauri": false
+  },
+  "contrast": {
+    "reports": [
+      {
+        "theme": "light",
+        "samples": [
+          {
+            "tag": "H2",
+            "text": "确认接管 Codex 路由",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "P",
+            "text": "确认后将保存加密恢复点并发布以下受管字段，其他用户",
+            "fg": [
+              115,
+              115,
+              115,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 4.741667181590045
+          },
+          {
+            "tag": "P",
+            "text": "实际 Codex 0.162.1 契约 v7",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "SPAN",
+            "text": "契约 v7",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "CAPTION",
+            "text": "认证值始终隐藏；发布后需要重启 Codex。",
+            "fg": [
+              115,
+              115,
+              115,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 4.741667181590045
+          },
+          {
+            "tag": "TH",
+            "text": "字段",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "TH",
+            "text": "当前",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "TH",
+            "text": "发布后",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "TD",
+            "text": "model将修改",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "SPAN",
+            "text": "将修改",
+            "fg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "bg": [
+              245,
+              245,
+              245,
+              255
+            ],
+            "contrast": 16.44407502596064
+          },
+          {
+            "tag": "TD",
+            "text": "original-model",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "TD",
+            "text": "route-model",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "TD",
+            "text": "model_providers.agent_doc",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "SPAN",
+            "text": "将修改",
+            "fg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "bg": [
+              245,
+              245,
+              245,
+              255
+            ],
+            "contrast": 16.44407502596064
+          },
+          {
+            "tag": "TD",
+            "text": "已隐藏",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "TD",
+            "text": "已隐藏",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "BUTTON",
+            "text": "取消",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          },
+          {
+            "tag": "BUTTON",
+            "text": "确认发布",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "BUTTON",
+            "text": "关闭",
+            "fg": [
+              10,
+              10,
+              10,
+              255
+            ],
+            "bg": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "contrast": 19.79814571052481
+          }
+        ],
+        "passed": true
+      },
+      {
+        "theme": "dark",
+        "samples": [
+          {
+            "tag": "H2",
+            "text": "确认接管 Codex 路由",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "P",
+            "text": "确认后将保存加密恢复点并发布以下受管字段，其他用户",
+            "fg": [
+              161,
+              161,
+              161,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 6.938930345767489
+          },
+          {
+            "tag": "P",
+            "text": "实际 Codex 0.162.1 契约 v7",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "SPAN",
+            "text": "契约 v7",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "CAPTION",
+            "text": "认证值始终隐藏；发布后需要重启 Codex。",
+            "fg": [
+              161,
+              161,
+              161,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 6.938930345767489
+          },
+          {
+            "tag": "TH",
+            "text": "字段",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "TH",
+            "text": "当前",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "TH",
+            "text": "发布后",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "TD",
+            "text": "model将修改",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "SPAN",
+            "text": "将修改",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              38,
+              38,
+              38,
+              255
+            ],
+            "contrast": 14.498978405673947
+          },
+          {
+            "tag": "TD",
+            "text": "original-model",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "TD",
+            "text": "route-model",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "TD",
+            "text": "model_providers.agent_doc",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "SPAN",
+            "text": "将修改",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              38,
+              38,
+              38,
+              255
+            ],
+            "contrast": 14.498978405673947
+          },
+          {
+            "tag": "TD",
+            "text": "已隐藏",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "TD",
+            "text": "已隐藏",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          },
+          {
+            "tag": "BUTTON",
+            "text": "取消",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              40,
+              40,
+              40,
+              255
+            ],
+            "contrast": 14.12506784267586
+          },
+          {
+            "tag": "BUTTON",
+            "text": "确认发布",
+            "fg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "bg": [
+              229,
+              229,
+              229,
+              255
+            ],
+            "contrast": 14.231935591755258
+          },
+          {
+            "tag": "BUTTON",
+            "text": "关闭",
+            "fg": [
+              250,
+              250,
+              250,
+              255
+            ],
+            "bg": [
+              23,
+              23,
+              23,
+              255
+            ],
+            "contrast": 17.176123405576867
+          }
+        ],
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "runList": [
+    {
+      "root": ".playwright-mcp/routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a",
+      "report": {
+        "increment": "I403",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a",
+        "startedAt": "2026-11-16T03:40:46.345Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "6ad3c6256800fcc2973d4915164562a31b26023b8754e3d777fefef15139993a",
+        "loopbackPort": 54184,
+        "remoteAccountUsed": false,
+        "testProcessId": 36708,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "authUnchanged": true,
+        "cleanedReferenceCount": 9,
+        "legacyTokenPreserved": true,
+        "originalConfigDecrypted": true,
+        "pendingCount": 0,
+        "phaseList": [
+          "routed",
+          "restored_before_stop",
+          "resumed",
+          "restored_after_reopen"
+        ],
+        "port": 56257,
+        "productionPreviewAndPublish": true,
+        "productionStartupAndExit": true,
+        "providerEligibilityIsFixture": true,
+        "providerId": "fa4aeede-5e37-4b73-b592-57c962ec5313",
+        "realTauri": false,
+        "reopenResume": true,
+        "restoreBeforeStop": true,
+        "routeTokenAbsentFromApp": true,
+        "routingContractIsTestOverride": false,
+        "staleReviewRejected": true,
+        "takeoverConfigDecrypted": true,
+        "tokenProjected": true,
+        "unmanagedConfigPreserved": true,
+        "wrongPathRejected": true,
+        "wrongTokenRejected": true,
+        "scannedFileCount": 20,
+        "syntheticProviderSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-16T03:41:31.767Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "2833c940dc87096d2a5fd1d4e84136ea034dc47ef2ede2eaa66d0f0bf607149d",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/0d37a1a5-7157-4adb-9296-f4a1d35af58b/8164a48a-925a-487c-b0ba-0d67e1bfc24d",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/2294fc9b-7c89-49b1-b0e7-aed927b8955b/8abccbb6-3709-44fd-ad8c-f985f2300bc9",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/286b6126-30d1-4b1a-8938-b7da7037f321/a7fce8cf-b462-49d9-a949-f2bb529099ee",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/31410dca-2861-4153-9068-d874a9bb621c/399ef7cf-f776-478a-9589-70267e59ab96",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/3fbe997f-ee2f-439e-a1a2-82bd67c92d93/f4dc76aa-b7ba-478f-a50b-fe4305ef99ce",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5a226baa-24cb-4691-b648-435610712250/903e744b-e053-41dc-ae9b-bcea21b4a0df",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/afa9ec08-192f-438a-ba52-0d6e1c37a65d/f2f7ed1b-b787-440c-8a49-2d5931b995f3",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/fa4aeede-5e37-4b73-b592-57c962ec5313/api_key/bf4c757f-d9b7-44d4-9bc5-21f27531bd68",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/58159cbd-3c5a-4039-b952-4849f7c372ec",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "root": ".playwright-mcp/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba",
+      "report": {
+        "increment": "I403",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba",
+        "startedAt": "2026-11-16T02:44:23.517Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "62816f09842094466bb1d84689d9e76172c68e070c72eee28079a13de31af1d4",
+        "loopbackPort": 50089,
+        "remoteAccountUsed": false,
+        "testProcessId": 46240,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "authUnchanged": true,
+        "cleanedReferenceCount": 9,
+        "legacyTokenPreserved": true,
+        "originalConfigDecrypted": true,
+        "pendingCount": 0,
+        "phaseList": [
+          "routed",
+          "restored_before_stop",
+          "resumed",
+          "restored_after_reopen"
+        ],
+        "port": 55352,
+        "productionPreviewAndPublish": true,
+        "productionStartupAndExit": true,
+        "providerEligibilityIsFixture": true,
+        "providerId": "22c65844-cfce-482f-ba02-304eea3d0ff3",
+        "realTauri": false,
+        "reopenResume": true,
+        "restoreBeforeStop": true,
+        "routeTokenAbsentFromApp": true,
+        "routingContractIsTestOverride": false,
+        "staleReviewRejected": true,
+        "takeoverConfigDecrypted": true,
+        "tokenProjected": true,
+        "unmanagedConfigPreserved": true,
+        "wrongPathRejected": true,
+        "wrongTokenRejected": true,
+        "scannedFileCount": 20,
+        "syntheticProviderSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-16T02:45:11.274Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "2cc4047109bed1eab1de1501f306d0ff821db1c8659605f78f8c0cfb87b6e3ea",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/4153084e-127d-44b7-8a54-ab7724d85d65/43fbdf5a-2cf5-46c4-97ef-7aff32fb2955",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/520fc9b6-6fbc-43b9-aaf1-ec47c9fd1358/31ed9d35-c283-424e-b8d7-c2bdc6dcda9f",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8be6b9fb-9de1-4dde-a754-24f0d3b30bcd/2c427940-3a26-4a9a-a1b6-51eddb8dca60",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a42e911d-d291-4d54-bab8-dfbcc324c135/f220f5f5-befb-4010-9748-d346855807d4",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/c35c3495-6adb-4673-8d06-1f202d6bee4f/26207e2b-9e05-4ae3-9285-d31318a2d7e5",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d0e5bb6f-d497-43e6-9104-b6e6430a745e/80d0646c-917f-41a4-ba76-bba5987442aa",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/fbb95f62-888e-4564-920f-5b52887bfd72/dd3847d1-cfbe-4c8e-abc9-140061a29ea6",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/22c65844-cfce-482f-ba02-304eea3d0ff3/api_key/c6cef53c-28ac-400b-8bb0-d816519b5854",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/3bdb0921-81c7-403b-914a-0bd873374cb5",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "root": ".playwright-mcp/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073",
+      "report": {
+        "increment": "I403",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073",
+        "startedAt": "2026-11-16T03:23:09.906Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "cd6ee4977c78b167e8ed583b85c63b110ba920aec55a37ab348e053214707e89",
+        "loopbackPort": 58478,
+        "remoteAccountUsed": false,
+        "testProcessId": 94512,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "authUnchanged": true,
+        "cleanedReferenceCount": 9,
+        "legacyTokenPreserved": true,
+        "originalConfigDecrypted": true,
+        "pendingCount": 0,
+        "phaseList": [
+          "routed",
+          "restored_before_stop",
+          "resumed",
+          "restored_after_reopen"
+        ],
+        "port": 61234,
+        "productionPreviewAndPublish": true,
+        "productionStartupAndExit": true,
+        "providerEligibilityIsFixture": true,
+        "providerId": "de7055a1-e34c-45bb-8bd6-56a6df4f97a5",
+        "realTauri": false,
+        "reopenResume": true,
+        "restoreBeforeStop": true,
+        "routeTokenAbsentFromApp": true,
+        "routingContractIsTestOverride": false,
+        "staleReviewRejected": true,
+        "takeoverConfigDecrypted": true,
+        "tokenProjected": true,
+        "unmanagedConfigPreserved": true,
+        "wrongPathRejected": true,
+        "wrongTokenRejected": true,
+        "scannedFileCount": 20,
+        "syntheticProviderSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-16T03:24:28.015Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "20f9c5ff1e1763ec1beae65317d6bd0a1b51d5642d64ac27cf937000902678fa",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/018c217c-0f00-4f43-9500-f5a6c34a39c2/e3fc32e3-0b8c-46af-972c-68e4bb66e0a0",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/03a1a5a5-3e0b-48e6-909e-a645c0ff3ab5/046cda2d-7fe0-40f6-89c4-1f338969569a",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/15b46f6f-1131-45e2-8227-6a843380fd2f/16a02d97-1659-463f-8ea4-8531d28c4680",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/85595d18-1f9d-4ffd-9f90-28250d757af6/f03d90c4-d3fd-46ae-a066-0fe07889bf0d",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/9398db0e-852b-4cba-b8e6-6639ab392791/42c7f8c7-0380-4d77-be88-2de0aaa8c2e4",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/9525b0b8-7783-4585-a45e-4118cd048af0/a6bfb307-2e60-4051-8c53-b932ea255089",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ea96493e-8c58-401a-b161-96533435f176/73c73dfd-0c1f-4ff4-908d-9c45fc2158fa",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/de7055a1-e34c-45bb-8bd6-56a6df4f97a5/api_key/329a73e7-08f7-495d-88b8-96626438ca21",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/d2c1db88-48d0-4ed7-9901-05790f7332bb",
+            "absent": true
+          }
+        ]
+      }
+    },
+    {
+      "root": ".playwright-mcp/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca",
+      "report": {
+        "increment": "I403",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca",
+        "startedAt": "2026-11-16T03:13:55.109Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+        "testSha256": "e4fa403defb1787418b6488ec9d856f2f9c3748e2f76b8a1f59ef5297e99b276",
+        "loopbackPort": 62101,
+        "remoteAccountUsed": false,
+        "testProcessId": 55356,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "routed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_before_stop",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "resumed",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "route-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "userPromptObserved": true
+          },
+          {
+            "phase": "restored_after_reopen",
+            "path": "/v1/responses",
+            "providerKeyMatches": true,
+            "noRouteHeader": true,
+            "model": "original-model",
+            "stream": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "userPromptObserved": true
+          }
+        ],
+        "authUnchanged": true,
+        "cleanedReferenceCount": 9,
+        "legacyTokenPreserved": true,
+        "originalConfigDecrypted": true,
+        "pendingCount": 0,
+        "phaseList": [
+          "routed",
+          "restored_before_stop",
+          "resumed",
+          "restored_after_reopen"
+        ],
+        "port": 54612,
+        "productionPreviewAndPublish": true,
+        "productionStartupAndExit": true,
+        "providerEligibilityIsFixture": true,
+        "providerId": "5dd01f36-bc84-4fe2-8519-1fe520687ab0",
+        "realTauri": false,
+        "reopenResume": true,
+        "restoreBeforeStop": true,
+        "routeTokenAbsentFromApp": true,
+        "routingContractIsTestOverride": false,
+        "staleReviewRejected": true,
+        "takeoverConfigDecrypted": true,
+        "tokenProjected": true,
+        "unmanagedConfigPreserved": true,
+        "wrongPathRejected": true,
+        "wrongTokenRejected": true,
+        "scannedFileCount": 20,
+        "syntheticProviderSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-16T03:15:13.670Z"
+      },
+      "audit": {
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 7,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "02cd3ba9b1f732096d4bbb31d644e5fe22d8fb9bb56d425253c18f3faca0ea8b",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/0353e8ee-37f8-4b0c-b251-bc369d9f90e6/8bb0b43d-730c-4dd1-92e4-3ea394dd50fc",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/48c2efb4-b377-42f2-ad51-f2a6a009b9a8/82625cc1-fede-4b7a-8ed1-9b957e9115a2",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/75501907-5bb1-4c3f-9ec7-70dabf10ee76/d1c5be91-d1f9-446d-a955-e592cd74c7f0",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a309dcb0-2972-4e1e-b36e-1964dd0a2491/0f5b2dd3-df8b-441a-b2eb-638de7140795",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a558d491-a750-44d1-9001-6a473ae51c4e/6c18b590-97bc-4567-892f-a249f90a8efb",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b3bdf28c-265f-43db-aa08-48c8329127fc/dc5282e5-4b0e-4bfa-95c3-cc9fb54f36a7",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b7a123c1-c1e6-4cc6-871b-fbe3afded54f/3e6e9fbc-d31e-4332-a80b-c03af7e28707",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/5dd01f36-bc84-4fe2-8519-1fe520687ab0/api_key/048927dd-e910-4238-be3d-cded5bc8dc7c",
+            "absent": true
+          },
+          {
+            "service": "agent-dock",
+            "account": "route/codex/a1b2455c-1db5-4cc0-b2b1-ecc24497a8fc",
+            "absent": true
+          }
+        ]
+      }
+    }
+  ],
+  "finalRun": {
+    "increment": "I403",
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a",
+    "startedAt": "2026-11-16T03:40:46.345Z",
+    "artifactList": [
+      {
+        "name": "codex.exe",
+        "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+        "bytes": 333479728,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "name": "codex-command-runner.exe",
+        "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+        "bytes": 8209704,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "name": "codex-windows-sandbox-setup.exe",
+        "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+        "bytes": 17723696,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+      }
+    ],
+    "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+    "testSha256": "6ad3c6256800fcc2973d4915164562a31b26023b8754e3d777fefef15139993a",
+    "loopbackPort": 54184,
+    "remoteAccountUsed": false,
+    "testProcessId": 36708,
+    "exitCode": 0,
+    "requestList": [
+      {
+        "phase": "routed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "routed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_before_stop",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_before_stop",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "resumed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "resumed",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "route-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_after_reopen",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "userPromptObserved": true
+      },
+      {
+        "phase": "restored_after_reopen",
+        "path": "/v1/responses",
+        "providerKeyMatches": true,
+        "noRouteHeader": true,
+        "model": "original-model",
+        "stream": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "userPromptObserved": true
+      }
+    ],
+    "authUnchanged": true,
+    "cleanedReferenceCount": 9,
+    "legacyTokenPreserved": true,
+    "originalConfigDecrypted": true,
+    "pendingCount": 0,
+    "phaseList": [
+      "routed",
+      "restored_before_stop",
+      "resumed",
+      "restored_after_reopen"
+    ],
+    "port": 56257,
+    "productionPreviewAndPublish": true,
+    "productionStartupAndExit": true,
+    "providerEligibilityIsFixture": true,
+    "providerId": "fa4aeede-5e37-4b73-b592-57c962ec5313",
+    "realTauri": false,
+    "reopenResume": true,
+    "restoreBeforeStop": true,
+    "routeTokenAbsentFromApp": true,
+    "routingContractIsTestOverride": false,
+    "staleReviewRejected": true,
+    "takeoverConfigDecrypted": true,
+    "tokenProjected": true,
+    "unmanagedConfigPreserved": true,
+    "wrongPathRejected": true,
+    "wrongTokenRejected": true,
+    "scannedFileCount": 20,
+    "syntheticProviderSecretFound": false,
+    "mcpCallCount": 4,
+    "passed": true,
+    "finishedAt": "2026-11-16T03:41:31.767Z"
+  },
+  "archiveList": [
+    {
+      "sourcePath": "scripts/verify-native-codex-routing.mjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/scripts__verify-native-codex-routing.mjs",
+      "sha256": "705170d814bd96b573b426fb3715432ba17540c8e7105564b9f81f4b6727efb0",
+      "bytes": 12012,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/contracts/tools/codex.toml",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__contracts__tools__codex.toml",
+      "sha256": "634a6ad74f03c1882f1660a5affa6ff53dae4960b442899cb830aca05135e899",
+      "bytes": 3942,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/application/app_service.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__application__app_service.rs",
+      "sha256": "0dd0e7ff386c9b3b5dad67907170845a173ed5761d1512fadd2d591c4b90416f",
+      "bytes": 11018,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/application/mod.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__application__mod.rs",
+      "sha256": "c64e63f285abc8fc7513bf608db6721ca0084aba0b83ed34868bff8eb5ca92a7",
+      "bytes": 2552,
+      "isHistorical": true
+    },
+    {
+      "sourcePath": "src-tauri/src/application/routing_native_service.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__application__routing_native_service.rs",
+      "sha256": "cb65d1ae272e68fed52a15d8355b8ba119d9cd5b19a89aeb38b9e9bacbe592db",
+      "bytes": 11695,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/application/routing_takeover_service.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__application__routing_takeover_service.rs",
+      "sha256": "5c6f62be44a11f1a5b135bd061309e7e6dc49ef33ac61152c45975f770e7f212",
+      "bytes": 30109,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/commands/routing_control.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__commands__routing_control.rs",
+      "sha256": "503347c1e817a016c10f13d5ab1f9fce28a9247a2d2e5e1b1c7d6cf332ddfe3f",
+      "bytes": 3804,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/config/routing_projection.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__config__routing_projection.rs",
+      "sha256": "c97ea5f664c6470d4e701ae09fdb4ffacab2b05bf0c903aad6f76795e8e193f7",
+      "bytes": 11809,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/domain/routing_takeover.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__domain__routing_takeover.rs",
+      "sha256": "826e0f1cc512a4dc408d67d604564f5e25f9b7dd638cbd9e1f7f4996481bca3b",
+      "bytes": 6043,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/lib.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__lib.rs",
+      "sha256": "f02a91012811838859a8696cb73184907b572f2a86df48029f6aaee27ba9d849",
+      "bytes": 26566,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/platform/tool_paths.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__platform__tool_paths.rs",
+      "sha256": "0bc06bcc7c5b2adc7992e3df4910f06e28e0de970b4fc046f2dfd191307b8b1f",
+      "bytes": 8260,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/tests.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__tests.rs",
+      "sha256": "4fa684afc773ecdfc167f9b92d0cbbfd669f2e5a66cf274e15fff287182b14ba",
+      "bytes": 217122,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_projection.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__tests__routing_projection.rs",
+      "sha256": "fd4faa48ec7ffe7b01f52905e3f5f113a4b44b3295b112a5c378a5664eaa007c",
+      "bytes": 15207,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_responses.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__tests__routing_responses.rs",
+      "sha256": "96191bb48702416c1092917fc415657200216241d91ebc2c02f283e43fb87e97",
+      "bytes": 45192,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_takeover.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__tests__routing_takeover.rs",
+      "sha256": "8d997313d8bd343e190174f6d3b4f8a33ba76e4c21ce85ad74820c2972cfe6d6",
+      "bytes": 39980,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_takeover/native_codex.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__tests__routing_takeover__native_codex.rs",
+      "sha256": "3f0007c93f6d135e931b4470ab8146b3e41b6413ffabfd5773a08eece12eb43d",
+      "bytes": 22245,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/routing_takeover/production_entry.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src-tauri__src__tests__routing_takeover__production_entry.rs",
+      "sha256": "6a7adba7f790408b0430cdeac53b9c7199699c06b59077235ebe47e8bf39bb30",
+      "bytes": 5762,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src/api.ts",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src__api.ts",
+      "sha256": "fce86b9bec3b0eb0ad2be3a4cb44f25f0aad7221eb07ee79dd09e3ee65957ab4",
+      "bytes": 96385,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src/components/agent-dock-workspace.tsx",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src__components__agent-dock-workspace.tsx",
+      "sha256": "8cdb1b2f77dc20d3747f97c38c276b1583f5e38b5caa5ced791069fb9201b3cf",
+      "bytes": 194966,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src/components/routing-native-panel.tsx",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src__components__routing-native-panel.tsx",
+      "sha256": "2054087a185414e1ad29ee8528c14af29b0289b70973fe42021891951e2b7fbe",
+      "bytes": 8724,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src/components/routing-page.tsx",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/src__components__routing-page.tsx",
+      "sha256": "f69a827ce83fbf149483aa24a0ca2359e9dee86ab5078357eca0aa5684f7a14c",
+      "bytes": 7522,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-1280-dark.png",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-1280-dark.png",
+      "sha256": "883a0b43a74fa0362ca6f9b5929052f85be6c900d6017c52b0c6f55a05b07538",
+      "bytes": 75723,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-1280-light.png",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-1280-light.png",
+      "sha256": "cf3023ebfb641c2a5a5153f0cac312f9ab13d1dc174938ce2de907ec269bceb5",
+      "bytes": 74141,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-390-dark.png",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-390-dark.png",
+      "sha256": "326c21acc1e038dca4bd78760aaaf032b16f1a532abefedd0dc6a1698ff343cf",
+      "bytes": 58880,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-390-light.png",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-390-light.png",
+      "sha256": "82b47285293bec4c6806569c216ca538a1c35c2fbde3f76bffb6ee52af289e47",
+      "bytes": 57255,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-audit.py",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-audit.py",
+      "sha256": "d9d42f1cdc3a988fbd1cd03cc3597f98ab586e223d601c2d8266876109ff0acb",
+      "bytes": 3037,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-build.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-build.log",
+      "sha256": "c3884c9bd79fc1c305556e60028d74a05d5e4ec86d5a23d241fc25f15e727055",
+      "bytes": 7764,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-check-final.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-check-final.log",
+      "sha256": "3805cfc126941ff43be64b2dd675c2fadfbca6106f8a0da05c9e064fd3bbb604",
+      "bytes": 8989,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-check.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-check.log",
+      "sha256": "3be0d422ebb2b8a5509a1e81e2cb0569757fdfbb28eafb09714219eb57a6a9bc",
+      "bytes": 8934,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile1.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile1.cjs",
+      "sha256": "7303d3f0d2837be484bc08e5db8190242e578591cf713c4de39a22cef3c1c762",
+      "bytes": 847,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile1.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile1.json",
+      "sha256": "bf2dc0400fe88393744324e040b8ee2c4f8fc88c2990af445410e7d71b7869fc",
+      "bytes": 365,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile1.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile1.log",
+      "sha256": "e664efcc2b14a062ea2ef69044f15b1f2a6dcd5e88b5bde4718672a71f822806",
+      "bytes": 438,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile2.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile2.cjs",
+      "sha256": "30168b01809ca861c09aadac0067d1b43ddb2f99f12f556c98b6270d536cae31",
+      "bytes": 847,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile2.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile2.json",
+      "sha256": "688b5b0e6abbdc834536658093c805fbfac5b1423b26eba1f83414a9fe7f5d80",
+      "bytes": 365,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile2.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile2.log",
+      "sha256": "7c00725603294f898b999270839da85fc9b2c95aa3fd5374af5b99712ed6079c",
+      "bytes": 438,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile3.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile3.cjs",
+      "sha256": "cf21afc385c96a631baa8a07e8b1175214e40b03f1befa969a6a3fdf985ff1df",
+      "bytes": 847,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile3.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile3.json",
+      "sha256": "1125b64dd4777dc7a5a7ff26b7b75e16cb13bdd3b563f40ff9a777eb7ec571fb",
+      "bytes": 365,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile3.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile3.log",
+      "sha256": "07b81a09e800107a9877a4b6eaa79439651f5a2b9f7e200c3232547a26948e96",
+      "bytes": 438,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile4.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile4.cjs",
+      "sha256": "8ac6f85c16bd3fa90cec46ebdc279c46c606b940f8593facb635504e324c555e",
+      "bytes": 847,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile4.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile4.json",
+      "sha256": "b1f3b89bafb72db7ce5081116a36198469eb5123224fcb3ef84efc207ced90fd",
+      "bytes": 367,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile4.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile4.log",
+      "sha256": "855f9d11d976021f988b397a585e62cb20d9ae3742ab92f80e4ca70c15246180",
+      "bytes": 7401,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile5.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile5.cjs",
+      "sha256": "626e94efb91bf4a55f6603c28790ae2e7b9fe3efc1d1cf53d7cca545e42ba4cd",
+      "bytes": 847,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile5.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile5.json",
+      "sha256": "5b11691c20d3e544f2743dc827fbe9ab1131285d74111c990123a9909eaa36dd",
+      "bytes": 365,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile5.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile5.log",
+      "sha256": "91eb4563652bb878234b9bf3739dd034d7c3c2cf3134c1bda7cc933412f87e35",
+      "bytes": 438,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile6.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile6.cjs",
+      "sha256": "e2e92693684f5acc62d29bd5e133e0e5050d94b0589cb992ea53c0213e2f5857",
+      "bytes": 847,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile6.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile6.json",
+      "sha256": "29f8f379c74737815abfea8282024985fabce34ab363cfa7a472b3089d84aace",
+      "bytes": 365,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile6.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-compile6.log",
+      "sha256": "1c3eab28fcf8e10438d45f34c29203a4cc1eb528270d4831fc582a3085b2d575",
+      "bytes": 438,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-contrast-check.js",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-contrast-check.js",
+      "sha256": "438c33f3457dabfaa5ce9db091fb173929df636b4321969919b066f0577bd335",
+      "bytes": 1881,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-contrast-dark.png",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-contrast-dark.png",
+      "sha256": "883a0b43a74fa0362ca6f9b5929052f85be6c900d6017c52b0c6f55a05b07538",
+      "bytes": 75723,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-contrast-final.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-contrast-final.json",
+      "sha256": "26a65ca86051faa204d25f3544be06d90319ea71d2b9ebd5ed17de21b5e836e1",
+      "bytes": 4466,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-contrast-light.png",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-contrast-light.png",
+      "sha256": "cf3023ebfb641c2a5a5153f0cac312f9ab13d1dc174938ce2de907ec269bceb5",
+      "bytes": 74141,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-contrast.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-contrast.json",
+      "sha256": "9514e7e7fc34f88f8166f1067d461df34f45950ab9a48ac14983ca6df0548a69",
+      "bytes": 4447,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-delivery.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-delivery.cjs",
+      "sha256": "f7b849276e8d0c07c4c6bfe8250ce708a53f5ce3a4ab7a06d356eb4b0227900a",
+      "bytes": 11015,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-final-check.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-final-check.cjs",
+      "sha256": "85d41dfb4a33d105f0d85f9a0c91ce6d5ffc0aa844bfa96f88175572c85f39c6",
+      "bytes": 3352,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-inventory.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-inventory.cjs",
+      "sha256": "73e237a5ab56d5b4e0dff7f13012e3ede25dea3aaee65d9d9b86aee475b7373e",
+      "bytes": 964,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-inventory.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-inventory.log",
+      "sha256": "8857085fbe1edbcd6df28bb836f318a7125eb0f7ee5ecc3387af4b4769e63db5",
+      "bytes": 1037,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-native-final.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-native-final.log",
+      "sha256": "4bcd6e43fdc739e54b34f86b30dcbe7322d4180ae6d9372b599838aedcd0415f",
+      "bytes": 4962,
+      "isHistorical": true
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-native1.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-native1.log",
+      "sha256": "62ad14e289e1e80d4643e27d427ac8ab426e0b56d3fa3fb3b5d07953e399fa19",
+      "bytes": 4962,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-native2.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-native2.log",
+      "sha256": "6d698a9da6d48ed71e4b9084f4b628163961652c4f082a46b6e846f1902fd5d6",
+      "bytes": 4962,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-regression-final.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-regression-final.log",
+      "sha256": "9288124aebd0a671372648f2f33215d1d5b162fec8c45534d86b167d3216df93",
+      "bytes": 36826,
+      "isHistorical": true
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-regression1.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-regression1.log",
+      "sha256": "8528f63d3ca25ce67bf28050933d245f6346cdda270679bc1aa7ecb0ce4527fd",
+      "bytes": 7091,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-regression2.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-regression2.log",
+      "sha256": "f8e5ce49c719ab4b941a53ccd15e09e4f02b2e4bee9b8f07f7b57c4be05340b1",
+      "bytes": 39747,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-regression3.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-regression3.log",
+      "sha256": "00a21b4779fd1ccfeb81b613d8cff7f495ae9beed95239bafc3fa9b24a68f75e",
+      "bytes": 37692,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-source.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-source.json",
+      "sha256": "888e0e5a06f106fd0e6639bc5b7dd528065f89cc8348527d534311b0506882e9",
+      "bytes": 110248,
+      "isHistorical": true
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-timing-isolated.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-timing-isolated.log",
+      "sha256": "d34fc4f26c85b50e70568a160507d248693fbaf87376c4494b02946e718a1b0a",
+      "bytes": 275,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-ui-check.js",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-ui-check.js",
+      "sha256": "296618dcf12b43b0c2069db1b88a57d340e2269809f0ebcf972b7a12a26930ef",
+      "bytes": 5652,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-ui-final.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-ui-final.json",
+      "sha256": "143e4e110730bc3bfe34184e787fae87b02b3b441cfdf0e2c1d92513d275bd80",
+      "bytes": 923,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-ui-initial-observation.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-ui-initial-observation.json",
+      "sha256": "e5fe79ec49fca67c8ffbdb9c1fd65b76ff53c7b786b54d4e16945312a08e8d38",
+      "bytes": 382,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-ui.html",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-ui.html",
+      "sha256": "5728cca083348edb3f9091fa34be9a8a6ead1ed4cf56dcd3b98546a557a4e02b",
+      "bytes": 247,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-ui.jsx",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-ui.jsx",
+      "sha256": "80677748c8f2d31208c31ff9652ca28d6b853aab9daa31b1b55a238f91ecd043",
+      "bytes": 3471,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-vite.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-production-I403-vite.log",
+      "sha256": "60e2cabc55fe030901535837e4f783bc6d4fb1a21dd452aa129467ce1df03697",
+      "bytes": 5441,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba__report.json",
+      "sha256": "43bee772152024197071f8d6a4b506a7342a7662690866d7bd33254679a7ddc5",
+      "bytes": 4649,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba/backend-report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba__backend-report.json",
+      "sha256": "1a304b1852f1b77b11895f0b2e5edcd323f1aae8c83f906a1feb05b8fb1cbf9e",
+      "bytes": 779,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba__backend-output.txt",
+      "sha256": "d9eb2e053d62205db00f6cf13ace27f56c5d56aecc4a6d62a862f992351dd618",
+      "bytes": 234,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba__independent-audit.json",
+      "sha256": "4bd807650d4e700a7e598e164a1d928cb25fba594c8509e34d3e9deecfdfabfd",
+      "bytes": 1935,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-742aa43a-55bb-4c20-8842-d0549ba76dba__references.json",
+      "sha256": "2ccd77a5ab3bd797946604ef3bbebfaf18f2b52b667e1c89252696547733b3c7",
+      "bytes": 1204,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073__report.json",
+      "sha256": "936b696e6781c00ddd1fc45328ee7b7196c1b04477fa3d4e58d4570a8051b5f6",
+      "bytes": 4649,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073/backend-report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073__backend-report.json",
+      "sha256": "62ed85efb07a7d14f9c134cafba7f90357f3dfc8f49c79f8e6da17615b144d93",
+      "bytes": 779,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073__backend-output.txt",
+      "sha256": "8df006e8af19c93429e5b27ae9e9727bc56470ed6acd99330f92e13dbc0ee125",
+      "bytes": 234,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073__independent-audit.json",
+      "sha256": "c225f3932ce9cd75cf25ef8feb9214100cb86b15d67ba8deab94a01fcc6b5846",
+      "bytes": 1935,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-c79b29d9-7920-4845-96ac-51048d718073__references.json",
+      "sha256": "a2eb66e5619675d5d1900099989d6ac5589a2ae1a168d0705a2601b0fdb92244",
+      "bytes": 1204,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca__report.json",
+      "sha256": "5d84fdd7be790486832d41cdc5f5e37b332357dc43b28d0d26056662cd848adb",
+      "bytes": 4649,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca/backend-report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca__backend-report.json",
+      "sha256": "eb5521b9d69fd52cb213dbabac12f9e115130139ec9e81b2a8aa1c3f00fdebe3",
+      "bytes": 779,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca__backend-output.txt",
+      "sha256": "b48f24a66aa29139e1789fcac22b800b65a1d37537e6153e6f8c2e1de690110a",
+      "bytes": 234,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca__independent-audit.json",
+      "sha256": "002d68d813c789aedc1b8069b8d9d574bfdf30b6b9f95297402641bf67291509",
+      "bytes": 1935,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca__references.json",
+      "sha256": "d1ab8fef5df0a95ec3364e4a34c12997f4af0485394d290ea3ccde62db8f5f39",
+      "bytes": 1204,
+      "isHistorical": false
+    },
+    {
+      "sourcePath": "src-tauri/src/application/mod.rs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__src-tauri__src__application__mod.rs",
+      "sha256": "31e9ce3d66de89de711518e508d089051db5a861a717d1f5d13a6d4e8f063ded",
+      "bytes": 2552
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-native-final.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__.playwright-mcp__routing-production-I403-native-final.log",
+      "sha256": "b77b6ae94fd1e8e9bfa8281b8e2f7d7b62609c5fb4faa1202689c6d0a6e9b45d",
+      "bytes": 4962
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-regression-final.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__.playwright-mcp__routing-production-I403-regression-final.log",
+      "sha256": "9f140d7b1ef6c456f6b37cdf625a77b388089b8685cc4a2e3df9ed7d49195b6d",
+      "bytes": 36682
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-source.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__.playwright-mcp__routing-production-I403-source.json",
+      "sha256": "f54409a45e81c16553ebe9857d6c18d4cd230fe8513ec789d9351745ec21a112",
+      "bytes": 110248
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile7.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__compile7.cjs",
+      "sha256": "217d9174c711f7bae73263f41602b2bcce80bd998aad010ff524e9968784fdb8",
+      "bytes": 847
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile7.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__compile7.json",
+      "sha256": "c10077d07538f3c3b4b62c29721dfa456682706e9e212b927e0817b6b7d71731",
+      "bytes": 365
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-compile7.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__compile7.log",
+      "sha256": "3a19b668a6cef32d94065a545d3a8aa8ed0e7414c5e783a8e67b933b322e3d52",
+      "bytes": 438
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-regression4.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__regression4.log",
+      "sha256": "9288124aebd0a671372648f2f33215d1d5b162fec8c45534d86b167d3216df93",
+      "bytes": 36826
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-native3.log",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__native3.log",
+      "sha256": "4bcd6e43fdc739e54b34f86b30dcbe7322d4180ae6d9372b599838aedcd0415f",
+      "bytes": 4962
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-finalize.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__finalize.cjs",
+      "sha256": "eeb7fffcb0489e5fb3be0a4eda63550495af2d4e60641ae13b9bd242476c2460",
+      "bytes": 4800
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-production-I403-finalized-check.cjs",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__finalized-check.cjs",
+      "sha256": "659e0e59fa97e2ec44424fc302091082130a2ff3d369880275aaab05c24abe27",
+      "bytes": 3585
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a/report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a__report.json",
+      "sha256": "398289848520d9ea6868f31f270044aa60ca345b13958205b0ccc630b8d03776",
+      "bytes": 4649
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a/backend-report.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a__backend-report.json",
+      "sha256": "12eb3a2d5f60e780cc898ed0e4e8a55e59df8c61e6c103240fa82c3d76c0ef76",
+      "bytes": 779
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a__backend-output.txt",
+      "sha256": "a0db82a39b032f2aec5ea9a334c7ecbac662fddedcfcf7de5c9d3746b4283fdd",
+      "bytes": 234
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a__independent-audit.json",
+      "sha256": "f158de3d9e25b4b7c32d833eceb2c228b5a0a9314f4ee94fcaafda42e8a59a3a",
+      "bytes": 1935
+    },
+    {
+      "sourcePath": ".playwright-mcp/routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a/references.json",
+      "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/final__routing-codex-I403-5198e38b-9f14-4233-a0cf-8d9fffa9077a__references.json",
+      "sha256": "37526a7d92f5f0b70d198b5e2f916dc48cf817dd25e57f69c127f61f07101903",
+      "bytes": 1204
+    }
+  ],
+  "qualificationGranted": false,
+  "wholeGoalCompleted": false,
+  "beforeFinalFormat": {
+    "archivePath": "doc/验证/2026-11-16-Codex生产接管入口/before-final-format-record.json",
+    "sha256": "1e70fd0445bb4b1ef9eccec9b51151a8a7b6ade9896d888a03c27c250a144797",
+    "reason": "最终格式检查要求将新模块声明按既有顺序排列；重新编译和同范围验证，保留此前全部附件。"
+  },
+  "finalized": true,
+  "finalizedAt": "2026-11-16T03:42:47.971Z"
+}

@@ -1,0 +1,18 @@
+验证日期：2026-10-16
+
+范围：Provider 新增/编辑弹窗的窄屏响应式布局、表单语义和键盘/触控可用性。
+
+TypeUI 状态：`typeui_check_access` 返回服务可用、账号已连接、access granted；`typeui_get_section_prompt` 返回项目级 fundamentals 安装指令。项目内已有 `.agents/skills/typeui-fundamentals/` guardrail 文件，本轮按其可访问性、间距和交互原则实施。
+
+实现位置：`src/App.tsx` 的 `ProviderForm`。
+
+变更：
+- 保留单列窄屏、双列桌面布局；协议、分类和认证方式下拉框统一最小触达高度；模型文本域增加最小高度，避免窄屏输入区域过小。
+- 为名称、中文名称、Base URL、协议、分类、认证方式、模型 ID 和启用复选框补齐稳定 `id` 与显式 `htmlFor` 关联。
+- Base URL 和模型 ID 的使用约束通过 `aria-describedby` 关联到帮助文本；校验错误使用稳定 `role=alert` 节点，便于辅助技术读取。
+
+验证结果：
+- `npm run build`：通过；
+- `git diff --check`：通过。
+
+边界：未进行真实 Tauri 窗口、320px/200% 缩放、屏幕阅读器和触控设备实机验证。

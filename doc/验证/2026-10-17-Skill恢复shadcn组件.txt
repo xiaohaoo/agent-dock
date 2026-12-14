@@ -1,0 +1,17 @@
+# Skill 恢复面板 shadcn/ui 组件验证
+
+日期：2026-10-17
+
+## 修改
+
+- `src/components/skill-recovery-panel.tsx` 使用项目已安装的 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent` 和 `Badge` 组织安装恢复、批量更新恢复和旧备份清理区域。
+- `src/components/skills-page.tsx` 的 GitHub 候选结果和每个候选项也使用 `Card` 组件，保持候选安装入口的层级和间距一致。
+- 保留原有恢复核验、操作 ID 重试、旧备份清理、分页、忙碌状态和确认对话框逻辑。
+- 旧版本清理数量增加 `Badge` 状态提示，恢复列表和空状态仍使用真实 API 数据。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+真实 Tauri 窗口、桌面键盘导航、屏幕阅读器、触控设备和 200% 缩放仍未验证。

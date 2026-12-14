@@ -1,0 +1,94 @@
+I134：Prompt 新增和编辑独立路由
+日期：2026-10-19
+状态：独立编辑业务子范围已实现且已验证；M8/M15/M16整项仍未完成。
+
+先行实施合同见《实现方案》§12.2（I134）。继续从已有工程迁出表单，没有重建工程，
+不新增依赖/迁移/后台平行保存接口。列表 /prompts；新增 /prompts/new；
+编辑 /prompts/:promptID/edit，正式Hash路由并可刷新直达，侧栏归属Prompt。
+
+实现位置：
+- src/routes.ts：Prompt新增/编辑路径，ID使用encodeURIComponent。
+- src/api.ts：补齐已有prompt_get的类型化api.prompt，后端命令此前已注册。
+- src/components/agent-dock-workspace.tsx：惰性加载与注册页面/参数/标题，列表
+  新增/编辑导航；删除editingPrompt状态、旧弹窗和每次重试生成新ID的保存回调。
+  成功先清除草稿和同步忙碌守卫，再replace列表，列表重新查询真实数据库状态。
+- src/components/prompt-editor-page.tsx：按ID精确读取，独立于分页；非法/nil/缺失/
+  错归属/读取失败明确显示，离页迟到读取忽略。普通保存沿用现有后端安全事务。
+  同一请求原ID重试，正文/绑定补丁变化换ID；保存结果归属不符保留草稿。
+  版本冲突/其他失败显示错误及原操作ID，重载/返回/历史/关闭经过原未保存守卫。
+- src/components/prompt-form.tsx：从工作区迁出，直接使用现有第三方shadcn/ui
+  Button/Input/Textarea/Select/Checkbox；Card/Badge在页面复用现有实现。
+  保留五种类型、全局启用、原始正文及绑定独立revision/sortOrder；正文不trim。
+  既有绑定身份按是否存在锁定，包括revision=0，避免更换身份误新增而残留旧绑定。
+  重复键用Set.has/add校验；原Set.add总返回对象导致旧检查无效。绑定key稳定，
+  选择工具和连续输入路径后焦点保留。所有Radix/普通控件保存时锁定，最多20绑定。
+  正文使用UTF-8字节上限1MiB并拒绝空字符；类型/正文标签与控件内容分离，保持
+  精确无障碍名称。全部使用现有Tailwind主题令牌，不新增语义CSS或浏览器草稿存储。
+- src-tauri/src/tests/prompt_editor.rs、tests.rs：新增2项真实SQLite业务回归，
+  后端产品服务/Repository/Platform未改动。Prompt保存仍接受现有凭据检查，
+  本轮不执行工具发布、不写入用户原生指令文件或系统密钥链。
+
+验证：
+1. npm run build成功，.playwright-mcp/prompt-editor-build-label-final.txt。
+   保留已有大chunk和构建耗时提示。首次构建因迁出后遗留未使用Textarea导入失败，
+   删除旧导入后prompt-editor-build-final.txt通过；类型标签修复后的最终构建再次通过。
+
+2. cargo test --manifest-path src-tauri/Cargo.toml --lib -- prompt_editor prompt_write_safety prompt_crud prompt_batch_enable prompt_native_import --test-threads=4
+   22 passed / 0 failed / 1 ignored；2.24秒。
+   .playwright-mcp/prompt-editor-backend-final.txt。两个新测试验证：
+   创建后重开SQLite、原ID重试不重复；按ID读取保留BOM/CRLF/缩进/尾换行、正文
+   SHA256及排序；编辑/全局禁用/绑定禁用后再重开，重放仅增加一次资源和绑定
+   revision；不同请求复用原ID拒绝。旧资源版本、独立绑定冲突均不覆盖正文，
+   绑定冲突回滚资源更新及新收据，重复绑定和缺失ID返回稳定错误。
+   同批旧回归覆盖CRUD、批量启停、原生初始导入/恢复、凭据检查及故障回滚。
+   ignored为prompt_native_import_real_claude_production_and_keychain，未设置
+   真实CLI/系统密钥链隔离环境，不计为真实原生联合验证。
+   首次新测试编译使用错误枚举名及移动非Copy的ToolId失败，改为现有InvalidInput
+   和实际拥有权所需clone后通过；日志prompt-editor-backend.txt保留。
+   仅新测试文件rustfmt，未格式化巨型tests.rs；本轮未重复完整Rust套件。
+
+3. 正式工作区/组件/Hash路由，api及关闭事件明确使用浏览器替身：
+   .playwright-mcp/prompt-editor-ui.html / prompt-editor-ui.jsx。
+   .playwright-mcp/prompt-editor-interactions.js / prompt-editor-interactions-final.json：
+   26项最终通过。覆盖独立新增/编辑/标题、分页独立深链与UUID大小写、保存后
+   列表重读/刷新、五种类型/全局禁用、原BOM/CRLF正文、绑定排序与独立版本、
+   新工具实际切换后焦点/连续路径输入、重复与非法路径、UTF-8超限/NUL、
+   创建/编辑原ID重试不重复、修改正文新ID、资源及绑定冲突/重载确认、全部控件
+   提交锁定、返回/取消/历史/Hash/关闭草稿保护、非法/nil/缺失ID、读取失败/错
+   归属/重试/离页迟到、保存错归属、凭据拒绝后修正重试、20绑定上限及离线。
+   sessionStorage只模拟夹具保存，产品没有浏览器草稿存储；该结果不替代真实
+   Tauri IPC、原生窗口关闭、密钥链或原生文件发布验收。
+
+4. 相关页面回归（均为浏览器显式替身）：
+   gemini-prompt-ui-audit.js / prompt-editor-native-regression.json：13项通过。
+   prompt-editor-source-regression.js / prompt-editor-source-regression-final.json：9项通过。
+   mcp-write-safety-interactions.js / prompt-editor-mcp-regression.json：27项通过。
+
+5. prompt-editor-layout-check.js / prompt-editor-layout.json：
+   新增含两绑定/已有绑定编辑/无绑定编辑 ×390/768/1280×深浅主题，18组通过。
+   无页面横向溢出，按钮及现有Checkbox标签最小44px，普通文字最低对比度
+   浅4.74167/暗6.93893。无绑定样例的标签高度无可测元素，脚本按44px基线记录，
+   不代表测到了不存在的标签。截图已目视检查：
+     doc/验证/2026-10-19-Prompt编辑独立路由-浅色.png
+     doc/验证/2026-10-19-Prompt编辑独立路由-暗色窄屏.png
+   沿用TypeUI fundamentals、现有主题与真实shadcn/ui；未调用不可用的TypeUI MCP。
+   这些固定样例不代表所有长度、辅助技术或原生平台已经验证。
+
+过程记录：
+- 迁出脚本第一次遇到混合换行锚点停止，尚未写入产品；只对新迁出的表单片段
+  规范换行后完成迁出，工作区不作无关重排。
+- prompt-editor-interactions-first.json：24通过/2失败，类型标签包含了选项正文，
+  无法精确识别“类型”；产品改为标签与Select内容分离后26通过。随后加强实际
+  切换工具的焦点断言并重跑，最终26仍通过。
+- prompt-editor-source-regression-first.json：8项通过后旧路由断言失败；原脚本
+  期待无查询参数的同步页，当前既有产品正确保留toolId=claude_code。保留旧脚本，
+  新副本断言工具归属并重跑9通过，没有为旧测试修改产品导航。
+
+交付审计：.playwright-mcp/prompt-editor-delivery-audit.mjs/json。
+三文档只补本子范围结果，按77项稳定编号检查证据链接，不提升M8/M15/M16状态。
+§12.2前文“保存Prompt前”的外部发布步骤澄清为“同步发布到工具文件前”，与同节
+既有普通编辑仅更新正文约定一致，不将数据库保存和原生生效混为一谈。
+
+未完成/未验证：真实桌面IPC/窗口关闭、真实账号/系统密钥链、其他平台，全部
+目标工具的原生兼容及完整Prompt同步仍按原逐项记录推进。本轮没有更新外部版本
+契约、没有扩展原生可写路径；数据库保存不冒充工具已生效或整体项目已完成。

@@ -1,0 +1,72 @@
+{
+  "realComponent": true,
+  "ipcReplacement": true,
+  "realBrowserImageDecode": true,
+  "realTauri": false,
+  "cases": [
+    {
+      "name": "source形态有效PNG由真实浏览器解码，摘要不误报未加载"
+    },
+    {
+      "name": "Base64合法但不可解码时明确反馈，原元数据仍可展开"
+    },
+    {
+      "name": "相同消息ID切换新源重新解码成功"
+    },
+    {
+      "name": "同消息返回之前坏源仍通过浏览器失败反馈"
+    },
+    {
+      "name": "远程、本地、SVG、错Base64、超限与非图片MIME不创建img且无外部请求"
+    },
+    {
+      "name": "现有direct URL、嵌套URL及归一化MIME形态保持解码"
+    },
+    {
+      "name": "切换会话且复用相同消息ID不继承旧解码失败"
+    },
+    {
+      "name": "其他消息类型与工具摘要保持"
+    },
+    {
+      "name": "390/1100宽度明暗主题失败反馈可见且对比度达标",
+      "visual": [
+        {
+          "width": 390,
+          "dark": false,
+          "left": 55,
+          "right": 335,
+          "viewport": 390,
+          "contrast": 4.741667181590045
+        },
+        {
+          "width": 390,
+          "dark": true,
+          "left": 55,
+          "right": 335,
+          "viewport": 390,
+          "contrast": 6.938930345767489
+        },
+        {
+          "width": 1100,
+          "dark": false,
+          "left": 289,
+          "right": 811,
+          "viewport": 1100,
+          "contrast": 4.741667181590045
+        },
+        {
+          "width": 1100,
+          "dark": true,
+          "left": 289,
+          "right": 811,
+          "viewport": 1100,
+          "contrast": 6.938930345767489
+        }
+      ]
+    },
+    {
+      "name": "全部浏览器检查通过"
+    }
+  ]
+}

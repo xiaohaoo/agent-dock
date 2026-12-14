@@ -1,0 +1,10 @@
+{
+  "scenario": "before",
+  "realTauri": true,
+  "apiReplacement": false,
+  "databaseCorruptedOnlyInNewFixture": true,
+  "cases": [],
+  "errors": [],
+  "failure": "Error: page.evaluate: Command database_recovery_candidates not found",
+  "body": "跳到主内容\nA\nAgent Dock\n本地 AI 工作区\n\n工作区\n\n总览\nProviders\n工具配置\n\n资源\n\nMCP\nPrompt\nSkills\n项目\n\n运行\n\n本地路由\n会话\n用量\n\n系统\n\n云同步\nCLI 管理\n设置\n\n持续建设\n\n工具投影 · 资源同步\n生产契约 · 云同步与 CLI\n\n未连接本地数据库\n\nAgent Dock 0.1.0\n\n工作区 / 总览\n\n总览\n等待连接\n刷新\n\n数据库操作失败，请重新加载或检查恢复状态\n数据库恢复\n\n业务数据库当前无法打开。候选文件已在固定恢复点目录中独立校验；恢复会保留当前数据库并要求重启。\n\n需要重启\n\nbackups/database/39300000-0000-4000-8000-000000000001.db\n\n数据库恢复点版本或结构校验失败\n\n恢复并重启\n管理本地 AI 工具连接\n\n状态来自桌面程序实际查询。未实现的能力不会显示为已启用。\n\n工作区状态\n已加载 Provider\n未知\n\n本地数据库记录\n\n工具配置发现\n未知\n\n仅统计实际存在的已声明路径\n\n本地路由\n未知\n\n等待桌面程序状态\n\n开始配置\n添加连接与模型，保存凭据后，在工具配置中核对直连差异。只有已核实的工具版本允许发布原生配置。\n添加 Provider\n深度链接导入\n先预览受影响对象，再由你确认写入。载荷不会执行其中的命令、路径或凭据。\n预览门禁\nAgent Dock 链接\n\n仅支持 Agent Dock 生成的链接；预览阶段不会写入本地配置。\n\n预览载荷"
+}

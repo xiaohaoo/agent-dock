@@ -1,0 +1,18 @@
+# Provider 直连错误反馈组件
+
+日期：2026-10-21
+范围：I190 / P6 / P14
+
+## 实现
+
+`src/components/provider-direct-page.tsx` 将待恢复门禁、直连发布失败、原操作状态读取失败和持久错误码统一为第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`。原操作 ID、回滚入口、查询按钮、草稿和未知结果处理保持不变。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- Alert 组件提供 `role=alert`，错误正文支持换行；未进行真实 Tauri/WebView、屏幕阅读器和跨平台端到端验证。
+
+## 结论
+
+Provider 直连页的错误层级已统一，失败或未知状态仍不会显示为已发布，不改变原生配置发布边界。

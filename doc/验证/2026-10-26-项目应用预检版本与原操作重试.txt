@@ -1,0 +1,49 @@
+I292 项目应用预检版本与原操作重试
+日期：2026-10-26
+关联需求：P13/P14；设计：实现方案 §12.4 I292、§14、§22.6。
+
+问题与实现
+- 原预检仅关联项目/快照 ID，两者为同一稳定项目 ID；预检后项目编辑可能换掉正文，确认仍读取新正文。原前端确认使用 keep_local，预检后新增冲突可能被静默跳过。
+- ProjectApplyRequest 新增可选 expectedProjectRevision；主窗口预检与确认均提交所展示 revision。服务校验边界，Repository 同一事务中先读原收据，再联合读取项目 revision 和快照正文，版本不符返回 conflict。
+- 缺失字段 skip_serializing_if 保持旧请求字节序列与幂等摘要；不修改旧调用的兼容语义，不把无版本旧请求算作已审查请求。
+- 前端无冲突确认改用既有 replace_local 严格拒绝分支；该分支有冲突即拒绝，不能强制覆盖历史内容。保留实际内部绑定提交、回滚与 nativeProjectionPending 边界。
+- 首次确认冻结完整请求/操作 UUID；失败、错误归属回执后仍提交同一请求。预检和执行均校验回执归属；成功才显示提交结果。提交期同步防重并禁用对话框关闭/Escape/遮罩关闭，沿用全局导航与窗口关闭守卫。
+- 使用项目既有 shadcn/ui Alert、Dialog、Button 和主题令牌，不新增样式类、依赖或数据库迁移。
+
+后端验证
+cargo test --offline --lib project_apply_review --quiet
+5 passed / 0 failed / 0 ignored / 1311 filtered out，0.54 秒。
+覆盖：预检后修改项目正文但工具/资源未变；旧 revision 的 preview_only/replace_local/keep_local 均拒绝且无绑定和成功收据写入；刷新 revision 可重新预检。
+预检后 MCP 绑定变化：严格确认返回 conflict，工具/全部资源保持原样，无执行操作收据。
+成功后改项目/重开数据库：原 ID/原请求优先重放原结果，不重复增版本；同 ID 改期望版本返回 operation_id_conflict。
+Prompt 更新触发 SQL ABORT：此前工具/MCP 更新整批回滚；移除夹具故障后原 ID/原请求成功，各绑定仅增一次 revision。
+旧 JSON 请求往返编码与旧固定字段顺序完全一致，存储 requestHash 匹配旧字节 SHA256；超出 i64::MAX 的版本返回 invalid_input。
+首次编译因测试访问私有 provider_repository 和移动 before 值失败；修正为固定旧编码的公开 SHA256 检查及借用，未扩大生产模块可见性，之后定向通过。
+
+cargo test --offline --lib project_ --quiet
+38 passed / 0 failed / 0 ignored / 1278 filtered out，8.59 秒。
+包含项目采集、保存、导入、查找、应用、KeepLocal、回滚、收据和既有项目相关夹具。
+
+cargo check --offline
+退出码 0，保留 19 项既有 dead-code 警告。
+
+前端验证
+npx tsc --noEmit：退出码 0。
+最终 npm run build：退出码 0，2146 modules transformed，7.68 秒；保留既有 >500 kB 主 chunk 提示。
+
+浏览器：Vite + Playwright，完整真实 App/AgentDockWorkspace/HashRouter/ProjectPreflightDialog，API 和原生窗口事件为隔离替身，不访问实际用户配置或生产数据库。
+1. 从 /projects 点击应用预检：实际 request 发送 expectedProjectRevision=5、preview_only。
+2. 同一事件循环对确认按钮连续 click 两次：总请求数为 2（预检 1、执行 1）；执行 expectedProjectRevision=5、replace_local。
+3. 执行回执延迟：关闭按钮禁用，无顶角关闭按钮，Escape 后对话框保留；窗口关闭 shouldBlock=true，onBlocked 不调用 prepareClose。
+4. 成功回执：对话框显示“项目配置已应用”。
+5. IPC 失败：对话框显示错误及原操作 ID；错误归属回执继续保留失败状态；第三次合法回执才显示成功。
+   三次执行使用完全相同的请求：operationId=32a24740-db74-4663-8398-d7e47d650992，expectedProjectRevision=5、replace_local、confirm=true，项目/快照 ID 不变。
+6. 首次浏览器脚本因成功文字在全局提示和对话框均出现而触发严格选择器错误；收窄到对话框后完整重跑通过。修改模块触发 Vite 重载后，补测脚本试图关闭不存在的旧对话框超时；重读当前页面并从新预检继续通过。均为测试定位问题，未当作产品验证成功。
+7. 错误提示浅色初测对比度约 3.95～3.97；改为局部 text-foreground 后，最终浅色 16.49、深色 14.00。初次同脚本立即切主题的深色读数不用于验收；最终切主题并等待样式稳定后单独测量。
+8. light/dark × 390/1100px 共四组：错误区/对话框无横向溢出且在视口内；关闭按钮 50×44、顶角关闭 44×44、重试 128×44。错误文本与原 ID 可换行；主操作 aria-busy 随提交状态同步。
+9. 临时 HTML/JSX 与替身已删除，产品页面未保留模拟成功接口。
+
+git diff --check：退出码 0。
+
+验收边界
+真实 Tauri 主/非主窗口 IPC、桌面 WebView、操作系统关闭事件、生产 SQLite 并发及 macOS/Linux 联合验证未执行。原生 Provider/MCP/Skills/Prompt 联合投影、历史正文恢复、逐项冲突选择和跨设备重关联仍未完成；内部提交待原生投影不显示为原生已生效。P13/P14 及 77 项整体交付不因这些子范围通过变为完成。

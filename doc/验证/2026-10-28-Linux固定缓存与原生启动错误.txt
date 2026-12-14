@@ -1,0 +1,37 @@
+I358 Linux 固定缓存与原生启动错误
+日期：2026-10-28；关联需求 T1/T5；设计位置 实现方案§4 I358、§20.2 D01、§22.15。
+
+实现范围：
+- Platform AppPaths 复用程序旁 config/webview 的目录、权限、写入探针和符号链接检查。
+- Linux 根路径不是有效 UTF-8 时，在创建任何目录前返回 PathConflict；避免 Wry 的 to_string_lossy 把缓存写入另一路径。
+- Linux 关闭 Tauri 窗口自动创建，在 setup 通过 WebviewWindowBuilder::data_directory 设置绝对路径。
+- 固定目录失败通过 GTK 纯文本 MessageDialog 提示，不创建 WebView。主线程 GTK 初始化失败输出固定错误，不打开数据库、恢复路由或回退到其他目录。
+- 目录有效但数据库失败仍保留原数据库恢复界面；窗口构造失败显示固定运行依赖/路径错误，不泄露 SDK 原始错误。
+- Windows 原分支语义保持；macOS 固定缓存方案没有在本增量解决。没有新增 IPC、数据库字段或迁移。
+
+本地 SDK 依据（源码核对，不是 Linux 运行证据）：
+registry 根 C:/Users/Yuwan/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f。
+Tauri 2.12.3：src/webview/webview_window.rs 的 data_directory API；未显式指定时 Linux/Windows 使用应用本地数据目录。
+Wry 0.57.0：src/webkitgtk/web_context.rs:32 起，传入目录用于 base_cache_directory、base_data_directory 及 cookies；路径调用 to_string_lossy，故增加非 UTF-8 拒绝。
+GTK 0.18.2：src/rt.rs:117 的 init 返回 Result；auto/message_dialog.rs 的 builder 和文本/按钮属性；auto/dialog.rs:557 的 run 及 auto/window.rs:639 的 close。与 Tauri 使用同一 GTK，不新增平行版本。
+Cargo.toml 的 Linux target 直接声明 gtk="0.18.2"，Cargo.lock 根包增加该现有依赖。
+cargo tree --offline --target x86_64-unknown-linux-gnu -i gtk --depth 2：exit 0，Tauri/Wry/Tao/WebKit 与工程共用 gtk 0.18.2。依赖解析不等于目标平台编译。
+
+本轮已执行检查：
+1. cargo check --offline --lib：Windows target，exit 0，41.25 秒，保留 28 项既有 dead-code 告警。Linux cfg 代码未参与编译。
+2. 最后路径补丁后 cargo test --offline platform::tests --lib：exit 0，3 passed、0 failed，编译 50.94 秒，测试 0.10 秒。保留既有 hermes::write_memory dead-code 告警。
+   - writable_probe_is_removed_after_success
+   - webview_file_conflict_is_rejected_without_replacing_the_file
+   - webview_directory_is_fixed_and_reopening_preserves_existing_cache
+   日志 .playwright-mcp/portable-I358-windows-path-tests.log。
+3. 根目录执行 rustfmt --check --edition 2024 --config skip_children=true src-tauri/src/lib.rs src-tauri/src/platform/mod.rs src-tauri/src/platform/startup.rs：通过。首次在 src-tauri 工作目录误用带 src-tauri 前缀路径导致文件不存在，纠正后执行上述命令；不将该前置错误记为通过。
+4. git diff --check 通过，仅有既有行尾转换提示。需求源表及§9.2 映射均为 77 个唯一编号，无遗漏或额外编号；README、实现方案、需求验收映射和逐项交付记录均已同步 I358，新证据链接存在。
+
+Linux 环境限制：
+通过 ProcessStartInfo 捕获 wsl --list --verbose 的 UTF-16 输出，exit -1，明确“适用于 Linux 的 Windows 子系统没有已安装的分发”。机器证据 .playwright-mcp/portable-I358-linux-environment.json。首次直接调用 WSL 的空输出不足以判断环境，以显式捕获结果为准。
+Docker/Podman 命令数量 0。已安装 Rust target 只有 wasm32-unknown-unknown、x86_64-pc-windows-msvc。
+未安装 WSL 发行版、Linux Rust target 或其他系统组件。
+
+已完成但未验证：Linux cfg 的全部新增实现；新增 non_utf8_linux_root_is_rejected_before_creating_any_directory 测试和既有 Unix 符号链接测试未在本机编译或运行。GTK 提示、无显示会话、实际缓存位置/复用、只读卷/符号链接拒绝、损坏库恢复、正常退出及 Linux 产物均待真实平台验证。
+待执行验收样例：正常/重复启动缓存留存；config/webview 文件与符号链接冲突保留现场；只读卷停止且不创建数据库；非 UTF-8 根不创建目录；无显示会话不打开数据库；目录有效但损坏库显示恢复入口；正常关闭及新便携包隔离。不能用本机 Windows 通过结果替代这些样例。
+未重建 release，I356 Windows 二进制与发布目录保持原产物；不宣称其包含本增量。T1/T5 及全部 77 项整体验收状态不提升。

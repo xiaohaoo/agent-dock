@@ -1,0 +1,15 @@
+I158 Provider 协议检查状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/provider-probe-page.tsx` 的启动失败、Provider 读取失败和操作状态读取失败反馈。
+- 使用第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`，保留原错误文本、原操作 ID 查询、取消和重试入口。
+- 不改变协议检查请求、模型资格、计费提示或后端状态机。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+
+边界与未验证
+- 未验证真实 Tauri IPC、上游 Provider、桌面 WebView、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- Provider 协议兼容与路由资格整项状态不变。

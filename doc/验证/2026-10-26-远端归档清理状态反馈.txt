@@ -1,0 +1,12 @@
+I290 远端归档清理状态反馈
+日期：2026-10-26
+
+变更：上传完整快照页面不再提示“远端残留清理仍待实现”，改为说明远端残留可在同步归档页面按强 ETag 核验后条件清理。后端条件删除、恢复、待处理列表和同步归档入口已存在，页面文案与实际能力保持一致。
+
+证据：
+- `cargo test --offline --lib remote_archive_cleanup --quiet`：10 项通过、0 失败。
+- `cargo test --offline --lib webdav_http::upload::cleanup --quiet`：15 项通过、0 失败。
+- `npx tsc --noEmit`：通过。
+- `git diff --check`：通过。
+
+边界：真实公网 WebDAV/S3、Tauri/WebView、系统密钥链、跨平台网络和远端权限仍未验证；页面仅提供现有条件清理能力说明，不扩大远端同步兼容范围。

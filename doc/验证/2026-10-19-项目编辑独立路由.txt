@@ -1,0 +1,72 @@
+I127：项目快照新增与编辑独立路由
+日期：2026-10-19
+状态：本轮路由/读取/保存子范围已实现且已验证；P13/M16 整项仍未完成。
+
+实施合同先登记于实现方案 §12.4，不扩大既有原生投影、凭据或项目物理目录范围。
+项目列表 /projects；新增 /projects/new；编辑 /projects/:projectID/edit。
+使用正式 Hash 路由，新增/编辑页面按需挂载，项目列表不再内嵌编辑器。
+侧栏仍选中项目；返回、历史后退与地址变化复用全局草稿和忙碌守卫。
+
+实现位置：
+- repository/project_repository.rs：get_project 复用既有 read_project，在同一事务
+  读取项目元数据和快照，避免两次读取间的数据库版本不一致。不依赖列表分页。
+- application/project_service.rs：按 UUID 查询并拒绝 nil ID，缺失返回 not_found。
+- commands/project.rs、lib.rs：注册真实 project_get 命令，不接收任意文件路径。
+- src/api.ts：类型化 project(projectID)，页面不直接访问 SQLite/文件/进程。
+- src/routes.ts、components/agent-dock-workspace.tsx：新增/编辑路由、动态ID、
+  列表导航和已保存返回。移除旧列表编辑状态及平行保存回调，保存仍走 project_save。
+- components/project-editor-page.tsx：从后端读取当前ID，加载/离线/非法ID/缺失/
+  读取失败明确展示；不同项目的响应拒绝显示，离页迟到回调不覆盖新路由。
+  保留原 resource/provider/binding revision；保存错误保留草稿与操作ID，
+  相同请求重试使用原ID；修改后的新请求另用新ID。重新加载先经过草稿确认。
+  提交期间锁定返回/重载，成功后清除同步守卫状态并返回列表，显示实际保存结果。
+- components/project-snapshot-editor.tsx：继续使用既有采集/编辑逻辑；增加采集
+  同时重复调用保护和卸载回调隔离，不引入第二套快照或提交状态机。
+- components/projects-page.tsx：列表仅负责项目查询、导入导出、预检及待处理回滚。
+直接使用现有第三方 shadcn/ui Card/Button/Badge/Input/Select/Dialog，沿用
+Tailwind主题令牌，没有新增语义CSS类、依赖或数据库迁移。
+
+验证：
+1. Rust：cargo test --manifest-path src-tauri/Cargo.toml --lib project_ -- --test-threads=8
+   .playwright-mcp/project-editor-target.txt
+   27 passed / 0 failed / 0 ignored，执行2.74秒（编译1分18秒）。
+   新增 project_get_returns_saved_snapshot_after_reopen_and_rejects_stale_editor_revision：
+   真实随机目录/SQLite，采集四类引用→保存→更新→关闭重开→按ID读取保持最新快照，
+   旧revision保存失败且新内容不被覆盖；nil和缺失ID返回不同稳定错误。
+   既有采集、独立版本、导入导出、KeepLocal、内部应用/回滚和启动待处理测试通过。
+   本轮未重复执行整库回归；上一轮I126全量结果不冒充本轮完整验证。
+
+2. npm run build 通过，10.63秒；既有>500kB chunk提示保留。
+   .playwright-mcp/project-editor-build.txt
+   首次新增代码使用replaceAll，超过现有TypeScript目标lib，编译失败；
+   改为既有目标支持的正则replace后通过。失败保留 project-editor-build-first.txt。
+   未为该改动升级TypeScript目标或依赖。
+
+3. 正式工作区/页面组件/真实Hash路由，IPC和窗口关闭事件明确使用浏览器替身：
+   .playwright-mcp/project-editor-ui.html / project-editor-ui.jsx
+   .playwright-mcp/project-editor-interactions.js / project-editor-interactions.json
+   28项通过：直接ID加载、列表/编辑分离、未改不保存、禁用资源/版本、返回/重载
+   草稿确认、读取最新版本、保存失败保留、提交期锁定与原ID重试、保存返回/刷新、
+   提交后响应中断重试、新建路由与采集保存、非法/缺失/错误/归属拒绝、空列表独立
+   读取、历史后退确认、关闭取消、离页迟到读取、采集失败、键盘焦点、重复采集和离线。
+   浏览器sessionStorage仅供夹具模拟持久化；产品快照仍由Rust/SQLite保存。
+   不将替身调用或浏览器存储计作真实Tauri IPC或Windows关闭事件验证。
+   检查脚本最初把侧栏链接当作button、同文档hash导航当成完整重置、目录标签
+   当作不含帮助文本的精确名称，分别修正定位和夹具重置后通过；这些超时不计产品通过。
+
+4. .playwright-mcp/project-editor-layout-check.js / project-editor-layout.json
+   列表/新增/编辑 ×390/1280×深浅12组通过，无页面横向溢出，按钮最小44px；
+   普通文本最低对比度浅4.58219/暗6.55335。截图已查看：
+    doc/验证/2026-10-19-项目编辑路由-浅色.png
+    doc/验证/2026-10-19-项目编辑路由-暗色窄屏.png
+   仅代表这组固定样例，不证明所有极端名称和原生平台的布局均已验证。
+
+5. 交付审计：node .playwright-mcp/project-editor-delivery-audit.mjs
+   结果 .playwright-mcp/project-editor-delivery-audit.json：核对三份文档77编号、证据
+   链接、受影响条目状态、实现文件、27项后端/构建/28项交互/12组布局及本次文本。
+   最终结果：77编号一致、838证据链接有效，15个本次文本文件无冲突标记/行尾空白；
+   路由注册、项目列表移除内嵌编辑器、真实project_get注册及类型化API均已核对。
+
+未完成/未验证：项目原生文件投影与完整项目切换、工具专属配置、跨设备项目/凭据
+重关联、真实Tauri IPC/桌面窗口关闭、其他平台运行与辅助技术端到端。
+未触碰真实工具配置/账号/密钥链。本轮不能据此提升P13/M16整项验收状态。

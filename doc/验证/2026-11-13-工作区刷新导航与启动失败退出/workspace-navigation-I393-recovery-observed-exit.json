@@ -1,0 +1,7 @@
+﻿{
+    "scenario":  "restart",
+    "processId":  10876,
+    "exitCode":  null,
+    "exitedAt":  "2026-11-13T03:59:23.2963826Z",
+    "primarySha256After":  "29c90ec7ce08dcf75bdd6759a2f6cb8187641bd0445f5b39f3c5252652b8e10e"
+}

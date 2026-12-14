@@ -1,0 +1,245 @@
+{
+  "realWorkspace": true,
+  "ipcReplacement": true,
+  "realTauri": false,
+  "cases": [
+    {
+      "name": "首次刷新中侧栏立即导航；旧初始化响应不触发后续批次，刷新提示和禁用状态准确",
+      "calls": [
+        {
+          "name": "initialize",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "initialize",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "providers",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "detectTools",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "settings",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "runtime",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "backups",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "backupPendingOperations",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "backupStorageUsage",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "mcps",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "prompts",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "skills",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "projects",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "pendingProjectApplies",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "toolPendingOperations",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "routingConfig",
+          "group": "primary",
+          "args": [
+            "codex"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "sessions",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "sessionDiscoveryReport",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "usageSummary",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "usageTrend",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "usageDetails",
+          "group": "primary",
+          "args": [
+            {}
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "cliList",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "wslDiscover",
+          "group": "primary",
+          "args": [],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-0"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "claude_code"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "projects",
+          "group": "primary",
+          "args": [
+            "",
+            null
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "quota",
+          "group": "quota",
+          "args": [
+            "provider-1"
+          ],
+          "epoch": 0
+        },
+        {
+          "name": "toolBinding",
+          "group": "binding",
+          "args": [
+            "claude_desktop"
+          ],
+          "epoch": 0
+        }
+      ]
+    },
+    {
+      "name": "首次刷新中直接修改 hash 进入用量，无忙碌拦截或草稿误报"
+    },
+    {
+      "name": "页面重新挂载刷新期间，浏览器后退和前进均保持正确位置"
+    },
+    {
+      "name": "已连接后的手动刷新中仍可切换页面"
+    },
+    {
+      "name": "会话详情可在背景刷新中关闭并返回列表"
+    },
+    {
+      "name": "草稿的侧栏/直接 hash 确认保留，取消保留输入，明确确认后才离开"
+    },
+    {
+      "name": "路由阻断器明确丢弃后导航成功，无重复确认"
+    },
+    {
+      "name": "真实表单提交中侧栏/hash/关闭继续阻断；失败保留草稿，重试复用原操作 ID",
+      "submittedIDs": [
+        "1017adac-aeba-4bdf-8110-d790ca276249",
+        "1017adac-aeba-4bdf-8110-d790ca276249"
+      ]
+    },
+    {
+      "name": "首次刷新尚未连接时，窗口关闭先恢复再请求关闭"
+    },
+    {
+      "name": "刷新完成不能清除仍在途的退出恢复保护；重复关闭不重复提交"
+    },
+    {
+      "name": "背景刷新未结束时，退出恢复失败不销毁窗口；重试可用，强制退出保留等待期"
+    },
+    {
+      "name": "刷新失败并处于未连接状态时，真实桌面关闭资格仍要求退出恢复"
+    },
+    {
+      "name": "后端明确报告初始化失败未创建运行时时，正常退出且不伪造运行状态"
+    },
+    {
+      "name": "全部定向回归通过，无浏览器运行异常"
+    }
+  ],
+  "errors": []
+}

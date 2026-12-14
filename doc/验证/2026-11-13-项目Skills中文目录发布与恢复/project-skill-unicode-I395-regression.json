@@ -1,0 +1,55 @@
+{
+  "phase": "regression",
+  "startedAt": "2026-11-13T07:39:16.9697092Z",
+  "finishedAt": "2026-11-13T07:52:28.5131636Z",
+  "exitCode": 0,
+  "sourceList": [
+    {
+      "path": "src-tauri/src/domain/project.rs",
+      "sha256": "d722c6771acaea914b6d92e4561b1e91ac7e2f13351f7c1c196bd8686db32a4f"
+    },
+    {
+      "path": "src-tauri/src/domain/backup.rs",
+      "sha256": "60c30165332bc511a4b90ef1f39093f45a15d0d4df073470098274c14e50bb4c"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service.rs",
+      "sha256": "0b4e5c62b007d9c07bca7f99044fbf445674c85d199f7f1e8be6e8410f29d921"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+      "sha256": "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1"
+    },
+    {
+      "path": "src-tauri/src/repository/project_repository/publication.rs",
+      "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+    },
+    {
+      "path": "src-tauri/src/platform/filesystem.rs",
+      "sha256": "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460"
+    },
+    {
+      "path": "src-tauri/src/tests/restore_point.rs",
+      "sha256": "015d14c3fbade2a44b5565f6f6f329fa73f10da23cecb5b892d76984ee4a5c54"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+      "sha256": "efa064b890695ea1f492fed33f106abdf7e2e1f2cce3a1066392999c29935125"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/skills/unicode_directories.rs",
+      "sha256": "277f03c797051b1f6aa62db457bb4b55fd33fb6083ddda0738d087d2ba0ef777"
+    },
+    {
+      "path": "src-tauri/src/tests/target_lock.rs",
+      "sha256": "d008e8d2933ba1cae3430fad3440dbc5144568a46e769a2d5e48a1e36a0fb876"
+    },
+    {
+      "path": "src-tauri/src/tests/file_publish/missing_parent.rs",
+      "sha256": "c848c7f873f87fcb382ceb0e6ac1d93f13789a05e5f18ce7fab66ddf1051ab59"
+    }
+  ],
+  "sourceUnchangedDuringCheck": true,
+  "testCompilerOverrides": true,
+  "defaultTestConcurrency": true
+}

@@ -1,0 +1,16 @@
+I156 工具配置状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/tools-page.tsx` 的配置发布恢复区和工具绑定状态卡片。
+- 待恢复发布使用 shadcn/ui `Alert`；每个操作使用服务端 `progressCurrent/progressTotal` 显示 `Progress`，缺少有效总数时保持未确定状态。
+- 原生投影待处理、工具重启提示使用 `Alert`；只读原因、恢复按钮、模式切换和配置写入门禁保持不变。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 未改变工具发现、恢复、配置读取或原生写入逻辑。
+
+边界与未验证
+- 未验证真实 Tauri IPC、工具进程重启、桌面 WebView、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- T14/T15 继续按逐项验收记录保持原状态。

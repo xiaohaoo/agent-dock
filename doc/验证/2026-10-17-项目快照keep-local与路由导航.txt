@@ -1,0 +1,17 @@
+验证目标：项目快照 KeepLocal 冲突策略保留本地绑定状态，并确认前端导航使用 React Router 路径与 shadcn/ui Button/NavLink 组合。
+
+实现位置：
+- `src-tauri/src/repository/project_repository.rs`：`prepare_keep_local_snapshot` 按工具、Provider、MCP、Prompt、Skill 绑定粒度处理冲突；工具版本冲突跳过该工具，无冲突工具继续应用；Prompt 冲突读取本地 `sort_order`，保留本地排序。
+- `src-tauri/src/tests/project_snapshot.rs`：覆盖 Provider 与三类资源绑定冲突保留本地状态，以及工具 revision 冲突跳过整工具。
+- `src/App.tsx`：业务路径由 `HashRouter`/`Routes` 管理，每条路由传入独立的 `routePage` 并以路由 key 卸载/挂载工作区实例；页面容器通过 `AppSidebar` 接入路由导航。
+- `src/routes.ts`、`src/components/app-sidebar.tsx`：集中维护页面路径、导航元数据和 shadcn/ui `Button asChild` + React Router `NavLink` 侧栏，导航点击继续经过未保存保护。
+- `src/components/ui/*`、`components.json`：第三方 shadcn/ui 生成组件及配置。
+
+验证结果：
+- `cargo test --offline --lib project_snapshot --quiet`：16 项通过、0 项失败。
+- `cargo test --offline --lib --quiet`：307 项测试，303 通过、4 忽略、0 失败。
+- `cargo check --offline`：通过，保留既有 dead-code 警告。
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+限制：真实 Tauri 窗口、浏览器历史前进后退、屏幕阅读器、触控设备和 200% 缩放仍未进行端到端验证；工具原生投影继续受未核实工具契约门禁。

@@ -1,0 +1,33 @@
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 17 tests
+test tests::cli_activation::cli_managed_isolated_candidates_cancellation_and_snapshot_change_use_production_service ... ignored, 由verify-cli-managed.mjs提供隔离PATH、目录别名和真实Node进程；不验证官方安装成功
+test tests::cli_activation::cli_activation_release_lease_verifies_all_bytes_and_blocks_windows_writes ... ok
+test tests::cli_activation::cli_activation_selection_and_previous_version_restore_commit_with_idempotent_receipt ... ok
+test tests::cli_activation::cli_activation_restart_does_not_rebase_original_plan_or_trust_changed_manifest ... ok
+test tests::cli_activation::cli_activation_rejects_unconfirmed_incomplete_duplicate_and_stale_requests ... ok
+test tests::cli_activation::cli_activation_result_commit_failure_rolls_back_pointer_and_retains_recoverable_plan ... ok
+test tests::cli_activation::cli_activation_concurrent_baseline_and_late_cancellation_preserve_old_selection ... ok
+test tests::cli_activation::cli_managed_ready_database_receipt_does_not_replace_missing_files_or_run_path_fallback ... ok
+test tests::cli_activation::cli_managed_late_cancellation_discards_result_and_preserves_selection ... ok
+test tests::cli_activation::cli_managed_without_selection_preserves_path_only_discovery ... ok
+test tests::cli_activation::cli_managed_pre_cancelled_discovery_returns_cancelled_without_creating_artifact_directory ... ok
+test tests::cli_activation::cli_managed_missing_or_corrupt_ready_reference_is_reported_as_verification_failure ... ok
+test tests::cli_activation::cli_session_resolution_shares_install_lock_and_releases_it_after_failure ... ok
+test tests::cli_activation::cli_session_resolution_rejects_non_native_managed_files_and_damaged_manifest ... ok
+test tests::cli_activation::cli_managed_discovery_checks_all_artifacts_and_never_calls_manifest_a_runtime_version ... ok
+test tests::cli_activation::cli_activation_ready_database_receipt_cannot_skip_missing_or_non_native_files ... ok
+test tests::cli_activation::cli_managed_rechecks_selection_and_manifest_after_waiting_before_return ... ok
+
+test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 1438 filtered out; finished in 4.50s
+

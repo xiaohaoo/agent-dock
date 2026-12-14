@@ -1,0 +1,23 @@
+# 路由故障转移队列错误反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/routing-queue-editor.tsx`
+- 关联需求：R5
+- 关联实现方案：§11.3、§20.2 I209
+
+## 实现证据
+
+1. 队列读取、Provider 搜索、队列保存和默认 Provider 切换共用 `failure` 状态，但统一通过第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription` 展示。
+2. 失败使用 destructive 变体和默认 `role=alert`，错误正文允许换行；队列草稿、待提交 CAS 请求、排序、成员启停和默认 Provider 切换逻辑保持原样。
+3. 本轮没有新增 API、迁移或路由协议，未把错误转换为成功，也没有清除待重试状态。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 Tauri/WebView IPC、回环路由进程、Provider 故障转移、系统密钥链、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善路由队列错误反馈，不扩大故障转移、Provider 或跨平台兼容范围；R5 仍按真实运行环境和既有契约逐项验收。

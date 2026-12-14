@@ -1,0 +1,33 @@
+# 项目 Skills 受限联合发布（I308）
+
+日期：2026-10-28
+
+## 范围
+
+本轮只开放已有单 Skill 同步归属、固定 `skills/agent-dock-<UUID>` 目标目录、目标目录和全部文件已存在的更新路径。新增/删除文件、目录形状变化、禁用清理和非 ASCII 文件名继续返回稳定 `unsupported`，不把数据库 Skill metadata 当成文件正文。
+
+## 实现位置
+
+- `src-tauri/src/application/project_projection_service/authorization.rs`
+  - 在同一 CLI 契约下捕获固定 Skill 目录的真实文件清单，生成逐文件锁目标和 `tool.skill.<UUID>.<relative_path>` 逻辑身份。
+  - 目标目录缺失、为空、路径冲突或目录含符号链接/重解析点时停止。
+- `src-tauri/src/application/project_projection_service.rs`
+  - 以 `snapshot_resources::capture_skill` 读取来源正文，核对已有 Skill ownership 清单、源/目标哈希和完整文件集合。
+  - 只允许既有文件更新；归属收据写入新的目标摘要和文件清单。
+  - 项目 Skill 文件发布后恢复来源执行位。
+- `src-tauri/src/repository/project_source_repository.rs`、`project_repository/publication/completion.rs`
+  - 项目完成收据中的 Skill ownership 可在后续项目来源读取中重新参与归属核对。
+- `config_operation_repository.rs`、`project_repository/publication.rs`
+  - 项目文件计划上限放宽到 10004；普通单工具配置仍保持 8 文件上限。
+
+## 验证
+
+- `cargo check --manifest-path src-tauri/Cargo.toml --offline`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib project_snapshot::project_projection --quiet`：41 passed / 0 failed / 0 ignored。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib project_snapshot::publication_intent --quiet`：14 passed / 0 failed / 0 ignored。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib --quiet`：1426 passed / 0 failed / 39 ignored。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过（格式化后复查）。
+
+## 边界
+
+本轮未宣称项目 Skills 全量联合发布完成。真实 Claude Code/Codex/Gemini CLI、系统密钥链、Tauri/WebView、macOS/Linux、首次安装目录、删除/禁用清理和跨设备恢复仍未验证或保持不支持；P13/P14、M12/T14 及全部 77 项需求整体状态保持。

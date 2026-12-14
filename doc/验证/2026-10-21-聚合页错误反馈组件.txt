@@ -1,0 +1,18 @@
+# 聚合页错误反馈组件
+
+日期：2026-10-21
+范围：I189 / A3 / A6
+
+## 实现
+
+`src/components/routing-aggregation-editor.tsx` 将工具不支持和聚合成员读取/保存失败从裸 `p[role=alert]` 统一为第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`。错误内容使用可换行描述，保留原状态、草稿、CAS 和保存门禁。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- Alert 组件提供 `role=alert`；未进行真实 Tauri/WebView、屏幕阅读器和跨平台端到端验证。
+
+## 结论
+
+聚合页失败状态的组件层级和可访问反馈已与其他独立路由统一，不扩大原生投影或聚合能力边界。

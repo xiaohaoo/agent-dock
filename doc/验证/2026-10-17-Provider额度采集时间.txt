@@ -1,0 +1,10 @@
+# Provider 额度采集时间
+
+日期：2026-10-17
+
+Providers 页面在额度状态为 `available` 时同时展示剩余额度、可选重置时间、采集时间和来源；`unknown`、`unavailable`、`authentication_required` 仍只显示对应状态，不把缺失数据渲染为零值或实时值。
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+真实 Provider 额度数据源、认证和刷新语义仍待 D05/D15 核实。

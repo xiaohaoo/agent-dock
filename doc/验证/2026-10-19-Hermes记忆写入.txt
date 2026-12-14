@@ -1,0 +1,25 @@
+# Hermes 记忆写入
+
+日期：2026-10-19
+
+## 固定范围与证据
+
+- Hermes v0.22.2 官方 memory 文档确认记忆文件为当前 `HERMES_HOME/memories/MEMORY.md` 和 `USER.md` 的纯文本整文件；固定 release 的 CLI 版本输出包含 `Hermes Agent v...`。
+- 写入门禁只接受当前 PATH 中唯一可解析的 `hermes`（Windows 为 `hermes.exe`）且 `--version` 精确包含 `0.22.2`；多个候选、缺失、超时、输出超限或其他版本均只读。
+
+## 已实现
+
+- 页面使用第三方 shadcn/ui `Card`、`Textarea`、`Button`，支持编辑、取消、保存和重新读取；编辑草稿接入统一未保存离开保护。
+- 保存请求携带 UUID v4、expected hash 和明确确认；外部哈希变化、符号链接、非 UTF-8、控制字符和 2 MiB 上限拒绝。
+- Application Service 持有备份锁后取得 Hermes 目标锁，创建 `tool_config_publish` pending；首次写入和操作回滚使用加密恢复点，文件发布与数据库提交失败保留 recovery 依据。
+- Platform 使用临时文件、fsync、原子发布及完成收据；正文不写入日志或数据库操作详情。保存失败时界面保留正文和 operation ID。
+
+## 验证结果
+
+- `cargo test --offline --lib hermes --quiet`：9 passed、1 ignored、0 failed。
+- `npm run build`：通过；保留既有主 chunk 超过 500 kB 的 Vite 提示。
+- `git diff --check`：通过。
+
+## 未验证与边界
+
+真实 Hermes CLI/Tauri IPC、系统密钥链、外部并发修改、部分发布和数据库提交失败注入、真实桌面无障碍以及 macOS/Linux 尚未验证。当前证据只覆盖上述 Windows/当前 PATH/0.22.2 固定子范围，不能据此通过 S13 或 T14 整项。

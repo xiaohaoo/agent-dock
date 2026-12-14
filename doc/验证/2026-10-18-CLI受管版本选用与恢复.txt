@@ -1,0 +1,35 @@
+日期：2026-10-18；实施记录：I72；需求：T7（未完成）。
+
+本轮补齐安装编排所需的后端版本选用与前次恢复核心，未注册安装IPC、未接入受管版本发现/调用、未修改PATH或外部CLI。
+SQLite选用记录并不表示命令行已经使用该版本，更不表示CLI安装/升级/批量升级已交付。
+实现前合同已登记在实现方案§20.2 I72；settings键说明同步到§5。
+
+一、实现位置
+domain/cli_activation.rs：UUID v4、expectedRevision、confirm、activate/restore_previous动作，类型化当前/前次候选准备UUID与revision。
+repository/cli_activation_repository.rs：复用operations及settings，无新增迁移；只接受完成且artifactsReady=true的原准备记录。请求、原选用基线、原发行清单先登记，完成收据保存在cursor_json；选用指针与完成结果同一事务提交，重复ID参数变化拒绝，已完成ID只重放历史收据，不覆盖后续已选版本。显式恢复原ID要求原基线和候选清单均未变化，不擅自重算成新授权；恢复前次版本同样CAS并交换当前/前次引用。终态取消与失败在同事务读取cancel_requested，取消不被同时到达的探测错误覆盖。
+platform/cli_artifact.rs：protect_release重新读取并核对全部三件套的普通单链接、私有权限、大小、SHA256；读句柄及容量租约跨过选用提交，Windows禁止其他写入/删除。损坏任一辅助程序亦拒绝，不只检查主exe。
+platform/cli.rs：原只读版本检查继续复用既有进程核心；新受管探测固定codex.exe --version，以候选槽为工作目录、清空继承环境，仅保留SystemRoot/WINDIR/TEMP/TMP。只接受精确codex-cli <版本>，拒绝其他工具或不匹配版本。继续使用CREATE_SUSPENDED/CREATE_NO_WINDOW、绑定Job后恢复、30秒及各1MiB输出上限；原生错误正文不回显。
+application/cli_activation_service.rs：固定选用锁、原操作登记、后台完整文件验证/原生探测、100ms数据库取消检查、120秒可取消预算、同事务CAS；取消等待Job回收，future释放通知后台取消，文件租约保留至提交。失败保留旧选用和候选；数据库结果不可提交时保留原计划供启动分类。
+lib.rs：启动只把中断的选用操作标recovery_required，不自动执行候选或改变选用。
+
+二、普通验证与已修正失败
+首轮7项中1通过、6失败：新查询错误引用operations中不存在的result_json，导致准备阶段提前失败；已按现有表结构修正为cursor_json中的receipt，没有为错误实现新增列，也没有修改测试以掩盖失败。
+修正后7项定向通过；继续补齐晚取消优先级和三件套逐一损坏检查。
+仓储成功路径使用公开四字节不可执行夹具，只验证SQLite选择、CAS、幂等和恢复事务；服务路径明确拒绝缺失文件及不可运行正文，不把仓储夹具的ready/commit当作原生安装证据。
+覆盖：首次选用/前次恢复与历史收据重放、未确认/未完整/缺失候选/重复选择/旧revision/跨动作ID复用、并发基线与晚取消、完成结果SQL触发器失败后指针回滚/重启原ID恢复、重启不重新授权已变化基线/清单、DB ready不能跳过真实文件与原生探测、全部三件套摘要与Windows占用保护。
+
+三、原生来源与验证范围
+本机已有Codex主程序的333479728字节正文与真实官方GET https://api.github.com/repos/openai/codex/releases/tags/rust-v0.162.1 中相应资产完整摘要一致：
+sha256 dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+响应name=0.162.1、tag=rust-v0.162.1、draft=false、prerelease=false；原始来源记录保存于.playwright-mcp/cli-activation-b545454accb74012abc5e02ce62323a4/official-release.json。
+首次直接核实本机入口因链接/重解析点被PathConflict拒绝，没有执行或放宽生产检查。后续验证将正文有界复制到隔离私有普通文件，同步并核对完整固定官方摘要后才执行受控版本探测；该复制不修改原工具，不表示安装三件套。
+最终原生验证通过：正式Rust测试二进制显式运行platform::cli::tests::windows_managed_codex_probe_matches_official_binary_and_rejects_wrong_version，1 passed，13.26秒（含333MB有界复制/同步/摘要检查）。精确0.162.1通过、错误0.162.2被RuntimeUnconfirmed拒绝、启动前取消被Cancelled拒绝；使用的正式版本探测代码清空继承环境并复用Windows Job。native-probe-report.json和native-probe-result.txt保存在上述隔离目录，正文位于native-version-probe/codex.exe，仅用于观察，不加入PATH或选用记录。
+共用进程生命周期显式回归通过：platform::cli::tests::windows_version_probe_reaps_node_descendants_on_timeout_and_parent_exit，1 passed，2.49秒；挂起至Job绑定、30秒流程的短期限测试、超时Node回收、取消Node回收、父退出后代回收及管道及时关闭均有真实进程观察，见job-lifecycle/cli-process-report.json及job-lifecycle-result.txt。未用模拟版本输出替代上面的Codex原生身份验证。
+最终普通定向7 passed、0 failed，0.64秒；同一测试二进制完整普通回归842 tests、827 passed、15 ignored、0 failed，108.25秒。上述两个ignored测试另行显式通过，不将其混入普通回归通过数。
+cargo check --offline、cargo fmt --check及差异检查通过，内部未接IPC等dead_code告警保留未隐藏。
+三份文档的77个稳定需求编号集合一致，无新增/缺失编号，证据链接无缺失；编号/链接检查不替代逐项功能验收。
+
+四、未完成范围
+I71的0.163.0真实官方下载仍只有6864065字节，不能用本次已有0.162.1主exe冒充该版本或完整三件套。
+原生辅助程序布局/沙箱功能、完整官方载荷准备至选用服务的成功联合链、发现/调用接入、安装/升级/批量任务IPC及第三方shadcn/ui页面、PATH/外部渠道冲突处理仍未完成或验证。
+真实Tauri/真实账号/跨平台未验证；本轮未修改前端，不重复前端构建。T7及77项需求状态不提升。

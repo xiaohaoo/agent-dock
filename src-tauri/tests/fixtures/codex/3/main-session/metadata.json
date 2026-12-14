@@ -1,0 +1,12 @@
+{
+  "tool": "codex",
+  "toolVersion": "0.162.1",
+  "contractVersion": 3,
+  "platform": "windows",
+  "verificationState": "verified",
+  "sourcePath": "scripts/verify-codex-native.mjs",
+  "evidencePath": "doc/验证/2026-10-18-Codex原生会话.txt",
+  "expectedRestartState": "not_applicable",
+  "description": "有效签名的原生 CLI 对回环 Responses SSE 的文本/思考/缓存用量持久日志。会话/轮次UUID、cwd、工程/开发说明和world_state主体已规范化；事件类型、关联、ordinal、用量和content_item_kinds保留。",
+  "excludedScopeList": ["other_versions", "subagent", "archived_sessions", "macos", "linux", "wsl", "interactive_resume", "native_image", "native_tool_execution"]
+}

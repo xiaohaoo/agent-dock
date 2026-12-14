@@ -1,0 +1,22 @@
+# Skills 工具同步首屏读取隔离验证
+
+日期：2026-10-26
+
+## 范围
+
+- Skills 列表、待恢复操作和选中 Skill 详情独立读取；部分失败保留成功数据并显示 destructive Alert。
+- `readReady` 未就绪时禁止差异审查、发布和恢复，失败时提供重试读取；已有操作可单独刷新状态。
+
+## 验证命令
+
+```text
+npx tsc --noEmit
+npm run build
+git diff --check
+```
+
+结果：三项通过。构建保留既有 Vite 主 chunk 超过 500 kB 警告。
+
+## 边界
+
+本证据覆盖 TypeScript 类型和生产构建；未覆盖真实 Tauri/WebView IPC、Skills 原生目录外部并发、SQLite 持久操作恢复、桌面屏幕阅读器及 macOS/Linux 联合环境。

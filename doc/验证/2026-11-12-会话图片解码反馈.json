@@ -1,0 +1,162 @@
+{
+  "increment": "I390",
+  "date": "2026-11-12",
+  "requirement": "S3",
+  "browser": {
+    "realComponent": true,
+    "ipcReplacement": true,
+    "realBrowserImageDecode": true,
+    "realTauri": false,
+    "cases": [
+      {
+        "name": "source形态有效PNG由真实浏览器解码，摘要不误报未加载"
+      },
+      {
+        "name": "Base64合法但不可解码时明确反馈，原元数据仍可展开"
+      },
+      {
+        "name": "相同消息ID切换新源重新解码成功"
+      },
+      {
+        "name": "同消息返回之前坏源仍通过浏览器失败反馈"
+      },
+      {
+        "name": "远程、本地、SVG、错Base64、超限与非图片MIME不创建img且无外部请求"
+      },
+      {
+        "name": "现有direct URL、嵌套URL及归一化MIME形态保持解码"
+      },
+      {
+        "name": "切换会话且复用相同消息ID不继承旧解码失败"
+      },
+      {
+        "name": "其他消息类型与工具摘要保持"
+      },
+      {
+        "name": "390/1100宽度明暗主题失败反馈可见且对比度达标",
+        "visual": [
+          {
+            "width": 390,
+            "dark": false,
+            "left": 55,
+            "right": 335,
+            "viewport": 390,
+            "contrast": 4.741667181590045
+          },
+          {
+            "width": 390,
+            "dark": true,
+            "left": 55,
+            "right": 335,
+            "viewport": 390,
+            "contrast": 6.938930345767489
+          },
+          {
+            "width": 1100,
+            "dark": false,
+            "left": 289,
+            "right": 811,
+            "viewport": 1100,
+            "contrast": 4.741667181590045
+          },
+          {
+            "width": 1100,
+            "dark": true,
+            "left": 289,
+            "right": 811,
+            "viewport": 1100,
+            "contrast": 6.938930345767489
+          }
+        ]
+      },
+      {
+        "name": "全部浏览器检查通过"
+      }
+    ]
+  },
+  "imageRaceBeforeFix": {
+    "observedDocumentError": true,
+    "failedSource": "data:image/png;base64,bm90LWFuLWltYWdl",
+    "imageStillPresent": true,
+    "complete": true,
+    "naturalWidth": 0,
+    "newSourceFailureClearedByPassiveReset": true
+  },
+  "fullRust": {
+    "result": "test result: FAILED. 1700 passed; 1 failed; 39 ignored; 0 measured; 0 filtered out; finished in 665.00s",
+    "exitCode": 101,
+    "failedTest": "tests::routing_runtime_translates_anthropic_stream_to_openai_chat_sse"
+  },
+  "independentRustDiagnostic": {
+    "result": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1739 filtered out; finished in 0.75s",
+    "response": "转换响应缺少正文：data: {\"error\":{\"code\":\"parse_failed\",\"message\":\"路由响应未完整完成\",\"param\":null,\"type\":\"agent_dock_error\"},\"request_id\":\"a884a7e6-1aab-4444-8a35-29aeb2a01c7e\"}",
+    "exitCode": 101
+  },
+  "finalRouting": {
+    "result": "test result: ok. 198 passed; 0 failed; 1 ignored; 0 measured; 1541 filtered out; finished in 84.07s",
+    "passed": 198,
+    "failed": 0,
+    "ignored": 1
+  },
+  "frontendBuild": {
+    "command": "npm.cmd run build",
+    "viteSeconds": 54.17,
+    "warning": "既有500 kB chunk提示与插件耗时提示",
+    "realTauriRebuilt": false
+  },
+  "formatting": {
+    "command": "rustfmt --edition 2024 --config skip_children=true --check src-tauri/src/tests.rs",
+    "exitCode": 0,
+    "initialIncorrectEdition": "2021，仅检查未写入；改用Cargo声明的2024后通过"
+  },
+  "limitations": [
+    "真实Tauri/WebView图片未验证",
+    "原生日志与真实账号、密钥链、全部消息组合未联合验证",
+    "macOS/Linux与release/便携包未验证",
+    "I378与I389导航忙碌根因仍待定位",
+    "完整Rust首轮仍为失败，不将定向通过改写成全量通过",
+    "全部77项整项状态保持"
+  ],
+  "artifactList": [
+    {
+      "path": "src/components/session-viewer.tsx",
+      "sha256": "23add50bc2adf7908f8c343c5b29c76c9df42b0b63306773333f11eaa4d647fb"
+    },
+    {
+      "path": "src-tauri/src/tests.rs",
+      "sha256": "bff234ea97ce2a7f85c6809d19665d84ec2707da8048be3fc305117ee0cdadd2"
+    },
+    {
+      "path": ".playwright-mcp/session-images-I390.jsx",
+      "sha256": "41b4e625db00b3ffc39d3ea7922467af80f3942ccef1340c289952d5c11dfc87"
+    },
+    {
+      "path": ".playwright-mcp/session-images-I390-audit.cjs",
+      "sha256": "83dee7d58225f8c9f2f13adcdc8ef1fab51ea23c3869970361d82385970a547a"
+    },
+    {
+      "path": ".playwright-mcp/session-images-I390-diagnostic.cjs",
+      "sha256": "7da2f9027db5b81fef5896ab0e025c6399a514b32c8cf8b2f145197690cec580"
+    },
+    {
+      "path": ".playwright-mcp/session-images-I390-audit.json",
+      "sha256": "48689924a81f4b43d2a7ea096f877cea61dd09436b9e0cb5b39c59944304f131"
+    },
+    {
+      "path": ".playwright-mcp/full-I390-tests.log",
+      "sha256": "89fd4b8ca0b35a79e58314617a98fabec08d846ec3561d1061afa7e1acb44469"
+    },
+    {
+      "path": ".playwright-mcp/routing-I390-diagnostic.log",
+      "sha256": "7de6ca5e8aba2662aca0c1b2a37bcd15e2ed96067cebd4e1b64fc079d05584de"
+    },
+    {
+      "path": ".playwright-mcp/routing-I390-tests.log",
+      "sha256": "4176f7cd2baf59480aa68d626e534ea66f81b5a48f0976ddd4c681975d499c89"
+    },
+    {
+      "path": ".playwright-mcp/session-images-I390.png",
+      "sha256": "7e1167359cc5799b22bb35466b3ccbfc184fa72e49d7885be9ee4a7c0e64f346"
+    }
+  ]
+}

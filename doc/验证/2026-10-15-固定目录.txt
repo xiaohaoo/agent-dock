@@ -1,0 +1,12 @@
+# 固定目录与打开验证
+
+范围：T15，固定数据目录显示、受限目录打开和备份策略设置。
+
+实现证据：
+
+- `AppPaths::from_current_executable` 固定程序目录下 `config`、`backups`、`logs`、`skills`、`sessions` 子目录。
+- `app_open_directory` 只接受 `AppDirectory` 枚举，应用层拒绝任意路径输入；设置页提供五个目录打开入口。
+- 设置通过 revision CAS 保存；后台每 60 秒按 `on_change`、`daily`、`manual` 策略调度数据库备份。
+- `cargo test --offline --lib`、`cargo fmt -- --check` 和 `npm run build` 通过。
+
+未验证：真实 Windows 桌面文件管理器打开权限以及 macOS/Linux 路径行为。

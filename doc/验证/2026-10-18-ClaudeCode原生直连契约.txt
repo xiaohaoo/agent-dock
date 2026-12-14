@@ -1,0 +1,84 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I59；需求 P3/P6/P7/P8/P9/P14/T13/T14（仅部分范围，不提升整项状态）。
+
+一、开放范围与来源
+Windows；唯一 PATH 候选；精确版本 2.1.220；已有用户 settings.json；Anthropic Messages + API Key。
+claude.exe --version：2.1.220 (Claude Code)
+可执行文件：C:\Users\Yuwan\.local\bin\claude.exe
+SHA256：af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231
+本机另有 JetBrains ACP 安装的 2.1.296，不能用 2.1.220 的证据放开该版本；多候选时不自动选择。
+
+官方来源（Context7 /websites/code_claude 查询并直接读取官方 Markdown，HTTP 200）：
+https://code.claude.com/docs/en/settings.md
+https://code.claude.com/docs/en/env-vars.md
+https://code.claude.com/docs/en/model-config.md
+https://code.claude.com/docs/en/llm-gateway-rollout.md
+核实：Windows ~/.claude 为 %USERPROFILE%/.claude；CLAUDE_CONFIG_DIR 覆盖目录，路径应使用绝对路径。
+env.ANTHROPIC_BASE_URL 控制 API 地址；ANTHROPIC_API_KEY 使用 X-Api-Key，ANTHROPIC_AUTH_TOKEN 使用 Bearer。
+ANTHROPIC_MODEL 优先于顶层 model；会话/CLI 模型选择与更高层配置可能覆盖用户设置。
+官方说明 -p 使用存在的 API Key；交互模式可能先要求批准 API Key，未执行真实账号交互验收。
+官方在线文档可能前进到更高版本，所以写入仍限定实测精确版本，不做版本范围推断。
+
+二、实现
+src-tauri/contracts/tools/claude_code.toml：v2 正式契约；只开放 direct，其他能力维持门禁。
+src-tauri/src/config/contract.rs：精确版本检查、空字符串认证槽位和互斥字段声明校验。
+src-tauri/src/config/provider_projection.rs：每次合并重算检查互斥字段；认证槽位脱敏；只投影声明字段。
+src-tauri/src/platform/tool_paths.rs：编译期 Claude 配置路径解析；拒绝相对 CLAUDE_CONFIG_DIR。
+src-tauri/src/application/provider_switch_service.rs：生产选择/预览/发布复用精确版本门禁。
+src-tauri/src/application/tool_service.rs：通用发布入口同样校验真实唯一 CLI，读取/预览对未知来源强制只读。
+src-tauri/src/tests/claude_direct.rs；src-tauri/tests/fixtures/claude_code/2.1.220/settings-before.json。
+scripts/verify-claude-native.mjs：隔离原生 CLI 与生产发布的联合验证脚本。
+
+三、成功与失败路径
+普通自动测试验证：精确版本接受；未知/2.1.219/2.1.296/自定义后缀拒绝；投影路径重叠或错误 secret 类型拒绝。
+七类互斥字段逐一验证：apiKeyHelper、modelOverrides、自定义认证 Header、三种云后端选择、嵌套 CLAUDE_CONFIG_DIR。
+拒绝返回 unsupported_version；目标原字节不变，无 pending，不泄漏互斥字段正文。
+正常投影保留顶层旧 model、permissions、USER_KEEP、spinnerTipsEnabled 和未知节点。
+Bearer 槽位设为空字符串，区别于删除字段；审查不返回 Key，返回 restartRequired=true。
+
+四、真实 Windows 系统密钥链与 CLI 联合验证
+命令：
+node scripts/verify-claude-native.mjs C:\Users\Yuwan\.local\bin\claude.exe --user-settings <本次生成的 Rust test exe 绝对路径>
+test exe：src-tauri/target/debug/deps/tauri_app_lib-c388fd15e75f4faa.exe
+最终隔离目录：.playwright-mcp/claude-native-mjY8NH
+先创建第二个不可执行的发现候选，运行同一 ignored 测试的重复安装分支：
+{"readOnly":true,"directRejected":true,"genericPublishRejected":true,"targetUnchanged":true,"pendingCount":0}
+重复候选未被执行；专用直连、通用配置发布都拒绝，读取与预览只读，未创建密钥链条目。
+
+恢复唯一 PATH 后，实际生产调用顺序：ProviderService → CredentialInputStore/CredentialService → SystemCredentialStore → ProviderSwitchService::preview/execute。
+使用正式编译契约、真实路径解析、原子文件发布与 SQLite 提交，不给生产入口注入合成契约或物理目标路径。
+结果：
+{"backupPlaintextMatches":true,"databaseContainsKey":false,"encryptedBackupCount":2,"nativeCredentialMatched":true,"observedVersion":"2.1.220","pendingCount":0,"status":"committed","testCredentialCleanupVerified":true}
+两个 ADBK 恢复点都通过系统密钥链解密，原字节与发布前固定 settings 完全相同；密文未含合成 Key。
+config.db 和存在的 WAL 未含合成 Key；内部工具绑定为该 Provider，pending 为空，预览脱敏。
+随机专属凭据及恢复点密钥清理后逐条读取确认不存在；异常路径有析构清理。
+
+随后真实 CLI 从同一个刚发布的 CLAUDE_CONFIG_DIR/settings.json 自动发现配置；不传 --settings：
+--safe-mode --print --setting-sources user --no-session-persistence --tools "" --disable-slash-commands
+父环境故意携带旧合成 ANTHROPIC_AUTH_TOKEN，验证配置中的空字符串能覆盖继承值。
+exitCode=0；outputMatches=true；stderrLength=157（仅计长度，不保存正文）。
+实际请求：/api/hello 未带认证；/v1/messages 的 model=agent-dock-native-fixture-model、keyMatches=true、bearerPresent=false。
+CLI 返回本地服务的固定文本 agent-dock-native-fixture-ok。
+另有独立显式 --settings 和用户自动发现验证，隔离目录分别为 claude-native-1IRa9w、claude-native-9V8hrG、claude-native-bpsSdV；最终联合结果以上述 mjY8NH 为准。
+所有 Key 都为公开测试用途的随机合成值；子进程环境白名单、隔离配置目录、禁用工具/会话持久化，不读取或覆盖已有用户配置/认证文件，不访问真实模型上游。
+本地 SSE 响应只是配置读取的观察夹具，不是宣称真实 Provider 请求成功的替代。
+
+五、真实密钥链崩溃边界
+显式执行 ignored 测试：
+tests::credentials::windows_system_keychain_roundtrip_uses_dedicated_random_entry：1 passed。
+tests::restore_point::windows_native_keychain_encrypted_file_and_database_reopen_restore_original_bytes：1 passed。
+后者分别在 staged/published 边界使真实子进程无析构退出，父进程重新打开数据库，恢复索引并用系统密钥链解密原文，核对源文件未变并清理专属密钥。
+这证明对应 Windows 恢复点边界，不替代 Tauri 整窗口退出恢复或所有配置事务崩溃边界。
+
+六、回归
+cargo test --offline --lib --quiet：720 tests；715 passed、0 failed、5 ignored。
+cargo check --offline、cargo fmt --all -- --check 和 git diff --check：通过；保留既有 dead_code 和 Git 换行提示。
+三个与本项有关的 ignored 测试已在本节或联合脚本单独显式执行通过；其余忽略项不视为通过。
+npm run build：TypeScript/Vite 通过；直连页分块 19.77 kB，主入口 599.02 kB，仍有既有大于 500 kB 分块提示。
+
+七、未验证与保留门禁
+不开放 macOS/Linux、其他版本/工具、OAuth/订阅账号、路由/聚合、MCP/Prompt/Skills/原生日志或新建配置。
+真实 Provider 账号/费用、交互 API Key 提示、完整 Tauri IPC/桌面操作、更高层设置组合、UNC/网络卷和跨设备凭据恢复未验证。
+仅提交用户文件与内部绑定；正在运行的会话需要重启，项目/受管设置与 CLI/会话选择仍由工具优先级决定。
+本机默认 PATH 存在多个 Claude 来源时继续只读；本次只对子进程给出唯一已验证来源，没有修改用户 PATH 或现有工具配置。
+需求整项和整体开发状态保持未完成，不以本项成功替代全部稳定编号验收。

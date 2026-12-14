@@ -1,0 +1,63 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I61；需求 P3/P6/P7/P8/P9/P14/T13/T14 的部分基础。
+
+一、原生依据
+官方 npm 包 @google/gemini-cli@0.64.0；node >=20。
+npm dist.integrity：sha512-FHrZ1NPf9QszyVMaa/BP3SsPy40ogBLnbZNWkv/PMi1Uz2zoDNMLGiBzBGmx4Bl7iLRq01K9PY/5kmloXFTpsA==
+隔离安装命令：npm install --prefix .playwright-mcp/gemini-cli-0.64.0 --ignore-scripts --no-audit --no-fund --save-exact @google/gemini-cli@0.64.0
+未更改工程依赖、用户 PATH、HOME/USERPROFILE 或已有工具配置/登录文件。
+原生入口：.playwright-mcp/gemini-cli-0.64.0/node_modules/@google/gemini-cli/bundle/gemini.js
+原生 --version：0.64.0；入口 SHA256：ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f。
+入口哈希仅标识该 JS 文件，不声称代表全部 bundle，也不等同于原生可执行签名。
+官方 authentication：https://geminicli.com/docs/get-started/authentication/，HTTP 200；正文 SHA256 7c39f7d2e6d090f27d3235eeb43a1888976d1c947e4565bab140e33243d1dc38。
+官方 configuration：https://geminicli.com/docs/reference/configuration/，HTTP 200；正文 SHA256 a707758f6df7ed573cb152729b99367803d6214d4da039b404d37d646a34cfa0。
+网页原始公开内容保存在 .playwright-mcp/gemini-{authentication,configuration}-official.html。
+官方 configuration 明确 GEMINI_CLI_HOME 是 home 根，其下创建 .gemini；认证页说明 GEMINI_API_KEY 和 CLI 内选择 Use Gemini API key。
+原生 bundle 的 homedir/findEnvFile/loadEnvironment/getAuthTypeFromEnv/createContentGenerator 进一步核实路径、信任、继承优先级和 gateway 分支。
+网页与包的版本事实分别记录，不用当前网页推导全部历史版本兼容。
+
+二、实现
+正式 contracts/tools/gemini_cli.toml 升级 v2，Windows 用户环境文件路径 {gemini_home}/.gemini/.env。
+GEMINI_CLI_HOME 非空时必须绝对路径；未指定时按原生用户目录规则。文件缺失不初始化。
+三字段：GOOGLE_GEMINI_BASE_URL、GEMINI_MODEL、GEMINI_API_KEY；最后一项只返回 <secret>，未知字段不返回。
+config/dotenv.rs 接入现有 reader/read_field_fingerprints/writer；单行子集按 I61 执行，无新增依赖。
+保留 BOM、混合换行、未知行、export、空白、注释；语义相同不改字节，删除保留行尾注释，新增按稳定顺序追加。
+双引号展开原生反斜线 n/r，裸值按原生 trim 语义处理，不执行 shell/插值；无法无损表示的字符串停止。
+重复键（忽略大小写）、多行、冒号赋值、未闭合引号和未知语法不猜测、不丢弃，unsupported_format；非 UTF-8 为 parse_failed。
+受管路径和目标值无效返回 invalid_input；投影大小写歧义为 conflict；错误不带来源正文。
+秘密解析值、编码和指纹缓冲用 Zeroizing，不提供 Debug 或原文序列化。
+UI/类型化 API/命令沿用已有配置查看及只读状态，无前端文件或依赖变更。
+
+三、真实 CLI 观察
+命令：node scripts/verify-gemini-native.mjs <上述入口绝对路径> <Rust test exe 绝对路径>
+Rust test exe：src-tauri/target/debug/deps/tauri_app_lib-c388fd15e75f4faa.exe。
+隔离 GEMINI_CLI_HOME 的用户 .gemini/settings.json 明确 gemini-api-key；系统 settings/defaults 指向隔离空对象。
+工具白名单为空，扩展为空，Hooks/遥测/自动更新关闭。只连接随机回环服务，返回固定文本 SSE，无工具调用。
+仅保留模型路径、认证匹配布尔、退出码和输出是否匹配；不保存请求正文、Header 或完整 CLI 输出。
+联合验证目录：.playwright-mcp/gemini-native-LxpKdl。
+Agent Dock 真实 Application：发现文件、契约版本2、只读、秘密脱敏、生产写入拒绝；原文件不变、无 pending 或凭据创建。
+user-env：exit0，固定文本匹配，一次 /v1beta/models/gemini-2.5-flash:streamGenerateContent，请求 Key 匹配用户 .env，无 Bearer。
+inherited-env：exit0，同路径、固定文本匹配，Key 匹配继承环境变量，证明 .env 不覆盖已有进程值。
+project-env：exit0，同路径、固定文本匹配，Key 匹配项目 .gemini/.env，证明单用户文件不能控制全部项目。
+enforced-auth-conflict：selectedType=gemini-api-key、enforcedType=oauth-personal，exit41，零上游请求。
+report.json 和 dock-read-report.json 包含上述布尔/路径结果。目录 NxAASl 为不带 Dock 二进制的初次纯原生观察。
+
+四、隔离内部发布与回归
+9 项 dotenv 格式测试覆盖脱敏、未知项、BOM/CRLF/注释、同值原字节、删除/追加、空值/缺失/秘密指纹、错误正文保护、引号/反斜线/Unicode 空白和通用秘密补丁拒绝。
+另1项真实文件/SQLite隔离集成测试：正式 Gemini 契约先拒写且不创建 pending/凭据；显式内部合成契约只验证格式管线发布。
+实际原子发布完成后，首次/操作两个 ADBK 恢复点都通过内存凭据后端解密回原始字节，密文无合成 Key；字段视图无合成 Key。
+该测试使用 MemoryCredentialStore，不是系统密钥链或生产 Gemini 一键切换证据。
+全量 cargo test --offline --lib --quiet：734 tests，727 passed、0 failed、7 ignored，82.19秒。
+随后只调整 Unicode 裸值 trim 和稳定错误分类，最终 cargo test --offline --lib dotenv --quiet：10 passed、0 failed；724 filtered out。
+最终显式联合目录 .playwright-mcp/gemini-native-OdiEBw：Application 的六项布尔结果全为 true；原生精确版本 0.64.0，三项成功各一次请求且模型/Key/后缀匹配，强制认证冲突仍 exit41/零请求。
+cargo check --offline：通过，保留既有12条 dead_code；cargo fmt --all -- --check、node --check scripts/verify-gemini-native.mjs、git diff --check 通过，Git既有换行提示保留。
+逐项追踪检查：需求77、记录77、唯一77，无遗漏/重复/额外编号；14项已完成但未验证、63项未完成，状态保持。
+首次集成测试把数据库自动备份也纳入工具恢复点查询，遇到合法 NULL keychain_ref_json；已按备份类型过滤，未放宽工具恢复点加密断言。
+
+五、仍待完成与未验证
+正式 direct/routing 继续 unverified，无 direct_provider_profiles。文件修改或内存合成测试不等于 Gemini 切换完成。
+settings 认证选择协调、多文件安全发布、原生优先级冲突的产品处理、npm 多 wrapper 的安装归属与系统密钥链联合验证尚待完成。
+真实账号、Google OAuth/订阅、原生交互授权、Tauri IPC/桌面及 macOS/Linux 未验证。
+只读字段说明用户文件的精确键，不证明原生进程实际有效配置；项目/托管配置和继承环境可能覆盖。
+无前端代码修改，未重复前端构建，不扩大已有 shadcn/ui/路由浏览器证据。
+整体目标未完成；77项稳定编号的逐项状态不因本次局部基础实现而提升。

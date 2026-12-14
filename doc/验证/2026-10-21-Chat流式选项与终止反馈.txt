@@ -1,0 +1,71 @@
+Agent Dock I183 Chat流式选项与终止反馈
+日期：2026-10-21
+需求：P4/R2/R5/R7/R8；唯一验收入口：需求开发.md第9章。
+设计：实现方案.md §11.3～11.5、§20.2 I183（编码前已登记；关联编号R3更正为重试边界R5，不提升工具开关验收）。
+
+实现位置
+- application/routing_runtime.rs：选项入口校验、完整事件发送、延迟DONE、脱敏错误与原有取消/日志链。
+- router/protocols/openai_chat.rs：复用有界观察器的事件/身份/用量/终态校验，过滤客户端用量但不丢内部计量。
+- router/protocols/adapters.rs：跨协议选项能力校验；CRLF不再被当成两次换行；assistant正文+空tool_calls可转换。
+- tests/billing.rs：4项新增选项/组帧/过滤/错误边界测试。
+- tests/routing_chat_stream.rs：3项新增四上游真实HTTP集成测试；tests.rs注册并更新旧终态预期。
+- tests/fixtures/protocols/openai_chat/1/stream-policy/：固定输入、输出投影、未知字段与来源元数据。
+
+已验证语义
+1. stream_options=null/缺失默认include_usage=false；实际对象只允许stream=true，字段须为布尔，未知字段或错误类型明确拒绝。
+2. true时非最终事件usage=null，用量块choices=[]；false不发用量块，但内部仍观察。重复相同累计用量不重复发送/相加；缺失用量不补造。
+3. 原生Chat保留未知事件JSON字段；不强制给同协议上游添加include_usage=true。跨协议只转换include_usage，不透传Chat选项；include_obfuscation即使false仍因没有等价语义拒绝。
+4. CRLF、多行data、中文UTF-8分片正确组帧；1MiB事件边界、身份、choices、终态均验证后才发布，半截错误不泄露。心跳不刷新有效事件空闲计时。
+5. [DONE]待EOF和全部结束校验通过后仅发一次，终态后新data必须失败。错误/截断/超时/停服输出Agent Dock扩展，不附[DONE]、不含上游原始错误。
+   data JSON：error.type=agent_dock_error，稳定code，常量message，param=null，request_id。
+   响应头已发时HTTP仍200，日志记录实际失败/未知/取消。此格式为Agent Dock约定，不声明为OpenAI官方已核实格式。
+
+真实本机HTTP测试
+- Axum在实际127.0.0.1端口模拟OpenAI Chat、Anthropic、Responses和Gemini；reqwest经正式RoutingRuntime往返。
+- 合成事件使用pretty JSON多行data、CRLF及7字节分片，断言真实上游路径（含Gemini alt=sse）、认证隔离和客户端私有Header不外传。
+- 四协议 × 五种include_usage选项 + 每协议1次missing_usage = 24条正常流；正文中文回答，model-a，已知输入12/输出4/总16。仅原生Chat夹具提供缓存read2/write0；转换流缺失缓存保持未知。
+- 四协议 × error/truncated/after_done = 12条失败流；客户端明确错误、无[DONE]、无fixture-private-upstream-token。
+- 四协议 × heartbeat/cancel/shutdown = 12条生命周期测试；ActiveStream Drop确认实际释放上游连接。SQLite is_success=NULL，超时request_outcome=unknown，主动取消/停服=cancelled。
+- 16次非法选项及3次跨协议include_obfuscation=false在发送前拒绝，不增加上游调用计数。
+- 各隔离Harness配置两个合格Provider、max_attempts=3、failover_enabled=1、声明idempotency_key及Idempotency-Key Header；上游检查幂等键UUID。错误与结果未知均只调用一次，不因有后备候选而响应后重试。
+- 停服排空后SQLite核对各协议5条已知用量正常记录、1条缺失未知，以及失败/取消归属；error_code/error_summary/pricing_snapshot_json无原始敏感错误。
+- MemoryCredentialStore和隔离SQLite，不读取真实密钥、不改变生产契约/资格或默认重试策略。
+
+最终结果
+1. cargo rustc --offline --lib --profile test -- -C debuginfo=0
+   CARGO_BUILD_JOBS=1/CARGO_INCREMENTAL=0，成功2m42s，既有write_memory dead_code 1条。
+   .playwright-mcp/chat-stream-compile-final.txt
+2. tauri_app_lib-b56a22326e873c38.exe chat_stream --test-threads=1
+   7 passed，0 failed，20.38s。
+   .playwright-mcp/chat-stream-tests-final.txt
+3. 同产物 protocols::adapters --test-threads=1
+   27 passed，0 failed，0.04s。
+   .playwright-mcp/chat-stream-adapters-final.txt
+4. 同产物 routing_runtime_ --test-threads=1
+   4 passed，0 failed，5.21s。
+   .playwright-mcp/chat-stream-runtime-final.txt
+5. 同产物 routing_responses --test-threads=1
+   17 passed，1 ignored，0 failed，15.61s。真实Codex CLI/密钥链联合测试默认忽略。
+   .playwright-mcp/chat-stream-responses-final.txt
+6. 同产物 chat_usage --test-threads=1
+   3 passed，0 failed，0.15s。
+   .playwright-mcp/chat-stream-usage-final.txt
+7. cargo check --offline：成功35.58s，既有19条dead_code警告。
+   .playwright-mcp/chat-stream-check-final.txt
+8. 六文件定向rustfmt --check --config skip_children=true及git diff --check通过，仅既有LF/CRLF提示。
+合计58 passed、1 ignored、0 failed；库共1268项，本轮未全库运行。
+初轮7项中5通过/2失败，原因是测试端错误地将多行data的每一行当完整JSON；已按SSE事件汇集data修正，最终7项通过。首轮记录保留在chat-stream-first.txt，不混用为最终证据。
+
+官方来源
+已使用OpenAI Docs技能，通过官方文档索引核对：
+https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+https://developers.openai.com/api/reference/resources/chat/subresources/completions/streaming-events
+确认stream_options仅stream=true；include_usage最终choices=[]且其他块usage=null，中断可能无最终用量；原生include_obfuscation布尔语义。
+直接官方create页面403，未取得Chat官方SSE错误定义，不引用Responses WebSocket错误格式冒充Chat证据。
+原始索引/访问结果：.playwright-mcp/chat-stream-official-docs.json。
+
+验收边界
+合成上游的真实本机HTTP不等于真实SDK/Provider/CLI或付费账号成功。
+未验证真实系统密钥链、Tauri/WebView、macOS/Linux；本轮无前端变化，未重复前端构建。
+原生Responses继续I80规则；原生Chat非流式校验前转发仍待后续独立增量。
+全部协议方向/参数组合及77项交付未完成，goal继续active。

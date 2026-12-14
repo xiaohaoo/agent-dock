@@ -1,0 +1,45 @@
+I181：models.dev价格导入收据与独立路由
+时间：2026-10-21；需求U10；唯一验收入口为需求开发第9章。
+
+设计与实现
+- 编码前合同：实现方案§20.2 I181，延续§5.3.4固定四类价格和I08复杂计价限制。
+- Domain/Repository/Application/Tauri/API/独立路由完整接通，无新增依赖或数据库迁移。
+- pricing_import_preview_status与pricing_import_status均为SQLite只读单快照；不下载，不读当前价格、外部文件或密钥链。
+- 归属必须为config_publish/app，UUID v4、committed/completed，无取消、错误、待发布文件或进度；核对原预览唯一候选、固定URL、来源摘要、精确纳美元范围、原请求摘要、结果摘要和修订。
+- version=1原选择和结果与实际价格更新同事务；完整相同原ID返回历史结果。旧无原请求记录仅供历史查看。导入已经存在而依赖预览缺失时返回损坏错误，不冒充任务不存在。
+- 用户价格受保护，同模型单来源，最多1000项；CAS冲突整批回滚。后续删除价格不影响历史收据且原ID不重建价格。
+- 正式/usage/pricing/import替代弹窗。刷新/深链接只读；先登记previewId/operationId，冻结原选择，响应未知先查原ID，无收据且本页持原选择才允许再次确认同ID重试。
+- 下载可请求取消，提交不可强行取消；草稿和提交离页/关闭保护；迟到读取和取消回执不污染新任务。
+
+后端证据
+1. .playwright-mcp/pricing-import-receipt-rust-final.txt
+   命令：src-tauri/target/debug/deps/tauri_app_lib-b56a22326e873c38.exe pricing --nocapture
+   21 passed、0 failed、1 ignored、1232 filtered out，2.66秒；总库1254项未全量执行。
+   新增4项：重开/后续删除后原结果和幂等；原请求/版本/结果损坏及旧收据；预览归属/状态/候选损坏；收据写失败整批回滚。
+   .playwright-mcp/pricing-import-receipt-rust.txt另有models_dev筛选8 passed、1 ignored记录，包含同4项新增，不重复计数。
+2. .playwright-mcp/pricing-import-receipt-live-final.txt
+   同一测试可执行文件显式--ignored执行models_dev_live_download_preview_and_import_use_real_public_catalog。
+   真实HTTPS下载、parse_catalog、持久预览和隔离SQLite导入：1 passed，6.70秒。
+   catalog_models=9079，compatible=7615。
+   source_hash=9c87bdfc4b632ad676ea516cadd60b8fd57902b30d099f85bb9e8692a48ff084。
+   无真实Provider凭据，未修改用户生产价格。复杂条目保持unsupported，不将其压平为四个单价。
+3. .playwright-mcp/pricing-import-receipt-check-final.txt
+   cargo check --manifest-path src-tauri/Cargo.toml --offline：通过35.03秒，保留既有19条dead_code。
+   定向Rust测试编译早先完整通过2分40秒；最后增量编译日志pricing-import-receipt-compile-final.txt在会话中断时未写出Finished行，随后实际产物定向测试与cargo check均通过，不将不完整日志单独作为成功证据。
+
+前端证据（显式替身）
+- create-pricing-import-receipt-fixture.mjs生成正式Workspace/HashRouter/shadcn页面夹具，仅IPC与关闭事件替身；替身业务记录位于浏览器sessionStorage，不代表产品存储。
+- verify-pricing-import-receipt.js及pricing-import-receipt-interaction.json：19组主交互通过。
+- pricing-import-receipt-extra-interaction.json：正式用量入口、离页迟到预览、已结束下载迟到取消3组通过。
+- verify-pricing-import-receipt-visual.js及pricing-import-receipt-visual.json：entry/preview/completed/no-receipt/wrong-owner/legacy/dialog/invalid，双主题1100/390px共32组。
+  最终脚本等待Radix已关闭弹窗退场才检查完成/失败页面，正式草稿确认后退出各样例；早期过渡画面不作为最终布局证据。
+  无横向溢出，按钮及复选框标签至少44px，启用文字最低浅4.741667181590045/深6.938930345767489；错误文字使用现有前景令牌，保留错误边框和文字语义。
+  pricing-import-receipt-no-receipt-light-390.png与pricing-import-receipt-dialog-dark-390.png已查看。
+- pricing-import-receipt-build-final.txt：npm run build通过8.00秒；保留既有chunk>500kB/Tailwind耗时提示。
+- 六个修改Rust文件定向rustfmt --edition 2024 --check、git diff --check通过。
+
+状态边界
+- 本增量已完成且局部已验证，不能替代U10或全部77项验收。
+- 未验证真实Tauri/WebView/关闭生命周期、完整键盘/屏幕阅读器、macOS/Linux、生产请求与此页面联合。
+- I08复杂计价领域模型和迁移仍未完成；不将固定价格公网导入证明为全部models.dev格式兼容。
+- 前端使用第三方shadcn/ui与本地TypeUI Fundamentals；本增量未调用远程TypeUI MCP。

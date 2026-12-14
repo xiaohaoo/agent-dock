@@ -1,0 +1,49 @@
+I378 项目 Skills 暂存扫描预算
+日期：2026-11-10；关联需求：P13/P14/M12/T14。实现与验证分别记录，不提升全部77项整项状态。
+
+一、问题和决议
+
+I374已允许重组阶段忽略本操作精确名称、正文大小和摘要匹配的私有暂存，但它先调用普通native_skills::capture，再从捕获结果排除暂存。业务目录合法地接近10000文件/64MiB上限时，自有暂存已经消耗扫描预算，无法到达排除阶段；长父目录生成的私有暂存路径还可能超过业务相对路径512字节上限。首次成功不证明中断恢复可用。
+
+编码前在实现方案§20.2登记D09 I378决议，§12.4登记输入、输出、失败与预算合同。本轮只修复这条业务链，不开放新的工具、平台或默认目录。沿I124～I126已核实Windows显式目录，源/目标权限及生产授权规则保持。
+
+二、生产实现
+
+src-tauri/src/platform/native_skills.rs：普通capture与新增后端capture_with_staging复用一个扫描核心。暂存资格由后端原操作UUID v4、固定Skill根和目标描述，通过既有FilePublishPlan::temporary_path_for推导；不按.agent-dock前缀跳过。资格输入最多10000项、单文件8MiB、总量64MiB，拒绝重复/重叠身份、非法路径与指纹。实际扫描先拒绝链接/重解析点，精确暂存须为普通文件，每个暂存身份至多出现一次，逐一读取后核对大小与SHA256；正文立即释放，不进入返回的业务清单/正文集合或业务文件、条目、字节预算。普通文件仍受原10000文件、20000条目、单文件8MiB、总量64MiB及512字节安全相对路径约束。
+
+src-tauri/src/application/project_projection_service.rs：复用当前冻结来源获取目标描述后调用该扫描，移除原先扫描完成后才排除暂存的逻辑；未知文件仍在完整目标集检查时拒绝。恢复仍先核对原持久意图、精确前后哈希、全部锁、已有暂存和实际ADBK证据，重组后与原计划逐字段核对，全部准备后才发布，提交失败保留pending。无新IPC、数据库迁移、依赖或前端变化。
+
+三、验收输入与预期
+
+src-tauri/src/tests/skill_capture.rs新增4项真实文件边界：
+1. 10000个零字节业务文件、10000空目录（共20000业务条目）及本操作精确暂存，普通capture超限；带资格扫描返回完整10000业务清单，不含暂存。新增其他操作同文暂存或第20001个业务目录仍失败，已有文件保留。
+2. 8个8MiB业务文件与8个同操作8MiB暂存，物理目录128MiB，普通capture超限；带资格扫描只返回64MiB业务正文。任一暂存同长度改文拒绝，其他操作额外文件不获豁免。
+3. 两级各240字符父目录下的合法业务路径，私有暂存相对路径超过512字节；普通扫描拒绝，精确核验扫描重复返回同一业务清单；目录冒充暂存拒绝，目标字节不变。
+4. nil操作ID、10001资格项、重复身份、单文件/累计超量、业务目标与暂存身份重叠拒绝，缺失根保持不存在。
+
+src-tauri/src/tests/project_snapshot/project_projection/skills/staging_budget.rs新增1项隔离生命周期：5个8MiB业务文件及既有3个小文件首次发布；更新全部大文件，publishing SQL边界失败后目标仍为原文、暂存保留，物理目录超过64MiB且普通capture确实失败。重开SQLite，其他操作/损坏原暂存阻止续交且不改目标；恢复原暂存后原ID完成，8个业务文件归属和正文正确，暂存/pending清除，终态重放返回原结果。使用隔离CODEX_HOME、真实文件/SQLite/ADBK与内存凭据，不视作真实CLI/账号或系统密钥链验收。
+
+四、执行记录
+
+首轮相关回归monitor任务47c75fd1-14ab-4c83-b030-4610d453a350已取得failed/exit_code=101终态，日志.playwright-mcp/project-skills-staging-I378-regression.log，285通过、1失败、4忽略、1411过滤，执行405.60秒。4项新增Platform边界与1项大目录生命周期均通过；唯一失败为既有deleted_skill_rollback_rejects_replaced_parent_and_tampered_frozen_intent中的intent场景，不能据此声称整轮通过。cwd=src-tauri；环境RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+
+失败定位：旧测试把按物理路径排序的fileList[0].afterExists固定写false，随机临时根令首项有时已是删除文件，JSON未实际改变，回滚正确成功却被误报。src-tauri/src/tests/project_snapshot/project_projection/skills/rollback.rs现反转实际原值，确保每次真正破坏冻结意图；不放宽生产核验。同时在后续回归前补齐20000业务条目正反边界和扫描中暂存身份唯一检查。
+
+第二轮完整同组回归monitor任务fcd384fa-3788-4bbf-9491-fc578021cdb6取得failed/exit_code=101终态，日志.playwright-mcp/project-skills-staging-I378-regression-final.log，283通过、3失败、4忽略、1411过滤，执行456.74秒。修正后的意图篡改和大目录生命周期均通过；失败为project_publish_staging_failure_preserves_all_originals_and_explicit_recovery_after_reopen（空暂存预期冲突却回滚成功）、envelope_plan_is_committed_before_any_key_or_cipher_file_is_created（恢复不可用计数预期0实际1）、skill_capture_keeps_ten_thousand_business_files_with_exact_own_staging（额外第20001业务条目预期拒绝却返回成功）。原因尚未定位，不因后续独立通过将其描述成已修复，也不合计两轮通过数。
+
+使用第二轮同一测试可执行文件target/debug/deps/tauri_app_lib-93539bb6d483a727.exe独立复现：前两项单线程运行2通过/0失败/0忽略/1699过滤，4.16秒，monitor任务929868be-f4c4-49ea-883d-059236605f61终态completed/exit_code=0，日志.playwright-mcp/project-skills-staging-I378-failure-reproduction.log；第三项单线程1通过/0失败/0忽略/1700过滤，141.89秒，任务4992781e-903a-41d3-b7f2-97dee9462fac终态completed/exit_code=0，日志.playwright-mcp/project-skills-staging-I378-entry-reproduction.log。独立运行期间只读外部枚举确实观察到10001文件/10001目录（含自有暂存和额外目录），不将实文件边界替换为缩小常量。
+
+最终复核使用同一程序、原全部过滤器及--test-threads=4，仅--skip已在上述两轮通过的大目录生命周期；任务bb72ee61-35bb-4a57-8b7d-564f52f927ab已取得completed/exit_code=0终态，日志.playwright-mcp/project-skills-staging-I378-bounded-regression.log，285通过、0失败、4忽略、1412过滤，执行222.11秒，含最终20000业务条目正反边界。此复核只能证明受控并发结果，不能证明默认高并发下三项不稳定问题已经解决。
+
+第一轮编译3分21秒，第二轮编译3分27秒，各1条既有write_memory未使用告警。四项忽略分别是windows_native_keychain_encrypted_file_and_database_reopen_restore_original_bytes及Claude/Codex/Gemini的Skills生产CLI与系统密钥链测试，须显式具备对应外部环境执行，不计本轮真实CLI/密钥链验收。
+
+默认环境生产命令cargo check --offline -j 1 --lib，由monitor任务2267c04e-e221-4baa-befa-e1779b330d29取得completed/exit_code=0，1分21秒、28条既有未使用告警，日志.playwright-mcp/project-skills-staging-I378-production-check.log；未使用测试RUSTFLAGS等覆盖。Windows PowerShell对Cargo stderr的NativeCommandError包装不作为Rust编译失败，最终Finished与退出码为依据。所有长任务均已取得终态，无遗留运行任务。
+命令：cargo test --offline -j 1 --lib -- project_snapshot application::project_projection_service tests::skill_capture tests::skill_native_sync tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point --nocapture
+
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check已取得exit_code=0，日志.playwright-mcp/project-skills-staging-I378-fmt.log。
+
+git diff --check取得exit_code=0，日志.playwright-mcp/project-skills-staging-I378-diff.log，既有CRLF提示保留。需求§9.2定义/映射均77项，无编号缺失/额外/重复，243处本地证据链接可达；日志.playwright-mcp/project-skills-staging-I378-traceability.log。需求P13/P14/M12/T14、实现方案§12.4/§20.2/§20.3与验收记录I378已同步，全部整项状态保持。
+
+五、交付边界
+
+只替代I374～I377中业务预算内目录因自有暂存被重复计入而无法恢复的限定范围，不扩大业务或总项目预算。默认并发下上述三项失败仍待定位，已在实现方案§20.2登记，受控并发通过不代表整体并发稳定性完成。真实CLI/账号、系统密钥链、Tauri/WebView、非协作跨进程竞争及macOS/Linux联合未验证，缺对应外部证据；非ASCII/大小写敏感目录、旧索引迁移、目录形状转换、Unix执行位、历史正文、跨设备恢复及其他未核实范围保持。未重建I356 release/便携包，无前端变化。

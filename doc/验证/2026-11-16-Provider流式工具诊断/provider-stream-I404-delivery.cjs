@@ -1,0 +1,14 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto'),{spawnSync}=require('node:child_process');
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const parse=file=>JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+const source=parse('.playwright-mcp/provider-stream-I404-source.json');
+for(const item of source.fileRecordList)assert.equal(sha(fs.readFileSync(item.path)),item.sha256,item.path);
+const compile=parse('.playwright-mcp/provider-stream-I404-compile6.json'),regression=parse('.playwright-mcp/provider-stream-I404-regression.json'),check=parse('.playwright-mcp/provider-stream-I404-check-final.json'),ui=parse('.playwright-mcp/provider-stream-I404-ui-final.json');
+assert.equal(compile.code,0);assert.equal(regression.code,0);assert.equal(check.code,0);assert(ui.passed&&ui.records.length===13);assert.equal(sha(fs.readFileSync(regression.binary)),regression.testSha256);
+const testLog=fs.readFileSync('.playwright-mcp/provider-stream-I404-regression.log','utf8');assert(testLog.includes('434 passed; 0 failed; 11 ignored;'));
+const base='doc/验证/2026-11-16-Provider流式工具诊断';fs.mkdirSync(base,{recursive:true});
+const files=fs.readdirSync('.playwright-mcp').filter(file=>file.startsWith('provider-stream-I404-')&&/\.(?:json|log|cjs|js|jsx|html|png)$/.test(file)).map(file=>'.playwright-mcp/'+file);
+files.push(...source.changedSource);
+const archiveList=files.map(sourcePath=>{const bytes=fs.readFileSync(sourcePath);const name=sourcePath.startsWith('.playwright-mcp/')?path.basename(sourcePath):sourcePath.replaceAll('/','__');const archivePath=base+'/'+name;if(fs.existsSync(archivePath))assert.equal(sha(fs.readFileSync(archivePath)),sha(bytes),archivePath);else fs.writeFileSync(archivePath,bytes);return{sourcePath,archivePath,sha256:sha(bytes),historical:/compile(?:2|3|4|5)?\.|test-initial|ui-intermediate/.test(sourcePath)};});
+const report={increment:'I404',recordedAt:new Date().toISOString(),baseline:'I403',sourceCount:source.fileRecordList.length,changedSource:source.changedSource,compile,regression,backend:{passed:434,failed:0,ignored:11,filteredOut:1329,seconds:102.91,fullSuite:false},ui,productionCheck:check,frontendBuild:{command:'npm run build',passed:true},archiveList,scope:{windows:true,syntheticLoopbackUpstream:true,memoryCredentialStore:true,realAccount:false,realTauri:false,realNativeCli:false,crossPlatform:false,routeQualificationGrant:false},goalComplete:false};
+fs.writeFileSync(base+'.json',JSON.stringify(report,null,2));console.log(JSON.stringify({archiveCount:archiveList.length,sourceCount:source.fileRecordList.length,changedSource:source.changedSource,backend:report.backend},null,2));

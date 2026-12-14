@@ -1,0 +1,25 @@
+{
+  "decryptedSourceList": [
+    "gemini_cli.config",
+    "gemini_cli.auth_settings"
+  ],
+  "keychainCleanedCount": 23,
+  "mcpId": "1be5ee3e-055e-47ff-ab50-9ef575636b73",
+  "nativeAliasRootAbsent": true,
+  "originalConfigDecrypted": true,
+  "pendingCount": 0,
+  "phaseList": [
+    "enabled",
+    "updated",
+    "rolled_back",
+    "disabled",
+    "reenabled"
+  ],
+  "postPreviewExternalChangeRejected": true,
+  "productionAuthorization": true,
+  "providerId": "ef1290bb-0396-4cc2-811b-d85b0530589b",
+  "skillId": "aec3cb65-1f5b-4d9a-bf62-bfd7af45a8fc",
+  "sqlResumeOperationId": "9d941c0d-ea30-489c-9957-a3fcead924b3",
+  "sqlRollbackOperationId": "97fa4dd5-77fa-49a6-9c54-9b1a03b77f83",
+  "unmanagedSettingsPreserved": true
+}

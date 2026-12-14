@@ -1,0 +1,65 @@
+Agent Dock I81：Codex路由投影与字段恢复
+日期：2026-10-18
+当前状态：内部转换已实现并验证；全部77项整体仍未完成。
+对应需求：R3、R10、R11、P14；整项状态保持未完成。
+
+设计与代码
+实现方案第20.2节I81先明确合同；第10.2节的接管与退出编排要求保持不变。
+config/routing_projection.rs实现CodexRoutingProjection；无IPC/文件或数据库副作用。
+精确Codex 0.162.1、TOML、已核实routing、固定路径/后缀/Bearer槽位才允许构造。
+独立路由令牌必须符合I79的64字节小写hex，端口1024～65535，模型有界无控制字符。
+投影model、model_provider及Agent Dock的name/base_url/wire_api/experimental_bearer_token。
+原生base_url为http://127.0.0.1:<port>/agent-dock/codex/v1，客户端追加responses。
+正常预览复用脱敏reader；包含秘密的指纹判断变化，不返回秘密或原始配置。
+互斥profile、认证Header、环境认证、WebSocket和查询覆盖拒绝，类型/父表冲突拒绝。
+
+恢复边界
+调用方提供已解密的接管前基线、当前文件及同一轮路由目标参数/令牌。
+当前受管字段完整等于路由目标才还原；已等于原基线时幂等保留当前字节。
+部分恢复、其他地址/模型/令牌、外部新增互斥认证均停止，不覆盖用户当前配置。
+仅恢复六个受管字段，保留当前其他Provider、用户新增项目/未知字段与注释。
+基线缺失字段删除；空表允许保留，不删除新增用户字段，不回放整份旧文件。
+原始/投影字节由SecretValue或Zeroizing持有；不通过通用patch DTO传递秘密。
+解析器内部对象沿用既有toml_edit/serde实现，不宣称整个解析器堆内存可保证清零。
+
+普通测试
+tests/routing_projection.rs新增7项测试：
+原生字段与多Provider/注释保留、预览秘密脱敏、模型/地址/令牌投影读回与幂等；
+恢复保留外部项目与注释、重复恢复、缺失槽位删除且保留新增用户设置；
+模型/地址/令牌/部分还原冲突拒绝；精确契约/版本/端口/模型/令牌边界；
+互斥认证、非法类型、无效配置与父表冲突；加密接管恢复点及原子发布器协作。
+协作测试显式先登记pending/文件计划，再创建ToolTakeover加密恢复点并发布。
+解密读回基线后执行字段恢复，保留外部编辑，路由令牌从当前配置删除。
+协作测试保留未提交pending，未把组件协作伪装为Application完成收据。
+首轮6项纯转换通过；新增第7项因未登记pending被备份层拒绝（6通过/1失败），
+已补齐测试前置计划及阶段记录，原失败输出保留。
+
+真实原生联合验证
+tests/routing_responses.rs显式原生测试改用实际投影层生成隔离CODEX_HOME/config.toml。
+真实Windows Codex 0.162.1、系统密钥链随机令牌/Provider引用、本机合成Axum上游。
+原生完成响应后，转换恢复原受管字段并保留外部新增项目；
+用同一原生exe的features list读取恢复配置（不请求远端）并检查不改文件。
+原生auth文件和源exe摘要保持，测试密钥删除读回；不访问真实远端账号。
+路由契约能力与Bearer模式/Provider资格只在测试夹具中授予，不开放生产目录。
+
+未完成/未验证
+没有新增正式接管Application、命令或前端页面，也没有修改生产工具路由契约。
+正式计划/接管基线持久化、模式/快照CAS提交、退出和启动恢复仍待实现。
+本轮不宣称点击启用已完成，不宣称退出已经恢复直连；不得据此停止内部路由。
+没有前端修改，沿用独立路由与实际第三方shadcn/ui；未新增浏览器/Tauri验证。
+其他工具、真实账号、macOS/Linux和完整原生工具调用语义仍未验证。
+
+验证结果
+定向：7 passed / 0 failed / 0 ignored，0.18秒。
+真实原生/系统密钥链/本机合成上游：1 passed / 0 failed，29.74秒。
+cargo check --offline --tests通过，21.65秒；现有unused/dead_code提示保留。
+cargo fmt -- --check、git diff --check通过。
+证据输出前缀：.playwright-mcp/routing-projection-；
+targeted-pending-failure.txt保留备份门禁拒绝原输出，targeted-final.txt为修正后结果。
+native-final.txt/native-report.json为真实原生与恢复读取结果；
+check-final.txt/test-build-final.txt/format-final.txt为编译及格式检查。
+完整919项回归：898 passed / 0 failed / 21 ignored，135.35秒，退出0。
+21项外部/原生测试默认忽略；本轮原生联合项另显式运行通过。
+文档编号与证据审计：77编号一致、验收无重复；当前链接计数见
+routing-projection-delivery-audit.json，所有引用存在。
+三文档已同步I81，R3/R10/R11/P14整项保持未完成。

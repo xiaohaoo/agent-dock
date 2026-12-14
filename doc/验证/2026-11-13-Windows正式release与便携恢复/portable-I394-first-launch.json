@@ -1,0 +1,11 @@
+﻿{
+    "scenario":  "first",
+    "processId":  85060,
+    "root":  "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113",
+    "port":  61395,
+    "profile":  "official release",
+    "executableSha256":  "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+    "cacheOverrideEnvironment":  false,
+    "nativeHomesIsolated":  true,
+    "startedAt":  "2026-11-13T05:58:06.1344132Z"
+}

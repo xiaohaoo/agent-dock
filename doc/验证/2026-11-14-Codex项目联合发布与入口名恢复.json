@@ -1,0 +1,3283 @@
+{
+  "increment": "I398",
+  "requirements": [
+    "P6",
+    "P7",
+    "P8",
+    "P13",
+    "P14",
+    "M4",
+    "M8",
+    "M12",
+    "T14"
+  ],
+  "scope": {
+    "platform": "Windows",
+    "codexVersion": "0.162.1",
+    "claudeVersion": "2.1.220",
+    "explicitConfigDirectories": true,
+    "productionAuthorization": true,
+    "localSyntheticModel": true,
+    "systemKeychain": true,
+    "realTauri": false,
+    "remoteAccount": false,
+    "releaseRebuilt": false,
+    "all77WholeRequirementStatusesUnchanged": true
+  },
+  "tests": {
+    "passed": 320,
+    "failed": 0,
+    "ignored": 6,
+    "seconds": 383.43,
+    "defaultConcurrency": true,
+    "fullLibrarySuite": false
+  },
+  "testExecutable": {
+    "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+    "sha256": "ce13bda5d59cd92b7d8ff5394bc0aa16b341977da170cf6dda2ca22638fadae6"
+  },
+  "nativeRunList": [
+    {
+      "root": ".playwright-mcp/project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf",
+      "report": {
+        "increment": "I398",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf",
+        "startedAt": "2026-11-14T03:12:08.735Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "testSha256": "739a13a16d8b5c0eb09c686e463ed6d6354334723acb2c6057a4ceea335805f4",
+        "remoteAccountUsed": false,
+        "testProcessId": 76672,
+        "exitCode": 101,
+        "requestList": [],
+        "passed": false,
+        "failure": "原生Codex联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf/backend-output.txt\n\n101 !== 0\n",
+        "finishedAt": "2026-11-14T03:13:41.083Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 4,
+        "referenceCount": 5,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "d438307c2f28101ceb4baa443e48990f8d28f2783df32134dfd23b464339185a",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/0f28c599-ffb0-413a-8a81-2b22b24fcac2/579cdd9b-1078-4df8-8c2d-b3edd509e4fd",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/4d5bfc91-66e4-4a17-9444-613b61ef6907/dc43cd8b-5cf1-4a2b-bcd0-0dcf1c1938ee",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b2a2c056-185f-43ec-824e-4095b133fd0f/996ec8a5-1892-45be-89dc-393a90295374",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b53c2af7-c065-47ae-9c5f-19e74133754a/dc121b8d-5dc1-4b60-8e6d-9d83b80525d7",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/2d65c734-08f6-43f0-9802-e16e521e21f5/api_key/89f483e0-3b09-470f-9c6d-15e80f1e8472",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": false
+      }
+    },
+    {
+      "root": ".playwright-mcp/project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e",
+      "report": {
+        "increment": "I398",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e",
+        "startedAt": "2026-11-14T03:15:25.878Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "testSha256": "739a13a16d8b5c0eb09c686e463ed6d6354334723acb2c6057a4ceea335805f4",
+        "remoteAccountUsed": false,
+        "testProcessId": 26572,
+        "exitCode": 101,
+        "serverError": "MCP工具链未完成",
+        "requestList": [
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_e8b47c29_0c85_4921_8830_144274ff7bfd",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_e8b47c29_0c85_4921_8830_144274ff7bfd",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_e8b47c29_0c85_4921_8830_144274ff7bfd",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_e8b47c29_0c85_4921_8830_144274ff7bfd",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_e8b47c29_0c85_4921_8830_144274ff7bfd",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "requestedTool": null
+          }
+        ],
+        "passed": false,
+        "failure": "原生Codex联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e/backend-output.txt\n\n101 !== 0\n",
+        "finishedAt": "2026-11-14T03:15:52.796Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 4,
+        "referenceCount": 5,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "345036e289aa27e41a95fa86683a13ed2d43f990d26e47ac9f9224c5505d48c2",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/005e916c-0663-4daa-86ff-3cb38a7f1759/bab90092-94bf-47ab-a835-6b2464ba29bf",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5c681517-3257-4d99-94cf-99f4c5ad28d9/ec6d0dcb-a096-47f8-a45b-096d0a159e7a",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/eabaf25d-cb89-4b10-8df1-ad741f12a9b9/c3f43ab2-8d12-4492-9265-1202e63bf751",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/f5db89d0-9cda-4af4-8e7e-c58e2da82244/3703e768-3779-4c49-b460-44dd6f39e43b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/cfd59118-e319-4d35-a236-212a8f1d1e8f/api_key/3370edff-598f-40ac-8c74-d00242059c86",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": false
+      }
+    },
+    {
+      "root": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a",
+      "report": {
+        "increment": "I398",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a",
+        "startedAt": "2026-11-14T03:29:34.823Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "testSha256": "295fd43686eb5603dc7c93735577c05b3900b429bbc717ee418a3ef4104a5149",
+        "remoteAccountUsed": false,
+        "testProcessId": 36928,
+        "exitCode": 101,
+        "requestList": [
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_ad813b1f_9a94_406d_87bd_c0ac183dcd2e",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": {
+              "name": "project_probe",
+              "namespace": "mcp__agent_dock_ad813b1f_9a94_406d_87bd_c0ac183dcd2e"
+            }
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_ad813b1f_9a94_406d_87bd_c0ac183dcd2e",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_ad813b1f_9a94_406d_87bd_c0ac183dcd2e",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": {
+              "name": "project_probe",
+              "namespace": "mcp__agent_dock_ad813b1f_9a94_406d_87bd_c0ac183dcd2e"
+            }
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_ad813b1f_9a94_406d_87bd_c0ac183dcd2e",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": null
+          }
+        ],
+        "passed": false,
+        "failure": "原生Codex联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/backend-output.txt\n\n101 !== 0\n",
+        "finishedAt": "2026-11-14T03:30:00.298Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 6,
+        "referenceCount": 7,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "34f2a3c2c0453cad5ba8b94429ef11997cfbbc633aafc715de09fd157e838027",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/2a1dada5-a1f8-48ab-9053-a89f238660cf/139f5c6b-63a5-4319-b297-d30308a15a85",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/2d3abc71-140a-4655-a25f-28dbc3a3163b/04de6b9f-0475-49f3-b63b-e686c1780866",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/3be58dab-2307-45d9-8318-96b37309f0a9/31843f84-94f8-4c84-9e9e-12df35faaeb2",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/99dad399-9479-46aa-a611-2ec2dca58d1e/2e5a1e4b-7390-4fd0-bf71-8661049bfc9e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a8d6e953-7915-40fe-b293-a7dbff1f0616/471c6935-bc4e-494e-830a-5ee38008c7f3",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ad76d9a7-53a1-4a0c-8f81-56a042cd2022/2b2800d5-812b-4bbf-a688-1400f29e692b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/bacd55ad-e381-4da8-a08b-eaa5111cd030/api_key/23c865bc-e251-45ba-a9ac-f128226b8730",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "root": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1",
+      "report": {
+        "increment": "I398",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1",
+        "startedAt": "2026-11-14T03:42:11.589Z",
+        "artifactList": [
+          {
+            "name": "codex.exe",
+            "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+            "bytes": 333479728,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-command-runner.exe",
+            "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+            "bytes": 8209704,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+          },
+          {
+            "name": "codex-windows-sandbox-setup.exe",
+            "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+            "bytes": 17723696,
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+          }
+        ],
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "testSha256": "ce13bda5d59cd92b7d8ff5394bc0aa16b341977da170cf6dda2ca22638fadae6",
+        "remoteAccountUsed": false,
+        "testProcessId": 37576,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": {
+              "name": "project_probe",
+              "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+            }
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": {
+              "name": "project_probe",
+              "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+            }
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": {
+              "name": "project_probe",
+              "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+            }
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": null
+          },
+          {
+            "phase": "disabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": false,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": {
+              "name": "project_probe",
+              "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+            }
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "declaredToolNameList": [
+              "exec_command",
+              "write_stdin",
+              "list_mcp_resources",
+              "list_mcp_resource_templates",
+              "read_mcp_resource",
+              "request_user_input",
+              "view_image",
+              "multi_agent_v1",
+              "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+              "get_goal",
+              "create_goal",
+              "update_goal"
+            ],
+            "mcpShapeList": [
+              {
+                "type": "namespace",
+                "keys": [
+                  "type",
+                  "name",
+                  "description",
+                  "tools"
+                ],
+                "members": [
+                  {
+                    "type": "function",
+                    "name": "project_probe"
+                  }
+                ]
+              }
+            ],
+            "requestedTool": null
+          }
+        ],
+        "authUnchanged": true,
+        "keychainCleanedCount": 21,
+        "mcpId": "2bebbc3d-3599-45b0-b5e1-dedb183f98ff",
+        "nativeSharedRootAbsent": true,
+        "originalConfigDecrypted": true,
+        "originalEnvelopeHash": "f9a57936e98233d7a9d2a446318742786448447d1501e95f3e3a25729c341b72",
+        "pendingCount": 0,
+        "phaseList": [
+          "enabled",
+          "updated",
+          "rolled_back",
+          "disabled",
+          "reenabled"
+        ],
+        "postPreviewExternalChangeRejected": true,
+        "productionAuthorization": true,
+        "providerId": "e7a7ed5c-984a-4f55-ac12-621fda2185f8",
+        "skillId": "c11f494a-ac84-4703-9250-4c91858f4200",
+        "sqlResumeOperationId": "43bd4e47-29a9-418f-bcb0-b0565b562a69",
+        "sqlRollbackOperationId": "4f939121-5b50-4d4e-ae6e-c11c6531c914",
+        "scannedFileCount": 53,
+        "syntheticSecretFound": false,
+        "mcpCallCount": 4,
+        "passed": true,
+        "finishedAt": "2026-11-14T03:43:31.622Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 20,
+        "referenceCount": 21,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "7e0625eedb34af4b8b169080b4919166cb195f230b656e5ee706f22b6c4481e7",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/05dff269-d4bd-49e6-9e34-982e1d9753c5/7e46ee04-725c-4f79-b5c2-ace479b210fb",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/06539d58-43c5-4d71-9441-674ad512080f/2c8e7422-01b3-40ea-9b49-c2e6ad893a28",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/0c636f02-d9a2-4ced-bfea-145c87beb49f/47041669-2cdc-466e-9ce3-0bd52a122100",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/10399f67-ae65-4b38-a181-9ac937e0ba19/9bf6c7f4-95d6-435f-97e9-96845ce199bd",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/26d57a79-63f7-4b65-b6b1-2ae7db6196ed/06815f9d-27a2-4eb4-828f-b7f6a0980ec4",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/28ddfcf0-1631-44d7-90b8-55d6ce2f700f/0ad68adf-a95f-4952-8332-8a4cd02e75b9",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/38b57f20-a1d0-4b48-9e57-e70fd1b73c06/65614975-b582-4f61-9264-25113e027a3b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/3f0eed6d-c6d3-4a19-809b-8f468063dbbe/35be3667-420d-4fb3-a3d2-dc2feaf079ce",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/4c1ff021-916b-4bc9-90d5-04b4b4f76df1/1b742679-22de-41af-9351-c186734da3c8",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/4ca2464e-f65b-4e88-9e55-19290dda6e31/237897b2-cda7-479c-83b6-e9f13b2774a1",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/62980ea4-88ed-4e15-b411-6394302a42df/9327eaa8-4cbe-4345-98ed-897f25e53a00",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/63a7dab2-b76a-41da-af98-0939923b9f57/15643337-38ce-4433-855e-8cff4557ec8d",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/6451c48d-7766-4532-9f41-f1ca16499f4d/5c1d946c-66d1-4cd7-96c7-5afd2545bf80",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8389c7e4-2679-4aac-8945-1d9e1393e821/89e95d09-0c05-409b-8dd2-5355076d5599",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8b25da03-7a1d-492c-a3cb-6fadec28ad77/b012cc08-cf05-4d0e-a763-edf7cae2bb01",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8c3ef561-9a35-49aa-b53f-dc6d63f52c1e/2220acb1-1de7-46a1-926a-6161ef0a5e80",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b0f8d0fc-ab7a-4b74-9d0e-6cb1b617bbc0/bd527d0f-56b4-41bf-baee-7b14cae9d023",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d38bed5b-9e70-48d0-9870-cc14ded99b0f/1cae9550-a653-4918-846e-da2d0a892736",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e7158ba8-1d30-4143-88a4-91af29d070a4/85fede33-5c67-4f67-ba26-59fb5b854cb5",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/f79196dc-667b-406e-8207-9c73f5f383e9/608069e3-67fe-4b60-8777-6a4e3cfe5c5b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/e7a7ed5c-984a-4f55-ac12-621fda2185f8/api_key/07957519-f58f-4741-aad4-5d4df05b28a0",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ],
+        "exactNativeMetadataName": true
+      }
+    },
+    {
+      "root": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd",
+      "report": {
+        "increment": "I397",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd",
+        "startedAt": "2026-11-14T03:12:08.544Z",
+        "executableSha256": "af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231",
+        "testSha256": "739a13a16d8b5c0eb09c686e463ed6d6354334723acb2c6057a4ceea335805f4",
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "remoteAccountUsed": false,
+        "testProcessId": 32036,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-ba58775e-db3b-47ed-b965-2072eb269083__project_probe"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-ba58775e-db3b-47ed-b965-2072eb269083__project_probe"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-ba58775e-db3b-47ed-b965-2072eb269083__project_probe"
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "disabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": false,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-ba58775e-db3b-47ed-b965-2072eb269083__project_probe"
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          }
+        ],
+        "keychainCleanedCount": 23,
+        "mcpId": "ba58775e-db3b-47ed-b965-2072eb269083",
+        "originalConfigDecrypted": true,
+        "originalEnvelopeHash": "20f1f16f5fb8becaae0bc72223dd537c46fb304e60e568c39e361e80baa08106",
+        "pendingCount": 0,
+        "phaseList": [
+          "enabled",
+          "updated",
+          "rolled_back",
+          "disabled",
+          "reenabled"
+        ],
+        "productionAuthorization": true,
+        "providerId": "09e54fd8-95d5-4187-a0f2-f22063b92d41",
+        "skillId": "238002a2-ac9e-46db-98fa-9ced7a1f810c",
+        "sqlResumeOperationId": "b4b22543-fc38-494a-b37a-cb0052008e29",
+        "sqlRollbackOperationId": "b2f048b8-3185-4432-9990-557952c537e6",
+        "scannedFileCount": 56,
+        "syntheticSecretFound": false,
+        "passed": true,
+        "finishedAt": "2026-11-14T03:12:43.311Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 22,
+        "referenceCount": 23,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "2f39e0592e55f7ed0848e97c84df4d94a8107c4bd03f9b41b035c756ce728cae",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/01694f40-fa5e-4b3d-84a6-a52717ff717e/2951b626-645b-4cef-99e0-9ffc26f6494c",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/0424582a-f37f-495d-90fe-143e419e677b/6c125de1-7be6-4bc0-bdf2-0d672b45e52d",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/2538b282-5be2-4375-920a-04289aad4334/026b44da-b5cf-451d-aaba-665787cdc786",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/43c0f42a-f791-4824-9c12-36442a9cc3ec/5b0ecaf2-e282-458b-a632-b4c3fb61d2d8",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/4a82a271-79ea-4e67-8f51-460992f9fbc9/1491fca0-3e41-45ff-9e93-86623a7de503",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/58ffba2e-debe-4c1a-8c7c-f980cce3b1db/04a5aa8c-16eb-467d-a07a-835cd353637c",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/6041e12c-64b3-4af2-8a1c-f1fadab8bfd7/d7c24d36-eb0e-4a0a-868f-c21208844894",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/610b1040-3b7a-4632-bcac-c4f3cc4e4dc7/99decce5-1a52-46d1-9ce3-c63fbb767d7e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/76bb59cc-b1b3-4c2d-bce5-a35c76f27619/9c640415-a8a4-4796-8dd7-9b4e4e989c5e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/78589048-297f-4702-858f-c3aa92089b76/0ed4fe27-cfb5-4738-8e99-21b69daf0b42",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8391b065-e6ef-4def-902f-ce93d182d274/1654a36c-59b9-4c76-8ff2-57cbfc841602",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8abb189d-f723-4c77-8c5c-664f635e5a6f/ee10f9f3-bc71-4fcf-91aa-4c0d6c2fd5a7",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8feb1d18-45e4-4b07-910e-5cc1e14a251c/142f1904-ec0c-4024-b2cd-8ce90b529329",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a633d35e-957c-470a-a6e8-46faa4be7e37/4910c253-2e8a-41a1-bc76-ff4b4a1eaabd",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/aa822464-e835-4e6b-9006-1c44dfac780f/e0dd5793-373e-4256-9096-fcaf81d517ac",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/abe53211-73f8-48d2-96c9-5e30fd1b1e39/11a34405-e2b3-41f1-bd0a-151e436466a8",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/acca670c-bf09-4dfa-9566-893918aefe04/ec9ec94f-fed2-422c-927e-efbb220b169d",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/b38dd9ea-cec9-4ea5-8a47-cba457cdfec5/50949142-874d-46be-a744-0faf8cba41d4",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/deddd69e-f438-4ae2-8b06-87f5638ecb01/63421448-eaea-424b-a508-594d44833f11",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e9908e4b-a54c-43a5-a75e-55ed4f1bc12c/8e67c0a3-bdc9-4716-bcdc-9beb9c434f2a",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ed9cefc5-e4c0-4a6d-8141-7d8a04b0ceb4/92e8c91e-85c4-4f06-8f03-b7f21e8d1cd3",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ee7041d6-44df-4569-bd3b-2df479221568/49ccdd3d-d4dd-4ada-a63a-6ed91c8d7bdd",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/09e54fd8-95d5-4187-a0f2-f22063b92d41/api_key/4a295954-feae-4987-b831-c868465c4eea",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ]
+      }
+    },
+    {
+      "root": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde",
+      "report": {
+        "increment": "I397",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde",
+        "startedAt": "2026-11-14T03:29:34.578Z",
+        "executableSha256": "af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231",
+        "testSha256": "295fd43686eb5603dc7c93735577c05b3900b429bbc717ee418a3ef4104a5149",
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "remoteAccountUsed": false,
+        "testProcessId": 21756,
+        "exitCode": 101,
+        "requestList": [
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-9e314a83-ea09-44ca-80b4-47282dc4261e__project_probe"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-9e314a83-ea09-44ca-80b4-47282dc4261e__project_probe"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          }
+        ],
+        "passed": false,
+        "failure": "原生联合测试失败，检查C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/backend-output.txt\n\n101 !== 0\n",
+        "finishedAt": "2026-11-14T03:29:51.094Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 8,
+        "referenceCount": 9,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "35e14f7ad05139ba13f999ca80b76e6fe48cbf95420f2ee04dd8207a46c605cb",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/04de5695-da3d-438f-b6e3-7f1fe5513cbd/5aeccf65-4d2d-4159-9a81-d6750844c2d7",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/127169d2-1c43-4dd1-ab25-d3f7fe53c46e/17089cfe-8c38-489e-86c5-3cb8b150a34f",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/667a20aa-7cf8-4908-99ea-28ea3a5a4593/d7ffc5f0-3839-4a62-9791-75018967ee23",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/67d18826-7b01-4027-9513-e916ab1d80b3/693bac76-a527-4f76-b032-508ae553717b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/940c448c-c9aa-42f4-8ed6-83c5c37ffe33/e81f0a38-3d92-4c96-a3cb-dfe051637b66",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/9e46d1e3-9032-40eb-bd8c-a8fa625a399e/bdc625cd-1899-43de-ba0d-57f20f7539f6",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/a216216e-584f-4c6b-9d6f-131ea26a2c8c/cd7fff02-8259-4f3d-af19-d468712ed3be",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/da957af3-0c31-4075-94fe-08f8bf6e012a/d05b84fa-5448-4b34-80e4-7c843079f39c",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/711de267-04c4-498b-b37e-186f2dc21371/api_key/fc7ea17f-8362-4b4e-87ac-fcf57b0c9099",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ]
+      }
+    },
+    {
+      "root": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244",
+      "report": {
+        "increment": "I397",
+        "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244",
+        "startedAt": "2026-11-14T03:42:11.297Z",
+        "executableSha256": "af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231",
+        "testSha256": "ce13bda5d59cd92b7d8ff5394bc0aa16b341977da170cf6dda2ca22638fadae6",
+        "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+        "remoteAccountUsed": false,
+        "testProcessId": 59100,
+        "exitCode": 0,
+        "requestList": [
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-3108d5db-1bae-4ba1-8157-b3ea997c5411__project_probe"
+          },
+          {
+            "phase": "enabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": true,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-3108d5db-1bae-4ba1-8157-b3ea997c5411__project_probe"
+          },
+          {
+            "phase": "updated",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-3108d5db-1bae-4ba1-8157-b3ea997c5411__project_probe"
+          },
+          {
+            "phase": "rolled_back",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "disabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": false,
+            "descriptionObserved": false,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": false,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": null
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": false,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Skill"
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": false,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "Read"
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": false,
+            "toolErrors": [],
+            "requestedTool": "mcp__agent-dock-3108d5db-1bae-4ba1-8157-b3ea997c5411__project_probe"
+          },
+          {
+            "phase": "reenabled",
+            "keyMatches": true,
+            "model": "fixture-project-model",
+            "originalPromptObserved": true,
+            "promptObserved": true,
+            "descriptionObserved": true,
+            "bodyObserved": true,
+            "resourceOriginalObserved": false,
+            "resourceUpdatedObserved": true,
+            "mcpDeclared": true,
+            "mcpResultObserved": true,
+            "toolErrors": [],
+            "requestedTool": null
+          }
+        ],
+        "keychainCleanedCount": 23,
+        "mcpId": "3108d5db-1bae-4ba1-8157-b3ea997c5411",
+        "originalConfigDecrypted": true,
+        "originalEnvelopeHash": "36f76a3a8458baad4bec006f101ad90512b29768099363b2a1e23413a1d58547",
+        "pendingCount": 0,
+        "phaseList": [
+          "enabled",
+          "updated",
+          "rolled_back",
+          "disabled",
+          "reenabled"
+        ],
+        "productionAuthorization": true,
+        "providerId": "f5c971e1-b414-4e49-8fbe-bc8dfe8bfb64",
+        "skillId": "9b765348-ba8f-4b66-9551-ced82b3d88ef",
+        "sqlResumeOperationId": "dec5783b-aa9a-4915-b77b-70fae4848677",
+        "sqlRollbackOperationId": "1b775381-fb1c-4a38-941d-bfa78ac7489c",
+        "scannedFileCount": 56,
+        "syntheticSecretFound": false,
+        "passed": true,
+        "finishedAt": "2026-11-14T03:43:11.401Z"
+      },
+      "audit": {
+        "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244",
+        "integrity": "ok",
+        "pendingCount": 0,
+        "encryptedBackupCount": 22,
+        "referenceCount": 23,
+        "allReferencesAbsent": true,
+        "databaseUnchanged": true,
+        "databaseSha256": "8d786c4383616d820d640031c7287c3b31f2b853790da75f25e754ff440dbe56",
+        "referenceList": [
+          {
+            "service": "agent-dock",
+            "account": "backup/1258cf99-61f6-4f6d-a951-dfe1b72976a8/8c2b7a2b-db18-47d1-b075-a88aadd04a43",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/167730f7-c564-4b8e-8736-51d779854986/7646ad1f-aa14-4a9e-aacd-93dcff7e9651",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/31698a04-c2f9-4afb-b5f0-90e73513af8f/c91c1f3f-6152-498f-8974-6891c08dc797",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/3208d421-c966-4518-bbc3-0a5aee80bd34/9cf50d58-7577-442d-a401-19090174c9b8",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/357aca83-c91b-4825-b09a-7f61231a2a75/2b66f8e4-59e7-44af-ad16-f0dac7f7ba98",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/3c8ebcd1-ec72-4d13-a437-99a35fd712dc/7c4e4051-e1ef-4fd3-9400-8c3414532263",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/4620b685-4655-4f9d-9434-9a76a80c649e/56768a93-91a9-478f-aa15-1cb8f2171efc",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/4daab9ff-5c82-4592-8b9a-97d4db8f79d5/81da09f9-f879-44d1-9c64-8b4e032bb088",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5bce8003-a72f-4868-ac52-027ec61c74fd/76d90861-a906-45ea-932a-489049397aee",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/5f154485-2741-4f32-bb8c-b0d70aa7b93e/cbe482a8-c7e1-4e49-8207-346996aea189",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/78d3f525-7ba4-4374-8e81-fecb5e363e65/db7a5cd8-305e-4801-af01-c11ed1eb253a",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8a61c689-274c-44df-aa3a-40b9da3f2a24/7c7ab76c-2a0e-43b5-ade9-402f2121b498",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/8ed8c192-2dbb-4891-8e21-e5b82b4ce9c4/8470f8ab-4378-4754-b5e6-cc41482922d3",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/988f814d-6af2-4feb-9e5e-5bf3753fd76a/c19198e9-f2a9-48a3-a7eb-7462ae41c4bd",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/9f245177-406a-4adb-9ec6-32cf24defd72/1b2a1065-880a-49d1-b596-e4557437f57b",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/bca5f095-fbe4-4df8-9518-8facf26fa46f/9d03e413-7246-4a5a-8ee3-6b76b5ed48be",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/c3f2aba5-2271-4e0a-a5a8-74de5a9126d1/c44d5793-93a7-42d6-a162-95295f0bc0c5",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/d900f0ae-99bc-403b-94dc-3cf7fda2cd37/c67d254a-3ffb-4276-95c9-2269d3be8c7e",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e7aed5bc-8c49-4f3e-82a4-1139c87c879c/27f82ec1-4207-4f36-a995-4199e7d05254",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/e997a675-d26c-49b2-a3ae-6a80fabcc9af/9d059bf6-1ade-4c73-a957-67f92e0c35cb",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ebaa01e4-7113-4d42-a530-bd3231458191/28828ee6-b4ff-4793-8ce6-ef4cfd751996",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "backup/ee58a836-7024-4c43-8cfd-546b03e409aa/1c9179f6-1ba3-45a4-849e-74cda3740ba3",
+            "absent": true,
+            "errorCode": 1168
+          },
+          {
+            "service": "agent-dock",
+            "account": "provider/f5c971e1-b414-4e49-8fbe-bc8dfe8bfb64/api_key/cb01afeb-3055-466b-8a7a-7a5ec9366a55",
+            "absent": true,
+            "errorCode": 1168
+          }
+        ]
+      }
+    }
+  ],
+  "regression": {
+    "phase": "regression",
+    "startedAt": "2026-11-14T03:39:14.5600866Z",
+    "finishedAt": "2026-11-14T03:48:11.1747682Z",
+    "exitCode": 0,
+    "sourceList": [
+      {
+        "path": "src-tauri/src/application/project_projection_service.rs",
+        "sha256": "b843562c239c04f0f5f6939191cc6c5e2e90495b40f66c24b311e042de18cc40"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/publication.rs",
+        "sha256": "091ebb9dd83ecdd17e5eaecd339b986a75ab835b6f326f9de82d104bbbd69f93"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/recovery.rs",
+        "sha256": "801ec3dae78312e0fc64ef4b157ecf0f99b73f07ca8e827c50c5c414a2813e69"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+        "sha256": "8b7ce2693cfe13fa7d0fc7fc73a91cc990cca90b54a1bc4a5a9b78f2b782d48a"
+      },
+      {
+        "path": "src-tauri/src/application/tool_service.rs",
+        "sha256": "dddb3e7820cb9c8925a9cd5824e4d678c1fe7d337ef1e0bd49f71f980b171db4"
+      },
+      {
+        "path": "src-tauri/src/platform/filesystem.rs",
+        "sha256": "7cf6a5f30cdb39925c26545bb8e7722ddbfea818d88d6e5417cb17e6a3e14d0c"
+      },
+      {
+        "path": "src-tauri/src/platform/filesystem/name_case.rs",
+        "sha256": "da9e7bcb9e0a348fc96b84edfdd0b25e03ddefe412398758ddc0db0c12f9f694"
+      },
+      {
+        "path": "src-tauri/src/platform/lock.rs",
+        "sha256": "99a56964c730ba302486d63e62f76309c3e8dd1962a7f6bb1588c4d4abf32ef1"
+      },
+      {
+        "path": "src-tauri/src/platform/windows_path.rs",
+        "sha256": "b72a446087368feb16098f92001302926234d36ac982b12e964bc560032ce34b"
+      },
+      {
+        "path": "src-tauri/src/domain/project.rs",
+        "sha256": "d198c6baf46259105215d8f08d8d1d77357ddbbc22cf654b6abcaaf7e1e7b545"
+      },
+      {
+        "path": "src-tauri/src/repository/project_repository/publication.rs",
+        "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection.rs",
+        "sha256": "b42a04bd78a5938bd1e3addb9b10cfe5285ed5dd73c4d0ecfb1ec75a5cc05374"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs",
+        "sha256": "311fc9fea656dd630ad113cead2d0af0ebef4b9669d5f6941fd5bf60332f7716"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/native_codex.rs",
+        "sha256": "a4ac6ce8b0f0fb148f5c4ae7f425677e6e3a7c14347a26f7440d41975776033c"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/native_support.rs",
+        "sha256": "f3a866123c5b721e73ce6d20a50e990c517f2d04dbd9640b604f4f328d8a0aef"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+        "sha256": "b6ac1c282c2c88e8b25d19dbc5d1c4faf655cee5f813863668a60c8a909a8141"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills/name_case.rs",
+        "sha256": "e7bbb53675c13f2084d117b71e4dbbc64facdfe0c82e6e95cb3d72c0bf760eec"
+      },
+      {
+        "path": "scripts/verify-native-codex-project.mjs",
+        "sha256": "b5132bba3128afed70ede08ec51a7ebe9c5e04d22946f2c80b931a11a9caeda2"
+      },
+      {
+        "path": "scripts/verify-native-project.mjs",
+        "sha256": "eab637954dbf4e79a1f45c9f65d59e42ba483f1bc9562b638421092222b2cd13"
+      },
+      {
+        "path": ".playwright-mcp/project-codex-I398-audit.py",
+        "sha256": "977ce87a3e76cecfd7b53d54cbdd82e1af9eb407c8fc923fee77fc4dde31064d"
+      }
+    ],
+    "sourceUnchangedDuringCheck": true,
+    "testCompilerOverrides": true,
+    "defaultTestConcurrency": true
+  },
+  "production": {
+    "phase": "production",
+    "startedAt": "2026-11-14T03:42:47.3846700Z",
+    "finishedAt": "2026-11-14T03:43:07.6003657Z",
+    "exitCode": 0,
+    "sourceList": [
+      {
+        "path": "src-tauri/src/application/project_projection_service.rs",
+        "sha256": "b843562c239c04f0f5f6939191cc6c5e2e90495b40f66c24b311e042de18cc40"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/publication.rs",
+        "sha256": "091ebb9dd83ecdd17e5eaecd339b986a75ab835b6f326f9de82d104bbbd69f93"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/recovery.rs",
+        "sha256": "801ec3dae78312e0fc64ef4b157ecf0f99b73f07ca8e827c50c5c414a2813e69"
+      },
+      {
+        "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+        "sha256": "8b7ce2693cfe13fa7d0fc7fc73a91cc990cca90b54a1bc4a5a9b78f2b782d48a"
+      },
+      {
+        "path": "src-tauri/src/application/tool_service.rs",
+        "sha256": "dddb3e7820cb9c8925a9cd5824e4d678c1fe7d337ef1e0bd49f71f980b171db4"
+      },
+      {
+        "path": "src-tauri/src/platform/filesystem.rs",
+        "sha256": "7cf6a5f30cdb39925c26545bb8e7722ddbfea818d88d6e5417cb17e6a3e14d0c"
+      },
+      {
+        "path": "src-tauri/src/platform/filesystem/name_case.rs",
+        "sha256": "da9e7bcb9e0a348fc96b84edfdd0b25e03ddefe412398758ddc0db0c12f9f694"
+      },
+      {
+        "path": "src-tauri/src/platform/lock.rs",
+        "sha256": "99a56964c730ba302486d63e62f76309c3e8dd1962a7f6bb1588c4d4abf32ef1"
+      },
+      {
+        "path": "src-tauri/src/platform/windows_path.rs",
+        "sha256": "b72a446087368feb16098f92001302926234d36ac982b12e964bc560032ce34b"
+      },
+      {
+        "path": "src-tauri/src/domain/project.rs",
+        "sha256": "d198c6baf46259105215d8f08d8d1d77357ddbbc22cf654b6abcaaf7e1e7b545"
+      },
+      {
+        "path": "src-tauri/src/repository/project_repository/publication.rs",
+        "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection.rs",
+        "sha256": "b42a04bd78a5938bd1e3addb9b10cfe5285ed5dd73c4d0ecfb1ec75a5cc05374"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs",
+        "sha256": "311fc9fea656dd630ad113cead2d0af0ebef4b9669d5f6941fd5bf60332f7716"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/native_codex.rs",
+        "sha256": "a4ac6ce8b0f0fb148f5c4ae7f425677e6e3a7c14347a26f7440d41975776033c"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/native_support.rs",
+        "sha256": "f3a866123c5b721e73ce6d20a50e990c517f2d04dbd9640b604f4f328d8a0aef"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+        "sha256": "b6ac1c282c2c88e8b25d19dbc5d1c4faf655cee5f813863668a60c8a909a8141"
+      },
+      {
+        "path": "src-tauri/src/tests/project_snapshot/project_projection/skills/name_case.rs",
+        "sha256": "e7bbb53675c13f2084d117b71e4dbbc64facdfe0c82e6e95cb3d72c0bf760eec"
+      },
+      {
+        "path": "scripts/verify-native-codex-project.mjs",
+        "sha256": "b5132bba3128afed70ede08ec51a7ebe9c5e04d22946f2c80b931a11a9caeda2"
+      },
+      {
+        "path": "scripts/verify-native-project.mjs",
+        "sha256": "eab637954dbf4e79a1f45c9f65d59e42ba483f1bc9562b638421092222b2cd13"
+      },
+      {
+        "path": ".playwright-mcp/project-codex-I398-audit.py",
+        "sha256": "977ce87a3e76cecfd7b53d54cbdd82e1af9eb407c8fc923fee77fc4dde31064d"
+      }
+    ],
+    "sourceUnchangedDuringCheck": true,
+    "testCompilerOverrides": false,
+    "defaultTestConcurrency": true
+  },
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 342,
+    "missingLinks": []
+  },
+  "failures": "保留全部失败：共享测试抽取初次编译缺SkillService导入；Codex首轮因继承未关闭stdin管道等待EOF，90秒超时、未发模型请求；第二轮Provider/Prompt正确但Skill未加载，另暴露MCP namespace声明与夹具平面工具假设不符；修复生产入口名及夹具namespace后，第三轮两阶段CLI资源读取/MCP调用通过，禁用预览暴露目录项与快照重复，Claude同源回归亦同样失败。隔离名称测试初次误用私有TestRoot字段导致编译失败；禁用合并测试首次漏导入私有辅助函数亦编译失败；均修复测试边界导入，未扩大可见性。失败轮原始受限日志、驱动及编译失败源码保留，未改判。独立原生Skills六阶段预检仅用于定位，不作为生产项目发布证明。ReplaceFile/MoveFile大小写诊断现场曾有后续探测改动，只归档脚本，不声称原报告代表最终状态。",
+  "limits": "仅Windows固定Codex与Claude版本、显式随机目录和本地合成上游；真实Tauri项目联合、真实Provider账号/公网、Gemini项目联合、默认目录、macOS/Linux、跨设备/非协作外写竞态未验证。不是整库测试，忽略项不是通过，范围重叠不相加。名称校正故障中断以隔离状态模拟覆盖，未证明断电时设备持久性。清理密钥链后夹具ADBK不可再解密，解密证明来自清理前断言，密文/原生认证配置/原始模型请求不归档。I378历史并发失败根因与Messages跨协议流式初始用量仍待决。I394便携release未重建，不含I395至I398修改；全部77项整项状态保持，整体目标未完成。",
+  "archiveList": [
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__application__project_projection_service.rs",
+      "sha256": "b843562c239c04f0f5f6939191cc6c5e2e90495b40f66c24b311e042de18cc40",
+      "bytes": 67875
+    },
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service/publication.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__application__project_projection_service__publication.rs",
+      "sha256": "091ebb9dd83ecdd17e5eaecd339b986a75ab835b6f326f9de82d104bbbd69f93",
+      "bytes": 34064
+    },
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service/recovery.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__application__project_projection_service__recovery.rs",
+      "sha256": "801ec3dae78312e0fc64ef4b157ecf0f99b73f07ca8e827c50c5c414a2813e69",
+      "bytes": 18298
+    },
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service/authorization.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__application__project_projection_service__authorization.rs",
+      "sha256": "8b7ce2693cfe13fa7d0fc7fc73a91cc990cca90b54a1bc4a5a9b78f2b782d48a",
+      "bytes": 29316
+    },
+    {
+      "sourcePath": "src-tauri/src/application/tool_service.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__application__tool_service.rs",
+      "sha256": "dddb3e7820cb9c8925a9cd5824e4d678c1fe7d337ef1e0bd49f71f980b171db4",
+      "bytes": 34033
+    },
+    {
+      "sourcePath": "src-tauri/src/platform/filesystem.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__platform__filesystem.rs",
+      "sha256": "7cf6a5f30cdb39925c26545bb8e7722ddbfea818d88d6e5417cb17e6a3e14d0c",
+      "bytes": 30357
+    },
+    {
+      "sourcePath": "src-tauri/src/platform/filesystem/name_case.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__platform__filesystem__name_case.rs",
+      "sha256": "da9e7bcb9e0a348fc96b84edfdd0b25e03ddefe412398758ddc0db0c12f9f694",
+      "bytes": 5752
+    },
+    {
+      "sourcePath": "src-tauri/src/platform/lock.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__platform__lock.rs",
+      "sha256": "99a56964c730ba302486d63e62f76309c3e8dd1962a7f6bb1588c4d4abf32ef1",
+      "bytes": 11007
+    },
+    {
+      "sourcePath": "src-tauri/src/platform/windows_path.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__platform__windows_path.rs",
+      "sha256": "b72a446087368feb16098f92001302926234d36ac982b12e964bc560032ce34b",
+      "bytes": 3671
+    },
+    {
+      "sourcePath": "src-tauri/src/domain/project.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__domain__project.rs",
+      "sha256": "d198c6baf46259105215d8f08d8d1d77357ddbbc22cf654b6abcaaf7e1e7b545",
+      "bytes": 18479
+    },
+    {
+      "sourcePath": "src-tauri/src/repository/project_repository/publication.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__repository__project_repository__publication.rs",
+      "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155",
+      "bytes": 27711
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__tests__project_snapshot__project_projection.rs",
+      "sha256": "b42a04bd78a5938bd1e3addb9b10cfe5285ed5dd73c4d0ecfb1ec75a5cc05374",
+      "bytes": 74001
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__tests__project_snapshot__project_projection__native_claude.rs",
+      "sha256": "311fc9fea656dd630ad113cead2d0af0ebef4b9669d5f6941fd5bf60332f7716",
+      "bytes": 15627
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/native_codex.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__tests__project_snapshot__project_projection__native_codex.rs",
+      "sha256": "a4ac6ce8b0f0fb148f5c4ae7f425677e6e3a7c14347a26f7440d41975776033c",
+      "bytes": 15847
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/native_support.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__tests__project_snapshot__project_projection__native_support.rs",
+      "sha256": "f3a866123c5b721e73ce6d20a50e990c517f2d04dbd9640b604f4f328d8a0aef",
+      "bytes": 3602
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__tests__project_snapshot__project_projection__skills.rs",
+      "sha256": "b6ac1c282c2c88e8b25d19dbc5d1c4faf655cee5f813863668a60c8a909a8141",
+      "bytes": 27066
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/skills/name_case.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__src-tauri__src__tests__project_snapshot__project_projection__skills__name_case.rs",
+      "sha256": "e7bbb53675c13f2084d117b71e4dbbc64facdfe0c82e6e95cb3d72c0bf760eec",
+      "bytes": 6742
+    },
+    {
+      "sourcePath": "scripts/verify-native-codex-project.mjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__scripts__verify-native-codex-project.mjs",
+      "sha256": "b5132bba3128afed70ede08ec51a7ebe9c5e04d22946f2c80b931a11a9caeda2",
+      "bytes": 14508
+    },
+    {
+      "sourcePath": "scripts/verify-native-project.mjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__scripts__verify-native-project.mjs",
+      "sha256": "eab637954dbf4e79a1f45c9f65d59e42ba483f1bc9562b638421092222b2cd13",
+      "bytes": 12654
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-audit.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/source__.playwright-mcp__project-codex-I398-audit.py",
+      "sha256": "977ce87a3e76cecfd7b53d54cbdd82e1af9eb407c8fc923fee77fc4dde31064d",
+      "bytes": 3702
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-audit.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-audit.py",
+      "sha256": "977ce87a3e76cecfd7b53d54cbdd82e1af9eb407c8fc923fee77fc4dde31064d",
+      "bytes": 3702
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-baseline.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-baseline.py",
+      "sha256": "d6fe7553cccf2aa04a27683b1f63dd457c1471ed95e62a66bf474eb704f8b352",
+      "bytes": 780
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-build.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-build.log",
+      "sha256": "ffe147b892baaaf8451359d5e824ee77ae95e6cb28a4427e50ae98961a4425c5",
+      "bytes": 1202
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-build2.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-build2.log",
+      "sha256": "2c3891bb678f61bafe331b49e06506e8ff7c68ffba5b87e75337baf9aa82c2f5",
+      "bytes": 1144
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case-compile-failed.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case-compile-failed.rs",
+      "sha256": "eb0fc6c782f0c5b85ee5fbeeabe36aafd4f496ac9150a85c27e4ed207915399a",
+      "bytes": 5562
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case-probe.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case-probe.py",
+      "sha256": "6ea209eb3867f659745d2d5fdddd9163464783055e00e3ecf6ff922e195597b2",
+      "bytes": 857
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case-tests.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case-tests.log",
+      "sha256": "7fc9388bedc43d8f95100506d440ff21148bfc5d74e69d10c7f0df2a82d102fd",
+      "bytes": 1157
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case-tests2.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case-tests2.log",
+      "sha256": "24749f874fbc90290cb65dea68f8fbbbd64e294ca1b32b990ffb46dad1750adf",
+      "bytes": 1349
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case-tests3.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case-tests3.log",
+      "sha256": "64ed42a89acf4d615ed6162a15b5690257e5694b3b5163ac7b9fb5b4c85522c6",
+      "bytes": 4540
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case-tests4.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case-tests4.log",
+      "sha256": "692d0176ec21c3bc12e7a344225d2185e654f884c4cef5ccd8ee205893ff2eb7",
+      "bytes": 1692
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-case.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-case.py",
+      "sha256": "d21537db74744437b3a853ad40cd60e28397908c6697d7a228cfa986a8030cda",
+      "bytes": 3741
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-changes.patch",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-changes.patch",
+      "sha256": "59bc2785ae3f0915793dd2bc25357ad3921de34913efb56eb6b9bb42aae46e3d",
+      "bytes": 72335
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-checks.ps1",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-checks.ps1",
+      "sha256": "fb077d696baaf29de945835a880833bf8b2abdb61c3a691d23fdc12e02d3ea23",
+      "bytes": 3450
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-claude-final.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-claude-final.log",
+      "sha256": "a188617ff92537973821033da2cc7a30dcddd878b06aa55e34b87951b00338cc",
+      "bytes": 4762
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-claude-final2.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-claude-final2.log",
+      "sha256": "12a2b549014f331833e505aaa26da360db34df06557063b7f82613fc59ee8018",
+      "bytes": 9409
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-claude-regression.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-claude-regression.log",
+      "sha256": "f1e99c26e469c83ddd656de8e1383da303a52649bdddc4fa30edd49139f84aff",
+      "bytes": 9409
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-delivery.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-delivery.cjs",
+      "sha256": "3f638b0886a039b36ebd5106572869ab4ae4182389fd20bcaa8d6f077e5803a7",
+      "bytes": 13196
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-diagnostics.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-diagnostics.py",
+      "sha256": "16712c56cab1433082a34730dff0ca33d78f7566ec2f5c53071c63fdaf35ca6b",
+      "bytes": 1396
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-disable-compile-failed.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-disable-compile-failed.rs",
+      "sha256": "ecc45c1cba4c55c13b4b8eeb81b5fcf9ba5edd1dcb4b8b36e8fb1de325c04931",
+      "bytes": 29284
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-disable-contract.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-disable-contract.py",
+      "sha256": "85b4a34941f01d032dfffe18f41b68616047f91eb6b254ffb7b01d0152055731",
+      "bytes": 861
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-final-check.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-final-check.cjs",
+      "sha256": "ce72f2e1e2fff122b58bcffaefeb3a5ab1525fc725f20d6438ab236045ac740b",
+      "bytes": 4313
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-native-run1.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-native-run1.log",
+      "sha256": "53b7e7c80b6bc45d8397b3fcf0cd1d327879b1df6711a674326916dbd818697d",
+      "bytes": 1875
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-native-run2.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-native-run2.log",
+      "sha256": "564374999e97141a843a8cc3fb8765a2d5eb6f6d66a6da0d30bdba71a8be0e7c",
+      "bytes": 6071
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-native-run3.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-native-run3.log",
+      "sha256": "dda6ab43e651fdf8bb4102791d7b35cc3c9998bd111f443d3616fd4af426abaa",
+      "bytes": 6840
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-native-run4.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-native-run4.log",
+      "sha256": "02ed87729d3361e81b93e4346d9e599fcba288a54f92530fca2816c48313c5a6",
+      "bytes": 13109
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-prepare.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-prepare.py",
+      "sha256": "fb225dbb8d15e96ce4875ecece119699e684132280ad914551cfae66d1c8cb03",
+      "bytes": 2131
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-production.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-production.json",
+      "sha256": "dcf41ea9382a659c1226d5349aaf30b143d344150547745ff882cfffc1b40eae",
+      "bytes": 3703
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-production.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-production.log",
+      "sha256": "41ff4ecf6a633cdcf18334b21c9e991ecd210173fb5a0ea18caffb9e06182ea1",
+      "bytes": 8680
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-regression.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-regression.json",
+      "sha256": "34bb0acc0d43d272459cfcca39a34ce9b509805afa7a6f0ef28027cb704736c1",
+      "bytes": 3702
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-regression.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-regression.log",
+      "sha256": "27f140f2c3f3f89daa22db8210dc849c24e714f337adf2134413cdd20fc346a5",
+      "bytes": 45041
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-run1-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-run1-script.mjs",
+      "sha256": "dbbbba2e12d14f1bcf449092d9c52632f4419c2fe4fe9dd10fd07bac42be09a9",
+      "bytes": 13791
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-run2-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-run2-script.mjs",
+      "sha256": "466ca4d85f4d3d4a791290f74e8af7e000e53d14352d0d176289d3328fe54e96",
+      "bytes": 13945
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-run3-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-run3-script.mjs",
+      "sha256": "b5132bba3128afed70ede08ec51a7ebe9c5e04d22946f2c80b931a11a9caeda2",
+      "bytes": 14508
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-skill-preflight.log",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/project-codex-I398-skill-preflight.log",
+      "sha256": "346cc0c4a51f2cbb3eccb9335cef4b883c69fef9055069ec6607b32adcf88ed1",
+      "bytes": 1373
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__application__project_projection_service.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__application__project_projection_service.rs",
+      "sha256": "6f27cf577964523a0ed6ece10005ca98b639846fc9fd8646642e3c50f80c785a",
+      "bytes": 67176
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__application__project_projection_service__authorization.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__application__project_projection_service__authorization.rs",
+      "sha256": "f9cc787e387c066866648bfc357acacbc8ff1e1f6462705b48957ebf7ae677c1",
+      "bytes": 27045
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__application__project_projection_service__publication.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__application__project_projection_service__publication.rs",
+      "sha256": "ffeb444ab1baef5a9c398634490de237fa91b1eb8f31fc21b852f09872667826",
+      "bytes": 33052
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__application__project_projection_service__recovery.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__application__project_projection_service__recovery.rs",
+      "sha256": "e0aa4d2b03457f983411b6a777917341824321f0466d5f6f768668bc160e817b",
+      "bytes": 17894
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__application__tool_service.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__application__tool_service.rs",
+      "sha256": "cbbb813151db05130e24793b4bdc55ce18dc759e399322230aad8bf34d36025b",
+      "bytes": 33350
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__platform__filesystem.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__platform__filesystem.rs",
+      "sha256": "7b520f31701e2975834b854c8a1540f7912c097f17e65a20934cc83ab2e1d460",
+      "bytes": 30263
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__tests__project_snapshot__project_projection.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__tests__project_snapshot__project_projection.rs",
+      "sha256": "8c24e4644aa90a0cbb6b4487049d382a629e229f1c6f095c91277623d8cc5845",
+      "bytes": 72087
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__tests__project_snapshot__project_projection__native_claude.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__tests__project_snapshot__project_projection__native_claude.rs",
+      "sha256": "eca620a61fb8b4a35b9fe08f8875396b2dff525110ccbf85cdd42dcab7daae10",
+      "bytes": 18635
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-before/src-tauri__src__tests__project_snapshot__project_projection__skills.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/before__src-tauri__src__tests__project_snapshot__project_projection__skills.rs",
+      "sha256": "efa064b890695ea1f492fed33f106abdf7e2e1f2cce3a1066392999c29935125",
+      "bytes": 27051
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run1__backend-output.txt",
+      "sha256": "29854f2c8adfe78a4280e72d85f3af847622858e0747aa5cc4ab58abe86e85fb",
+      "bytes": 787
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run1__independent-audit.json",
+      "sha256": "d6192ccd5ded76b28b5d2ceceeb0ba639b3966af6d16475966ebb2ddcce81eed",
+      "bytes": 1453
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run1__mcp.cjs",
+      "sha256": "84673a847cafe6dbb610834a89442b153e3b5b690866d960f02f133ee5665856",
+      "bytes": 1767
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf/preview-d5785501-a4fc-4fd8-8fb4-c964d36e5c69.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run1__preview-d5785501-a4fc-4fd8-8fb4-c964d36e5c69.json",
+      "sha256": "f3ae8c729946b8bc41c9b348f8363be0ae13f9373ecd9301478db5a6c1a0ed56",
+      "bytes": 3623
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-9108d0dc-51e2-439a-918c-cfa4f89bbbaf/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run1__report.json",
+      "sha256": "126ef8c0e04b57eefd67b0e87f18127f2fa8826f9ee01d5dcd667be13bd4b6d6",
+      "bytes": 1681
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run2__backend-output.txt",
+      "sha256": "1d4d049f118d84c5594d0d649d912c5e5fd3dabd20ee9d3dc2b8aba7294972bf",
+      "bytes": 795
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run2__independent-audit.json",
+      "sha256": "1ecb3719340cff36b75a252f11d6d55748c6fc1cf1d2db533687439df22d55c9",
+      "bytes": 1453
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run2__mcp.cjs",
+      "sha256": "84673a847cafe6dbb610834a89442b153e3b5b690866d960f02f133ee5665856",
+      "bytes": 1767
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e/preview-44adfe53-7b78-4937-a0b8-614fdcb93890.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run2__preview-44adfe53-7b78-4937-a0b8-614fdcb93890.json",
+      "sha256": "2ec6ea941c43322cace9780d2dcea080c4aae96f77e8063e876bbeed429c058b",
+      "bytes": 3623
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run2__report.json",
+      "sha256": "90e10858845f026cdeb09388913d86a3836476f103eb110a4004129429734bac",
+      "bytes": 5735
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__backend-output.txt",
+      "sha256": "ee51a0989a31897e7904eae96762a6d132b2d03d50a643a1fac9c4dde9880712",
+      "bytes": 957
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__independent-audit.json",
+      "sha256": "e344768d05975dd8b3c8005fd89f21ffc0f9469b4ac47eda92fabb08c387dde5",
+      "bytes": 1846
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__mcp-calls.jsonl",
+      "sha256": "eb285209e1df252aaa5a4a8f74873bcac5296b86c4e6769479efffb9a07fce52",
+      "bytes": 258
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__mcp.cjs",
+      "sha256": "84673a847cafe6dbb610834a89442b153e3b5b690866d960f02f133ee5665856",
+      "bytes": 1767
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/preview-196d22e2-58f3-4edd-a5b1-8a409962bfef.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__preview-196d22e2-58f3-4edd-a5b1-8a409962bfef.json",
+      "sha256": "2209bf26e7ec741e2f395ad86a2832ce5a61bff6c22ec61d0a9ec5db54ab2dfa",
+      "bytes": 3627
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/preview-61a744ac-7515-4210-9835-483ad7f16c42.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__preview-61a744ac-7515-4210-9835-483ad7f16c42.json",
+      "sha256": "d584ffdafcaaed073977ad065c0bbd938575cc4d4c7198590042597258ae0717",
+      "bytes": 3623
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-1e3eced4-d29e-4798-bd21-ff0ecadd3a2a/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run3__report.json",
+      "sha256": "63f233e34e9d3e0236b5d0aa92ebbecda7d88de0f5c491b0ab219be3bc854eae",
+      "bytes": 6459
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__backend-output.txt",
+      "sha256": "683f815b4a42a25fe640b86ac7aa7ef086ee0bb3e66adebaeb37f5634aa58028",
+      "bytes": 267
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/backend-report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__backend-report.json",
+      "sha256": "b6bd8bdd5fdddcea3023e8cc5ef4add546ad358f5a4e90cd07043be78c9b0c8c",
+      "bytes": 718
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__independent-audit.json",
+      "sha256": "50f89e4c83abffe3dfb66490f35b670961541323364acd9a636ed33100cdc5da",
+      "bytes": 4606
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__mcp-calls.jsonl",
+      "sha256": "5b8d59472f60f8466614b3836ea828524b772b03785df356eb4b870d2956c2ab",
+      "bytes": 522
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__mcp.cjs",
+      "sha256": "84673a847cafe6dbb610834a89442b153e3b5b690866d960f02f133ee5665856",
+      "bytes": 1767
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/preview-43bd4e47-29a9-418f-bcb0-b0565b562a69.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__preview-43bd4e47-29a9-418f-bcb0-b0565b562a69.json",
+      "sha256": "ec496debf8fb5f74f83b832a7c0fe61425d4554079701d3dd60f0ad29c5ab1d0",
+      "bytes": 3627
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/preview-4f939121-5b50-4d4e-ae6e-c11c6531c914.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__preview-4f939121-5b50-4d4e-ae6e-c11c6531c914.json",
+      "sha256": "d2b9e2684298bf6b1c8ee390c78eb663bdb5c1a04c6265d0ab7e5b8a2b81bae8",
+      "bytes": 4972
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/preview-55805b1c-41e5-426f-be79-d94131ffbf39.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__preview-55805b1c-41e5-426f-be79-d94131ffbf39.json",
+      "sha256": "6bd3283431fc9e7234870aa11a1966965a2b44ccd5328cca3acae4095f0de210",
+      "bytes": 4969
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/preview-d3429ba2-0b6d-42ed-b801-d7270d577081.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__preview-d3429ba2-0b6d-42ed-b801-d7270d577081.json",
+      "sha256": "10262f2ca8af35098b5615ffa22f6328409f3d972ff5add411e6936bdff0625f",
+      "bytes": 4972
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/preview-e3b8e24d-5f4f-4921-915c-c106a297260a.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__preview-e3b8e24d-5f4f-4921-915c-c106a297260a.json",
+      "sha256": "9694961f673fcf4f897e55dc1093828cdbcc7af9270887e6ff58492995949080",
+      "bytes": 3623
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/preview-e8462ddc-0579-4d67-9b40-1bfb7ac8410f.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__preview-e8462ddc-0579-4d67-9b40-1bfb7ac8410f.json",
+      "sha256": "1392b7f7914d9f5401f920d1b2b5f046e5a2c9f7f673711aff3372af4a8360b1",
+      "bytes": 3627
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run4__report.json",
+      "sha256": "a5b966fd4f627a117fee378334e5f3f7b6fc8bf7f8dc0a4e0f89f7beb0097ea1",
+      "bytes": 12495
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__backend-output.txt",
+      "sha256": "a4594209cb79990a4e26326ae198017f9e5a7abe7e20688e34344749bd873806",
+      "bytes": 269
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/backend-report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__backend-report.json",
+      "sha256": "8c5d87cb3e782f7b7c78d2cac2540c8e0d6850f01d37057c65c626747502c0ca",
+      "bytes": 614
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__independent-audit.json",
+      "sha256": "449f35a2b7a96560fc608f12b8c419be506a8c6884b5eff48fec9e9c38ec6e4a",
+      "bytes": 4965
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__mcp-calls.jsonl",
+      "sha256": "6d22d538160a8c3783cb9c7da052805c06624cf01b0334ad48bb8da1368b908a",
+      "bytes": 266
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__mcp.cjs",
+      "sha256": "78fcefb9268cee0fd23599dc6d24d7d36f5a70cbd7a1a36861b23280d81dd893",
+      "bytes": 1212
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/preview-2978395a-7c81-4c69-9199-81a2af9a24a0.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__preview-2978395a-7c81-4c69-9199-81a2af9a24a0.json",
+      "sha256": "7110e9d12bbdb115fac9f31628c78277a4a62b1661cf4510edb30f550769ef81",
+      "bytes": 4096
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/preview-803525cf-728e-4a23-b6af-3cdedf752219.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__preview-803525cf-728e-4a23-b6af-3cdedf752219.json",
+      "sha256": "b20eb37285d2622a968e841eba655806abd560bf04c5ad2b7b0d5ce2376e813f",
+      "bytes": 5446
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/preview-8ed96b6c-0f22-4acb-87dc-5c53bed7108a.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__preview-8ed96b6c-0f22-4acb-87dc-5c53bed7108a.json",
+      "sha256": "75f6fcaf1f8a011fdca2304fe6c449b80f7038b5f85973247d738fb4542c763a",
+      "bytes": 5443
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/preview-b2f048b8-3185-4432-9990-557952c537e6.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__preview-b2f048b8-3185-4432-9990-557952c537e6.json",
+      "sha256": "56a4f34ac4aea89f51d07467677d410880f29f8c6788fd256b867184e717ffda",
+      "bytes": 5446
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/preview-b4b22543-fc38-494a-b37a-cb0052008e29.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__preview-b4b22543-fc38-494a-b37a-cb0052008e29.json",
+      "sha256": "4802d9a03e93d683f362644cbc58f1b8cf7501993d909b759431bed22b269a8d",
+      "bytes": 4101
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/preview-cbcd218a-ca4a-44ba-afc2-6caf37bc6b65.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__preview-cbcd218a-ca4a-44ba-afc2-6caf37bc6b65.json",
+      "sha256": "9cbb7e4a6fbebd14f45815f118db7cd8fe9f1b28d2e879adc0ff527e6bd25ac6",
+      "bytes": 4101
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-b9de08d6-1dc3-4b3f-b56a-ac5e3eb69ebd/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run5__report.json",
+      "sha256": "2abb239f8dd3b1c3b03b5697d88040bede6c2ec0bce8d006aa11a975bb18b63c",
+      "bytes": 8959
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__backend-output.txt",
+      "sha256": "d875d74e92f1342ca881476f75f2c9cdb16cb25b243d59f438d2df4f39c8bac8",
+      "bytes": 963
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__independent-audit.json",
+      "sha256": "3f48a514739f13cab85930c89bcc2f15709c9d11d36e74c67bca17835b8768b9",
+      "bytes": 2205
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__mcp-calls.jsonl",
+      "sha256": "a3587a9647edf9224291a32562a3e9cf4991012bbc903d783bcf795d5ee1cfee",
+      "bytes": 130
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__mcp.cjs",
+      "sha256": "78fcefb9268cee0fd23599dc6d24d7d36f5a70cbd7a1a36861b23280d81dd893",
+      "bytes": 1212
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/preview-1858033d-256f-4289-b185-f77230067218.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__preview-1858033d-256f-4289-b185-f77230067218.json",
+      "sha256": "d8dc699389d6a9c420f9e86cf56671fb3454072d1acd2664b9faea73ac252035",
+      "bytes": 4096
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/preview-4f401a0d-15fd-4099-b490-073a3d579629.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__preview-4f401a0d-15fd-4099-b490-073a3d579629.json",
+      "sha256": "6e3b72cc07a1286c264832eaaf616ab4823c24d08b1e58bdf8a683b8ebd679cc",
+      "bytes": 4101
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/preview-915a623c-454f-4eab-a55c-975ee6485e78.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__preview-915a623c-454f-4eab-a55c-975ee6485e78.json",
+      "sha256": "e648a24a53b68e68426dca090535b2189adad1c9ee3fa73bbbac447e40927eed",
+      "bytes": 4101
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run6__report.json",
+      "sha256": "28c1911d583aa5117054cbcdc3c97405a428d7eec58554918dbe58da36ddb714",
+      "bytes": 4465
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/backend-output.txt",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__backend-output.txt",
+      "sha256": "cac6be9e3fc9ac27e22672ee7990b136206af4dce591f58b774aa2e9e630574a",
+      "bytes": 269
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/backend-report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__backend-report.json",
+      "sha256": "8202f2a1348961ada8281af4467a06716f0f921a494b4a6e8306821bcb40f2e3",
+      "bytes": 614
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__independent-audit.json",
+      "sha256": "c5b03ae8da09287c45383adb777f8583ed318443ed24ec85bb08a37edbf8897b",
+      "bytes": 4965
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__mcp-calls.jsonl",
+      "sha256": "6d22d538160a8c3783cb9c7da052805c06624cf01b0334ad48bb8da1368b908a",
+      "bytes": 266
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/mcp.cjs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__mcp.cjs",
+      "sha256": "78fcefb9268cee0fd23599dc6d24d7d36f5a70cbd7a1a36861b23280d81dd893",
+      "bytes": 1212
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/preview-040ac2b2-6d4a-4193-b5d6-925189919eab.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__preview-040ac2b2-6d4a-4193-b5d6-925189919eab.json",
+      "sha256": "1e0168d24f61f80884639170f457a3c55f6046f001315e8f6987eb537cd9dedb",
+      "bytes": 5446
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/preview-1b775381-fb1c-4a38-941d-bfa78ac7489c.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__preview-1b775381-fb1c-4a38-941d-bfa78ac7489c.json",
+      "sha256": "2e7e79a3a1732baa59ce4ae954030234a05894dcf11f1d3295261e8fddbfbf46",
+      "bytes": 5446
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/preview-b0b198cf-c829-4293-924c-6ea1239270bc.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__preview-b0b198cf-c829-4293-924c-6ea1239270bc.json",
+      "sha256": "92bb3e9c8b166ec6fb1972a8af77bd4ad02c7536e8cd694840f0f5009750cf5a",
+      "bytes": 5443
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/preview-b32d935e-c495-4d8f-84b5-09d8f427772e.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__preview-b32d935e-c495-4d8f-84b5-09d8f427772e.json",
+      "sha256": "da065ef10e481e1193d1c3a0161439d0b34c690e479b743209b8c139df26583e",
+      "bytes": 4096
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/preview-c88ff5d8-f9c1-476e-abff-d46a4690dc15.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__preview-c88ff5d8-f9c1-476e-abff-d46a4690dc15.json",
+      "sha256": "4767fb5420bf1bb58b39765e0e5c22e668b9f0e1461083e5416cee1ddce9dd84",
+      "bytes": 4101
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/preview-dec5783b-aa9a-4915-b77b-70fae4848677.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__preview-dec5783b-aa9a-4915-b77b-70fae4848677.json",
+      "sha256": "20a75eb83073f532b65395c13e6035f95d8fc7106dc2cce4167762e2322b8cfc",
+      "bytes": 4101
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-d9ec9e28-dc44-418e-845d-32a200b86244/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/native-run7__report.json",
+      "sha256": "d2131838730a0d496af11084c15e4808f52d6af8a13b78dbb2b7ee3669ae1ca5",
+      "bytes": 8959
+    },
+    {
+      "sourcePath": ".playwright-mcp/codex-skills-a5d3ab5b-5a37-4243-9ee3-c43ccf943419/report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/discovery-preflight__report.json",
+      "sha256": "c8db2671584db3b562b6f99b3b5eb1760eabc746221a1ae764d68d36acd24a36",
+      "bytes": 1799
+    },
+    {
+      "sourcePath": ".playwright-mcp/codex-skills-a5d3ab5b-5a37-4243-9ee3-c43ccf943419/request-report.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/discovery-preflight__request-report.json",
+      "sha256": "f56c4141d75281507b7074e0012df7846814afac6d1d664e0cf2e5acd80f2e48",
+      "bytes": 1337
+    },
+    {
+      "sourcePath": ".playwright-mcp/codex-skills-source/codex-rs_ext_skills_src_loader_discovery.rs",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/codex-pinned-loader-discovery.rs",
+      "sha256": "c5c2901e47a52a30d6bf4cdea822cdcc0a05bd7f4e702ce27430e4ea06930494",
+      "bytes": 6987
+    },
+    {
+      "sourcePath": ".playwright-mcp/codex-skills-source/tree.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/codex-pinned-source-tree.json",
+      "sha256": "45efc139148f3e3e49502c4e7abc58637f97cef834279c3cff5293d0dd278317",
+      "bytes": 7827
+    },
+    {
+      "sourcePath": ".playwright-mcp/cli-native-source/official-release.json",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/codex-official-release.json",
+      "sha256": "1b247fe29aa857b9b92d28e58dcb49f5026d63b8847d099c6e0239fbee6acdf5",
+      "bytes": 300194
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-native-I397-audit.py",
+      "archivePath": "doc/验证/2026-11-14-Codex项目联合发布与入口名恢复/claude-independent-audit.py",
+      "sha256": "4aa9c19c39083dc823bea111842b2d42f8e80f46795c1a1ff347a9eb26543810",
+      "bytes": 3252
+    }
+  ],
+  "goalComplete": false
+}

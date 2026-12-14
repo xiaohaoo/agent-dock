@@ -1,0 +1,14 @@
+验证标题：通用操作结果版本完整性门禁
+验证日期：2026-10-28
+关联需求：P2/T3/T13
+关联实现：实现方案 §9、§16.6、§20.2 I334；`src-tauri/src/repository/operation_repository.rs`；`src-tauri/src/tests.rs`
+
+固定夹具：隔离 SQLite 登记已完成的通用操作，写入 `cursor.result.revision` 为字符串而不是非负整数。
+
+预期断言：操作状态读取返回内部错误；没有结果或没有版本字段的旧操作不因本门禁被拒绝。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --lib operation_status_rejects_corrupt_result_revision_instead_of_dropping_it`
+
+结果：1 项通过，0 项失败；`cargo fmt` 已执行。
+
+边界：证据仅覆盖 Windows 隔离 SQLite；真实生产收据恢复、Tauri/WebView、外部工具和 macOS/Linux 联合未验证。该增量不提升关联需求或全部 77 项整体状态。

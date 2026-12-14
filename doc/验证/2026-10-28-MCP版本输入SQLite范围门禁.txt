@@ -1,0 +1,21 @@
+# MCP 版本输入 SQLite 范围门禁（I346）
+
+日期：2026-10-28
+
+## 实现
+
+- `src-tauri/src/repository/mcp_repository.rs` 新增 MCP 版本到 SQLite `i64` 的严格转换。
+- 编辑 MCP、单个绑定启停、批量绑定启停和删除均在执行 SQL 前拒绝超过 `i64::MAX` 的 `u64` 版本，返回 `invalid_input`。
+- 超范围输入不会再通过 `as i64` 折叠为负数，也不会改变 MCP、绑定或删除目标的持久化版本。
+- `src-tauri/src/tests/mcp_editor.rs` 新增隔离数据库回归，覆盖编辑、单个绑定启停和删除三条路径，并确认原记录保持不变。
+
+## 验证
+
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib mcp_editor -- --test-threads=4`：3 项通过，0 失败。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo check --manifest-path src-tauri/Cargo.toml --lib`：通过，仅有既有 dead-code 警告。
+- `git diff --check`：通过。
+
+## 结论与边界
+
+本轮确认 MCP CRUD 的超范围版本输入在 SQL 前稳定失败，且不会推进任何 MCP 或绑定终态，属于已完成且已验证的局部门禁。真实 Tauri/系统密钥链、生产 SQLite 损坏恢复、原生 MCP 文件发布、外部并发写入、macOS/Linux 联合及完整 77 项需求仍未验证；MCP 配置、凭据和原生同步整项状态不因本增量提升。

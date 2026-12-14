@@ -1,0 +1,14 @@
+# 协议交错工具调用验证（2026-10-17）
+
+- `ProtocolStreamAdapter` 现在按 Anthropic `content_block_start/content_block_delta/content_block_stop` 的显式 `index` 关联工具调用，不再用最近一次工具调用推断交错增量；未知或未开始的索引会返回 `parse_failed`。
+- OpenAI Responses 流式 function call 增量按 `output_index` 关联，工具调用开始前或结束后的未知索引会拒绝。
+- Gemini Native 流式响应支持同一候选中的多个 `functionCall`，按适配器会话分配稳定的 `gemini-call-N` ID 和 Chat `tool_calls[].index`；由于 Gemini 事件没有稳定调用 ID，相同完整调用的重放会明确返回 `parse_failed`，避免重复转发。
+- 新增 Anthropic 交错两个工具调用、Gemini 多工具调用和 Gemini 重放拒绝测试。
+
+验证命令：
+
+```text
+cargo test --offline --lib adapters
+```
+
+结果：21 项通过，0 失败，0 忽略。该结果只证明适配器隔离夹具和错误边界，不解除生产工具版本、原生接管或上游协议证据门禁。

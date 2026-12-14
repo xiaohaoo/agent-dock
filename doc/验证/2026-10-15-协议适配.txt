@@ -1,0 +1,23 @@
+# 协议适配增量验证
+
+## 范围
+
+本轮在现有隔离路由门禁内增加 Provider 协议适配：OpenAI Chat 请求可投影到 Anthropic Messages、OpenAI Responses、Gemini Native；三种非流式响应和流式文本终态转换回 OpenAI Chat 格式，继续复用 Provider 选择、凭据读取、故障转移、用量观察和路由日志。Anthropic Messages 与 OpenAI Responses 额外支持基础 function tool 请求、工具调用非流式回投和增量工具参数流。
+
+## 证据
+
+- `router::protocols::adapters::tests::adapts_requests_without_dropping_required_messages`：系统消息、用户消息、模型和输出上限均保留或映射，Gemini 角色映射为 `user`。
+- `router::protocols::adapters::tests::decodes_native_responses_to_chat_shape`、`decodes_anthropic_and_gemini_usage`：Responses、Anthropic 和 Gemini 输出文本及 Token 用量回投 Chat 响应。
+- `router::protocols::adapters::tests::rejects_non_text_system_and_gemini_content`：图片等未完成语义明确拒绝，不静默丢弃。
+- `router::protocols::adapters::tests::translates_anthropic_tool_calls_without_dropping_arguments`、`translates_anthropic_tool_response_to_chat_tool_calls`、`translates_anthropic_tool_stream_to_chat_tool_sse`：Anthropic 基础工具定义、调用参数、工具结果和流式增量均保留。
+- `router::protocols::adapters::tests::translates_responses_tools_in_request_and_response`、`translates_responses_tool_stream_to_chat_tool_sse`：Responses function 定义、`function_call`／`function_call_output` 输入、非流式工具响应和参数增量均转换到 Chat 工具调用格式。
+- `router::protocols::adapters::tests::translates_anthropic_stream_to_valid_chat_sse`、`translates_responses_and_gemini_stream_to_valid_chat_sse`：三种原生流式事件均产生合法 Chat SSE、终止块和用量观察结果。
+- `routing_runtime_translates_anthropic_stream_to_openai_chat_sse`：隔离 Axum 上游实际经过路由、Provider 选择、响应转换和日志计费链路。
+- `cargo test --offline --lib router::protocols::adapters::tests`：11 项通过；`cargo test --offline --lib routing` 的既有 OpenAI Chat JSON/SSE、认证、重试、熔断和日志回归未受影响。
+- `cargo test --offline --lib`：160 项测试执行，157 项通过、0 项失败、3 项按原约定忽略；新增 Responses 工具适配未破坏数据库、路由重试、计费和恢复点回归。
+- `cargo check --offline --lib`：通过。
+
+## 明确边界
+
+- 当前入口协议仍由已核实工具契约决定，生产契约全部未核实，不以隔离 fixture 证明 Claude Code、Codex 或 Gemini CLI 兼容。
+- 流式转换当前覆盖文本片段、结束原因、Token 用量以及 Anthropic/Responses 基础工具调用；图片块、交错工具调用、Gemini 工具语义、Thinking 参数和各工具原生日志/配置路径仍需协议夹具与外部版本证据。未支持的非文本块会明确失败，不静默丢弃。

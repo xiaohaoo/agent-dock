@@ -1,0 +1,15 @@
+验证编号：I305
+日期：2026-10-27
+
+范围：Skills 原生同步在 Windows 隔离目录中的同级名称检查。
+
+实现位置：
+- src-tauri/src/platform/native_skills.rs：verify_unique_name
+- src-tauri/src/tests/skill_native_sync.rs：native_skill_sync_ignores_unrelated_file_in_skills_parent
+
+输入与边界：在固定 Skills 父目录放置与 Skill 无关的普通 README.txt，再执行 Claude Code 隔离版本的真实目录同步。普通文件不作为 Skill 目录解析；符号链接、Windows 重解析点、目录中的 SKILL.md 仍按既有安全规则核验。
+
+结果：cargo test --manifest-path src-tauri/Cargo.toml --offline --lib skill_native_sync --quiet
+15 passed / 0 failed / 3 ignored。
+
+证据：同步成功写入受管 SKILL.md；README.txt 内容保持不变。测试未放宽同名 Skill、链接或目录形状冲突门禁。真实 Claude Code 进程、系统密钥链和非 Windows 平台仍未验证。

@@ -1,0 +1,12 @@
+Skill 工具绑定编辑验证
+
+实现位置：`src/App.tsx`、`src/api.ts`、`src-tauri/src/domain/skill.rs`、`src-tauri/src/repository/skill_repository.rs`、`src-tauri/src/application/skill_service.rs`、`src-tauri/src/commands/skill.rs`
+
+验证范围：
+
+- Skills 页面展示每个 Skill 的工具绑定、目标路径、同步状态和 revision，可新增绑定、编辑启用状态、单项启停及批量启停。
+- 新增绑定要求 `expectedRevision=0`；已有绑定只按稳定的 Skill、工具和目标路径定位并以 revision CAS 更新启用状态，目标路径由前后端共同限制为受控相对路径。
+- SQLite 事务写入 `skill_bindings` 与 `operations`，同一 operation ID 重放返回持久化结果；工具和目标路径冲突返回稳定的冲突错误。
+- `skill_binding_is_persisted_with_cas_and_operation_idempotency`、`skill_search_reads_installed_metadata_without_exposing_install_path` 通过；最近完整 `cargo test --offline --lib` 为 178 项中 175 passed、3 ignored、0 failed；`npm run build`、`cargo fmt --all -- --check`、`git diff --check` 通过。
+
+边界：外部 Skill 搜索、安装、版本更新、安全解压和真实工具原生文件同步仍未完成或验证；不将本地数据库绑定状态视为原生文件已发布。

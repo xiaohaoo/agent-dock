@@ -1,0 +1,7 @@
+# shadcn/ui 数据表格迁移验证（2026-10-16）
+
+- Provider、路由日志、项目应用冲突、用量趋势明细和配置快照冲突列表均使用 `src/components/ui/table.tsx` 提供的 `Table`、`TableHeader`、`TableBody`、`TableRow`、`TableHead`、`TableCell`、`TableCaption`。
+- 业务页面不再直接书写 `<table>`、`<thead>`、`<tbody>`、`<tr>`、`<th>` 或 `<td>`；原生元素仅保留在 shadcn Table 组件内部实现。
+- 保留列标题范围、caption、横向滚动、拖拽排序、空状态和键盘可浏览区域。
+- `npm run build` 通过，`git diff --check` 通过。
+- 真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放未验证。

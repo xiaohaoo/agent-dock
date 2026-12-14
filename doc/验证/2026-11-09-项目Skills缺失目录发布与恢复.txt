@@ -1,0 +1,44 @@
+I375 项目 Skills 缺失目录发布与恢复
+日期：2026-11-09；关联需求：P13/P14/M12/T14，全部77项整项状态保持。
+
+一、范围、设计和真实实现
+
+本轮沿实现方案§9.5、§12.4、§20.2 D09 I375、§22.8，补齐I374实际生命周期暴露的缺失父目录前置门禁。修改Platform filesystem的路径检查和规范化，复用既有TargetLock、FilePublishPlan、native_skills::directory、项目发布/续交/归属联合事务，无新增IPC、依赖、迁移或前端。
+
+只读计划检查全部已有祖先；仅NotFound允许向最近真实祖先上探，再拼回缺失分量和文件名。Windows缺失目录分量限ASCII，现有Unicode祖先维持原边界。权限错误、链接/重解析点、非目录祖先、设备名、ADS及别名不视为缺失。预览、锁定、暂存路径计算及意图登记不会创建工具目录。普通prepare缺失父目录时返回not_published且不创建目录；确认发布登记pending后，Skills已有目录原语显式创建，再核对锁和原哈希。允许失败后保留空目录，不递归清理，不宣称目录与SQLite事务原子。
+
+首轮新增嵌套脚本在禁用时失败，暴露恢复点逻辑ID规则与项目文件计划冲突：scripts/run.sh中的斜线被旧字母数字/._-规则拒绝。实施中先登记§20.2决议，再在domain/backup.rs增加精确tool.skill.<规范非空UUID>.<安全ASCII相对路径>分支，复用portable_snapshot校验。普通配置ID不开放斜线，逻辑ID总长仍限160字节，恢复点加密、密钥引用、信封及源路径绑定不变；不绕过备份删除嵌套文件。
+
+实现位置：src-tauri/src/platform/filesystem.rs；src-tauri/src/domain/backup.rs。
+新增测试：src-tauri/src/tests/file_publish/missing_parent.rs（4项）；src-tauri/src/tests/project_snapshot/project_projection/skills/missing_directories.rs（3项）；src-tauri/src/tests/restore_point.rs（1项）。既有file_publish缺失父目录断言同步为“计划允许，prepare失败且无目录创建”；既有7项项目Skill生命周期夹具移除预建Skill根，SQL完成失败后额外清除空Skills目录，再重开续交确认不重建。
+
+二、输入、输出、失败和验收样例
+
+1. 输入：绝对本地固定卷路径，最近祖先存在，后续两级ASCII目录缺失。输出：规范身份/锁/计划可构造，inspect目标不存在，根目录未创建；prepare稳定失败且not_published。显式授权原语创建父目录后，锁身份相同，第二持有者lock_busy，真实发布及摘要核验成功。
+2. 输入：已授权Codex显式隔离根，Skills根缺失，Skill含SKILL.md、extra.txt、zero.txt及scripts/run.sh。输出：重复预览意图相同、数据库状态不变、无pending、无根目录；确认发布后4个真实文件与独立归属联合提交；禁用先建立实际ADBK恢复点再删除。非递归移除空scripts/Skill/Skills目录后，重复禁用仍不重建，归属为空。
+3. 输入：发布准备已完成且目标均未出现，在SQL publishing边界注入失败；逐个核对本操作暂存SHA后删除，再非递归移除Skill/Skills空目录。重开真实SQLite，以原operation_id明确确认续交。输出：同意图重建目录和3个真实文件（含zero.txt），完成联合提交并清pending。
+4. 输入：删除已发布后SQL完成失败，外部清除空Skill/Skills目录。输出：重开原ID续交完成收据且Skills根仍不存在，不把删除恢复变为目录创建。
+5. 输入：锁后缺失祖先被普通文件或junction替换，或项目预览后Skill目录被junction替换。输出：锁/发布拒绝，外部sentinel字节和清单不变，无外部目录写入；项目预览后替换在登记pending前停止。普通文件替换稳定失败，junction为path_conflict。
+6. 输入：两份不同config锁域针对同一缺失目标。输出：Windows公共命名锁在目录/文件创建前后均互斥，释放后另一副本可取；本例为同进程不同副本锁域，既有跨进程锁测试共同回归，不冒充非协作外部进程竞争测试。
+7. 输入：缺失父目录NUL、COM1、trailing dot/space、ADS。输出：拒绝且无创建。缺失中文父目录返回unsupported_version；显式创建该Unicode父目录后正常规范化，保留既有支持范围。
+8. 输入：恢复点嵌套Skill逻辑ID。输出：scripts/run.sh、references/nested/file.txt、scripts/a file.sh通过；相对跳转、绝对/反斜线、空分量、设备名、ADS、尾点/空格、非ASCII、控制字符、其他工具前缀、非法/空UUID及总长超过160均backup_unavailable。
+
+三、命令与真实结果
+
+使用command-monitor技能跟踪长命令，均取得终态，无遗留任务。环境：Windows；cwd为项目src-tauri。测试环境变量：RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+回归命令：cargo test --offline -j 1 --lib -- project_snapshot application::project_projection_service tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point --nocapture
+
+首轮：255通过、1失败、1忽略、1429过滤；编译3分22秒，执行73.54秒，exit_code=101。失败为嵌套文件禁用返回backup_unavailable，非模拟成功，按第一节修复。任务ce3fc9f2-8743-40c3-95b7-c87f4b8318f7；日志.playwright-mcp/project-directories-I375-regression-first.log。
+最终：257通过、0失败、1忽略、1429过滤；编译2分54秒，执行76.76秒，exit_code=0。8项新增测试全部通过，包含旧I374完整生命周期及配置/组/恢复点/锁回归。1条既有write_memory未使用告警。任务20d27ab6-d5aa-495d-8ed4-2aef27b8e3dd；日志.playwright-mcp/project-directories-I375-regression-final.log。唯一忽略为windows_native_keychain_encrypted_file_and_database_reopen_restore_original_bytes，需显式运行，不计本轮真实密钥链验收。
+
+生产检查：cargo check --offline -j 1 --lib，27.21秒，28条既有未使用告警，exit_code=0；任务fbb1156c-d1d4-4071-990e-32f8a77d2be3；日志.playwright-mcp/project-directories-I375-production-check.log。
+格式检查：首轮cargo fmt因局部调用rustfmt误用edition2021与项目2024格式不同而失败；仅对本轮两个文件按edition2024重新格式化，cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check最终exit_code=0。日志project-directories-I375-fmt.log（首轮）及project-directories-I375-fmt-final.log（最终），均位于.playwright-mcp；仅格式修正不改变已验证行为。
+git diff --check：exit_code=0，保留既有CRLF提示，日志.playwright-mcp/project-directories-I375-diff.log。
+
+需求§9.2追踪检查：定义与实际均为77项，无缺失、额外或重复；231处本地证据链接全部可达，exit_code=0。日志.playwright-mcp/project-directories-I375-traceability.log；只追加本轮4项映射，不提升整项状态。
+
+四、未完成和未验证边界
+
+本轮验证为隔离真实文件/SQLite/重开及内存凭据；项目测试由独立子进程设置显式CODEX_HOME，不碰真实用户工具目录。真实CLI/账号、系统密钥链、Tauri/WebView、非协作跨进程竞态与macOS/Linux联合未验证，缺对应外部证据。Windows缺失非ASCII目录、非ASCII文件名、大小写敏感目录、旧索引迁移、目录形状转换、大目录含暂存超预算恢复、超过160字节逻辑ID的嵌套文件备份、历史正文快照及跨设备原生恢复仍未完成或保持门禁。本轮只替代I374父目录整体缺失的上述固定显式子范围，不授予默认目录/未知工具/任意配置初始化资格。
+
+无前端变化，未重建I356 release/便携包。需求§9.2逐项追踪仅追加P13/P14/M12/T14设计与证据，不提升全部77项整项状态。

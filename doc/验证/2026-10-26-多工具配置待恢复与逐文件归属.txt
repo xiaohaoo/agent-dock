@@ -1,0 +1,56 @@
+Agent Dock I299 多工具配置待恢复与逐文件归属
+日期：2026-10-26
+稳定需求：P13/P14/T13/T14（局部）；唯一验收入口：需求开发.md §9.2。
+设计：实现方案.md §5.3.13/5.5、§9、§12.4 I299、§20.2 I299后续处置。
+
+已完成且已验证
+- ConfigPendingOwner显式区分Tool(ToolId)/Project(UUID v4)，每个ConfigPendingFile保存真实ToolId。项目操作为config_publish/project、project_native_apply，父pending及终态结果tool_id=NULL；不以某个工具代表整个项目。
+- 新计划format_version=2，cursor保存publicationFormatVersion=2和稳定排序fileOwnerList；所有者、文件工具/路径变化即使复用同requestHash也拒绝。单工具父子工具不一致、非法项目ID/类型/单Provider标识、1～8目标预算、规范化重复目标在登记前拒绝。逐工具接管门禁、所有文件工具预约和同项目预约均覆盖。
+- 现有Provider直连、MCP单/批、Prompt同步/导入、路由接管/恢复、通用配置和Hermes调用方全部使用类型化工具所有者，并为文件填写真实工具；没有新增生产项目创建入口。
+- 逐文件工具同时用于恢复点登记、封装/索引校验、重算和回滚。新项目缺失归属收据或文件工具被篡改、回滚密文计划被换成另一操作时，在修改目标前拒绝。旧format_version=1单工具记录可按迁移回填的父工具核对，不猜新的项目归属。
+- 项目pending启动后只分类recovery_required；明确回滚先取得全部规范化目标锁，解密/核对原路径与before/after哈希，复用已有私有暂存/发布/清理。部分发布后未发布文件保持原字节，已发布文件恢复原字节；重复回滚返回原结果。
+- 回滚文件完成但收据SQL或真实外层COMMIT失败，立即标为待恢复，保留pending和密文；原ID可继续，已恢复文件不重复写入。通用complete_config_pending不允许project_native_apply直接返回committed，联合项目成功仍须后续实现。
+- 新迁移0010_add_config_file_ownership.sql重建pending/文件/结果表，保留原字段、文件/恢复点/凭据引用、外键和全部原索引，新增逐文件工具索引。v9文件工具由旧父工具回填；主库v10，备份/恢复检查接受v5～v10，历史迁移不改。
+- 真实测试发现迁移前Online Backup留下WAL/SHM，恢复候选因此拒绝。改为显式Backup API目标连接、DELETE日志模式、关闭连接后完整校验/fsync/目录刷新再迁移。测试不删除辅助文件来掩盖问题，直接验证生成的单文件候选有效。
+
+具体样例
+1. 一项目包含Codex和Claude Code两个文件：父tool_id=NULL，fileOwnerList分别为codex/claude_code；重复准备同一操作仍1条记录，cursor无原文token。仅修改项目ID或任一文件工具但保留同hash，返回OperationIdConflict。
+2. 单工具计划带另一工具文件、项目ID=nil或伪造tool_config_publish/单Provider目标、9个目标、两个拼写归一后相同路径：返回稳定错误，不登记操作。
+3. 项目持有Claude文件时，同工具另一物理路径的单工具任务被拒；先登记单工具再登记项目也被拒。同项目即使新批次只有另一工具，仍不能并行登记第二个pending。
+4. 两工具各有首写和操作回滚密文，共4份：每份按自身工具核对，可用内存凭据解密为固定原文，磁盘密文不含原文字节。用Claude恢复点登记Codex文件拒绝。
+5. 只发布第一个目标、第二目标已暂存：关闭SQLite后重开，只分类恢复；原ID回滚恢复第一文件并清理第二暂存，两个目标均为原文；再次回滚/再次登记原操作不创建新pending。
+6. 文件工具被改、操作回滚点operationId被换、项目fileOwnerList被删除：整项回滚失败，两个已发布文件均不修改。重算处理第一文件后发现第二文件归属异常，SQLite事务撤销第一文件重算；修复归属后整组重算成功。
+7. 回滚完成后分别通过RAISE(ABORT)与DEFERRABLE外键在真实COMMIT制造失败：文件已恢复，状态仍RecoveryRequired，移除触发器后同ID重试完成；无假成功。
+8. 真实v9旧库含单工具pending、before/after摘要、暂存路径和已加密/封装的恢复点：故意制造新表名冲突，迁移失败仍v9且原行保留；移除冲突后v10迁移完成，原恢复点完全一致、索引/外键完整，旧密文可真实回滚原文件。迁移前备份保持v9及原pending，恢复候选有效。
+
+源码
+- src-tauri/migrations/0010_add_config_file_ownership.sql。
+- repository/config_operation_repository.rs：类型化父归属、逐文件工具、v2收据、预约、重算、启动分类、回滚读取和项目提交门禁。
+- repository/restore_point_repository.rs：按文件工具核对恢复点，不再猜父工具。
+- repository/database.rs：v10迁移、可恢复的单文件迁移前备份；platform/database_recovery.rs与application/backup_service.rs同步版本范围。
+- application/tool_service.rs：按文件工具回滚，收据提交失败立即保留恢复状态。
+- application/{provider_switch,mcp_tool_sync,prompt_sync,routing_takeover,hermes}_service.rs、repository/routing_{takeover,restore}_repository.rs：既有调用方填写所有者与文件工具。
+- tests/config_operation/multi_tool.rs新增13项，既有构造和数据库版本断言适配；export_safety.rs同步I297现行项目v3格式断言。
+- 无新增IPC、依赖或前端行为，无生产项目原生投影开放。
+
+实际验证
+1. 初步既有配置/恢复点/文件组回归：38 passed、0 failed、1 ignored，1357 filtered out，9.85秒。
+2. 双工具首轮：12 passed、1 failed，1396 filtered out，2.79秒；失败为迁移前备份残留WAL/SHM而候选无效。定向确认两个候选均因“存在未登记辅助文件”拒绝，未绕过候选检查。
+3. 修复迁移前备份并增加v9真实加密恢复点、迁移失败回滚后专项：13 passed、0 failed、0 ignored，1396 filtered out，2.84秒。
+4. 增补v2收据缺失门禁及真实外层COMMIT失败后 cargo test --offline --lib --quiet -- config_multi_tool_pending config_pending restore_point config_projection_group：51 passed、0 failed、1 ignored，1357 filtered out，10.16秒。13项双工具已包含在51项中，不累计。
+5. cargo check --offline --quiet：exit0，41项dead_code（既有40项及尚无生产项目创建调用的Project分支）；未隐藏未接入状态。测试编译仅既有Hermes write_memory警告。
+6. cargo test --offline --lib --quiet全量：1368 passed、2 failed、39 ignored，共1409项，274.95秒。两个失败均为旧版本断言：export_safety的项目导出预期v2而实际v3，route_token迁移后的主库预期v9而实际v10；已同步为现行协议/数据库版本，凭据排除与旧备份v8断言不变。最终定向复测结果追加于后文。
+7. 核心Repository、新测试定向rustfmt --check、git -c core.safecrlf=false diff --check及新增/核心源码行尾空白检查通过；需求77项编号/唯一性/顺序与证据映射在文档维护后核对。
+8. 无前端改动，不重复前端构建或浏览器替身验证。真实文件操作均为独立TestRoot，凭据为MemoryCredentialStore，不访问系统密钥链/用户CLI目录或网络。
+9. 同步两个旧断言后的 cargo test --offline --lib --quiet -- export_safety route_token：30 passed、0 failed、1 ignored，1378 filtered out，9.11秒。项目格式v3与凭据排除、v8→v9→v10迁移/旧备份v8/凭据pending保真均重新执行通过；最终仅修改这两项测试预期，没有为通过测试改变实际格式或数据库版本。未重复274.95秒的全量；不把首轮全量报告改写为零失败。
+10. 最终文档核对：77项稳定编号、唯一性和顺序不变；P13/P14/T13/T14均映射I299与本证据。定向rustfmt、git diff --check与新增核心源码/证据行尾空白再次通过。
+
+已完成但未验证
+- 真实生产v9用户库与多进程环境、Tauri/WebView、真实系统密钥链、真实CLI多工具联合中断与macOS/Linux。
+- 默认全量忽略39项外部/原生/特殊隔离环境测试，本轮不将其计为通过。既有单工具真实版本契约范围不因合成双工具文件夹具扩大。
+
+未完成/待决
+- 未注册项目原生发布IPC，未从产品入口创建项目pending。I298冻结来源的实际组合投影、精确逐文件授权、原生文件/绑定/ownership联合提交、项目状态/恢复UI仍待接通。
+- Skills目录清单和目录恢复、历史正文恢复、跨设备重关联及完整真实外部环境仍未完成或未验证。
+- 主库迁移到v10后旧程序会按过高版本拒绝，回到旧版须使用保留的迁移前恢复点，不降低主库user_version或修改旧迁移。
+- 不以通用文件回滚或内部绑定native pending证明项目工具配置已生效；P13/P14/T13/T14及全部77项整项状态保持。

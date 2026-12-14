@@ -1,0 +1,83 @@
+I295 同文件多资源投影（2026-10-26）
+
+关联需求：P6、P7、P13、P14、M3、M4。
+唯一验收入口：doc/需求开发.md 第 9.2 节；本文件只记录本次局部结果。
+设计位置：doc/实现方案.md 第 12.4 节 I295、第 9 章、第 22.8/22.9 节。
+
+一、实际实现与调用关系
+
+config/writer/composition.rs 的 merge_config_projections 接受后端字节、JSON/TOML 格式及独立受管字段/闭包步骤。
+它不解析 IPC 路径、不读取密钥链、不写文件或 SQLite、不声明工具版本已核实。
+字段归属用路径段逐级判断，重复/祖先重叠在执行任何步骤前拒绝；点号等字符是字面路径段。
+每一步重新解析实际结果并核对语义，只允许本步范围变化；后续步骤不能覆盖先前/未来步骤或用户字段。
+缺失与 null、数组与对象、标量父节点与缺失父节点分别处理；允许受管后代的对象父容器创建/移除。
+步骤 1～512、字段合计最多 4096、路径 1～64 段、每段最多 512 字节、每代正文最多 64 MiB。
+JSON 重复键、无效根节点、非法 TOML、未支持格式与超预算均稳定拒绝。
+正文使用 SecretValue，解析树释放前清理字符串与对象键；闭包/步骤不提供 Debug 或 Serialize。
+闭包错误只保留稳定错误码与步骤序号，不返回原始消息、details 或秘密内容。
+
+已接入两个真实后端调用方：
+- ProviderProjection::merge：JSON/TOML 直连预检/发布先走组合边界，再走原字段指纹读回；dotenv 沿用原严格解析管线。
+- McpToolSyncService：单条与批量预检使用相同范围核对，发布将每个 UUID 节点作为独立步骤统一组合。
+  原 group 基于同一新基线重算，仍一次登记整文件哈希、首次写入/操作回滚加密恢复点、暂存、发布和原提交收据。
+  版本/CLI/凭据复核、未知节点归属、pending 阻塞、原 ID 重放及数据库提交失败恢复均复用原实现。
+无新增依赖、数据库迁移、Tauri 命令、前端流程或生产兼容范围。
+
+二、新增 12 项定向测试
+
+src-tauri/src/tests/config_composition.rs：
+1. Codex Provider 与两个 MCP 投影在同一 TOML 组合；顺序对换语义一致，其他用户 MCP、权限与原注释保留，重放字节完全一致。
+2. Claude Provider 与 MCP 投影函数在合成 JSON 组合，保留未知数组、用户字段与既有秘密；不声称二者原生路径相同。
+3. 相同字段及祖先/后代重叠，两种步骤顺序均在执行任何闭包前返回 path_conflict。
+4. 后续步骤改写前项、未来项、用户字段或秘密，返回 conflict，后续闭包不执行，错误不含秘密。
+5. 受管父对象的创建/移除；未知子项、null、数组、标量父节点转换整项拒绝。
+6. 空/控制字符/超深/超长路径、空步骤、空字段及单步重复字段拒绝。
+7. 根/嵌套重复 JSON 键、非对象根、非法 TOML 及 YAML/dotenv/Markdown 组合拒绝，闭包不执行。
+8. 投影结果非法/超限拒绝；带秘密消息/details 的闭包错误转换为稳定脱敏错误。
+9. 512/513 步、4096/4097 字段边界；非法列表不执行前项。
+10. JSON 只改空白与 TOML 只改注释的语义无变化步骤保留原字节。
+11. 64 段合法路径与 65 段拒绝；超 64 MiB 来源在闭包执行前拒绝。
+12. 路径中的点号按字面值处理，字符串前缀相同的兄弟字段独立。
+
+开发过程发现与修正：
+首次定向运行 9 通过、1 失败，JSON 重放仅丢失末尾换行，暴露不同序列化器之间的格式震荡。
+组合层已在单步语义无变化时保留当前代原字节，未放宽范围校验；补充显式 JSON/TOML 无变化测试。
+之后一轮编译提示 CommandError::new 接收 &str，已按现有 API 修正，没有引入新错误包装层。
+最终 12 项定向全部通过。首次失败与编译错误不计为通过证据。
+
+三、最终验证
+
+测试与 cargo check 工作目录：C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri；格式与文档核对在项目根目录执行。
+
+cargo test --offline --lib config_composition --quiet
+exit 0；12 passed；0 failed；0 ignored；1338 filtered out；0.78s。
+
+cargo test --offline --lib --quiet -- config_composition mcp_tool_sync codex_mcp gemini_mcp provider_switch codex_direct claude_direct gemini_direct config_group
+exit 0；91 passed；0 failed；6 ignored；1253 filtered out；17.65s。
+总库用例数为 1350；该命令是相关回归子集，不是全量库测试。
+回归包含三个工具的原生 MCP 同步、Provider 投影、原 ID 重放、外部变更重算/三次上限、
+受管秘密变化拒绝、暂存篡改、全部文件准备后发布、部分发布、第二文件收据失败、
+数据库提交/快照失败后的绑定回滚、重开数据库恢复和外部修改回滚拒绝。
+
+6 项忽略为原有显式真实环境测试：Claude/Codex/Gemini 的直连与 MCP 各一项。
+其要求隔离的工具根目录、指定原生 CLI 版本、测试回环服务和 Windows 系统密钥链；本轮没有执行。
+测试编译保留原有 Hermes write_memory dead_code 警告，没有新增编译警告。
+
+cargo check --offline --quiet
+exit 0；19 项既有 dead_code 警告保留。
+
+rustfmt --edition 2024 --config skip_children=true --check src-tauri/src/config/writer/composition.rs src-tauri/src/tests/config_composition.rs
+exit 0。
+git -c core.safecrlf=false diff --check
+exit 0；新增/相关未跟踪源码另核对行尾空白。
+第9.2节全部77项稳定编号的内容与顺序一致，三份文档I295证据链接有效，相关未跟踪文件无行尾空白。
+本轮未改前端，不重复运行前端构建或浏览器替身检查。
+
+四、明确交付边界
+
+已完成且已验证：内部组合算法、Provider/MCP 调用方接入、上述 12 项及相关 91 项回归。
+已完成但未验证：变更后真实 CLI/系统密钥链/原生路径联合、Tauri/WebView 与 macOS/Linux。
+未完成：项目多工具与多资源原生发布编排、文件成功后统一提交项目绑定、Skills 目录联合发布、
+历史资源正文恢复和 D06 跨设备重关联。
+未核实格式/版本/平台继续由既有契约返回不支持；内部组合成功不等于项目原生发布成功。
+P6/P7/P13/P14/M3/M4 与全部 77 项整项验收状态均不据本局部结果提升。

@@ -1,0 +1,7 @@
+# 备份待处理状态刷新（2026-10-17）
+
+- 设置页待处理备份卡片增加“重新查询”按钮，调用既有 `backup_pending_operations` Tauri 命令，只刷新 accepted、running、cancel_requested、recovery_required 操作状态，不重载 Provider、会话或其他页面数据。
+- 备份清理完成后同时回读恢复点、容量占用和待处理操作列表，避免清理后的状态卡片继续显示旧状态。
+- 前端仍使用 shadcn/ui `Card`、`CardHeader`、`CardDescription`、`CardContent` 和 `Button`，按钮在桌面未连接或已有操作时禁用；错误只显示脱敏错误消息，不伪造成功。
+- 验证：`npm run build` 通过；`git diff --check` 通过。
+- 未验证：真实 Tauri 窗口 IPC、损坏数据库恢复交互和跨平台桌面恢复操作。

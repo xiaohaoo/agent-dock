@@ -1,0 +1,20 @@
+# 聚合模型别名工具边界验证
+
+日期：2026-10-26
+
+## 范围
+
+- 聚合模型别名写入和删除的 Domain 校验仅允许 Claude Code/Codex。
+- Gemini CLI 伪造写入在进入 Repository 前返回 `unsupported_format`，不产生数据库记录。
+
+## 验证命令
+
+```text
+cargo test --offline --lib routing_model_alias_validation_rejects_unsupported_tool
+```
+
+结果：1 项通过、0 失败；保留既有 `write_memory` dead_code 警告。
+
+## 边界
+
+本证据覆盖 Domain 验证与 SQLite 测试夹具；未覆盖真实 Tauri IPC、生产数据库、原生工具模型目录投影、真实聚合请求、桌面屏幕阅读器及 macOS/Linux 联合环境。

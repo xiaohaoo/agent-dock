@@ -1,0 +1,33 @@
+验证日期：2026-10-16
+
+验证范围：CLI 只读发现、固定 `--version` 当前版本检查、前端类型映射和设置页状态展示。
+
+实现位置：
+
+- `src-tauri/src/domain/cli.rs`
+- `src-tauri/src/platform/cli.rs`
+- `src-tauri/src/application/cli_service.rs`
+- `src-tauri/src/commands/cli.rs`
+- `src/api.ts`
+- `src/App.tsx`
+
+验证结果：
+
+- `cargo check --offline`：通过。
+- `cargo test --offline --lib platform::cli`：4 passed，0 failed。
+- 完整 `cargo test --offline --lib`：254 passed，4 ignored，0 failed。
+- `npm run build`：通过。
+- 查询只接受固定的 Claude Code、Codex、Gemini CLI 枚举；limit 限制为 1～50，游标只允许数字。
+- PATH 中的多个候选标记为 `duplicate`；绝对路径不跨 IPC，仅返回 `cli/<executable>/<sha256>` 形式的路径 ID。
+- 重复候选返回候选列表及权限状态；指定 `candidatePathId` 时要求同时指定可执行文件，并只在当前 PATH 集合中哈希匹配成功后执行版本检查。
+- 版本输出读取只保留 1 MiB + 1 字节，用于稳定识别超限输出而不继续扩张内存。
+- 未找到候选时返回 `not_found`；版本、渠道和更新状态保持未知，不伪造检查成功。
+- 单候选版本检查只执行固定 `--version` 参数；进程标准输入关闭，超时为 30 秒，stdout/stderr 各限制 1 MiB。
+- 版本检查成功时仅解析受限版本 token，并将更新状态标为 `latest_unknown`；非零退出、权限拒绝、启动失败、超时、输出超限和无法解析分别返回稳定错误状态。
+- 多候选时不执行版本命令，避免在重复安装未人工选择前猜测目标。
+- 多候选视图返回每个候选的 `cli/<executable>/<sha256>` 路径 ID 和权限状态；设置页可选择候选并重新按当前 PATH 哈希核对后执行 `--version`，候选消失或路径变化时返回无效候选错误。
+- 设置页状态列表使用 `aria-live="polite"` 和按工具分组的可访问标签，错误状态带 `role="alert"`，状态含义通过文字表达，不依赖颜色区分。
+
+边界：
+
+此项不执行可疑 CLI、网络下载、安装或升级；当前版本检查只允许固定 `--version` 且不返回绝对路径。最新版本来源、渠道、重复安装处置、升级回滚和 WSL 目录仍受 D13 门禁限制。

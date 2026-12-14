@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { preparePortable } from '../scripts/prepare-portable.mjs';
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+const original = read('.playwright-mcp/portable-I394-desktop.json');
+const launch = read('.playwright-mcp/portable-I394-restart-launch.json');
+const exit = read('.playwright-mcp/portable-I394-restart-exit.json');
+assert.equal(exit.processId, launch.processId); assert.equal(exit.exitCode, 0);
+let running = false;
+try { process.kill(exit.processId, 0); running = true; } catch (error) { if (error.code !== 'ESRCH') throw error; }
+assert.equal(running, false);
+const source = path.join(launch.root, 'config/backups/database', original.backup.backupId + '.db');
+assert(!fs.lstatSync(source).isSymbolicLink());
+const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+assert.equal(sha(source), original.backup.contentHash);
+const root = path.resolve('dist-portable-smoke-I394-recovery-20261113');
+const packaged = preparePortable(root, 'src-tauri/target/release/tauri-app.exe');
+assert.deepEqual(fs.readdirSync(path.join(root, 'config')), []);
+fs.mkdirSync(path.join(root, 'config/backups/database'), { recursive: true });
+const candidate = path.join(root, 'config/backups/database', original.backup.backupId + '.db');
+fs.copyFileSync(source, candidate); assert.equal(sha(candidate), original.backup.contentHash);
+const primary = path.join(root, 'config/config.db');
+fs.writeFileSync(primary, 'I394 intentionally corrupt isolated primary for product backup restore');
+const record = { root, source, candidate, backup: original.backup, realProductBackup: true, seededSessionIndex: false, corruptPrimarySha256: sha(primary), candidateSha256: sha(candidate), executableSha256: packaged.manifest.executableSha256, sourceProgramExitedZero: true };
+fs.writeFileSync('.playwright-mcp/portable-I394-recovery-setup.json', JSON.stringify(record, null, 2));
+console.log(JSON.stringify(record, null, 2));

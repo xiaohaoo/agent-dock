@@ -1,0 +1,34 @@
+I388 Gemini上游独立计量（2026-11-11）
+
+需求与设计：P4/R2/R7/R8/U2/U4；实现方案§11.3、§13.3、§20.2 I388。
+范围：已有Chat/Responses入站→Gemini上游JSON/SSE，复用原生observe_json/GeminiObserver；原生Gemini、Messages专用I365、真实Provider/工具/密钥链/网络资格保持。无新依赖、IPC、迁移或前端变更。
+依据：doc/验证/2026-10-30-Gemini-UsageMetadata.json及I367/I368保存的Google discovery。原生prompt包含缓存，candidates与thoughts分开，工具提示另有计数。内部沿I367/I368，普通输入=prompt-cache，输出记录候选，缓存创建和费用未知；客户端总输出仅在候选及thoughts均已知时求和，reasoning细分为thoughts，缓存读保留/写未知。total仅在工具提示显式0时保留原生total；缺失/非零不臆造映射。原生候选数与客户端含推理输出数不同是既有内部合同与客户端字段语义的明确边界，不从客户端反算内部计量或费用。
+SSE原生校验完整帧后转换，终态内容可以参与转换，但计量和成功终标记等真实EOF及三层校验。中间累计快照不求和，终帧缺失类别不继承中间用量。EOF前取消/超时/停服全部计数未知，非法格式清空用量；STOP/MAX_TOKENS正常映射，SAFETY或promptFeedback拒绝为upstream_rejected，已响应不重试。有效终态刷新空闲期限，注释心跳不刷新。
+
+实现位置
+src-tauri/src/router/protocols/gemini_native/response.rs：提取原生用量归一化供原生记录与Chat投影共用，投影的候选+推理溢出只在转换边界拒绝，不改变原生计量合同。
+src-tauri/src/router/protocols/gemini_native/stream.rs：feed_for_conversion消费已校验完整帧，保存原终态待EOF资格；原生feed仍留待EOF才发布终帧。
+src-tauri/src/router/protocols/gemini_native.rs：公开模块内chat_usage入口。
+src-tauri/src/router/protocols/adapters.rs：SSE终帧替换旧快照，按验证投影输出用量，JSON基础适配器保留Messages专用候选计量；Gemini responseId/modelVersion在流中沿原生身份投影。
+src-tauri/src/application/routing_runtime.rs：Chat/Responses到Gemini先原生JSON/SSE验证再转换，客户端JSON覆盖投影，内部采用原生measurement，EOF前未知。
+src-tauri/src/tests/routing_chat_stream/gemini_upstream_usage.rs：5项测试（1纯逻辑+4实际TCP组）。现有harness扩展前缀和在途流；普通成功夹具显式零thoughts/tool提示、合法modelVersion，用量缺失省略对象；保留原生/专用夹具字节。
+
+验收输入与结果
+四组实际TCP合计78次入站/78次上游：两个入站×（成功/零/长度JSON/SSE 6次，七类缺值/工具提示JSON/SSE 14次，非法/拒绝16次，生命周期3次）。均实际SQLite落库，临时测试目录和内存凭据，不等于真实外部账号或系统密钥链。
+成功：prompt12/cache2/candidates4/thoughts3/toolPrompt0/total19，Chat与Responses客户端12/7/19且reasoning3/cache2；内部普通10/读2/候选输出4/缓存写未知，费用未知。显式全零保留0，但未知缓存写和计费资格仍不能报告免费。MAX_TOKENS保留length/incomplete。Chat文本只出现一次，Responses只1个output_text.delta，最终快照允许包含相同正文。
+缺值：cache/thoughts/candidates/toolPrompt/total或整个usage缺失，以及toolPrompt1/total20。缺thoughts或候选，客户端输出未知；缺/非零toolPrompt时客户端total未知；缺cache内部普通输入未知；终帧无usage时不沿用中间普通7/读1/输出1。14次/入站均费用未知。
+非法：负数、u64溢出、cache>prompt、总数不一致、非法模型JSON/SSE，另流中身份变化/坏尾，SAFETY/promptFeedback JSON/SSE；16次/入站均失败、无成功DONE/response.completed、无私有错误正文，单次尝试不重试。
+生命周期：心跳不延长空闲、客户端断开、一次完整终态帧组后HTTP未EOF停服。3次/入站均用量/费用未知，实际流Drop释放，已知实际模型保留，无成功终标记。
+纯逻辑：缺失/空对象/非法null、总输出checked_add溢出、单字节UTF8/SSE分片、原生feed扣留终帧/转换feed完整帧及EOF前未知、EOF后普通10/候选4/费用不支持。
+
+验证
+相关命令：cargo test --manifest-path src-tauri/Cargo.toml --offline -j 1 --lib -- routing_chat_stream routing_responses protocols::adapters protocols::anthropic_messages protocols::gemini_native chat_usage billing --test-threads=4
+最终相关回归152通过/0失败/1忽略，执行67.70秒，生产Rust检查通过。
+1项忽略：responses_native_codex_uses_axum_and_real_keychain_without_exposing_credentials，需显式Codex0.162.1路径、原生CLI与系统密钥链，不计通过。
+日志：.playwright-mcp/gemini-usage-I388-final-regression.log、gemini-usage-I388-production-check.log。
+首轮退出101：148通过/4失败/1忽略，编译5m19s、执行69.67秒，1587未选；原始日志gemini-usage-I388-regression.log和first-regression-failure.log保留。四项失败为harness重序列化原生missing_usage（原字节断言保留）、Responses快照正文出现次数误判（改为唯一delta）、blocked夹具可变索引插入candidates:null（改get_mut）、通用JSON投影影响Messages专用候选输出（将新JSON覆盖限定Runtime Chat/Responses路径，Messages断言保持）。先登记§20.2后修正，不放宽原生格式或失败规则。
+第二轮退出101：151通过/1失败/1忽略，编译4m32s、执行71.36秒；gemini-usage-I388-second-regression-failure.log保留。新client_usage测试辅助函数误要求长度SSE为response.completed，实际合法response.incomplete/max_output_tokens且用量12/7/19，按显式长度场景分别核对终态，生产行为不变。
+PowerShell5日志为UTF16，部分中文终端输出存在乱码，英文测试名称/数量/退出码可核对，中文语义以UTF8测试和合同为准。
+最终测试编译5m16s、执行67.70秒，152通过/0失败/1忽略/1587未选。生产cargo check --manifest-path src-tauri/Cargo.toml --offline -j 1 --lib退出0，50.35秒、28条既有告警。八个Rust修改文件rustfmt --check及git diff --check退出0。node .playwright-mcp/session-export-I382-traceability.cjs核对77编号，无缺失/额外/重复，289处本地证据链接全部可达。
+全部监控任务已终态：首轮5550d9fc-f1f0-4024-8052-567dd07fa35e退出101；第二轮2a83b4f4-8e57-483e-92eb-d26c6cd105cb退出101；最终ca058e76-214e-4dc1-afe6-a44354597b1d退出0；生产956773b8-f103-462a-b10c-b27cdba556ee退出0。观察超时均接续同句柄，没有因等待超时重启。
+全部77项整项状态保持；未重跑无关完整库，I378间歇失败待定位、I383旧全量失败保留。真实Provider/SDK/CLI/系统密钥链、秘密场景及macOS/Linux未验证；release/便携目录未重建。原生签名/全部内容无损、其他协议组合及Messages入站跨协议流式初始计量仍未完成或待决，不因本机合成上游通过授予正式资格。

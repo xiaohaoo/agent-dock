@@ -1,0 +1,118 @@
+{
+  "intentHash": "63e12966c6d07e7165ad3f5a3f142b51e2ab2401d9db9f67a501be3424c01356",
+  "review": {
+    "operationId": "a27ff17a-9731-427b-90d3-f3714ebb42fe",
+    "projectId": "6f18b452-35a2-4cb2-bf79-35fb717aac19",
+    "snapshotId": "6f18b452-35a2-4cb2-bf79-35fb717aac19",
+    "status": "preview",
+    "nativeProjectionPending": false,
+    "nativeProjectionBlockReason": null,
+    "configurationDiff": {
+      "currentStateHash": "00f1c30ea618075d02cb1dc6c8399a555a6b3e594cc681ba49ca7f11d7126f0b",
+      "toolList": [
+        {
+          "toolId": "claude_code",
+          "current": {
+            "mode": "direct",
+            "providerId": "585a3c69-dc2f-472e-902a-bd3819b04a4d"
+          },
+          "desired": {
+            "mode": "direct",
+            "providerId": "585a3c69-dc2f-472e-902a-bd3819b04a4d"
+          },
+          "providerBindingChange": {
+            "providerId": "585a3c69-dc2f-472e-902a-bd3819b04a4d",
+            "current": {
+              "enabled": true,
+              "sortOrder": 0,
+              "modelMapping": {
+                "default": "fixture-project-model"
+              }
+            },
+            "desired": {
+              "enabled": true,
+              "sortOrder": 0,
+              "modelMapping": {
+                "default": "fixture-project-model"
+              }
+            }
+          },
+          "resourceChangeList": []
+        }
+      ]
+    },
+    "conflictList": [],
+    "toolConflictList": [],
+    "validatedToolList": [
+      "claude_code"
+    ]
+  },
+  "fileList": [
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.mcp_user",
+      "beforeHash": "6fef8235b7f7bff0cf28ad32046e3b1ea693328d1b982e4112454abe31aae920",
+      "afterExists": true,
+      "afterHash": "6fef8235b7f7bff0cf28ad32046e3b1ea693328d1b982e4112454abe31aae920",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.prompt_user",
+      "beforeHash": "5b7d408576b0b40bc193b20c8974207bc4399827573f598efd14a91f07904119",
+      "afterExists": true,
+      "afterHash": "5b7d408576b0b40bc193b20c8974207bc4399827573f598efd14a91f07904119",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.config",
+      "beforeHash": "83ed7362cdd6a02ac388a01d86f3b77a472f1fae5750171a6f050b41913391f3",
+      "afterExists": true,
+      "afterHash": "83ed7362cdd6a02ac388a01d86f3b77a472f1fae5750171a6f050b41913391f3",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.skill.3743887a-cf04-4e61-9d65-0a8c4792d785.skill.md",
+      "beforeHash": "dfa582bb8a5015c9ba6b6666e886be05a55abc29980c84359d1343be53248e92",
+      "afterExists": true,
+      "afterHash": "dfa582bb8a5015c9ba6b6666e886be05a55abc29980c84359d1343be53248e92",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.skill.3743887a-cf04-4e61-9d65-0a8c4792d785.参考资料/空白.txt",
+      "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "afterExists": true,
+      "afterHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.skill.3743887a-cf04-4e61-9d65-0a8c4792d785.参考资料/说明.md",
+      "beforeHash": "4473ab8ccd3c2551c823bdd8101bdd8c345f9fbfb4e281eaaf14a8076c753148",
+      "afterExists": true,
+      "afterHash": "7181e4e4d0b8bf5f41895d11998d8ccfef2f08c92a16104c737bdf20f26f2158",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": true
+    }
+  ]
+}

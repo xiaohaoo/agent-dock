@@ -1,0 +1,18 @@
+# P9/P11/R11 需求编号补齐审计
+
+## 范围
+
+- **P9**：Provider 全局实体、工具绑定与 revision CAS 已存在；跨三个工具的真实原生投影仍未验证。
+- **P11**：Claude Desktop 工具契约和 Provider 槽位映射需要固定版本外部证据，当前未核实。
+- **R11**：路由候选要求 Provider `route_eligibility=allowed` 且 `verification_state=verified`；账号认证入口仍保持 `unsupported_version`，官方订阅账号兼容性未核实。
+
+## 验证
+
+- 77 项稳定编号审计：P9、P11、R11 均已登记设计位置和状态。
+- `cargo check --offline`：通过。
+- `npx tsc --noEmit`：通过。
+- `git diff --check`：通过。
+
+## 结论
+
+当前只能确认安全默认值和内部数据边界，不能据此宣称三个需求整项通过；待 D03/D04 的固定版本和账号证据补齐后再执行真实投影验收。

@@ -1,0 +1,40 @@
+完整快照元数据原子导入（I36）
+日期：2026-10-17
+对应需求：T3、T4、T19；整项仍为未完成。
+
+实现与合同
+- repository/portable_import_repository.rs：新增仅供内部写事务调用的十类配置元数据提交，未注册 IPC、UI 或生产同步入口。使用同一事务重新采集本机规范化元数据，复核基线及完整受管凭据清单（服务、账号、代次），检查工具配置/凭据/Skills/项目发布未完成操作，重新构建 I35 全量选择，再执行版本映射和写入。
+- 规范化元数据摘要复用 portable_preview 的有序身份/内容哈希；只排除 Reader 不采集的 Skill 文件清单，正文、绑定、版本和所有其他可移植字段仍参与。资源字节和密钥值的真实核验必须由未来 Application 编排在持锁状态完成，本层不替代该核验。
+- domain/portable_import/versioning.rs：新增行保留来源版本；已有选入行内容或版本变化取 max(local,incoming)+1，不变嵌套行及未选对象保持。版本不能越过 SQLite i64 上限。项目引用仅在来源当前版本且内容可证明对应时映射；历史引用保持过期，无法对应且与当前版本数字碰撞时停止。项目快照版本在引用映射之后比较计算，并重新计算最终计划摘要。
+- Provider/MCP 兼容本机凭据引用必须显式授权；连接/槽位不兼容拒绝，不从归档导入或删除凭据引用/密钥。新增 Provider 为 unknown/unverified；已有连接变化使核验失效。健康和运行态不从来件恢复。
+- 写入使用内部 SAVEPOINT，失败回滚后即使上层捕获错误继续提交外层事务，也不留下部分业务行。外层提交失败由既有事务入口报告 database_commit_failed，数据库整批回滚。写后执行 foreign_key_check、规范化读回哈希比较，并恢复原 defer_foreign_keys 模式。
+- 模型名称、仓库 URL、项目逻辑目录采用仅事务内暂名支持交换；模型按稳定 UUID 更新，避免删除旧模型时级联吞掉未选入路由别名。Skill 目标交换先清所选实体旧绑定再插入最终集合，未选实体不删除。
+- 所选 Skill 绑定为 pending 且旧同步依据清空；新旧资源绑定涉及的工具快照清除 desired_hash/projection_version 并增加版本，原 external_drift/conflict/recovery_required 保留，已观察 file_hash/last_written_at 不改。工具快照版本上限也拒绝，不允许 SQLite 运算溢出成 REAL。
+- portable_snapshot_repository 与 portable_export_repository 抽出同事务读取入口，原有公开采集仍使用原读事务边界，不建立第二份查询或凭据库存规则。
+
+验证与实际结果
+- 新增 tests/portable_metadata.rs 共 14 项，使用真实临时 SQLite、约束/触发器、完整快照 Reader、真实私有 Skill 文件和真实归档资源字节；凭据夹具为明确的内存 CredentialStore，不连接真实系统密钥链/上游账号。
+- 覆盖首次十类导入、UUID/定点价格/资源完整保留、数据库重开、相同输入无选择重放；十类替换和单调版本；未变嵌套版本不增加；项目来源/Provider/资源/绑定版本映射及仅改名称时的快照正文版本推进。
+- 覆盖未更新 revision 的外部元数据修改、凭据账号改变但 revision 不变、未授权或连接不兼容；模型 UUID 替换而逻辑名称不变时保留未选路由别名；模型名、仓库来源、项目目录和两个真实 Skill 目标互换。
+- 覆盖最后价格写入触发失败后的内部保存点回滚，外层继续写入仍无部分配置/暂名；延迟外键错误造成真实外层提交失败后十类回滚；历史版本保留、跨设备数字歧义拒绝、版本溢出与未完成操作阻止提交；移除旧绑定标记旧工具且保留已有漂移状态。
+- 初次测试编译因访问私有 private_file 模块失败，已改用现有 Platform 公共入口；之后 11 项定向测试中 10 项通过，唯一失败发生在构造 Skill 前置文件时的长临时路径创建，不是数据库写入。本轮没有放宽生产路径、凭据或闭包校验。纯 Repository 测试改用现有 write_private_file 创建已存在资源的前置，并增加三项边界测试；不将该测试帮助函数当作生产可恢复发布实现。
+- 最终 cargo test --offline --lib portable_metadata --quiet：14 passed、0 failed，1.67s。
+- 最终 cargo test --offline --lib --quiet：481 项，477 passed、4 ignored、0 failed，40.42s。包含完整导出/预览/准备、旧四类子集导入、安全发布/恢复、路由、会话和同步回归。
+- cargo check --offline --lib：通过，7.36s；76 条既有及内部未接生产入口的 dead-code 警告保留，没有通过 allow 隐藏模块未接入。
+- 前端未修改，保留既有独立路由和官方 shadcn/ui，不重复执行前端构建。格式、差异和文档引用检查结果在本记录收尾处补充。
+
+Windows 长临时路径调查（I37，未修复）
+- 使用独立 rustc 编译的无依赖 Rust/Win32 探针，在新建隔离临时目录对同一真实父目录调用 CreateFileW(CREATE_NEW)，仅创建空文件；不读取用户工具文件、凭据或数据库。
+- 目标路径为 162 个 UTF-16 字符，短暂名为 165 字符，创建成功；FilePublishPlan 形状的普通临时路径为 273 字符，返回 raw_os_error=3（ERROR_PATH_NOT_FOUND）；相同长路径使用 canonicalize 返回的扩展路径前缀后为 277 字符，创建成功。
+- 这支持此前失败与普通 Win32 长路径调用有关；探针仅核实原生接口创建边界，未验证生产私有 DACL、MoveFileExW/ReplaceFileW、恢复、路径别名及跨平台行为。探针空文件、源文件、可执行文件、PDB 和所属隔离目录均已清理。
+- 已登记方案第 20.2 节 I37。后续需统一原生创建、发布、核验和恢复的长路径合同及故障分类，不能以本轮测试前置改用短文件名视为修复。生产资源发布门禁保留。
+
+未完成与限制
+- 本轮完成的是内部真实 SQLite 原子写入能力；Application 导入准备尚未调用该方法，没有产品“已导入”结果、操作收据或自动启动路由。
+- 真实资源可恢复暂存/发布、提交前资源复核、跨重启恢复、取消边界、明确的凭据复用/重新录入流程、项目本机目录授权、导入 IPC/UI 仍需实现；未来编排须与本层组成同一可恢复业务闭环。
+- 未触碰用户原生工具配置、系统密钥链或外部云账户。WebDAV/S3 生产同步、删除传播、真实桌面和 macOS/Linux 行为仍未完成或验证，T3/T4/T19 不提升整项状态。
+
+交付记录收尾
+- cargo fmt --all -- --check、git diff --check 通过；Git 仅提示既有 LF/CRLF 转换警告。
+- 需求文档与验收表的 77 个唯一稳定编号集合一致；三份文档共 385 处验证目录链接均存在；T3/T4/T19 保持未完成且包含本轮 I36 记录。
+- 清理本轮生成的 portable-metadata-check.log、portable-metadata-tests.log 和 portable-metadata-full-tests.log；不清理其他未提交文件，不提交或重置工作区。

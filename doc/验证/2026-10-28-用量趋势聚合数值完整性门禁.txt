@@ -1,0 +1,17 @@
+验证标题：用量趋势聚合数值完整性门禁
+验证日期：2026-10-28
+关联需求：U3/U4/U5
+关联实现：实现方案 §13.3、§20.2 I332；`src-tauri/src/repository/usage_repository.rs`；`src-tauri/src/tests/usage_request.rs`
+
+固定夹具：隔离 SQLite 登记一条当前日路由请求，将 `request_logs.input_tokens` 在关闭约束校验后改为 -1；同一查询分别读取趋势和用量摘要。
+
+预期断言：趋势与摘要都返回内部错误；不存在把负值转成 NULL 或 0 的统计结果。既有请求重试趋势仍累计全部尝试的输出 Token。
+
+执行：
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib usage_aggregates_reject_negative_numeric_values_instead_of_using_zero`
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib usage_trend_counts_all_retry_output_tokens_on_live_daily_path`
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --all`
+
+结果：新增聚合损坏回归 1 项通过，既有重试趋势回归 1 项通过，格式化通过；保留既有 `dead_code` 警告。
+
+边界：证据仅覆盖 Windows 隔离 SQLite；真实生产日志、路由流量、远端归档、Tauri/WebView、桌面展示和 macOS/Linux 联合未验证。该增量不提升关联需求或全部 77 项整体状态。

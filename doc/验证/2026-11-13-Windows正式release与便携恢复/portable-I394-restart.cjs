@@ -1,0 +1,41 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const { chromium } = require('C:/Users/Yuwan/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright');
+const original = JSON.parse(fs.readFileSync('.playwright-mcp/portable-I394-desktop.json'));
+const output = '.playwright-mcp/portable-I394-restart.json';
+const evidence = { officialRelease: true, realTauri: true, apiReplacement: false, cases: [], errors: [] };
+const record = (name, details = {}) => { evidence.cases.push({ name, ...details }); fs.writeFileSync(output, JSON.stringify(evidence, null, 2)); console.log(name); };
+let page;
+(async () => {
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:61395');
+  page = browser.contexts()[0].pages()[0]; page.setDefaultTimeout(60000);
+  page.on('pageerror', error => evidence.errors.push(String(error)));
+  const invoke = (command, args) => page.evaluate(({ command, args }) => window.__TAURI_INTERNALS__.invoke(command, args), { command, args });
+  await page.waitForFunction(() => document.querySelector('button[aria-label="刷新实际状态"]:not(:disabled)'));
+  assert.deepEqual(await invoke('settings_get'), original.settings);
+  const providers = await invoke('provider_list', { query: null, cursor: null, limit: 200 });
+  assert.deepEqual(providers.items, [original.keepProvider]);
+  assert.deepEqual(await invoke('project_get', { projectId: original.project.projectId }), original.project);
+  for (const session of original.sessionList) assert.deepEqual(await invoke('session_get', { sessionId: session.sessionId }), session);
+  for (const indexed of original.indexList) assert.deepEqual(await invoke('session_index_status', { operationId: indexed.request.operationId }), indexed);
+  assert.deepEqual(await invoke('usage_summary', { query: { limit: 200 } }), original.usage);
+  assert.equal(await page.evaluate(() => localStorage.getItem('I394-profile-marker')), 'release-profile-kept');
+  record('正式release重启后设置/单Provider/项目/三会话60事件/原收据与6请求用量均保持，固定WebView缓存标记复用');
+  await page.getByRole('link', { name: '设置', exact: true }).click();
+  await page.getByRole('button', { name: '保存设置', exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector('button[aria-label="刷新实际状态"]:not(:disabled)'));
+  assert.equal(await page.getByLabel('回环监听端口', { exact: true }).inputValue(), '23795');
+  await page.screenshot({ path: '.playwright-mcp/portable-I394-release-restart.png' });
+  record('真实设置页面展示已保存端口23795，未保存草稿23796被明确丢弃');
+  const closeCalls = [];
+  page.on('request', request => { if (request.url() === 'http://ipc.localhost/app_prepare_close') closeCalls.push(request.url()); });
+  const closed = page.waitForEvent('close', { timeout: 30000 });
+  await invoke('plugin:window|close', { label: 'main' }).catch(error => { if (!String(error).includes('closed')) throw error; });
+  await closed; assert.equal(closeCalls.length, 1); assert.deepEqual(evidence.errors, []);
+  record('正式release无草稿关闭先一次真实退出准备后结束', { closeCalls });
+  process.exit(0);
+})().catch(async error => {
+  evidence.failure = String(error);
+  if (page) try { evidence.body = await page.locator('body').innerText(); await page.screenshot({ path: '.playwright-mcp/portable-I394-restart-failure.png' }); } catch {}
+  fs.writeFileSync(output, JSON.stringify(evidence, null, 2)); console.error(error); process.exit(1);
+});

@@ -1,0 +1,37 @@
+# Skill 批量更新恢复验证
+
+日期：2026-10-15
+
+## 验证范围
+
+- app 级批量更新操作在数据库重开时被分类为 `recovery_required`。
+- 恢复查询返回原 operation ID、原目标列表和逐项检查点。
+- 使用原请求重试可恢复为运行态，并保留已提交的逐项结果。
+- 单项更新的发布计划记录旧／新内容清单哈希；恢复时仅接受目标、更新暂存和旧版本备份与计划相符的组合。
+- Skill 目录改名为旧版本备份后，内容清单哈希保持稳定。
+- 模拟新目录已发布、旧目录已备份而数据库尚未提交；重开 SQLite 后沿用原 operation ID 补交 revision、版本、内容哈希和逐项结果，旧备份保留。
+- Skill 元数据、逐项结果、进度及游标更新使用同一 SQLite 事务。
+- 恢复面板从后端读取待恢复批量更新并以原请求继续。
+
+## 自动化结果
+
+命令：`cargo test --offline --lib skill_`
+
+结果：40 passed、0 failed、1 ignored。新增 `skill_update_recovery_keeps_batch_request_and_committed_item_checkpoints_after_restart`，使用隔离数据库验证关闭／重开后的恢复分类、原操作 ID、目标 revision、已保存逐项结果及同请求重试；`skill_content_hash_is_stable_when_update_renames_the_directory_to_backup` 验证备份目录改名不改变内容哈希；`batch_update_recovers_published_directory_after_database_restart` 使用真实隔离目录和 SQLite 模拟已发布新目录、旧目录已备份、数据库尚未提交的中断，再重开数据库并验证恢复结果及备份留存。
+
+命令：`npm run build`
+
+结果：TypeScript 检查和 Vite 生产构建通过。
+
+命令：`cargo fmt --all -- --check` 和 `git diff --check`
+
+结果：通过。
+
+## 未验证与限制
+
+- 未执行真实 GitHub 下载和多仓库批量更新；外部网络、限流、仓库变化仍需真实环境核验。
+- 未通过真实 Tauri IPC／桌面窗口操作恢复面板。
+- 未在 macOS／Linux 验证目录替换、崩溃恢复和文件系统同步语义。
+- ZIP Unicode 路径及 Unix 执行位兼容仍未完成；旧版本备份清理能力未实现，备份保留在固定 Skills 目录。
+- 暂存阶段出现无计划残留时恢复流程会保留现场并拒绝猜测；需人工核验后再重试。
+- 清单哈希和发布前再次检查不能消除不参与 Agent Dock 锁协作的外部进程竞态。

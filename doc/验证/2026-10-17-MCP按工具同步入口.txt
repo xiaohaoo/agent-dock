@@ -1,0 +1,16 @@
+# MCP 按工具同步入口验证
+
+日期：2026-10-17
+
+## 修改
+
+- `src/components/mcp-page.tsx` 在每个 MCP 的工具绑定区域增加“同步到工具”按钮，按绑定 `toolId` 和 `revision` 发起同步请求。
+- `src/components/agent-dock-workspace.tsx` 新增 `syncMcpBinding`，使用 UUID v4 operation ID、绑定 revision 和显式确认调用 `api.mcpSync`。
+- 后端尚未核实工具原生 MCP 契约时，错误原样转为页面状态提示，不展示同步成功，不修改本地绑定或原生文件。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+真实 MCP 工具版本、原生配置路径、凭据投影和桌面端到端同步仍受 `unsupported_version` 契约门禁限制。

@@ -1,0 +1,33 @@
+# 路由策略与恢复设置版本递增门禁（I349）
+
+日期：2026-10-28
+关联需求：R3/R9/R10（仅局部验证，整项未完成）
+
+实现：
+- repository/routing_repository.rs：检查路由策略、退出/启动绑定、恢复意图和错误设置的下一 SQLite 整数版本，写入显式版本值；退出阶段预先核对全部绑定，保留 CAS 与事务回滚。
+- repository/routing_resume_repository.rs：原生重接管计划的准备/完成更新复用恢复设置版本检查，不再在 SQL 中直接递增。
+- 无新增 IPC、数据库迁移或依赖，未改变工具/协议契约和凭据处理。
+
+新增隔离 SQLite 回归（tests/routing_queue.rs）：
+- routing_config_rejects_revision_increment_overflow_before_updating：从缺失配置创建 revision=1；最后一次合法保存到 i64::MAX 并重放；再次修改返回 conflict，原策略不变且没有新操作收据。
+- routing_shutdown_revision_overflow_preserves_binding_and_settings：分别构造绑定/意图设置为 i64::MAX，退出失败后原绑定、设置正文、版本和更新时间均不变。
+- routing_restore_error_revision_overflow_preserves_existing_error：清除错误遇版本上限时保持原错误和版本。
+- routing_stop_receipt_rolls_back_when_restore_intent_revision_overflows：停止操作清理意图遇上限，事务回滚成功结果，操作仍保持 running 且未写入结果。
+- routing_restore_revision_overflow_keeps_binding_and_restore_intent：启动恢复需要越过上限时返回 conflict，绑定和恢复意图保留。
+- routing_shutdown_and_resume_allow_last_sqlite_revision_and_idempotent_replay：退出/恢复合法到达最后整数版本后，重复恢复不再递增。
+
+实际命令与结果：
+1. cargo test --manifest-path src-tauri/Cargo.toml --offline --lib routing_queue -- --test-threads=4
+   test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 1491 filtered out; finished in 4.43s
+2. cargo test --manifest-path src-tauri/Cargo.toml --offline --lib routing_takeover -- --test-threads=4
+   test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 1493 filtered out; finished in 18.25s
+   包括原生接管/恢复、重开、原 ID 重放、SQL 提交失败、文件发布后待恢复证据与启动计划变化回归。
+3. cargo check --manifest-path src-tauri/Cargo.toml --offline --lib
+   Finished dev profile；通过，保留既有 23 项 dead-code 警告。
+4. cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+   通过。
+5. git diff --check
+   通过；该命令仅覆盖 Git 已跟踪的差异，Rust 新增文件由格式检查和定向编译/回归覆盖。
+
+范围与限制：
+验证来自 Windows 隔离 SQLite、临时原生文件、内存凭据存储和隔离回环服务；不构成真实 CLI、Provider、系统密钥链、Tauri/WebView、生产数据库故障、非协作外部写入或 macOS/Linux 联合验收。本轮未执行完整 Rust 库回归或前端构建，没有改动前端。全部 77 项验收及既有未核实能力门禁保持。

@@ -1,0 +1,73 @@
+Agent Dock I362：Messages 原生入站路由
+日期：2026-10-28
+关联需求：P4、R2、R7、R8；整项状态仍未完成。
+设计位置：实现方案§11.3 I362、§13.3、§20.2 D04。
+
+一、实际实现
+1. RoutingRuntime 新增契约精确路径 /agent-dock/{tool}/v1/messages，复用原归属、鉴权、Provider 选择、网络许可、密钥链、重试、超时、取消、回压、日志排空链。
+2. 新增 router/protocols/anthropic_messages 的原生请求校验与 MessagesObserver；没有另建网络转发器，没有新增依赖、迁移、IPC 或页面。
+3. 仅 Anthropic Messages 上游接入原生路径。跨协议组合在 HTTP Client 与 Provider 凭据准备之前返回 unsupported_format，不使用 Chat 形状冒充 Messages。
+4. 正式工具契约没有改动。Claude Code/Codex routing 仍未核实，不能据本轮合成上游或旧版本 CLI 证据开放生产接管。
+
+二、输入、输出与失败边界
+1. POST application/json，原有请求正文 10 MiB 上限；固定 anthropic-version=2023-06-01，可缺省，由后端向上游设置。拒绝 beta Header、其他/重复版本 Header、查询参数及未知请求字段。
+2. 支持文本、system 文本数组、用户 base64 图片、自定义工具/工具选择、对象参数调用、紧随调用的工具结果、签名 thinking/redacted_thinking 历史、enabled/disabled thinking 和受支持采样参数。原生请求只由既有模型选择逻辑替换 model，其余结构不转换。
+3. 检查字段类型、角色、标识、重复调用/孤立/重复结果、未返回结果、错误顺序、图片编码、工具名称、thinking 预算等；文档、URL 图片、服务端工具、cache_control、metadata/其他未声明语义明确拒绝。
+4. JSON 完整读取、身份/内容/终态/用量校验后返回原始字节，包括扩展字段、opaque signature、redacted_thinking、stop_sequence；不经过 Chat 重建。
+5. SSE 完整组帧后验证 message_start、内容块索引/增量/结束、message_delta、message_stop。支持交错工具参数与签名增量；拒绝孤立/重复/未闭合块、缺签名、错误类型、工具参数不完整 JSON、未知事件、错误、截断及终态后数据。
+6. 最终 message_stop 在上游 EOF、组帧及协议状态校验成功后才发布；没有 [DONE]。已响应上游不重试。JSON/流式/入口失败输出带 request_id 的稳定 Messages error，不回显上游私密错误正文。
+7. SSE 单事件 1 MiB、累计内容/工具参数 10 MiB、内容块最多 1024；CR/LF/CRLF、多行 data、UTF-8 分块均处理。ping/注释心跳不刷新有意义事件空闲时限；取消和停止释放实际上游流。
+
+三、计量安全
+1. Anthropic input_tokens 已是普通输入，不扣缓存；cache_read_input_tokens/cache_creation_input_tokens 独立保存，output_tokens 使用原生计数。
+2. message_delta 的非空累计字段更新而不相加，不允许下降。null 不覆盖已知累计输入/缓存，缺失类别不推断为 0。
+3. 流尚未完整结束，或最终停止 message_delta 没有非空 output_tokens，输出用量保持未知。起始帧 output_tokens=1 是下界，不能替代最终计数或生成完整费用。
+4. 整数超范围、负数、错类型、已知输入和超范围、TTL 总量不符均拒绝。TTL/服务端工具/非标准服务等级/未知计费字段保留正文，但标记 unsupported_pricing；不按单一缓存写价猜测复合费用。
+5. SQLite 验证普通输入、输出、缓存读写、请求模型/实际模型、工具、尝试编号、最终归属、失败/unknown/cancelled 与脱敏。缺全部用量及缺最终输出用量均 cost_nano_usd=NULL。
+
+四、外部协议依据
+固定官方仓库：anthropics/anthropic-sdk-typescript
+提交：50572e0dd036a85347dc870010ad313490df6830
+文件：src/resources/messages/messages.ts
+URL：https://raw.githubusercontent.com/anthropics/anthropic-sdk-typescript/50572e0dd036a85347dc870010ad313490df6830/src/resources/messages/messages.ts
+Git blob SHA1：1bf1cc102a8f421eb529d2ff2d97fda16fb5a6e5
+正文：229770 字节
+SHA256：e4a57d12f91fa40aecaa14304e93132eab36b2427741030d720e92cd913c8cb9
+保存：.playwright-mcp/messages-I362-official-sdk-pinned.ts
+早先 main 快照 SHA256 与固定提交相同。SDK 明确 input 总量为普通输入+cache creation+cache read，并列明累计 message_delta、签名不变、内容块、停止原因及 TTL 字段。
+官方文档索引原始返回：messages-I362-events.json、messages-I362-input.json、messages-I362-stream.json，均位于 .playwright-mcp/。
+create/streaming 官方网页虽然 HTTP 200，但正文是 App unavailable in region，不计成功文档读取。固定 raw URL 初次传输失败、curl 两次超时，后来用 GitHub contents API 取得完整固定提交正文并验证摘要；未使用部分下载作为字段证据。
+专用文件工具的允许目录映射为 D 盘，访问当前 C 盘工作区拒绝；随后使用本地 apply_patch 保存公开索引，不更改工具权限。
+
+五、验证结果
+最终命令（src-tauri 目录）：
+cargo test --offline --lib -- anthropic_messages messages_native responses_bridge routing_chat_stream routing_responses protocols::adapters chat_usage chat_stream_forwarding --test-threads=4
+结果：83 通过、0 失败、1 忽略，1479 项过滤；库共 1563 项，未执行完整库。编译 1m50s，执行 27.15s。
+原始日志：.playwright-mcp/messages-I362-final-usage-regression.log。
+忽略项为既有真实 Codex 0.162.1/系统密钥链测试，本轮没有运行。
+最终 cargo check --offline --lib：通过，13.62s，28 条既有 dead_code 告警。
+原始日志：.playwright-mcp/messages-I362-production-final.log；之前修正错误闭包后的检查也通过，位于 messages-I362-production-check-verified.log，但最终以 production-final 为准。
+相关 8 个 Rust 文件 rustfmt --check（edition 2024，skip_children=true）通过；git diff --check 通过，保留仓库既有 LF/CRLF 提示。
+Node 审计：77 个稳定需求编号唯一、无缺失，P4/R2/R7/R8 四行均映射 I362；4 份 JSON 夹具可解析，官方 SDK 字节数/摘要一致。审计结果：.playwright-mcp/messages-I362-document-audit.json。
+无前端变更，未重复 TypeScript/Vite、桌面或发布构建。
+新增 14 项：9 项协议/边界测试、5 项实际回环 HTTP 测试。
+本轮 HTTP 样例共 53 次入站、32 次上游调用；其余请求在入口、资格或转换准备阶段拒绝。使用正式 RoutingRuntime、实际 TCP、隔离 SQLite、合成上游及 MemoryCredentialStore。
+成功样例覆盖 JSON/SSE 的文本、签名思考、工具调用、停止序列、缺用量、TTL、缺最终输出；输入含图片、签名历史/工具结果，逐结构比对上游请求，普通响应核对原始字节。
+拒绝覆盖未知字段、版本/beta/查询、Origin、方法、工具归属、鉴权不匹配、三个跨协议上游，以及正式 Claude/Codex 工具契约未开放。
+失败覆盖无效计量/终态/内容块、超限 JSON/事件、错误 MIME、传输错误、截断、孤立/未闭合块、坏工具 JSON、错误/终态后坏帧；检查不泄密、不发布 message_stop、不重试。另验证心跳超时、客户端取消和停服释放。
+
+历史轮次如实保留：
+- messages-I362-initial-tests.log：10 通过、2 失败；修正测试 CRLF 解析及传输中断应为 504 的既有口径。
+- messages-I362-regression.log：82 通过、1 既有忽略；当时还没有新增的生产门禁测试和最终输出缺失保护。
+- messages-I362-production-check.log、messages-I362-regression-final.log：补齐统一错误格式时移除旧 helper 后仍有前置调用，编译失败；修复为先建立协议错误闭包，再创建日志 producer。
+- messages-I362-regression-verified.log：82 通过、1 失败、1 忽略；测试更新路由认证方式时漏掉数据库要求的凭据引用，CHECK 拒绝。修正隔离夹具的引用，不削弱正式约束。
+- messages-I362-regression-accepted.log：83 通过、1 忽略；之后发现并补齐“最终缺输出不能沿用起始计数”的产品边界，须以最后回归为准。
+- 一次 rustfmt 命令使用了不匹配工作目录的前缀，未格式化文件；随后从项目根执行正确命令。一次文档审计因读取过多输出被截断，未执行改文档操作；收窄到四行后更新。
+
+六、交付状态与局限
+已编码：本合同声明的 Messages 原生入站与同协议转发、独立计量、安全拒绝和恢复/取消归属。
+已完成且已验证：本合同声明的本机协议/HTTP/SQLite 子范围及静态检查；证据和实际限制见第五节，不能提升全部协议或原生工具验收。
+已完成但未验证：真实 Provider/SDK/CLI、Tauri/WebView、系统密钥链、非 Windows 联合与真实接管/退出恢复。当前 Codex 0.163.0 与历史固定 0.162.1 不一致，本轮未执行旧原生 ignored 测试，也不绕过其版本/摘要断言。
+未完成/受 D04 子范围待决约束：Messages 跨协议转换、初始流用量和签名/stop_sequence 的无损规则、其余未声明能力、真实工具生产资格。
+没有重建 I356 release/便携包，没有启动真实工具或写入用户工具文件/系统凭据。
+需求开发§9.2 的全部 77 项编号保留，P4/R2/R7/R8 增加本记录；不因局部通过提升整项状态，整体开发目标保持 active。

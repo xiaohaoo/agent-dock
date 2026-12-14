@@ -1,0 +1,7 @@
+# shadcn/ui 容器组件增量验证（2026-10-16）
+
+- 使用官方 shadcn CLI registry 生成 `card`、`badge`、`table` 源码，组件位于 `src/components/ui/`，依赖既有 `cn`、Radix 和 class-variance-authority。
+- Provider 列表迁移到 `Table`、`TableHeader`、`TableBody`、`TableRow`、`TableHead`、`TableCell`，保留拖拽排序、分页、空状态和操作按钮。
+- Provider 启用状态改用 shadcn `Badge` 展示；用量趋势面板使用 shadcn `Card` 容器，保留趋势筛选、SVG 图表和逐日明细。
+- `npm run build` 通过；`git diff --check` 通过。
+- 真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放未验证。

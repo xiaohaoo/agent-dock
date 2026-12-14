@@ -1,0 +1,22 @@
+# 配置发布 pending 状态机验证（2026-10-16）
+
+实现位置：`src-tauri/src/repository/config_operation_repository.rs`。
+
+验证内容：
+
+- 创建配置发布计划时，在同一事务登记 `operations`、`pending_operations` 和 `pending_operation_files`，保存 request hash、expected revision、before/after hash、临时文件和回滚临时文件引用。
+- 同一 operation ID 和 request hash 重放幂等；复用 operation ID 但改变 request hash 返回 `operation_id_conflict`。
+- 文件阶段支持 `planned → staged → published`，操作阶段支持 preparing、publishing、files_published；`prepared` 映射到 operations 的 preparing，避免越过数据库约束。
+- 恢复失败会把操作和所有未完成文件标记为 `recovery_required`，之后禁止继续推进发布阶段。
+- 完成结果写入 `config_operation_results`，保留 revision 与终态；完成后清理 pending 行，operation_status 仍可读取终态。
+
+证据：
+
+```text
+cargo test --offline --lib config_operation --quiet
+3 passed, 0 failed
+cargo fmt --all -- --check
+通过
+```
+
+限制：尚未接入未核实工具的真实原生配置写入命令，不能据此宣称工具配置发布闭环完成。

@@ -1,0 +1,26 @@
+{
+  "integrity": "ok",
+  "pendingCount": 0,
+  "referenceCount": 3,
+  "encryptedBackupCount": 2,
+  "databaseUnchanged": true,
+  "allReferencesAbsent": true,
+  "originalConfigDecryptedMatch": true,
+  "referenceList": [
+    {
+      "service": "agent-dock",
+      "account": "backup/aa396da8-30f9-4e56-abd2-b3de77940839/5e0cf608-29a4-4a12-8796-eb28de61e8f2",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/dcb69c59-d99e-461e-8232-6ca0d7550c46/037e364d-ceda-4863-9356-f901a99b4c11",
+      "absent": true
+    },
+    {
+      "service": "agent-dock",
+      "account": "provider/632d2291-8c38-4c41-bddc-d9b65388ab90/api_key/96f8dae7-b200-44fa-b4d0-c16e3294505a",
+      "absent": true
+    }
+  ]
+}

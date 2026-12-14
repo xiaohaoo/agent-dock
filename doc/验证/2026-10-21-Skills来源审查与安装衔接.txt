@@ -1,0 +1,22 @@
+I169 Skills 来源审查与安装衔接
+日期：2026-10-21（Asia/Shanghai；浏览器 UTC 日志可能为 2026-10-20）。
+关联需求：M9/M10，整项仍未完成。设计位置：doc/实现方案.md §20.2 I169（编码前合同、实施结果及命令表）。
+生产代码：src-tauri/src/domain/skill.rs、application/skill_install_service.rs、application/skill_search_service.rs、commands/skill.rs、lib.rs；src/api.ts、src/routes.ts、src/components/skill-source-page.tsx、skills-page.tsx、agent-dock-workspace.tsx。
+
+来源依据：只读读取 vercel-labs/skills main 的 docs/commands.md，核实 GitHub owner/repo 及 --skill 按名称选择的约定；真实 skills.sh/api/search?q=brand-guidelines&limit=3 返回 id/source/skillId；GitHub 仓库元数据确认 canonical full_name/html_url/default_branch/private/disabled。原始响应和请求地址归档 .playwright-mcp/skill-source-compatibility.json。检索名称不能推定仓库内目录，默认分支不能猜 main。证据只代表实测时刻，不声明第三方长期兼容。
+
+实现：新主窗口 skill_source_resolve 只收 UUID v4 和受限 owner/repo/skill，固定 GitHub API 元数据→完整树；精确核对归属、规范 HTTPS 地址、正数仓库 ID、公开/未禁用、合法默认分支。重定向、私有、迁移、错归属和异常数据失败，不认证或回退其他来源。复用目录检查四槽、原 ID 取消、30 秒总预算、8 MiB 响应、100000 条目、256 候选、严格 JSON 和不完整树拒绝；共享客户端禁代理/重定向/隐式重试。搜索客户端同时关闭代理和自动重试。来源检查不写库/目录、不下载正文、不执行 Skill。
+页面：/skills/install/source?candidateId=...，真实第三方 shadcn/ui Card/Button/Alert/Progress 与主题令牌；遵循本地 TypeUI Fundamentals，未调用远程 TypeUI MCP。展示原候选、核实来源/默认分支/树 SHA，必须明确选择实际目录，包含合法空串根目录，不自动匹配名称。继续时进入既有 GitHub 确认页并携带同一快照；保留原安装/恢复、草稿保护、离页原 ID 取消和迟到结果失效。刷新来源地址要求重新显式检查，不自动联网或安装。
+
+实际执行：
+1. CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0，cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -- -C debuginfo=0 通过。最终产物 tauri_app_lib-b56a22326e873c38.exe；1 条既有 write_memory dead_code 警告。日志 .playwright-mcp/skill-source-test-compile.txt。
+2. 最终产物 skill_source_：4 passed、0 failed、1178 filtered；application::skill_install_service::：28 passed、0 failed、3 ignored、1151 filtered；skill_search_service：5 passed、0 failed、1177 filtered。新增成功路径、元数据顺序/根目录、不猜 slug、非法 schema/标识、错 id/归属/URL/private/disabled/branch/缺字段、重定向/重复 JSON/非成功正文脱敏、等待元数据取消及共享槽释放。日志 skill-source-rust-tests.txt、skill-source-service-tests.txt、skill-source-search-tests.txt。
+3. 显式执行 skills_sh_search_source_review_and_snapshot_install_production_pipeline --ignored --nocapture：1 passed、0 failed、1181 filtered，4.24 秒。日志 .playwright-mcp/skill-source-production-install.txt。生产搜索找到 anthropics/skills/brand-guidelines；生产来源审查读取实际默认分支/树 dbd4588f9e1033efb41dad4bef2f7947c8993d44，用户选择的等价测试输入为 skills/brand-guidelines；生产安装入口下载并原子发布 2 个文件，安装收据目录和版本核对通过，重开 SQLite 后原 ID 返回相同收据。仅随机隔离程序根目录；无凭据、无用户工具配置写入、无 Skill 执行，夹具结束清理。其余两项公网条件检查保留 I168 当时的通过证据，本轮未重复执行。
+4. tests::skill_recovery::：13 passed、0 failed、1 ignored、1168 filtered；辅助子进程由父测试真实运行；tests::skill_archive::：14 passed、0 failed、1168 filtered。日志 skill-source-recovery-tests.txt、skill-source-zip-tests.txt。一次错误过滤 skill_install_recovery 匹配 0 项，不计验证，之后按真实命名重新完整执行。
+5. npm run build 最终通过（错误提示修复后的完整源代码），保留既有主 chunk 581.69 kB 警告；cargo check --manifest-path src-tauri/Cargo.toml --offline 通过，保留 19 条既有 dead_code 警告；cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check 通过。日志 skill-source-build.txt、skill-source-check.txt、skill-source-fmt.txt。
+6. 真实组件、显式 API 替身 13 组通过：明确选择/Enter/dirty/SHA、清除、空树、失败/错误归属/SHA/path/重复目录、原 ID 取消、取消未确认、来源切换迟到、卸载取消、非法/重复 query。日志和脚本 .playwright-mcp/skill-source-ui.json、verify-skill-source.js、skill-source-harness.html/.tsx。最终构建期间一次重跑超时，构建结束后独立重跑 13 组通过，不把超时尝试计通过。
+7. 正式 agent-dock-workspace + HashRouter，IPC/关闭事件显式替身 7 组通过：skills.sh 搜索→独立来源页不自动请求；返回取消守卫保留草稿；关闭守卫；history 返回守卫；继续无重复确认且保留仓库/分支/目录/SHA；原安装入口提交并返回列表；刷新要求重新检查。报告 skill-source-workspace-ui.json，夹具 skill-source-workspace.html/.jsx，脚本 verify-skill-source-workspace.js。早期尝试有同文档 hash 导航残留草稿和标题同名定位失败；改为强制新文档与明确标题层级后完整通过，未据此修改生产守卫。
+8. 三状态 default/candidate/error × light/dark × 1100/390 px 共 12 组通过；无横向溢出、按钮最低 44 px，已检查启用文字浅色最低 4.741667、深色最低 6.938930，均不低于 4.5:1。对比度检查逐层合成真实半透明背景，排除禁用文字；不代表完整 WCAG 验收。此检查发现来源页浅色错误 Alert 的标题约 3.97、说明约 3.95，已仅在该页面沿 destructive/foreground 令牌混色并改说明为正文色，重跑通过。报告 skill-source-visual.json、verify-skill-source-visual.js、六张 skill-source-{default|candidate|error}-{light|dark}-390.png；已目视浅色错误窄屏截图，来源/SHA换行和按钮可见。首次视觉重跑未清候选状态，后修夹具显式清理；失败尝试未计通过。
+9. git -c core.safecrlf=false diff --check 通过，日志 .playwright-mcp/skill-source-diff-check.txt。大量既有未提交和未跟踪改动保留，无重置、清理或提交；本轮无新增依赖/数据库迁移。
+
+限制：未执行完整 Rust 库回归。真实 Tauri IPC/原生关闭、桌面 WebView/完整键盘与屏幕阅读器、macOS/Linux、真实公网限流/中断/超时未验证；浏览器替身不代替桌面或真实网络证据。私有仓库、GitLab、任意 Git/远程 ZIP 等未核实来源不开放；skills.sh 不直接下载，不执行 npx。M9/M10 整项仍未完成。

@@ -1,0 +1,11 @@
+﻿{
+    "scenario":  "recovery-restart",
+    "processId":  48288,
+    "root":  "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-recovery-20261113",
+    "port":  61396,
+    "profile":  "official release",
+    "executableSha256":  "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+    "cacheOverrideEnvironment":  false,
+    "nativeHomesIsolated":  true,
+    "startedAt":  "2026-11-13T06:08:03.5838158Z"
+}

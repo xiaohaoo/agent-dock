@@ -1,0 +1,114 @@
+日期：2026-10-18
+对应决议：实现方案I67/I18、§13.1/13.2/13.3；需求U1、S1～S8的限定增量。
+全部77项整项验收状态不因本轮子范围验证提升；整体仍未完成。
+
+一、原生来源和开放范围
+Windows本机、唯一CLI安装、精确codex-cli 0.162.1。
+可执行文件：C:/Users/Yuwan/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe。
+SHA256：dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a；有效签名来源沿用I60。
+日志：{CODEX_HOME 或用户 .codex}/sessions/YYYY/MM/DD/rollout-<本地时间>-<UUID>.jsonl。
+探测设置独立CODEX_HOME及另一个工具的空目录，不枚举用户已有私人会话/认证；不改变用户PATH和配置。
+CLI会自行包含当前工程说明、技能声明和环境快照；它们是原生上下文，不能当作真实用户提问或会话标题。
+本机回环Responses SSE只返回固定文本和思考摘要，没有工具调用，不访问真实模型账号或执行生成的工具操作。
+不属于多Agent开发或委派实现工作。
+首次单文本隔离目录：codex-native-Ef90wI，13个原生事件，exit0、固定文本/模型/Bearer匹配。
+思考/缓存探测目录：codex-native-6wGoUq，15个原生事件，usage输入10、缓存4、输出3、推理2、总数13。
+非交互恢复探测：codex-native-G69jLV，同一原生UUID经exec resume追加第二轮，ordinal连续至27、28个原生事件。
+恢复过程仍限定同一隔离CODEX_HOME和只读sandbox，返回固定文本；不等于交互TUI恢复或桌面复制验收。
+最终生产服务联合结果见末尾追加记录。
+
+二、原生语义
+session_meta明确session_id/id、cli_version、thread_source=user和cwd；文件UUID必须匹配，不接入子Agent来源。
+response_item才作为文本/思考/工具/图片的原始响应项；event_msg.item_completed保留为system元数据，避免重复正文。
+user.text内容标记区分实际用户输入与agents_md.instructions/environments等上下文，标题只取首个明确用户输入。
+明确turn_id来自事件payload或原生passthrough才映射turnId；未知事件不靠位置推断步骤或完整轮次。
+token_usage_record.usage按会话+response_id去重及更正；turn_token_usage/thread_token_usage和token_count累计数据不再计费。
+输入Token归一化为input_tokens-cached_input_tokens，缓存读取独立保存；output_tokens已含推理，不再加reasoning_output_tokens。
+检查非负整数/SQLite范围、缓存不大于输入、推理不大于输出和显式total一致性；非零缓存写入尚未核实，拒绝该行。
+请求模型来自同轮turn_context；实际模型、Provider、请求成功状态和上游耗时缺失时保留未知。
+task_complete记录的是轮次结果，不能直接认定多个上游响应都成功或把整个轮次耗时当成每次请求耗时。
+本轮使用OpenAI Docs技能：Context7官方API索引提供输入/输出细分线索；直接Responses和prompt-caching官方页面均HTTP403。
+没有把无法读取的官方页面计为已读证据；精确版本字段映射由上述签名CLI和可重放的回环原生记录核实。
+
+三、实现位置
+contracts/tools/codex.toml契约v3增加固定来源和恢复模板，原有Responses API Key直连契约保留。
+platform/sessions.rs：固定年/月/日与rollout命名、日期和时间界限，10000目录项/2000文件/单文件100MiB。
+源ID为含规范化根的路径摘要；索引和恢复重新发现核实，不接受前端任意路径；拒绝链接/reparse、硬链接及非本机路径。
+domain/session/codex.rs：严格JSON/重复键拒绝、递增ordinal、版本/会话/轮次校验和有界内容块展开。
+单行10MiB、最多1000块、正文/元数据分别1MiB、展开总字节10MiB；未知结构保留而不模拟成功。
+application/session_index_service.rs：复用I66的凭据锁/ExportSafetyService、受保护读取和消息/用量/游标同批事务。
+Codex每次增量回放已提交前缀重建版本/轮次/模型状态，不把进程缓存当作可靠游标；回放不重复持久化。
+截断/内容改写沿用完整已观察前缀摘要和旧offset CAS；有效前缀、错误偏移、半尾等待、取消及SQL失败共用既有逻辑。
+application/session_service.rs：按实际工具重新核实唯一CLI版本与来源，生成codex resume UUID预览。
+前端SessionFileDiscovery继续在独立/sessions路由使用真实第三方shadcn/ui，原生工具归属锁定，Codex标签与支持范围更新。
+固定夹具：tests/fixtures/codex/3/main-session，包含input、expected_projection、expected_unknown_preservation、metadata。
+会话/轮次UUID、目录、工程/开发说明和world_state主体已规范化；保留原生类型/ordinal/用量/content_item_kinds。
+未新增依赖、数据库迁移、前端文件权限或语义CSS类。
+
+四、自动检查范围
+tests/codex_session.rs新增普通测试覆盖生产发现/索引/搜索/导出、黄金投影及未知结构、无变化和操作幂等；
+半尾追加、同response_id更正、跨批次模型上下文回放、截断重建且历史用量不重复；
+错版本/身份/来源/role/ordinal/Token/缓存/total、缺首元数据/重复JSON、未知用量和忽略累计计费；
+认证语法、受管秘密原文/base64、密钥不可用、错日期/时间/嵌套目录/硬链接、SQL整批撤销与正式取消入口。
+普通测试使用真实隔离文件/SQLite与MemoryCredentialStore，不作为真实密钥链往返证据。
+首轮8项定向通过；后续完整回归与原生ignored测试结果见末尾。
+首轮完整回归发现取消夹具仅手动改cancel_requested字段，未使用正式取消状态入口；已改用request_operation_cancel再验证。
+
+五、尚未完成或未验证
+未完成：Gemini原生日志、Codex归档/子Agent与其他版本/平台、原生日志物理删除等全部剩余会话范围。
+仅普通合成格式支持的块不扩称原生图片或工具结果覆盖；本次原生观察未返回任何工具调用。
+未验证：真实账号/费用、实际上游响应模型与延迟归属、交互恢复、Tauri桌面IPC/系统剪贴板、macOS/Linux/WSL/共享盘。
+会话生产测试若使用空凭据库存，不声明真实系统密钥条目读取；任何独立直连密钥链回归另行说明。
+不参与锁的进程在读取后仍可修改原日志，后续扫描发现；不声称原生日志与SQLite跨进程原子提交。
+TypeUI MCP当前无可调用工具，界面沿用typeui-fundamentals与已有shadcn/ui设计；浏览器组件夹具不替代IPC。
+
+六、最终验证结果
+完整回归：cargo test --offline --lib --quiet，共791项，780通过、11忽略、0失败，98.55秒。
+最后仅调整ignored测试的session-ui输出，重新发现实际已索引状态；未改变生产后端行为。
+最终定向：cargo test --offline --lib codex_native_ --quiet，10通过、1忽略、0失败，2.51秒。
+cargo check --offline --lib --quiet通过，12条既有dead_code提示；cargo fmt --all --check通过。
+前端卡片折行修正后重新npm run build通过；保留599.77kB主包体积提示。
+两个原生验证脚本node --check及git diff --check通过；差异检查仅有既有换行提示。
+
+原生联合首轮：.playwright-mcp/codex-native-WNBnu4。
+该轮先以生产直连入口/真实SystemCredentialStore发布配置：committed、pending0；两个ADBK恢复点解密原文匹配，
+nativeCredentialMatched、otherProviderPreserved、testCredentialCleanupVerified均true，databaseContainsKey为false。
+重复来源只读、专用直连/通用发布拒绝、目标不变、pending0；随后原生会话/恢复和生产索引通过。
+首轮session-ui夹具误用了索引前的发现列表，已改为重新发现后输出；不是产品索引状态缺陷。
+
+最终会话重验：.playwright-mcp/codex-native-f2V73I；未再次运行直连发布阶段，复用上述已通过证据。
+命令：node scripts/verify-codex-native.mjs <上述codex.exe> --sessions --session-resume --session-test <当前testexe>。
+当前testexe：src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe；显式执行ignored原生生产服务测试。
+CLI exit0、outputMatches/nativeAuthUnchanged为true；两次回环Responses请求的模型/Bearer匹配。
+会话UUID：01a14d0d-9eaf-70c0-ae77-043c6f598dbe；同一日志28行、30展开事件、2请求。
+生产查询status=indexed、普通输入12、缓存读8、输出6；两条thinking和两条原始assistant正文，无界面副本重复。
+另用Node内置node:sqlite只读打开隔离config.db，直接聚合request_logs核实request_count=2、input_tokens=12、cache_read_tokens=8、output_tokens=6；未修改数据库。
+Markdown导出167081 bytes，包含已保留工程/环境元数据，不把大字节数解释为额外模型响应。
+restoreArguments=[resume,UUID]；重复安装indexRejected/restoreRejected均true。
+sourceCredentialAbsent/databaseCredentialAbsent为true，关闭后检查到1个数据库文件；未声称检查WAL。
+session-ui.json已重新发现并显示已索引；正式索引、查询、搜索、详情、用量、导出、恢复预览全链通过。
+该会话测试用生产SystemCredentialStore的空库存；真实系统密钥链往返仅由上述独立直连阶段证明。
+摘要文件：session-source-report.json、session-index-report.json、session-duplicate-report.json、session-security-report.json。
+
+共用Claude会话链回归：.playwright-mcp/claude-native-IfG5GB。
+CLI exit0，两次回环原生请求；生产索引9事件/2请求、输入6/输出2、导出9368 bytes。
+thinking、tool_call和原生工具拒绝错误存在；重复安装索引/恢复拒绝，源/数据库无随机夹具Key。
+关闭后checkedFileCount=1；本轮Claude回归未执行direct密钥链阶段，不把会话证据扩写为真实条目读取。
+I66既有一次ReplaceFileW未确认现场仍保留，本轮未修改发布器，未声称原因定位或修复。
+
+七、界面观察
+Chrome page13，实际SessionsPage/SessionViewer读取f2V73I的正式后端视图，API使用明确回调替身。
+独立/sessions和/sessions/:sessionID路由、实际第三方shadcn/ui与主题令牌继续沿用。
+Codex原生日志标签、归属选择禁用、索引opaque sourceID/native:codex摘要原样传递通过。
+目录Select使用ArrowDown/Enter选中后，查询提交后端directoryId而不是绝对路径。
+详情显示30事件；搜索agent-dock-native-fixture-ok匹配两条原始回答，未重复事件副本。
+恢复核实时按钮disabled=true/aria-busy=true，仅一次回调；完成后显示0.162.1、codex resume UUID及相同配置环境提示。
+浏览器显示复制成功提示；本阶段不把浏览器剪贴板视为系统剪贴板或交互TUI验证。
+窄屏发现卡片徽标超出右侧，修复sessions-page的flex换行与长会话ID/目录折行；重观测越界元素列表为空。
+390/1100px，列表及详情深浅色均无整页横向溢出；主要操作控件44px。
+已渲染可见文字/占位文字按sRGB和祖先alpha合成检查，禁用控件排除：
+列表浅色最低4.7417:1、深色6.2317:1；恢复详情浅色最低4.5822:1、深色采样最低5.5190:1。
+本轮控制台error/warn均为空；显式turnId保留，但完整轮次/步骤边界仍未验，不提升S4。
+截图：.playwright-mcp/codex-session-390-light.png、.playwright-mcp/codex-session-detail-390-dark.png。
+TypeUI MCP仍无可调用入口；使用已安装typeui-fundamentals本地规范，没有声称远端MCP调用成功。
+本节所有检查仍不替代真实Tauri IPC、真实账号、macOS/Linux/WSL验收；77项整体状态保持不变。

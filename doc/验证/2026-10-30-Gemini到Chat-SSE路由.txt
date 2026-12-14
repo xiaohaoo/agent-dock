@@ -1,0 +1,42 @@
+Agent Dock I370：Gemini 到 Chat Completions SSE 路由
+日期：2026-10-30
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I370、§13.3、§20.2/20.3 D04。
+
+一、实现与合同
+1. Gemini 精确 streamGenerateContent 后缀及唯一 alt=sse 入站，在既有 Runtime 中接通 Chat Completions 上游 SSE，请求 stream=true、stream_options.include_usage=true；转换后的请求仍须通过10MiB预算。复用 Provider 选择、资格、网络/凭据许可、超时、取消、日志和不重试边界；无新依赖、迁移、IPC 或前端改动。Responses/Messages 上游流式继续发送前 unsupported_format。
+2. GeminiChatEncoder 直接消费原生 ChatUsageObserver 校验后的帧，不经会丢弃原生语义的通用流式中间输出。新增 feed_for_conversion 保留每一份原始 usage；原客户端转发去重行为不变。单 choice/index0、稳定响应身份、显式终态及 [DONE] 必须成立，未知非空 delta/logprobs、推理/refusal/引用等失败关闭。
+3. 文本在完整事件校验后实时发送；函数参数按并行连续 index 有界累计，ID/name 完整唯一且不可变，支持交错参数增量。累计文本和参数等内容限10MiB，非空文本事件数与调用数合计最多1024；重建后的原生 JSON 及最终 Gemini JSON 同样限10MiB，包含结构开销，不宣称正文恰好10MiB一定可成功。输入/输出单事件限1MiB；不截断正文或参数。文本出现在调用后拒绝，完整函数对象及成功 finishReason 等到真实 EOF 后才一次发布。
+4. EOF 最终编码复用 I369 JSON 编码器检查对象参数、工具/stop/length 语义及用量映射；删除已实时发送的文本，避免终帧重复正文。坏尾、坏参数、非零推理、超限、截断、超时、客户端取消或停服不发送成功终态；已响应上游不重试，错误正文脱敏。
+5. 有效 role、参数、终态和 usage 事件刷新空闲期限，心跳不刷新。内部计量来自原生观察器；完整 EOF 验证前用量保持未知，不从已收到的中间帧提交部分计量。重复相同原始 usage 幂等，细分变化即使归一化相同也拒绝；缺用量不补零，未知推理细分省略 candidatesTokenCount，日志保留原生 output。终帧发送失败可保留已经完整验证的计量，但请求归属仍为 unknown/cancelled；费用沿既有原生价格快照规则。
+
+二、外部依据与范围
+沿用 I368 的 Google v1beta discovery、固定 python-genai v1.47.0 streamGenerateContent/alt=sse/data JSON 解析摘录，以及 I369 函数 ID/Schema/Usage 字段摘录；Chat SSE 合同沿已有原生观察器和 I183 决议。本轮无新增官方抓取或真实 SDK 执行。
+依据文件：doc/验证/2026-10-30-Gemini-Native-stream-discovery.json、2026-10-30-Gemini-Native-stream-sdk.json、2026-10-30-Gemini跨协议JSON字段依据.json。它们不等于真实账号、正式 CLI 或所有模型的兼容性证据。
+
+三、验收样例与结果
+新增9项协议单元全部通过，位于 router/protocols/gemini_bridge/stream_tests.rs：
+- 请求 stream/include_usage 及其余目标拒绝；单字节 UTF-8、即时文本、EOF 终态、原生输入10/缓存读2/输出4、重复 finish/feed 拒绝。
+- 两个并行函数参数交错、完整对象及调用顺序；明确 MAX_TOKENS、未知推理细分省略、无 usage 保持未知。
+- 未知内容、refusal、跳 index、重复函数 ID、坏参数、坏尾；重复原始 usage 幂等、细分变化及非零推理拒绝。
+- 多行 data 与 CR 换行、响应 ID/model 变化、调用 ID/name/type 变化、调用后文本拒绝；心跳非进度、事件/1024块/累计内容预算。
+
+新增5项实际 TCP 回环 HTTP 测试全部通过，位于 tests/routing_chat_stream/gemini_chat_stream.rs。使用合成上游、隔离 SQLite 和内存凭据替身，不冒充真实账号或系统密钥链：
+- success/tools/length/missing_usage 四种成功，验证 /v1/chat/completions、stream/include_usage、Gemini 输出能被原生观察器解析、完整工具参数和实际模型；SQLite 两条已知原生计量及两条未知输出/费用，均一次最终尝试。
+- error/after_done/truncated/choice_usage/bad_tool/text_after_tool/reasoning/oversized_event 八类失败，无成功 finishReason、无 [DONE]、私密错误不泄露、不重试；SQLite 八条失败且输出/费用 NULL。
+- Chat 未映射 topK、Responses/Messages 未支持流式均在上游前拒绝，调用数0。
+- 首个文本在700ms内到达；心跳最终触发空闲超时，客户端断开回收上游连接，收到终态/DONE但未 EOF 时停服不发布成功；SQLite 三条 unknown/cancelled、用量未知。
+- 文本终态及工具参数事件按700ms间隔传送，EOF 另延后700ms；超过1秒总历时仍成功，证明参数/终态等事件刷新1秒空闲期限。文本提前送达、终态尚未提前发布；工具只在 EOF 后发布完整对象；SQLite 两条一次最终成功。
+
+四、验证记录
+首轮 .playwright-mcp/gemini-I370-first.log：128通过、1失败、0忽略、1502过滤；编译2分47秒、执行13.87秒。失败为 I368 旧测试仍要求 Gemini→Chat SSE 返回502，而新能力已返回200；更新旧测试到仍不支持的 Responses 目标，未改变产品错误合同迎合测试。
+随后补充2项单元、1项慢速EOF/工具TCP测试，并增加HTTP坏工具/推理/超限样例。
+最终 .playwright-mcp/gemini-I370-regression.log：132通过、0失败、0忽略、1502过滤；编译2分46秒、执行14.01秒。命令：cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture。1条既有 write_memory dead_code 告警。
+生产 .playwright-mcp/gemini-I370-production-check.log：cargo check --offline -j 1 --lib 通过，35.28秒，28条既有告警。Cargo串行；RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+格式 .playwright-mcp/gemini-I370-fmt-final.log：cargo fmt --all -- --check 通过。
+git diff --check 通过，保留工作区原有换行提示；77项编号无缺失、额外或重复，211处本地证据链接可达。分别见 .playwright-mcp/gemini-I370-diff-final.log、gemini-I370-traceability-final.log；需求§9.2只对 P4/R2/R7/R8 追加本轮证据和设计位置，保留整项状态。
+
+五、交付限制
+已完成且已验证：上述 Windows 本机协议/TCP回环/SQLite 子范围。
+已完成但未验证：真实 Provider/SDK/CLI、Tauri/WebView、系统密钥链、macOS/Linux 联合；本轮没有真实账号及对应外部环境证据。
+未完成或仍受D04门禁约束：Gemini 到 Responses/Messages 上游的跨协议 SSE、正式 Gemini CLI 接管、配对多方法契约及其他未登记格式；Messages 跨协议流式、签名/思考和 stop_sequence 无损转换不因本轮开放。
+仅在 Gemini→Chat SSE 子范围替代旧未完成描述；P4/R2/R7/R8及全部77项整项状态不提升，整体开发仍未完成。无前端改动，I356 release/便携包未重建。

@@ -1,0 +1,13 @@
+Skill 本地扫描验证
+
+实现位置：`src-tauri/src/platform/skills.rs`、`src-tauri/src/domain/skill.rs`、`src-tauri/src/repository/skill_repository.rs`、`src-tauri/src/application/skill_service.rs`、`src-tauri/src/commands/skill.rs`、`src/api.ts`、`src/App.tsx`
+
+验证范围：
+
+- Skills 页面“扫描本地目录”只访问程序目录下固定的 `config/skills`，每个实体目录要求 UUID 目录名和 `SKILL.md`。
+- 扫描递归读取实体文件，拒绝符号链接、特殊文件、无效路径、单文件超过 8 MiB、总量超过 64 MiB 或文件数量超过 10,000 的实体；错误只返回固定目录内的相对路径和稳定代码。
+- 清单按相对路径、文件大小和文件 SHA-256 排序计算内容哈希；同一 Skill ID 保留数据库中的启用状态，新增或内容变化才更新元数据 revision。
+- `skill_scan` 使用 operation ID 幂等记录，扫描结果区分发现、更新、未变化和结构问题数量。
+- `local_skill_scan_discovers_hashes_and_updates_metadata` 通过；最近完整 `cargo test --offline --lib` 为 178 项中 175 passed、3 ignored、0 failed；`npm run build`、`cargo fmt --all -- --check`、`git diff --check` 通过。
+
+边界：本地扫描不等同于 GitHub/skills.sh 搜索、ZIP/仓库安装、版本更新或工具原生文件同步；这些能力仍受 D03 与安全发布契约门禁约束。

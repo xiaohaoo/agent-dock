@@ -1,0 +1,13 @@
+# Skill ZIP 显式 Unicode 根目录
+
+## 变更
+
+`SkillInstallRequest` 不再因根目录包含非 ASCII 字符而拒绝请求；ZIP 解包层原有的相对路径、设备名、越界、控制字符和大小写冲突校验保持不变。用户可以在多个 Skill 根目录中显式选择中文等 UTF-8 目录。
+
+## 验证
+
+- `cargo test --offline --lib skill_archive --quiet`：13 项通过，0 失败。
+- `cargo fmt --all -- --check`：通过。
+- `git diff --check`：通过。
+
+Unicode 等价归一化、macOS/Linux 文件系统语义和真实桌面文件选择仍未验证。

@@ -1,0 +1,62 @@
+Agent Dock：S3 完整快照上传与条件发布（I48）
+日期：2026-10-18
+唯一验收入口：doc/需求开发.md 第 9 章；关联 T3、T4、M16，整项仍未完成。
+
+合同与实现映射
+- 实现方案 §20.2 I48 在编码前明确固定对象、条件提交、无自动重试、结果未知/取消边界、原计划恢复和产品交互。
+- SDK 合同来源为已锁定的官方 aws-sdk-s3 1.152.0 源码，operation/put_object/_put_object_input.rs 的 if_match、if_none_match、checksum_sha256 及 409/412 注释；源码不能替代真实服务端验签或账号权限验证。
+- sync/s3/write.rs：真实官方 SDK PutObject，固定索引/UUID 快照对象、有界单次内存上传、创建/替换条件、SHA-256 checksum、Content-Length、30 秒超时及结果未知分类；没有 multipart、任意对象、ACL/tagging 或自动重试。
+- sync/s3/http.rs：继承 I46 公网 DNS/固定解析、无代理/重定向；方法、主机/端口、固定键、GetObject/PutObject 查询、条件、正文大小/摘要、Content-Type/Length 与 SDK checksum 字段复核，拒绝 streaming encoding；写响应及错误正文最多 1 MiB。
+- domain/snapshot_upload.rs、snapshot_read.rs：共用上传 DTO 和协议 action，View 新增 protocol；domain/webdav_upload.rs 保留兼容导出，原 WebDAV 请求 JSON、持久 action/哈希兼容。
+- repository/remote_publication_repository.rs：从 webdav_publication_repository.rs 移入的共用发布状态机。独立 s3_publish action、强版本、写前登记/租约、计划哈希、取消/恢复/终态事务；旧 WebDAV action 不变，无新迁移。
+- repository/snapshot_upload_repository.rs：双审查、revision/TTL、同 ID 准备晋升、协议隔离、历史核验和待恢复查询；原 webdav_upload_repository.rs 留兼容入口。
+- application/remote_publication_service.rs：两协议共用发布/读回，PublicationRemote 只映射两类固定对象；webdav_publication_service.rs 保留兼容导出。
+- application/snapshot_upload_service.rs：共用重新采集/摘要、当前凭据/计划检查、私有归档、取消和原归档恢复；webdav_upload_service.rs 保留既有调用入口。
+- commands/s3_upload.rs、commands/mod.rs、lib.rs：主窗口 s3_upload_start/status/pending/resume，与读取共用 S3 的 4 个并发槽；启动只分类，不自动联网。
+- repository/sync_archive_repository.rs：S3 终态归档纳入既有分页/核验清理，解码绑定各自 action，不误认旧 WebDAV 哈希。
+- src/api.ts、src/components/remote-upload-page.tsx、agent-dock-workspace.tsx、sync-page.tsx：独立 /sync/upload 选择两协议、展示端点及 S3 桶/区域/前缀、两项确认、进度/安全取消和原 ID 恢复；旧 webdav-upload-page.tsx 保留兼容导出。使用官方 shadcn/ui、现有主题令牌，无新增语义 CSS 类。
+
+提交与恢复边界
+1. 内容须重新采集并匹配有效本机审查，远端审查须属同协议/目标/revision；明确确认无嵌入凭据与远端替换。原 ID 重放只查原状态，不采集新内容替代冻结归档。
+2. 完整 ADSN 和当前凭据检查通过后，同 ID 晋升持久计划，私有归档保存到固定 config/sync/outgoing；创建/fsync/不覆盖发布/预算沿用 I44。
+3. 先 GET 索引与归档。归档仅 If-None-Match:* 创建，索引按基线使用 If-None-Match:* 或强 If-Match；SDK checksum 再次复核，不自行实现 SigV4。归档最多 64 MiB，索引最多 1 MiB，正文须与对象授权一致。
+4. 写前登记，开始的 PUT 不强行取消。写响应不明确、超时、读回/收据失败保留原计划，不自动重传。409/412 不报成功；归档竞争留待 GET 核验，索引冲突停止。
+5. 成功要求 HTTP 200、强 ETag，读回完整索引和归档核对 SHA-256/大小；ETag 只作版本。远端已是本次提交时只补收据，不重复 PUT；当前凭据复核失败也不报成功。
+6. 兼容范围要求服务遵守 PutObject 条件与读取语义，无无条件 PUT 回退。SDK/本地测试不能证明任意第三方服务正确执行条件，也不证明公网、TLS、系统密钥链或桌面 IPC。
+
+9 项定向隔离验证
+命令：cargo test --manifest-path src-tauri/Cargo.toml s3_upload --lib
+最终：9 passed、0 failed、0 ignored、618 filtered out；运行 2.60 秒，编译 49.33 秒。
+1. 实际 SDK/HTTP 的 path-style/vhost、中文/空格键、Session Token；创建/替换条件和 checksum 进入签名，长度/校验和正确，无 streaming encoding，每次 PUT 仅一个请求。
+2. 完整 ADSN 创建/替换索引，实际字节可解码得到 Provider 与两份资源，读回条件/版本一致。重放不重传，WebDAV 查询拒绝 S3 ID；终态归档进入清理列表，收据不含凭据/本机路径。
+3. revision、两项确认、摘要、审查 ID/过期、本机内容或协议不符，均不发 PUT、不创建 outgoing 归档。
+4. 归档 PUT 的 409/412/503 保留 recovery_required；显式恢复 GET 同一归档后仅发布索引，不再 PUT 归档、不换 UUID。
+5. SQLite 最终收据注入失败不报 completed；真正释放原 Database/实例锁并打开同一 config.db。随后本机修改不参与上传，恢复只 GET 原归档/索引补收据。
+6. 写前取消不发网络；偏离审查的远端索引不发 PUT，终态不是成功。
+7. 对象大小/归档替换/无效 ADIX/预先取消在发送前拒绝；缺失/弱 ETag、301、403、409、412 不报成功，错误不回显签名秘密；挂起写响应超时标记可能未知且不重试。
+8. 真实 HTTP 索引 PUT 响应挂起时已登记 index_write_started、不可取消；中断 Tokio 执行任务，真正关闭/重开数据库，启动分类恰好一次。读回已提交索引/归档只发 GET 恢复收据。模拟任务中断，不冒称真实进程崩溃/断电。
+9. 模拟应用外更改密钥链（内存实现），当前秘密与旧基线 ETag 相同；在持久计划/私有归档之前拒绝，失败准备记录不复制基线秘密。
+
+浏览器组件验证
+实际 React、官方 shadcn/ui、Vite 组件，临时 DOM 与浏览器 API 替身，不代表真实 Tauri IPC/账号端到端。
+- 两协议可选，显示 S3 端点和桶/区域/前缀；未完成两项确认时上传禁用。确认后用 S3 API，携带原双审查 ID/摘要、revision 和新上传 ID。
+- Completed 与 completed 阶段才展示完成，busy/draft 清除；冲突展示错误，没有成功结果。
+- 挂起上传取消使用原 ID；不可取消阶段禁用按钮，点击不发取消 API，等待完成核验。
+- 待恢复任务显式确认后才以原 ID 恢复；“返回”不发恢复 API，初始焦点为“返回”，关闭动画结束后回到原恢复按钮。
+- 使用 40 ms 有效期 API 替身验证过期后确认/上传禁用，不假称等待真实 10 分钟。WebDAV 保持原审查/上传 API。
+- 375×812 深浅主题无横向溢出，实际内容宽 360px，主要按钮高 44px，checkbox 可点击 label 大于 44px。
+- 合成实际透明背景后，文字最小对比度浅色 4.58、稳定深色 6.55，已测组合均不少于 4.5。
+- 初始夹具无版本 React URL 导致重复实例，改为真实 Vite 版本 URL 后完成验证，不是产品 hook 错误。收尾重置模拟并 reload，真实标题“快照上传 · Agent Dock”、#/sync/upload，无临时 DOM/API 替身，无 Tauri 时加载禁用，控制台 error/warn 为 0。
+TypeUI：当前无 callable TypeUI MCP；沿用已读取 typeui-fundamentals，补读无障碍原则并使用官方 shadcn/ui/统一令牌，不声称 MCP 生成。
+
+最终回归
+- `cargo test --offline --manifest-path src-tauri/Cargo.toml --lib --quiet`：627 项，623 passed、4 ignored、0 failed，114.54 秒；未将忽略项计为通过。
+- `cargo check --manifest-path src-tauri/Cargo.toml`：通过，保留既有 12 条 dead-code warning。
+- `npm run build`（tsc && vite build）：通过，保留既有主 bundle 大于 500 kB 提示。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check`：通过；`git diff --check`：通过，保留既有 CRLF 提示。
+- 需求第 9 章和验收记录各 77 行、77 个唯一编号，集合一致；需求/方案/验收三份文档共 444 处验证链接均存在。
+
+未完成或未验证
+- WebDAV/S3 双向同步、incoming/恢复点/远端残留清理与其余逐项缺口仍未完成。
+- 真实 AWS/S3 兼容账号、服务端验签/条件语义、外部 DNS/TLS、系统密钥链、Tauri IPC/退出/实际进程崩溃、macOS/Linux 实机未验证。
+- T3、T4、M16 与整体交付不标为完成。

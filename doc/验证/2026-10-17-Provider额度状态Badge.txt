@@ -1,0 +1,9 @@
+# Provider 额度状态 Badge 验证
+
+日期：2026-10-17
+
+- Providers 页面使用官方 shadcn/ui `Badge` 以文字标签表达额度状态：未读取、未知、可用、暂不可用和需要认证；额度数值、重置时间、来源和“刷新”操作保持原有真实回调。
+- 状态同时保留可读文字与 Badge，不依赖颜色传达语义；Badge 使用 `outline`、`default`、`secondary` 和 `destructive` 变体区分状态。
+- `npm run build`、`git diff --check`：通过。
+
+限制：额度命令当前仅返回已核实数据源状态；外部 Provider 余额、订阅额度、OAuth 和真实 Tauri 桌面交互仍未验证。

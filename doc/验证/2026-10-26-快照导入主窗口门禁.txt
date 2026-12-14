@@ -1,0 +1,22 @@
+验证主题：快照与资源导入主窗口门禁（I283）
+验证日期：2026-10-26
+
+实现位置：
+- src-tauri/src/commands/snapshot.rs
+- src-tauri/src/commands/provider.rs
+- src-tauri/src/commands/mcp.rs
+- src-tauri/src/commands/prompt.rs
+- src-tauri/src/commands/project.rs
+
+实现结论：
+- 通用配置快照、Provider、MCP、Prompt 和项目快照导入命令均接收 `WebviewWindow`，在进入 SQLite 或凭据存储导入前调用 `require_snapshot_window`。
+- 非 `main` 窗口统一返回 `invalid`；主窗口调用参数由 Tauri 自动注入，前端 `invoke` 参数和导入页面流程不变。
+- 导出命令原有主窗口门禁保持不变，读写边界一致；本增量不扩大 Provider/MCP/Prompt/项目普通编辑命令的门禁范围。
+
+验证命令及结果：
+- `cargo check --offline`（工作目录 `src-tauri`）通过；仅保留既有未使用函数警告。
+- `git diff --check` 通过；保留既有 LF/CRLF 提示。
+
+未验证边界：
+- 未启动真实 Tauri 验证非主窗口 IPC、快照导入、系统密钥链或桌面 WebView。
+- 未执行真实 SQLite 并发导入、外部工具原生投影及 macOS/Linux 联合验证；相关需求整项状态不提升。

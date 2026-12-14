@@ -1,0 +1,15 @@
+I152 用量筛选错误提示
+日期：2026-10-19
+
+范围
+- `src/components/usage-page.tsx` 的日期范围校验提示。
+- 使用第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`，错误标题与原始校验描述分层显示。
+- 日期输入继续通过 `aria-invalid` 和 `aria-describedby="usage-filter-date-error"` 关联错误提示。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- 未改变筛选请求、统计聚合、首字节/输出速率口径或未知值语义。
+
+边界与未验证
+- 未验证真实 Tauri WebView、屏幕阅读器、触控设备和跨平台主题渲染。

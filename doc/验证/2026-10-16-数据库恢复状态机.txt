@@ -1,0 +1,21 @@
+# 数据库恢复状态机验证
+
+日期：2026-10-16
+
+## 实现范围
+
+- 主库不可读时从固定 `config/backups/database/<uuid-v4>.db` 独立发现候选，不依赖 `config.db` 中的 `backup_records` 索引。
+- 候选文件拒绝符号链接、SQLite 辅助文件、错误版本、错误表集合和完整性校验失败；读取哈希和大小后再次复制校验。
+- 恢复意图写入固定 `config/recovery/database-recovery.json`，候选先进入 `recovery/stage`，原主库及 WAL/SHM/journal 文件移入按 operation ID 命名的隔离目录，再发布到 `config/config.db`。
+- 发布后返回 `requiresRestart`；下一次启动在实例锁内核对目标哈希并清理已完成意图，暂存发布中断时按固定阶段继续或保留 `recovery_required` 现场。
+- 恢复目录、候选目录和恢复意图均在每次入口重新核验为固定普通目录/文件，外部替换为符号链接或其他文件类型时拒绝继续。
+- Tauri bootstrap 命令 `backup_recovery_candidates` 和 `backup_restore` 可在业务数据库初始化失败时工作，前端展示有效/无效候选及重启提示。
+
+## 验证证据
+
+- `cargo test --offline --lib database_recovery`：2 项通过，覆盖有效候选发现、主库损坏后恢复、重启重开和无效候选拒绝且主库字节不变。
+- `cargo test --offline --lib`：234 项通过，4 项按既有约定忽略，0 项失败。
+- `cargo fmt --all -- --check`：通过。
+- `cargo check --offline`：通过；保留既有 dead-code 警告。
+- `npm run build`：通过，包含 bootstrap 恢复面板和类型化 API。
+- 未执行真实桌面启动时损坏 SQLite、Windows/macOS/Linux 断电中断、跨进程第二实例和屏幕阅读器端到端验证；因此 P8/T13 仍记录为未完成或未验证。

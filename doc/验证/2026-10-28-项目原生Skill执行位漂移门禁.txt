@@ -1,0 +1,31 @@
+# 项目原生 Skill 执行位漂移门禁
+
+日期：2026-10-28
+
+## 范围
+
+验证项目原生 Skill 投影冻结原始执行位，并在目标正文仍为 `before_hash` 时，于预览、首次发布预备和续交原子发布前检查执行位漂移。正文已经达到 `after_hash` 时仍允许进入既有权限恢复逻辑。
+
+## 实现位置
+
+- `src-tauri/src/application/project_projection_service.rs`
+- `src-tauri/src/application/project_projection_service/publication.rs`
+- `src-tauri/src/application/project_projection_service/recovery.rs`
+
+`ProjectProjectedFile.before_is_executable` 只对已有 Skill 目标记录。`verify_before_skill_modes` 以目标锁和当前正文哈希确认仍处于 before 状态，再核对执行位；漂移返回 `external_modified`。续交 after 分支不使用 before 权限拒绝，而是复用 `restore_skill_executable`。
+
+## 验证结果
+
+执行：
+
+```text
+cargo test --offline --lib project_projection_service::publication::tests -- --nocapture
+```
+
+结果：3 passed，0 failed，1470 filtered out。项目投影定向回归 42 passed，0 failed，1431 filtered out；完整 Rust 库回归 1434 passed，0 failed，39 ignored。
+
+`cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` 通过。
+
+## 平台边界
+
+新增 `skill_before_permission_drift_is_rejected` 仅在 Unix 编译，当前 Windows 环境按条件编译未执行，因此本轮只验证了门禁代码可编译及既有 Windows 发布回归。Unix 实际模式位、真实生产 Skill 目录、CLI、Tauri/WebView、系统密钥链、跨进程竞争和 macOS/Linux 联合仍未验证。项目 Skills 删除/禁用清理、目录形状转换、非 ASCII 文件名、默认路径和跨设备重关联继续按既有门禁处理。

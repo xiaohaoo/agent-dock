@@ -1,0 +1,26 @@
+# 路由恢复意图工具范围门禁
+
+## 范围
+
+本证据覆盖 I271：保存和恢复 `routing.restore_modes` 时，恢复意图不得绕过路由工具能力边界。
+
+## 实现位置
+
+- `src-tauri/src/repository/routing_repository.rs`
+  - `save_routing_restore_intent` 在写入设置前校验每个工具和模式。
+  - `restore_routing_intent` 在应用恢复意图前再次校验工具能力。
+  - Routing 依赖 `ToolId::supports_routing()`；Aggregation 仅允许 Claude Code/Codex。
+- `src-tauri/src/tests/routing_queue.rs`
+  - `routing_restore_intent_rejects_non_routing_tool_before_mode_change`。
+
+## 验证命令与结果
+
+```text
+cargo test --offline --lib routing_restore_intent_rejects_non_routing_tool_before_mode_change -- --nocapture
+```
+
+结果：1 项通过，0 失败。Hermes 恢复意图在模式切换前返回 `unsupported_format`，绑定模式和恢复设置均未被修改。
+
+## 边界
+
+真实 Tauri 生命周期、Codex 原生接管恢复、生产 SQLite、系统密钥链、桌面 WebView、macOS/Linux 和外部工具文件并发尚未验证；本证据不代表 R3/R9/R10 整项完成。

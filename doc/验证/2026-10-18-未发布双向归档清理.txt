@@ -1,0 +1,58 @@
+日期：2026-10-18
+范围：I53 未登记远端发布的双向父最终归档查看、授权清理与原操作恢复；关联 T3/T4/M16/T19。
+
+设计与实现
+- 先在实现方案 §20.2 I53 明确来源授权、混合分页、真实终态、版本、删除边界及历史兼容合同。
+- 沿用原 /sync/archives、类型化 API、主窗口命令、SyncArchiveService 和固定 outgoing 的 ArchiveCleanupGuard；不新增数据库、文件主存储或清理状态机。
+- 归档列表合并原 WebDAV/S3 publication journal 和未登记远端子操作的 I52 父计划，以创建时间/预留发布 ID 统一键集分页；有子记录时只显示真实发布来源。
+- 未发布来源返回 syncOperationId、null publicationStage 和原计划大小/哈希；pending/ready 只是历史阶段，不当作当前物理文件存在证明。
+- 清理请求显式绑定 syncOperationId、预留 publicationOperationId、原 revision、SHA-256/大小及确认。源父必须完整身份有效、已结束且恢复完成；本机导入/资源发布须有安全终态或真实匹配联合提交收据；同预留 ID 不得有其他操作记录或活动父引用。
+- 复用私有权限、单链接、大小/哈希复核、预算锁与目标锁、删除意图前取消、删除后不得强行中断、失败保留现场及显式恢复。
+- 清理成功与父 archiveRemoved/revision 同事务提交；旧父 cursor 缺省 archiveRemoved=false，不改变不可变计划摘要。SyncExecutionView.archiveRemoved 同时反映父来源或真实发布 journal 的 removed 状态，界面显示历史归档身份保留。
+- 初始父 revision=0 为实际 CAS 基线，只在明确父来源请求时允许；原发布清理仍按原正 revision 约束。
+- 旧请求省略 syncOperationId 的序列化字段，保持原请求 JSON 字节及 SHA-256，不破坏原清理记录重放。
+- 只授权最终 <预留发布 UUID>.adsn.zip。临时/未知文件、生效配置、Skills、恢复点、远端对象和历史导入收据均不获得删除授权。
+
+后端实际验证
+位置：src-tauri/src/tests/webdav_http/snapshot/pull/bidirectional/cleanup.rs。
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib unpublished_archive
+结果：9 passed，0 failed；随后完整回归再次通过，涵盖本轮新增 archiveRemoved 状态返回。
+1. 完整归档冻结后本机准备故障，显式放弃后可真实删除最终文件；旧父缺省字段可读，未知临时文件/元数据/父与本机收据保留，不创建远端发布记录。
+2. 活动父、错误/省略来源、预留 ID、revision、hash、size、缺确认、本机仍运行/待恢复以及父恢复未完成，均拒绝登记清理任务并保留文件。
+3. 删除后父 archiveRemoved 写入遭 SQL ABORT，清理成功收据一起回滚；原清理保持 recovery_required，阻止新清理，数据库重开后显式继续记录 already_absent，不虚报释放字节，不补造 journal。
+4. 最终文件被外部改写时保留；删除意图前取消成功，无文件删除。
+5. 旧请求无 syncOperationId 可反序列化，序列化字节与历史字段顺序一致，SHA-256 保持一致。
+6. 同时间戳下两类来源按同一游标翻页，无重复或遗漏；实际登记发布子后不重复显示父归档。
+7. 最终归档原子发布完成但冻结检查点故障，显式放弃后仍可按完整哈希核验清理，不把 pending 当作不存在。
+8. 最终文件已缺失且另有临时文件时不删除临时文件；重开仅分类原清理，只有已有删除意图才允许明确恢复，缺失不计释放空间。
+9. 本机已真实联合提交、远端登记故障后显式放弃，清理保留真实联合收据与已提交元数据；原同步重放保持已结束，不重建归档或启动远端发布。
+上述夹具经过真实隔离 HTTP 审查/下载后创建 I52 父计划；所有清理与恢复阶段 HTTP 请求数保持不变，不发远端 DELETE。测试使用真实 Windows 文件和 SQLite、内存密钥链，未调用真实公网账号。
+
+完整回归与工程检查
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib -- --quiet
+结果：682 项；678 passed，4 ignored，0 failed；测试运行 73.37 秒。
+命令：cargo check --manifest-path src-tauri/Cargo.toml
+结果：通过，保留 12 条既有 dead-code 警告。
+命令：cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+结果：通过。
+命令：npm run build
+结果：通过，保留既有主 chunk 大于 500 kB 提示。
+命令：git diff --check
+结果：通过，保留既有 LF/CRLF 提示；仅覆盖 Git 已追踪差异，Rust 格式检查另覆盖已注册新增模块。
+
+浏览器组件验证（API 替身，不是真实 Tauri IPC）
+- 正常路由 #/sync/archives 显示独立同步归档页。
+- 真实 SyncArchivesPage 临时挂载，未在产品源码增加替身；未发布父来源显示“未登记远端发布”和原同步任务 ID，普通来源仍显示“已登记发布”。
+- 终态来源可操作，活动来源按钮禁用；确认前无 cleanup 调用，Escape 关闭弹窗并恢复触发按钮焦点。
+- 确认请求携带原 syncOperationId/预留 publicationOperationId、实际 revision=0、SHA-256、大小与 confirm=true。
+- 删除阶段轮询不可取消状态时按钮禁用，dirty=true；结束后 dirty=false。窄屏 390px 内容宽度与滚动宽度相同，无横向溢出，确认弹窗显示两项来源身份。
+- 待恢复任务二次确认前没有 resume 调用；确认后只调用一次原清理 ID，返回 already_absent 时显示“原文件不存在；本次未计入释放空间”，归档显示“已清理”，不再显示待恢复任务。
+- SyncExecutionStatus 展开归档身份后显示“本地副本已清理，历史归档身份保留”。390px 下长身份仍无横向溢出。
+- 对恢复完成页 22 处可见文字，Canvas 叠加实际祖先背景并转为 sRGB 后测量：浅色最低 4.742:1、暗色最低 6.939:1，无低于 4.5:1 的组合；不代表所有 WebView/交互状态的完整无障碍验收。
+- 临时组件已卸载，API 已还原，页面重新加载恢复正常应用。
+
+验收边界
+- 77 个稳定验收编号保持不变；T3/T4/M16/T19 仍为“未完成”，只增加本轮设计、实现和验证证据。
+- 本轮没有实现临时/未知文件、未关联 incoming、远端残留或恢复点生命周期清理，也没有新增删除传播或跨设备凭据/目录关联。
+- 真实 Tauri WebView/IPC、系统密钥链、真实进程崩溃、macOS/Linux 及公网 WebDAV/S3 未验证，不能将隔离夹具与浏览器替身当作这些范围的验收结果。
+- UI 沿用第三方 shadcn/ui 和本地 typeui-fundamentals 规范；当前没有可调用 TypeUI MCP 工具，未声称调用 MCP。

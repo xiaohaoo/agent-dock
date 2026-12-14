@@ -1,0 +1,64 @@
+日期：2026-10-18；实施记录：I69；需求：T6/T8；整项均维持未完成。
+
+一、实现与边界
+设置独立 /settings 中的 CLI 工具发现卡片新增“检查版本与更新”和取消入口。
+真实第三方 shadcn/ui Card/Badge/Button，沿用主题令牌；TypeUI MCP目录仍无可调用工具，使用本地 typeui-fundamentals 布局/反馈/可访问性规范，不宣称远端MCP调用成功。
+调用：组件 → src/api.ts → 主窗口 cli_check_latest / cli_cancel_check → application/cli_release_service.rs → platform/cli.rs 和 platform/network.rs。
+CliLatestRequest仅UUID v4 operationId及原CliQuery；不接受前端URL/命令/任意环境。
+原cli_list/cli_check_update继续只读本机；新查询只在内存，不持久化凭据/路径/网络正文，不安装/升级，不修改兼容版本或用户配置。
+当前版本仍固定PATH候选/--version；重复候选未显式选择时不执行，选择后仍不推定可升级。
+无认证/代理/重定向/自动重试。DNS限5秒，核实全部公共IP并固定解析；连接5秒、HTTP12秒；批次总预算120秒，逐工具网络失败隔离。
+只接受200、未压缩application/json、严格无重复键JSON、精确包名和最长64字节稳定SemVer；声明和流式响应均限256KiB。
+semver 1.0.28已存在于Cargo.lock，本次仅增加直接依赖；Version::parse及cmp_precedence，不手写平行比较器。拒绝预发布推定升级；构建元数据合法且不影响优先级。
+latest判别available+version或failed+errorCode，固定packageName/sourceUrl及UTC毫秒checkedAt；失败不回显远端正文/底层URL异常。
+单批租约；取消与完成同锁决定胜者。无活动取消返回false，早于登记不假报成功；IPC future释放会取消版本探测。Windows Job关闭后再join管道线程，回收后代。
+npm latest标签不代表所有原生安装渠道stable，安装渠道字段仍未知，不得据此开放配置写入或安装升级。
+
+二、真实官方来源
+开发前实际GET三个固定地址，均200/application/json；首次读取响应字节分别3532、3518、2092。
+https://registry.npmjs.org/@anthropic-ai%2fclaude-code/latest → @anthropic-ai/claude-code 2.1.302
+https://registry.npmjs.org/@openai%2fcodex/latest → @openai/codex 0.163.0
+https://registry.npmjs.org/@google%2fgemini-cli/latest → @google/gemini-cli 0.64.0
+最终正式服务生产DNS/公共地址固定/TLS/响应解析链：
+node .playwright-mcp/verify-cli-latest.mjs C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe
+目录：.playwright-mcp/cli-release-4KnkUB/cli-latest-report.json，exitCode=0。
+checkedAt=1792297836871；三个官方最新版本如上。隔离PATH仅真实Gemini npm .bin、隔离Node硬链接入口和System32。
+Gemini唯一候选/真实当前0.64.0/up_to_date；Claude/Codex not_found、not_installed，仍各返回真实最新版本。
+该报告含隔离机器路径，仅本机验证证据；不作为产品日志/导出格式。
+首次目录cli-release-uHHKWB失败：Node运行目录附带Claude/Codex wrapper，未满足另外两工具not_found断言；未伪造结果。核实目录后隔离Node入口，重新执行上述最终用例通过，未修改生产发现算法。
+
+三、后端验证
+新增8项服务普通测试、1项取消前不启动版本进程测试、1项需公网的显式测试。
+cargo test --offline --lib --quiet：815 tests，802 passed、13 ignored、0 failed，111.47秒；发生在最终semver替换前。
+最终semver版本 cargo test --offline --lib cli_release_service --quiet：8 passed、1 ignored、0 failed，0.11秒。
+覆盖成功与包身份不符、重复JSON、错误/缺版本、预发布、无效SemVer、构建元数据同优先级、数字比较、缺失/重复安装、网络失败保留本机事实、取消/完成互斥及旧租约不清新租约。
+实际回环HTTP覆盖无认证/一次GET/不执行scripts、201/301/302/307/401/403/404/429/500/503拒绝且不重试、gzip/br/HTML拒绝、声明及分块超限、停滞正文超时、DTO拒任意URL/坏query。
+上述回环仅网络边界夹具，不代替公开npm TLS或工具安装来源证明。
+最终cargo check --offline --lib --quiet通过，12条既有dead_code警告；cargo fmt已运行。
+
+四、原生Windows共用回归
+node scripts/verify-gemini-native.mjs C:/Users/Yuwan/Documents/Codespace/agent-dock/.playwright-mcp/gemini-cli-0.64.0/node_modules/@google/gemini-cli/bundle/gemini.js C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe
+最终目录 .playwright-mcp/gemini-native-L4RtEC，exitCode=0，真实Gemini 0.64.0。
+cli-process-report.json：suspendedUntilJobAssigned/timeoutEnforced/timeoutNodeReaped/cancelledNodeReaped/parentExitDescendantReaped/pipesClosedWithinBudget均true。
+真实slow Node已启动后取消，5秒内返回且Node退出；另覆盖超时与父wrapper正常退出的后代回收。
+dock-read-report.json/dock-duplicate-report.json：唯一候选只读、原文不变、秘密脱敏、通用单文件拒写、重复候选不执行且直连拒绝、无新增pending/凭据。
+projection-report.json：正式双文件发布committed、fileCount=2、snapshotCount=2、pendingCount=0、四份密文恢复点解密等于原文、其他配置保留、DB/WAL无测试Key、专属密钥清理后确认不存在。
+report.json：原生CLI读取正式生产发布后的同一双文件，模型/API Key匹配、无Bearer；用户/继承/项目优先级及强制认证冲突通过。本次无Rename EPERM通知；不表示I66旧ReplaceFileW未确认现场已修复。
+此链使用真实系统密钥链与公开合成认证、回环模型响应，没有调用真实远程模型账号。
+
+五、前端组件验证
+临时 .playwright-mcp/cli-panel-test.html / cli-panel-test.jsx 导入真实CliDiscoveryPanel及shadcn/ui；api.cliCheckLatest/cliCancelCheck为回调替身。
+合成组合：重复Gemini、已安装旧Claude、未安装Codex；不等同真实机器安装结果。查询时间/来源展示、两项成功一项失败、整批失败保留旧结果均已检查。
+键盘Enter只触发一次查询；进行中禁用重复/候选检查，保留取消；取消使用同operation ID。取消未找到活动返回false时提示未确认并允许重试，正常取消结束后按钮恢复。
+Tab/Shift+Tab确认focus-visible=true，shadcn焦点环3px；主要及候选按钮44px。离开卸载尝试取消，迟到结果不写状态。
+修复标题区被按钮挤窄成细列：min-w-0 flex-1 basis-64，按容器换行；390px说明宽311px，1100px说明宽362px。
+390/1100px、深浅色，标题/按钮/卡片/路径/固定URL不越出视口；每个控件边界单独检查，无横向滚动。主题切换等transition稳定后测量：浅色最低文字对比4.74，深色6.20；错误文字包含文本说明。
+截图：.playwright-mcp/cli-latest-390-light.png、cli-latest-390-dark.png、cli-latest-1100-light.png、cli-latest-1100-dark.png。390截图已视觉核实标题正常换行。
+最终页面控制台无error/warn。npm run build通过；主包602.48kB，既有大于500kB告警保留。
+此证据不代替真实Tauri IPC、原生窗口交互、系统屏幕阅读器和跨平台验收。
+
+六、未完成/未验证
+安装、升级和批量升级仍未形成业务闭环；其他原生安装渠道身份/stable、Unix进程组、其他工具版本与平台尚未验证。
+CLI最新版本联网成功不扩大原生配置写入/路由/会话版本兼容范围。
+T6/T8整体维持未完成；全量77项需求仍为14项已完成但未验证、63项未完成，不以此次局部通过替代逐项验收。
+最终cargo fmt --all --check、两份原生验证脚本node --check、git diff --check均通过；Git既有LF/CRLF提示保留。需求与验收各77个唯一编号，无缺少/新增编号；三文档证据链接均存在。用户Vite服务保持运行。

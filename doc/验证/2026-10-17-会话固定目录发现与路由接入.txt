@@ -1,0 +1,24 @@
+验证目标：补齐会话管理固定目录文件发现能力，并将发现、工具选择和索引入口接入 `/sessions` 路由页面；原生日志契约未核实时不得伪造索引成功。
+
+实现位置：
+- `src-tauri/src/domain/session.rs`：新增 `SessionFileView`，仅返回相对路径、大小、修改时间、游标、索引状态、错误和存在性。
+- `src-tauri/src/repository/session_repository.rs`：读取 SQLite `session_files` 状态并与当前文件发现结果合并。
+- `src-tauri/src/application/session_index_service.rs`：递归扫描程序目录下固定 `config/sessions`，跳过符号链接，限制深度 8、文件 2000 个和单文件 100 MiB；缺失的数据库记录保留为 `exists=false`。
+- 固定目录入口会先核验根目录本身为普通目录，根目录被替换为符号链接或普通文件时返回 `path_conflict`。
+- `src-tauri/src/commands/session.rs`、`src-tauri/src/lib.rs`：新增并注册 `session_discover` Tauri 命令。
+- `src/api.ts`：新增 `SessionFileView` 和 `api.sessionFiles()`。
+- `src/components/session-file-discovery.tsx`、`src/components/sessions-page.tsx`、`src/App.tsx`：`/sessions` 路由使用独立页面组件显示发现文件、索引状态、游标和错误；选择工具后调用真实 `session_index`，完成后回读文件和会话列表。索引期间显示取消入口，取消请求通过 `task_cancel` 发送，提交阶段仍由后端保护。筛选、分组、批量删除和分页通过类型化回调连接父级 API 状态。
+- 会话文件状态按钮根据后端游标状态显示“继续索引”或“重试索引”，明确表示批次索引可续读，避免把待继续状态误解为已完成；按钮继续复用同一受控路径和工具选择。
+- 大文件索引现在由工作区连续提交游标批次：每批使用新的 UUID v4 operation ID，累计显示已处理事件和当前字节游标；取消只请求当前批次，后端提交边界仍不可强行中断，失败后刷新文件状态以保留 pending/error 结果。`npm run build` 通过。
+- 取消请求已在前端设置批次停止标记；若当前批次恰好完成，界面不会继续自动提交下一批，并明确显示已停止继续索引。若后端返回不可取消状态，停止标记会撤销并继续按后端阶段处理。
+
+验证结果：
+- `cargo test --offline --lib session_index --quiet`：通过。
+- 会话索引定向测试包含固定目录文件发现、根目录普通文件拒绝和（Unix）根目录符号链接拒绝。
+- `cargo test --offline --lib --quiet`：309 项测试，305 通过、4 项忽略、0 项失败。
+- `cargo fmt --all -- --check`（`src-tauri`）：通过。
+- `cargo check --offline`（`src-tauri`）：通过，保留既有 dead-code 警告。
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+边界：会话原生日志字段、工具版本契约和真实 Tauri 桌面扫描尚未核实；因此索引仍由后端 capability 门禁控制，未核实工具返回 `unsupported_version`，不会报告模拟成功。真实桌面窗口、生产日志和跨平台文件权限未验证。

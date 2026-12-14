@@ -1,0 +1,11 @@
+# 会话响应信封用量解析验证
+
+日期：2026-10-17
+
+- 本轮将通用 JSONL 会话解析器的明确字段范围扩展到 `response` 子对象：读取响应 `id`、`model`、`usage` / `usageMetadata`，并读取 `input_tokens_details.cached_tokens` 与常见 `cached_tokens` 缓存字段。
+- 固定 SQLite 夹具 `session_index_reads_usage_and_model_from_response_envelope` 写入一个响应信封事件，确认 `request_logs` 只产生一条会话尝试，模型、请求 ID、输入 Token、输出 Token 和缓存读取 Token 均按响应对象落库；`usage_summary` 返回 1 个逻辑请求、7 输入 Token、4 输出 Token、2 缓存读取 Token。
+- `cargo test --offline --lib session_index -- --nocapture`：22 项通过，0 项失败。
+- `cargo fmt --all -- --check`、`git diff --check`：通过。
+- 全量回归：`cargo test --offline --lib --quiet` 共 329 项，325 项通过、4 项忽略、0 项失败；`npm run build` 通过，路由页面仍按 chunk 拆分。
+
+限制：该增量仍只验证固定 `config/sessions/` 下的通用 JSONL 夹具；Claude Code、Codex、Gemini CLI 原生日志目录、版本化字段契约和真实 Tauri 扫描继续受工具契约门禁限制，不能据此宣称 S1/U1 已完成。

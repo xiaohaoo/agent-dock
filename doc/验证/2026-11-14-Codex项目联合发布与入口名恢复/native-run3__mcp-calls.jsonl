@@ -1,0 +1,2 @@
+{"phase":"enabled","method":"tools/call","name":"project_probe","resourceOriginalObserved":true,"resourceUpdatedObserved":false}
+{"phase":"updated","method":"tools/call","name":"project_probe","resourceOriginalObserved":false,"resourceUpdatedObserved":true}

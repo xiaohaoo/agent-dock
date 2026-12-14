@@ -1,0 +1,23 @@
+# I149：长耗时流程 Progress 组件统一
+
+## 范围
+
+将便携导出、完整快照预览/导入、云端上传/读取、Provider 协议检查和 Provider 直连切换页面的原生 `<progress>` 统一替换为现有第三方 shadcn/ui `Progress` 组件。
+
+## 行为核对
+
+- 各页面继续读取原有操作状态字段和后端阶段，不改变任务、取消、恢复或原子提交边界。
+- 原本带 `max` 的阶段值按实际总阶段数转换为 0～100；未知进度保持未确定状态，不伪造为 0%。
+- `Progress` 保留各流程的中文 `aria-label`，外层原有 `role="status"`、`aria-live` 和取消按钮继续有效。
+- 直连切换只有在后端返回有效总数时显示确定进度；协议检查、导入/导出和云端读取均限制在各自阶段上限内。
+
+## 验证
+
+- `npm run build`：通过；Vite 仍提示既有主 chunk 超过 500 kB。
+- `git diff --check`：通过（仅显示工作区既有 CRLF 提示）。
+- `cargo test --offline --lib --quiet`：1099 通过、34 忽略、0 失败（1133 项）。保留既有 quota dead-code 和 Hermes 写入未使用警告。
+- `rg "<progress" src/components`：无原生进度标签残留。
+
+## 未覆盖
+
+真实 Tauri IPC、桌面 WebView、网络远端、屏幕阅读器、触控设备和跨平台主题仍未验证；本轮只统一前端组件呈现，不提升相关业务需求整项验收状态。

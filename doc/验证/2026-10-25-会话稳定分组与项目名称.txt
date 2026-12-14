@@ -1,0 +1,73 @@
+I227 会话稳定分组与项目名称
+日期：2026-10-25
+关联需求：S10；整项仍未完成。
+设计：实现方案 §13.2、§20.2 I227。
+
+实现范围
+1. SessionView 增加可空 projectName，read_session 以 sessions.project_id
+   LEFT JOIN projects.id 取得当前 name，不使用前端已分页的 projectList。
+   搜索与详情共用读取，不改写项目关联、目录、时间或索引正文。
+   项目改名在下次查询生效，悬空项目保留 projectId 并返回 projectName=null。
+2. SessionsPage 使用第三方 shadcn/ui 与既有主题令牌。
+   项目 ID / 稳定目录 ID / 历史路径 / 未知身份分别分组，避免键空间冲突。
+   同名项目保留身份；同路径不同目录 ID 分开；同目录多路径取字符串最小路径。
+   项目名与目录路径换行显示，React useId + 序号建立可访问标题关联。
+3. 日期为开始时间对应的 UTC 日，最新在前；缺失/无效日期最后，epoch 0 有效。
+   组内保持原查询顺序。当前筛选已加载数量与尚有待加载结果分别提示。
+   分页追加重新合组，不把已加载组数/数量伪装成全量索引统计。
+4. 未新增命令、迁移、依赖、外部请求、工具写入、凭据存储或生产模拟结果。
+
+工程验证
+npx tsc --noEmit：退出码 0，无诊断输出。
+
+cargo test --offline --lib session_groups --quiet：退出码 0。
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1285 filtered out; finished in 0.40s
+既有 platform/hermes.rs write_memory dead_code 提示保留。
+用例位于 src-tauri/src/tests/session_groups.rs：
+- 查询/详情返回项目名称，改名无需重建会话索引，camelCase JSON 字段正确。
+- 删除关联项目后仍保留会话与项目身份；无关联/缺失时间保持 null，不猜测项目。
+- 同名不同项目跨会话分页保持不同 ID，项目筛选仍精确且不改变日期排序。
+使用随机隔离 SQLite 测试目录，不操作用户实际数据库或原始日志。
+
+共享读取路径回归：cargo test --offline --lib session_directories --quiet，退出码 0。
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1283 filtered out; finished in 0.90s
+13 个本轮代码/文档/夹具文件的空白与冲突标记检查通过，包含未跟踪文件。
+git diff --check 按项目原有 Git 行尾配置通过。
+检查时曾临时覆盖 core.autocrlf=false，将 Windows CRLF 误报为尾随空白；
+已撤销该命令级覆盖后重查，不修改文件行尾或仓库设置。
+
+浏览器验证（显式 API 替身，不代表真实 Tauri）
+入口：.playwright-mcp/session-groups-ui.html
+夹具：.playwright-mcp/session-groups-ui.jsx
+审计：.playwright-mcp/session-groups-ui-audit.js
+使用真实 SessionsPage、SessionFilters 与第三方 shadcn/ui 组件。
+仅夹具提供会话结果并替换目录候选 API；生产代码没有模拟成功分支。
+最终 passed=true、fixtureOnly=true、realTauriVerified=false。
+- 默认不分组及分页范围说明。
+- 项目列表为空仍显示会话携带的真实名称；同名不同项目分别展示 ID。
+- 项目与目录 ID 文本相同不合并，同目录 ID 多路径合并，相同路径不同身份分开。
+- 无名称、无目录、历史路径与缺失稳定目录 ID 均明确显示。
+- 跨时区时间按 UTC 归日，epoch 0 与 -1 分属 1970-01-01 / 1969-12-31；无效时间末组。
+- 切换分组保留选择，详情回调传递对应会话 ID。
+- 追加页合并计数及确定代表路径，缺失路径组可被新页补充展示路径。
+- 反转加载顺序不改变目录代表路径；标题关联唯一且不含路径空白。
+- 替换筛选结果清除旧组；不分组和按项目的空结果均只显示空状态。
+- 320、768、1280 宽度长项目名称无横向溢出。
+- 新增标题、身份描述、数量与范围提示的实际主题文本对比度：
+  light：标题/数量 19.798:1，描述/范围 4.742:1。
+  dark：标题/数量 18.968:1，描述/范围 7.663:1。
+  均达到普通文本 AA 4.5:1；等待 Badge 自带颜色过渡完成后采静态颜色。
+  首次即时采样命中过渡中间值而未通过，审计修正等待后通过，未改动主题令牌。
+浏览器无业务脚本报错；测试环境 favicon.ico 缺失 404 与 React DevTools 信息不属业务结果。
+
+未验证与未完成
+- 真实 Tauri/WebView、用户本机会话数据库、原生日志与项目快照联合验证未执行。
+- 未执行全量 Rust 回归、发布打包、完整屏幕阅读器与跨平台验收。
+- 项目筛选候选独立于项目管理分页仍是 S2 后续开发范围。
+- 会话已有项目关联不会自动重新归属，跨页名称读取不保证同一数据库快照。
+- 仅支持 D15 已冻结 UTC 日边界，未来本地时区仍待决。
+局部通过不代表 S10 或项目全部功能完成，不扩大原生工具日志兼容范围。

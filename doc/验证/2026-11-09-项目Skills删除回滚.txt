@@ -1,0 +1,49 @@
+I376 项目 Skills 删除回滚
+日期：2026-11-09；关联需求：P13/P14/M12/T14，全部77项整项状态保持。
+
+一、问题、合同与实现
+
+I374/I375完成正向禁用/删除、缺失目录首次发布及续交后，检查现有tool_rollback_pending链发现：ConfigRollbackFile仅保留after_hash，通用回滚以目标存在且等于after_hash作为恢复前置条件，已被项目删除的Skill文件因此external_modified，无法从真实恢复点回滚。项目意图读取另有遗留LIMIT 9，与10004文件预算冲突。
+
+按实现方案§12.4、§20.2 D09 I376编码前合同，Repository以同一SQLite事务读取并核对原项目意图、游标镜像、意图摘要及全部pending文件，向Application提供after_exists和已核实path_id；无需当前资源文件/Provider密钥，不重组旧正文。读取上限改为既有MAX_PROJECT_FILES+1，不移除文件总预算或原身份/摘要核对。旧无原生意图的多工具pending仍按原普通文件语义恢复，不据其授予删除或建目录能力。
+
+ToolService回滚先接受实际before状态；其他文件必须匹配精确after存在状态和哈希。原先非空的删除目标被外部创建为空文件时，即使after_hash同为空摘要，也返回external_modified；原先为空的文件存在且为空属于合法before状态，不能宣称可区分外部同文重建。需恢复的原文仍来自本操作ADBK回滚点，实际核对密文哈希/大小、密钥、原路径/存在状态/正文摘要及工具/逻辑身份；仅冻结意图已核验的项目Skill文件可逐级创建父目录，再验证目标锁。所有恢复原文准备完成前不删除本次新增文件；逐个删除/发布前再次检查锁，原子发布核对目标哈希。
+
+回滚方向在实际恢复前持久保存；准备、部分发布或SQLite完成失败保留pending/密文/合法暂存。原ID重开只能继续回滚，不得改向正向续交。完成重放只读终态收据，不覆盖后续外部编辑。失败可留下空目录，不递归清理，不宣称目录和SQLite原子提交。
+
+修改位置：
+- src-tauri/src/application/tool_service.rs：精确存在状态、Skill父目录恢复、整组准备后移除新增文件及发布前锁复核；同时按实际完成文件计数，不重复累加准备的恢复项。
+- src-tauri/src/repository/config_operation_repository.rs：同事务读取冻结意图，ConfigRollbackFile增加after_exists/path_id，并核对回滚点逻辑身份。
+- src-tauri/src/repository/project_repository/publication.rs及project_repository.rs：仅Repository可见的原意图回滚文件读取入口，复用完整身份校验；逐文件查询由9行改为预算加一。
+- src-tauri/src/tests/project_snapshot/project_projection/skills/rollback.rs：5项新增真实文件/SQLite生命周期测试；skills.rs注册子模块。
+无新增IPC、依赖、迁移或前端；主窗口继续使用现有tool_rollback_pending确认入口。
+
+二、输入/输出/失败与验收
+
+测试输入由独立子进程设置显式隔离CODEX_HOME，并使用真实固定config SQLite、文件、ADBK加密和内存凭据Store；只替代外部CLI/路径授权，不调用真实用户CLI或系统密钥链。
+
+1. 首次发布含3个基础文件与8个嵌套脚本的Skill，禁用发布完毕时注入SQLite完成失败。原回滚计划超过9文件（11个Skill文件与既有配置/Prompt）。非递归清除空scripts/Skill/Skills目录，重开数据库；修改内部Skill源正文并删除当前Provider凭据。confirm=false拒绝且不创建目录，confirm=true仍从原ADBK恢复11文件，包括真实零字节文件和脚本原字节，内部绑定保持回滚前状态，清pending。完成后外部编辑extra.txt，再次原ID回滚只重放，不覆盖外改。
+2. 分别在回滚TemporarySynced、首个Published及SQL completed边界注入失败。准备失败时所有目标仍缺失，部分恢复保留其余暂存，SQL失败时实际原文已恢复但pending未丢失。三种均重开真实SQLite，can_resume=false，正向resume拒绝，原ID再次回滚成功，4个Skill文件及原字节/空文件恢复。
+3. 删除后对原先非空extra.txt外部创建真实空文件或不同字节，回滚均external_modified，其他目标未发布；缺失回滚密钥或损坏实际密文同样拒绝且保留pending，不将加密失败改为新备份或模拟成功。
+4. 同操作新增aaa-new.txt并删除原受管extra.txt，完成失败后在后排序zero.txt制造外改。回滚检测到后续冲突时aaa-new.txt仍存在、extra.txt仍缺失，没有先删除新文件；恢复zero.txt原状态后重开同ID回滚，删除aaa-new.txt并恢复extra.txt原文。
+5. 修改pending意图afterExists而未修改原游标镜像，或将删除后的Skill根替换为指向外部sentinel目录的junction，均拒绝回滚且保留恢复状态。外部目录仅原sentinel，字节及清单不变，无目录外写入；junction以非递归方式移除。
+
+五项测试覆盖11组生命周期/故障场景，既有项目发布、续交、旧多工具pending、配置/组/锁/加密恢复点共同回归。以上不替代非协作跨进程竞态或真实外部联合验收。
+
+三、执行与证据
+
+长命令按command-monitor技能运行并跟踪到终态。cwd：项目src-tauri；测试环境RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+命令：cargo test --offline -j 1 --lib -- project_snapshot application::project_projection_service tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point --nocapture
+
+首轮编译exit_code=101：新增测试直接assert_eq比较未实现PartialEq的OperationStatus，E0369；改为已有matches模式，不改变生产类型，不计测试通过。任务3861d33d-7dea-4a87-8f80-0c2a2a850218，日志.playwright-mcp/project-skills-rollback-I376-regression-first.log。局部修正期间的rustfmt括号诊断已修正，最终完整格式检查通过。
+第二轮最终：262通过、0失败、1忽略、1429过滤；编译2分34秒，执行70.13秒，exit_code=0。任务a524c8be-11eb-4621-bc1d-95608ead752b，日志.playwright-mcp/project-skills-rollback-I376-regression-second.log。5项新增全部通过，1条既有write_memory未使用告警。唯一忽略为windows_native_keychain_encrypted_file_and_database_reopen_restore_original_bytes，需显式执行，不计本轮系统密钥链验收。
+
+生产检查：cargo check --offline -j 1 --lib，10.80秒，28条既有告警，终态completed/exit_code=0；任务21360a05-6688-47c0-a939-7857323355c3，日志.playwright-mcp/project-skills-rollback-I376-production-check.log。全部测试/检查长任务已取得终态，无遗留任务。
+格式检查cargo fmt --all -- --check通过，exit_code=0，日志.playwright-mcp/project-skills-rollback-I376-fmt.log。
+git diff --check通过，exit_code=0，既有CRLF提示保留，日志.playwright-mcp/project-skills-rollback-I376-diff.log。
+
+需求§9.2追踪核对：定义及实际均77项，无缺失/额外/重复，235处本地证据链接全部可达，exit_code=0；日志.playwright-mcp/project-skills-rollback-I376-traceability.log。只追加本轮四项设计与证据，整项状态保持。
+
+四、未完成及未验证
+
+本轮只实现/验证Windows已授权显式项目Skills的本机回滚子范围。真实CLI/账号、系统密钥链、Tauri/WebView、非协作跨进程竞态及macOS/Linux联合缺对应外部证据，未验证。Unix Skill执行位恢复、非ASCII文件名/缺失父目录、大小写敏感目录、旧索引迁移、目录形状转换、超预算暂存目录、超过160字节逻辑ID的备份、历史正文快照及跨设备原生恢复仍未完成或保持原门禁。无前端变化，I356 release/便携包未重建。需求§9.2只追加P13/P14/M12/T14设计/证据，不提升77项整项状态。

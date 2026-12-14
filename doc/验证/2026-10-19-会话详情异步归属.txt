@@ -1,0 +1,47 @@
+I111 会话详情异步请求归属，2026-10-19
+
+关联需求S5/S8，均保持“未完成”；不改变全部77项验收结论。
+
+实际问题与修复
+- 恢复命令和加载更多消息原来仅依赖React异步state阻止重复，事件同一批内双击仍可能调用API两次。恢复请求完成后未核对当前会话，会在切换/关闭后复制旧命令并通知；旧finally也可能解除新请求的忙碌状态。
+- 分页成功直接追加到当前session或searchedMessageList，未绑定会话/筛选；筛选切换后旧页可能混入新结果。搜索effect原来只清理debounce timer，已发出的搜索在卸载后仍可能提示错误。
+- SessionViewer沿用既有ref请求代次模式：恢复和分页各用同步busy阻止双击，切换/卸载或筛选/重读时失效旧请求，成功/错误/finally逐一核对代次，不把已发出的IPC伪装成强制取消。
+- 切换会话清空旧恢复命令、恢复忙碌状态、大纲待跳转和页码；旧请求仍返回时不能清除新请求状态。
+- 恢复回执先核对sessionId和toolId，再展示并发起剪贴板调用。再次复制入口改为“再次核实并复制”，重新调用原恢复服务核实当前CLI/受管版本，不直接复制缓存命令；失败后可重新核实。
+- 剪贴板失败不报成功，只有仍属于当前请求的完成才提示。已经发起的系统剪贴板操作不能撤回，切换页面只抑制旧完成提示，不承诺撤销该系统操作。
+- 分页代次随搜索文本、类型、会话、详情重读及卸载变化；当前请求仍携带原cursor/query/type。搜索改为async/await，完整清理请求代次和计时器；旧错误不提示，旧finally不影响新请求。
+- 使用现有独立会话路由和第三方shadcn/ui Button/Card，无新依赖、CSS类、后端命令、数据库迁移或工具能力开放。沿用本地TypeUI Fundamentals关于状态反馈与可操作状态的原则；未调用远端TypeUI MCP或宣称新增视觉设计。
+
+实现位置
+src/components/session-viewer.tsx。
+doc/实现方案.md §13.2 I111为本次输入/输出、归属、错误与生命周期合同；后端仍使用既有session_restore_command和session_messages。
+
+浏览器证据（正式组件，显式API/剪贴板替身）
+夹具.playwright-mcp/session-copy-ui.html/.jsx；输入为已索引的隔离合成会话视图，不读取用户真实会话或剪贴板。
+新增脚本.playwright-mcp/session-lifecycle-ui-audit.js，Promise逐项放行，不依赖固定sleep判定异步结束。
+- 修复前实际执行失败：passed=false，Error: 重复恢复请求未阻止。保留session-lifecycle-ui-before-result.json；不是因定位器/等待时间错误。
+- 首次修复后8组检查通过；补充剪贴板已开始/失败和筛选分页场景后最终11组检查通过，结果session-lifecycle-ui-result.json，passed=true。
+- restoreDoubleClick：同批两次点击只有1次恢复服务请求。
+- restoreSwitchKeepsNewRequest：旧会话完成无复制/提示；新会话仍忙碌，后续只复制新命令。
+- recopyRechecksCLI：替身CLI修订变化后再次点击，产生新服务请求并复制新命令，未复用缓存。
+- restoreReceiptScope：错会话/错工具回执均不复制，显示错误。
+- restoreUnmount：关闭后晚到成功/失败均无剪贴板或通知副作用。
+- startedClipboardHasNoLateNotice：旧系统调用已经开始并在切换后完成时，不补成功提示、不释放新请求；新请求仍可正常完成。此项不声称撤回旧系统调用。
+- clipboardFailureCanRecheck：剪贴板拒绝不报成功，重试重新核实后可复制。
+- pageSwitchAndDoubleClick：分页双击只请求1次；旧会话页不追加，新分页忙碌不被旧finally解除。
+- pageFilterGeneration：完整会话分页与新搜索交错完成后，旧页不污染当前搜索或清除筛选后的会话。
+- filteredPageGeneration：筛选分页保留原cursor/query，切换搜索后旧分页错误不提示，旧搜索头不残留。
+- messageUnmount：已发出的搜索/分页在卸载后失败均无通知。
+上述为浏览器正式组件行为与替身边界验证，不算真实Tauri IPC、系统剪贴板、CLI运行或交互恢复验收。
+
+必要回归与构建
+- npm run build通过：2104 modules，Vite4.42s；session-viewer分块25.70kB，既有主包601.46kB提示保留。
+- 既有session-output-ui-audit.js通过：当前事件/下载产物、错误无输出、同步双击/互斥、切换/卸载晚到结果保护。
+- 既有session-export-ui-audit.js通过：逻辑进度、取消防重复与旧状态保护、查询失败/错归属不重发、错结果ID不下载；390/1100px深浅四组合无横向溢出、44px取消按钮与键盘焦点仍通过。两份回归结果保存在session-lifecycle-regression-result.json。
+- 本次无Rust修改，未重跑后端库套件、真实CLI脚本或跨平台验证；旧记录中的原生证据不冒充本轮新增验证。
+- node --check .playwright-mcp/session-lifecycle-ui-audit.js、git diff --check通过；后者仅覆盖已跟踪改动。9个本轮源码/夹具/结果/文档独立空白与冲突标记检查issueList=[]。
+- 稳定编号核对：requirementCount=77、acceptanceCount=77、duplicateCount=0、missingList=[]、extraList=[]；设计与验收文档证据链接missingLinkList=[]。此核对不替代逐项验收。
+
+限制
+- 仍需真实Tauri桌面、系统剪贴板、交互恢复以及长会话性能验收；其他工具/版本/平台的后端范围不因本修复扩大。
+- 本轮只修复恢复/查询的异步归属，不改变索引删除和原生日志范围；不提升S5/S8或其他整项状态。

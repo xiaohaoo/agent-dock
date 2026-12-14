@@ -1,0 +1,45 @@
+I164 远端归档清理恢复与并发边界（2026-10-20）
+
+设计：实现方案第 20.2 节 I164；关联 T3/T4/M16，整项保持未完成。
+
+修改：
+- 修复 I163 新增 WebDAV 测试的未使用导入、OperationStatus 比较、HeaderValue 读取及准备阶段请求计数。
+- 清理登记复核目标 revision，复用目标占用门禁阻止目标/凭据变更及其他远端操作。
+- 本地与远端清理针对同一发布来源互斥，列表资格与后端裁决一致。
+- 原强 ETag、大小及 SHA-256 全部通过后才能登记删除意图并条件 DELETE。
+- 成功 DELETE 后 SQL 收据提交失败统一进入 recovery_required，保留原 operation ID；恢复先 GET，404 仅补交 already_absent 收据，不重发 DELETE。
+- 传输槽位申请移入 Service 的统一失败处理范围，避免命令准备后槽位不足而永久停留 running。
+- 同授权重放只读取历史，已标 remoteArchiveRemoved 的来源即使更新 revision 也拒绝新 ID 再次清理。
+
+真实隔离验证（HTTP/SQLite/文件及内存凭据夹具）：
+- remote_archive_cleanup_reads_strong_etag_and_deletes_only_isolated_webdav_snapshot：通过。
+  GET/DELETE 均指向原快照 UUID，均使用 If-Match；DELETE 无正文，不删除索引；收据可重新读取，本地副本保留，重放不发网络请求。
+- remote_archive_cleanup_rejects_changed_etag_or_content_before_delete：通过。
+  覆盖 ETag 改变、同大小内容改变、大小改变、412；均无 DELETE、无成功收据。
+- remote_archive_cleanup_cancel_before_delete_and_missing_object_never_send_delete：通过。
+- remote_archive_cleanup_receipt_failure_and_unknown_delete_resume_without_second_delete：通过。
+  覆盖 DELETE 成功但收据 SQL 触发器失败，以及 DELETE 500；均进入待恢复，恢复 GET 404 后完成且 DELETE 总数仍为 1。
+- remote_archive_cleanup_reserves_target_and_excludes_local_cleanup_until_terminal：通过。
+  两种清理登记顺序均阻止另一操作，目标编辑在清理终态前被拒绝；目标 revision 改变后原计划失效。
+- remote_archive_cleanup_startup_classifies_intent_once_and_resumes_original_id：通过。
+  真实关闭并重开数据库，分类幂等；无删除意图转 failed，有意图转 recovery_required；分类阶段无网络请求。
+- remote_archive_cleanup_saturated_transport_never_leaves_unrecoverable_running_state：通过。
+  四个槽位耗尽时首次清理转 failed，恢复操作仍为 recovery_required，不发网络请求。
+
+构建与执行方式：
+1. 常规 cargo test --offline --lib remote_archive_cleanup -- --nocapture 编译遇到 rustc-LLVM out of memory，未据此记录测试通过。
+2. CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0；cargo rustc --offline --lib --profile test -- -C debuginfo=0：通过。
+   仅为当前测试目标关闭调试信息，未修改 Cargo.toml、依赖版本或持久构建配置。
+3. 执行上述本次生成的 target/debug/deps/tauri_app_lib-b56a22326e873c38.exe：
+   remote_archive_cleanup --nocapture：10 passed、0 failed（含 3 项请求校验和 7 项 Service/Repository/HTTP 测试）。
+   webdav_http --quiet：102 passed、0 failed。
+   s3_http --quiet：35 passed、0 failed。
+   sync_target --quiet：11 passed、0 failed。
+4. npm run build：通过；保留既有主 chunk >500 kB 提示。
+5. cargo fmt --all -- --check：通过。
+6. git diff --check：通过；保留工作区既有 LF/CRLF 提示。
+7. cargo check --offline：通过；保留 20 条既有 dead-code 警告。
+
+限制：本轮未运行全量 Rust 回归；上述测试集存在交集，不累加为总用例数。
+真实 WebDAV/S3、S3 清理 Service 专用全链路用例、Tauri IPC、系统密钥链、真实进程强退、桌面无障碍和 macOS/Linux 未验证。
+历史 I163 的常规全量回归失败记录保留，不宣称已修复或已全面交付。

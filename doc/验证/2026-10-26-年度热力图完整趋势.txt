@@ -1,0 +1,20 @@
+# 年度热力图完整趋势验证
+
+日期：2026-10-26
+
+## 范围
+
+- 后端按 UTC 日期聚合的趋势查询不把通用 `UsageQuery.limit` 当作日期点分页上限。
+- 闰年 2024 的 366 个日期在 `limit=1` 时仍全部返回，供前端年度热力图完整绘制。
+
+## 验证命令
+
+```text
+cargo test --offline --lib usage_trend_returns_complete_leap_year_for_heatmap_even_with_list_limit
+```
+
+结果：1 项通过、0 失败。夹具写入 2024-01-01 至 2024-12-31 每日一条已结束请求，趋势首尾日期与长度分别为 `2024-01-01`、`2024-12-31`、`366`，每个日期请求数为 1。
+
+## 边界
+
+本证据覆盖 SQLite Repository 聚合和闰年边界；未覆盖真实 Tauri IPC、归档任务与实时写入并发、桌面读屏、WebView 渲染及 macOS/Linux 联合环境。前端空日期网格沿用已有 UTC 日历逻辑，未在本轮重复构建。

@@ -1,0 +1,60 @@
+I302 项目原生联合提交
+日期：2026-10-27
+关联需求：P6/P7/P13/P14/M3/M4/M8/M15/T14
+设计：实现方案 §12.4 I302、§20.2 I302
+范围：Windows 隔离 SQLite / 真实文件与原子发布 / 内存凭据；仅后端内部完成入口。
+
+实现位置
+- application/project_projection_service.rs：同一凭据锁内从原字节重新组合，核对生成计划、目标正文及归属；提交前后复核全部目标锁、实际文件哈希及凭据库存和值。
+- application/project_service.rs：complete_publication 内部服务入口，不注册生产 IPC。
+- repository/project_repository/publication/completion.rs：复核 I300 意图及全部文件 published 阶段、冻结来源和已封存/索引恢复点，同一事务保存文件快照、工具/模型/资源绑定、归属、两类结果并清除 pending。
+- repository/mcp_tool_sync_repository.rs、prompt_sync_repository.rs、project_source_repository.rs：按实际工具/资源/路径读取最新项目或单工具归属，后续单工具收据可覆盖。
+- tests/project_snapshot/project_projection.rs：四项联合提交专项，并扩展既有双工具组合测试为五文件实际发布与联合提交。
+
+输入与输出
+- 输入：后端私有冻结 ProjectApplyPlan、I301 真实生成结果、调用方持有的凭据锁/备份锁/全部目标锁。
+- 输出：真实 committed 项目结果，native_projection_pending=false；仅在全部文件与数据库结果联合提交后返回。
+- 原文件、目标正文、Prompt 正文和凭据值不写入 IPC、日志或数据库收据。MCP 收据只沿用已有非秘密配置和凭据引用；Prompt 仅保存片段摘要。
+- 项目 config_operation_results 的 tool_id/revision 为空，不能把项目版本当作工具版本。
+- 完成 cursor 以 UTF-8 字节计限 16 MiB，读取重放采用同一 SQL 边界限额；每文件恢复点计划限 64 KiB / 两项，类型必须唯一且已有封存索引。
+
+验收样例
+1. Claude/Codex/Gemini 三种实际生成格式，密文首写/操作恢复点、临时文件 prepare、原子 publish、published 读回后，同一事务保存绑定/归属/文件快照/结果并删除 pending。
+2. 同一真实 SQLite 中 Codex + Claude 两工具五文件，两个 Provider 私密值独立投影，联合完成后恰有五份文件快照；登记和收据均无两份秘密值或 Prompt 正文。
+3. SQL trigger 在更新完成状态时拒绝，以及 deferred foreign key 在外层 COMMIT 时拒绝：文件保持已发布，pending/恢复点保留，绑定和文件快照回滚；去掉注入后原计划原 ID 可完成。
+4. 完成后重复原 ID 不新增结果、不改写绑定；后续单工具归属覆盖项目归属，原完成重放不回退后续状态。
+5. 项目完成归属可被下一次真实来源准备和正文组合消费，第二次正文逐字节保持不变。
+6. 项目省略资源及原 MCP 绑定已消失时，移除原生节点并保存禁用墓碑；Prompt 收据为空且区外原字节保持；旧启用收据不复活，MCP 可在原生移除完成后删除。
+7. 缺锁、同 revision 来源变化、密钥值轮换、目标变化、正文/归属篡改、任一文件未 published、恢复点撤销验证、启动恢复状态和超预算收据均拒绝；pending、原绑定及恢复依据不因失败被清理。
+8. 项目 pending 存在时 MCP 删除及凭据变更准备失败关闭。意图只有来源摘要，不能从当前绑定推断全体旧资源，因此暂时采用全局保护；后续收窄需先补齐冻结身份和迁移验证。
+
+实际执行
+首轮：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib project_snapshot::project_projection -- --nocapture
+结果：20 通过、1 失败。失败来自恢复点缺失注入夹具 DELETE 受外键引用的 backup_records，本体尚未调用完成入口；改为 verified_at=NULL 后修复。原始输出：2026-10-27-项目联合提交-专项首轮输出.txt。
+
+中间项目回归：124 通过、0 失败、0 忽略，56.53 秒；原始输出：2026-10-27-项目联合提交-项目回归原始输出.txt。
+
+最终：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib project_snapshot -- --nocapture
+结果：125 通过、0 失败、0 忽略，56.10 秒。包含最新禁用墓碑专项和恢复点计划限额修改。
+原始输出：2026-10-27-项目联合提交-最终项目回归原始输出.txt。
+
+cargo test --offline --manifest-path src-tauri/Cargo.toml --lib mcp -- --nocapture
+结果：60 通过、0 失败、4 忽略，13.02 秒。
+原始输出：2026-10-27-项目联合提交-MCP回归原始输出.txt。
+
+cargo test --offline --manifest-path src-tauri/Cargo.toml --lib prompt -- --nocapture
+结果：61 通过、0 失败、4 忽略，14.96 秒。
+原始输出：2026-10-27-项目联合提交-Prompt回归原始输出.txt。
+各组忽略的 4 项均需要显式隔离 CLI / 回环服务 / 系统密钥链环境，本轮没有执行，不算通过。
+
+cargo check --offline --manifest-path src-tauri/Cargo.toml
+结果：通过，77 条未使用代码警告保留；包含未接生产编排的内部完成入口。原始输出：2026-10-27-项目联合提交-Rust检查.txt。
+
+定向 rustfmt --check 与 git diff --check 通过；未重复全量 Rust、前端构建或浏览器验证。
+
+未完成或未验证
+- 未开放生产项目原生发布 IPC；当前 CLI/实际路径授权和全组发布编排、项目恢复界面仍未完成。
+- 启动将中断操作和文件标为 recovery_required；当前入口只接受 running/files_published，不能复位启动状态后直接成功。重开补交必须另行核实密文恢复点中的原字节、全部目标/凭据/CLI/路径和原计划。
+- Skills 目录字节与联合发布、历史正文恢复、跨设备关联仍待实现或核实。
+- 真实 CLI、系统密钥链、Tauri/WebView、多进程及非协作外部写入竞争、macOS/Linux 联合未验证。
+- 普通通用配置完成接口继续禁止项目 committed。后端单事务成功不能代替生产端到端验收，原 project_apply 行为和全部 77 项整项状态不提升。

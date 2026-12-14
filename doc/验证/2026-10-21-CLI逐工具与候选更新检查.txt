@@ -1,0 +1,29 @@
+I167 CLI 逐工具与候选更新检查
+日期：2026-10-21（Asia/Shanghai；浏览器工具的 UTC 文件时间可能为 2026-10-20）。
+关联需求：T6/T8，整项仍未完成。
+设计位置：doc/实现方案.md §20.2 I167。
+生产代码：src-tauri/src/application/cli_release_service.rs、src/api.ts、src/components/cli-discovery-panel.tsx。
+
+实现：复用既有 cli_check_latest 的受限 CliQuery，不新增网络来源或执行接口。显式 candidatePathId 必须与实际 installPathId 和候选列表一致才能比较；无显式候选的重复安装仍 ambiguous_installation。单项检查合并回原工具条目，其他条目保留。发现更新/离页失效并取消原 ID，迟到成功和失败均不覆盖新状态。受管失败及远端失败维持优先级，不选择或删除安装。
+
+实际执行：
+1. 单编译任务、关闭增量的 cargo rustc --offline --lib --profile test -- -C debuginfo=0 通过。
+   .playwright-mcp/cli-candidate-test-compile.txt；既有 write_memory dead_code 警告保留。
+2. 编译产物执行 application::cli_release_service::tests::：11 passed、0 failed、1 ignored、1155 filtered。
+   .playwright-mcp/cli-candidate-rust-tests.txt。新增两项分别覆盖显式/错配/缺候选/未知/预发布/版本大小及远端/受管失败优先级。
+3. 同产物执行 platform::cli::tests::：6 passed、0 failed、2 ignored、1159 filtered。
+   .playwright-mcp/cli-candidate-discovery-tests.txt。忽略项需要生产 npm/隔离 PATH 和真实 Windows Node 进程环境，本轮未执行。
+4. cargo check --offline 通过，保留 19 条既有 dead_code 警告。
+   .playwright-mcp/cli-candidate-check.txt。
+5. cargo fmt --all -- --check、git -c core.safecrlf=false diff --check 通过。
+   .playwright-mcp/cli-candidate-fmt.txt、cli-candidate-diff-check.txt。
+6. npm run build 通过，保留主 chunk 超过 500 kB 的既有警告。
+   .playwright-mcp/cli-candidate-build.txt。
+7. 真实 CliDiscoveryPanel、API 替身组件检查十组通过：候选参数/Enter 提交/忙碌门禁/归属文案；单工具保留其他条目；重复安装默认不比较；错误工具；错误候选；原 ID 取消；发现刷新后迟到成功；迟到失败；单项远端失败；取消未确认不假报取消。
+   .playwright-mcp/cli-panel-test.jsx、verify-cli-candidate.js、cli-candidate-ui.json。
+   初次结果报告写入尝试使用浏览器沙箱不支持的动态 import 而失败；后续改用浏览器 evaluate 保存，十组检查脚本完整重新执行通过。
+8. 默认/候选/远端失败，浅/深主题，1100/390 px 共 12 组通过；已检查文字对比度浅色最低 4.741667，深色最低 6.207064；按钮高度至少 44 px，无横向溢出。滚动条占用使 scrollWidth 可小于 innerWidth，按 scrollWidth > innerWidth 判溢出。
+   .playwright-mcp/verify-cli-candidate-visual.js、cli-candidate-visual.json；六张 cli-candidate-{default|candidate|error}-{light|dark}-390.png。
+   已目视查看候选深色 390 px 截图，路径正常换行、按钮与状态可见。
+
+范围限制：未运行完整 Rust 库回归；浏览器是 API 替身，不代表真实 Tauri、CLI 与公网 npm 联用通过。真实进程回收、屏幕阅读器、macOS/Linux 未验证。未开放批量升级或其他安装渠道，未改变工具精确兼容门禁，未触碰用户工具安装或配置。

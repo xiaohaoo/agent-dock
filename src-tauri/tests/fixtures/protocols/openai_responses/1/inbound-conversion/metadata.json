@@ -1,0 +1,56 @@
+{
+  "fixture_version": 1,
+  "increment": "I361",
+  "date": "2026-10-28",
+  "scope": "Stateless Responses ingress to Chat, Anthropic Messages and Gemini Native upstreams",
+  "sample_location": [
+    "src/router/protocols/responses_bridge/tests.rs",
+    "src/tests/routing_chat_stream/responses_bridge.rs",
+    "src/tests/routing_chat_stream.rs"
+  ],
+  "sources": [
+    "https://developers.openai.com/api/docs/guides/responses-vs-chat-completions",
+    "https://developers.openai.com/api/docs/guides/function-calling",
+    "https://developers.openai.com/api/reference/resources/responses/streaming-events"
+  ],
+  "source_evidence": {
+    "method": "Official OpenAI documentation excerpts returned by documentation index",
+    "direct_fetch": "HTTP 403; not counted as successfully opened official pages",
+    "raw_index_results": [
+      ".playwright-mcp/responses-I361-official-events.json",
+      ".playwright-mcp/responses-I361-official-input.json",
+      ".playwright-mcp/responses-I361-official-migration.json"
+    ]
+  },
+  "input": {
+    "model": "model-a",
+    "input": "你好",
+    "store": false,
+    "max_output_tokens": 64,
+    "stream": true
+  },
+  "output_projection": {
+    "object": "response",
+    "status": "completed",
+    "model": "model-a",
+    "output_text": "中文回答",
+    "usage": { "input_tokens": 12, "output_tokens": 4, "total_tokens": 16 },
+    "store": false
+  },
+  "identity": "Response and item UUIDs are generated per request; call_id is preserved or assigned by the existing upstream adapter",
+  "limits": {
+    "aggregate_bytes": 10485760,
+    "sse_event_bytes": 1048576,
+    "output_items": 1024
+  },
+  "unsupported": [
+    "Implicit or enabled Responses storage, server-side conversation, background execution and item references",
+    "Built-in tools, encrypted reasoning, files, non-string tool results and undeclared fields",
+    "Function strict omitted; strict=true outside Chat; parallel_tool_calls or reasoning outside Chat",
+    "Non-inline images or non-auto image detail outside Chat",
+    "Gemini top_p without a verified encoder mapping",
+    "Unknown output semantics, missing terminal, multiple candidates and incomplete JSON function arguments on completed output"
+  ],
+  "verification_environment": "Actual localhost TCP HTTP through production RoutingRuntime, isolated SQLite, synthetic upstreams and MemoryCredentialStore; no paid provider, native CLI, OS keychain or desktop integration claim",
+  "production_gates": "Existing tool contract, provider verification, network consent and credential gates remain in force"
+}

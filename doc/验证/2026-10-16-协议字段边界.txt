@@ -1,0 +1,16 @@
+验证对象：四协议请求适配的字段保留与不支持边界
+
+实现位置：`src-tauri/src/router/protocols/adapters.rs`
+
+本轮改动：
+- Anthropic 和 Gemini 将 Chat `stop` 明确映射为原生 stop sequence；同时提供两种 stop 字段且内容不一致时返回 `invalid_input`。
+- Responses、Anthropic、Gemini 对 `response_format`、`reasoning_effort`、惩罚项、logprobs、seed、stream_options 等当前未实现语义返回 `unsupported_format`，不再静默丢弃。
+- `max_tokens` 与 `max_completion_tokens` 同时出现且值冲突时返回 `invalid_input`；相同值可安全归一化。
+
+验证命令：
+- `cargo test --offline --lib router::protocols::adapters::tests`：16 passed，0 failed，覆盖请求字段边界和 Responses reasoning/image 类流事件拒绝。
+- `cargo fmt --all -- --check` 通过。
+
+限制：图片、Thinking、交错工具调用、生产工具版本和上游协议证据仍未核实，继续保持生产门禁。
+
+后续增量（2026-10-17）：图片输入已在独立适配器测试中补充为受限内联 Base64 转换；远程图片、非法数据和大于 16 MiB 的输入仍拒绝。生产工具版本和上游协议证据门禁保持不变。详见[协议图片输入适配验证](2026-10-17-协议图片适配.txt)。

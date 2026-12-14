@@ -1,0 +1,13 @@
+{
+  "model": "model-a",
+  "messages": [
+    {"role":"developer","content":[{"type":"text","text":"按结构回答"}]},
+    {"role":"user","content":[{"type":"text","text":"分析图片"},{"type":"image_url","image_url":{"url":"https://example.com/image.png","detail":"high"}},{"type":"image_url","image_url":{"url":"data:image/png;base64,aW1hZ2U="}}]},
+    {"role":"assistant","content":[{"type":"text","text":"先查资料"}],"tool_calls":[{"id":"call-1","type":"function","function":{"name":"read","arguments":"{\"path\":\"中文\"}"}}]},
+    {"role":"tool","tool_call_id":"call-1","content":"资料"}
+  ],
+  "response_format":{"type":"json_schema","json_schema":{"name":"answer","description":"结果","strict":true,"schema":{"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"],"additionalProperties":false}}},
+  "tools":[{"type":"function","function":{"name":"read","parameters":{"type":"object","properties":{}},"strict":false}}],
+  "max_completion_tokens":32,
+  "stream":false
+}

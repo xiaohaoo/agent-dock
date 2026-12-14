@@ -1,0 +1,29 @@
+{
+  "authUnchanged": true,
+  "cleanedReferenceCount": 9,
+  "legacyTokenPreserved": true,
+  "originalConfigDecrypted": true,
+  "pendingCount": 0,
+  "phaseList": [
+    "routed",
+    "restored_before_stop",
+    "resumed",
+    "restored_after_reopen"
+  ],
+  "port": 61234,
+  "productionPreviewAndPublish": true,
+  "productionStartupAndExit": true,
+  "providerEligibilityIsFixture": true,
+  "providerId": "de7055a1-e34c-45bb-8bd6-56a6df4f97a5",
+  "realTauri": false,
+  "reopenResume": true,
+  "restoreBeforeStop": true,
+  "routeTokenAbsentFromApp": true,
+  "routingContractIsTestOverride": false,
+  "staleReviewRejected": true,
+  "takeoverConfigDecrypted": true,
+  "tokenProjected": true,
+  "unmanagedConfigPreserved": true,
+  "wrongPathRejected": true,
+  "wrongTokenRejected": true
+}

@@ -1,0 +1,88 @@
+日期：2026-10-18
+范围：实现方案§20.2 I75，关联T6/T7/T8；不提升77项整项验收状态。
+
+实现位置
+- domain/cli_install.rs：有界任务分页View，复用原审查/确认DTO。
+- repository/cli_install_repository.rs：父任务分页、待处理筛选、过期审查分类、取消/放弃恢复。
+- application/cli_install_service.rs：单任务运行槽、独立后台worker/监督、退出准入。
+- commands/cli_install.rs及lib.rs：六个主窗口命令、运行时组装、原生窗口关闭拦截。
+- commands/app.rs：退出前关闭安装准入，退出准备失败重新开放。
+- src/api.ts、src/routes.ts、src/components/cli-page.tsx：类型化API、独立/cli及任务界面。
+- agent-dock-workspace.tsx、settings-page.tsx：CLI发现移至/cli；已连接主窗口退出先执行后端准备。
+  初始化失败时仍允许退出；页面重挂载尚未连接期间，原生窗口事件继续保护活动安装。
+- src/components/ui/progress.tsx：官方shadcn registry安装的radix-nova组件。
+
+产品合同
+1. cli_managed_install_review/start/resume/status/list/cancel均检查main窗口。
+   输入只接受UUID/修订/确认及分页参数；不开放自定义来源/路径/摘要/命令。
+   旧cli_install/cli_update保持原不支持行为，不偷偷改变旧接口含义。
+2. 安装父计划仍由后端固定官方latest审查，十分钟有效。确认后立即返回真实running状态，
+   后台持有运行槽和规范目标跨进程锁，页面卸载不会丢弃发布future。
+   同ID同修订重复开始查询原状态；其他任务拒绝抢占，变参拒绝。
+3. 正常关闭与任务准入互斥；活动任务返回lock_busy并由原生窗口事件拦截。
+   空闲后关闭准入再执行已有路由退出流程；准备失败开放准入。
+   异常进程中断依赖既有启动分类和原父/子ID恢复，不自动下载或执行。
+4. 未执行审查取消直接终态；运行任务仅请求取消，等待安全边界；待恢复任务可明确放弃。
+   取消/放弃不清理已存恢复依据，原选择不被失败改写。
+   过期未执行审查标failed/conflict，原ID仍可查询；分页仅返回安装父记录。
+5. 列表按created_at/UUID降序，UUID游标，每页1～50条，UI每页20条，默认待处理。
+   当前选中任务轮询；网络查询失败不把仍可能运行的任务推定为失败。
+   完成状态明确为历史收据，当前真实版本需要重新发现核实。
+
+普通验证
+命令：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib cli_install --quiet
+结果：12项，11通过、1忽略，0失败，1.12秒。
+新增4项覆盖：分页同时间戳边界/父子隔离/待处理与历史/过期与非法游标；
+审查取消幂等与恢复放弃保留依据；后台重复准入/跨进程锁/变参/关闭/预取消；
+完整文件但原生不可执行时后台登记失败、释放运行槽并以原记录再次恢复。
+使用真实Windows临时SQLite和私有文件，最小MZ字节为明确失败夹具，不是假安装成功。
+
+命令：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib --quiet
+结果：862项，845通过、17按约定忽略、0失败，106.66秒。
+完整输出：.playwright-mcp/cli-install-full-tests.txt。
+cargo check离线、cargo fmt --check、node --check scripts/verify-cli-install.mjs均通过。
+npm run build通过；保留既有未调用内部入口warning与主bundle>500kB提示，无无关重构。
+Git原项目配置下diff --check通过；没有更改SQLite版本、依赖版本或用户原安装。
+
+官方三件套后台原生联合观察
+命令：node scripts/verify-cli-install.mjs <测试exe绝对路径> --background
+测试exe：src-tauri/target/debug/deps/tauri_app_lib-046d79c820adf076.exe。
+测试：tests::cli_install::cli_install_official_cached_three_artifacts_activate_and_discover_with_real_native_version。
+结果：1通过，97.82秒，exitCode=0。
+目录：.playwright-mcp/cli-install-PeXjKH。
+父ID：2aa229fb-b176-430d-9c67-bf1ddc4db2b9。
+准备子ID：5e219578-3926-424b-b66d-2856ebcc8ede。
+复用I74保存的正式GitHub 0.162.1发行清单，对本机源正文再次完整校验大小/SHA256；
+三个文件合计359413128字节，复制到隔离私有普通文件后，正式后台start/resume入口
+执行准备/精确原生版本核实/父子收据与选用联合提交。活动期间退出被运行时拒绝，
+完成释放运行槽后退出准入成功；正式发现只得到一个agent_dock候选、0.162.1/runtime_verified。
+后台响应不是安装完成：最终结论读取SQLite完成收据。历史重放不改变当前选择。
+PATH仅System32，原安装三份正文前后全摘要一致；没有修改外部PATH或运行沙箱设置。
+原始报告：native-install-report.json、source-integrity-report.json、test-output.txt。
+这是官方完整摘要核实的本机缓存复用，不能称为0.163.0公网下载、辅助程序实际沙箱功能
+或真实Tauri IPC验收通过；I71原公网中断目录/UUID及未通过结论保持不变。
+
+前端与TypeUI验证
+官方安装命令：npm exec -- shadcn add progress --yes，成功创建ui/progress.tsx。
+复用既有第三方shadcn Card/Button/Dialog/Badge；新增Progress补齐value转交Radix Root，
+使确定进度有aria-valuenow；减少动画偏好下关闭进度过渡。只用Tailwind及原统一令牌。
+当前会话未提供可调用TypeUI远端MCP；已读取并使用本地typeui-fundamentals及
+accessibility.md、ux-principles.md，不声称远端设计工具调用成功。
+组件夹具：.playwright-mcp/cli-install-test.html/.jsx，真实业务组件，API明确为替身。
+32组合：浅/深色×1100/390px×待确认/运行/恢复/完成/取消/失败/到期/离线。
+无横向溢出，按钮最小44px；主页面文本对比度浅色最小4.741667、深色最小6.207065。
+另12种确认对话框组合边界/默认焦点/Escape通过；取消确认按钮浅/深色对比度6.047973/5.593480。
+曾发现浅色错误徽标带底色时3.972512；保留原错误色并换用card底色后通过。
+确认默认焦点为返回；Tab/Enter仅调用一次原ID确认，Escape可退出；取消、原ID恢复、
+审查查询失败重试同ID、状态查询失败保留运行状态均通过组件回调检查。
+官方registry的CardTitle默认为div，新页面显式补heading/aria-level=2。
+正式工作区浏览器路由/cli可直接访问，导航至设置后CLI组件卸载；离线安装禁用。
+报告：.playwright-mcp/cli-install-ui-report.json。
+截图：cli-install-{light,dark}-{1100,390}.png，均在.playwright-mcp。
+这些浏览器结果不替代真实Tauri命令/窗口关闭交互验收；没有模拟产品成功接口。
+
+未验证或未完成
+- 真实Tauri六命令/OS关闭事件联合交互尚未执行；Windows运行槽与退出准入为服务级证据。
+- 当前官方latest完整公网下载、跨真实版本回退、辅助程序实际沙箱功能未通过本轮验证。
+- 工具配置/会话实际调用受管CLI、安装渠道身份、批量升级、其他CLI与平台仍须开发。
+- T6/T7/T8均继续未完成；项目阶段0及全部P0/P1/P2没有整体完成。

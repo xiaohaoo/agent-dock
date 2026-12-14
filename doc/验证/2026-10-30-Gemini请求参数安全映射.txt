@@ -1,0 +1,41 @@
+Agent Dock I366：Gemini 请求参数安全映射
+日期：2026-10-30
+关联需求：P4、R2；设计位置：实现方案§11.3 I366、§20.2 D04。
+
+一、实现范围
+1. 复用 router/protocols/adapters.rs 的 gemini_request；Chat 输入 top_p 显式映射为 generationConfig.topP，不再向 Gemini 发送错误的 top_p。
+2. 不注入采样默认值。top_p 要求有限数且在[0,1]，temperature 要求有限数且在[0,2]；null/布尔/字符串/数组/对象/越界拒绝，显式 stream 必须布尔。
+3. 将 Gemini 顶层输入黑名单改为已声明字段白名单：model、messages、max_tokens、max_completion_tokens、stream、stream_options、temperature、top_p、stop、stop_sequences、tools、tool_choice。未知字段即使是 null 也拒绝；原生 topP/generationConfig 混入 Chat 输入拒绝，避免覆盖或静默丢弃。
+4. 原输出上限冲突、停止序列、图片、工具、流式选项、模型路由、Provider 资格、密钥链、网络、取消和日志链路复用原实现；无新依赖、迁移、IPC 或前端改动。
+5. Responses 入站的 Gemini top_p 拒绝保留，仅更新过时的代码注释；Messages 入站原 top_p 拒绝保留。不把通用字段映射修复当作其他入站或目标模型能力已核实。
+6. 适配器内部非法类型返回 InvalidInput，未知语义返回 UnsupportedFormat。Runtime 入口先拒绝非布尔 stream，返回 HTTP 400/invalid_input；通用适配准备错误仍按原合同返回 HTTP 502/unsupported_version。两者均含 error.request_id，不修改既有 API。
+
+二、官方证据与待决边界
+实际读取来源：https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta
+摘录：doc/验证/2026-10-30-Gemini-GenerationConfig.json
+摘录 SHA256：212B018B3AB32AAC7370875087681646DCA18047832D19D1D0712CE94B9FA7E6
+保存 GenerationConfig 的 topP、temperature、topK 原始字段定义，附来源和读取日期；摘要为保存的摘录文件，不冒充完整 discovery 文档摘要。
+topP 的类型为 number，描述为采样时考虑的最大累计概率；temperature 的说明给出[0,2]。同一 schema 明确 topP/temperature/topK 在 Gemini 3.6 Flash 及更新模型上可能被忽略。本轮不推断具体别名/模型列表，不据字段存在授予真实模型或工具资格，模型级采样兼容继续列入 D04。
+
+Messages 跨协议流式仍未开放：I362 固定官方 Anthropic TypeScript SDK 的 Message.usage/Usage 要求数值 input_tokens/output_tokens，而现有 Chat 流通常到尾帧才提供用量。暂未取得可以省略或使用 null 的兼容依据；不能填0冒充已知计量，也不能整段缓冲后重放冒充实时流式。本轮登记这一边界并继续修复已确定的请求转换问题，没有以模拟成功解除门禁。
+
+三、验收样例
+新增三个协议单元测试：
+- 不带采样参数时不生成默认值；无其他 generationConfig 时不生成空对象；JSON/SSE 的(0,0)、(0.9,0.5)、(1,2)精确映射为原生字段。
+- 非法采样类型、负数、上界越界及非布尔 stream 拒绝。
+- 未知/原生顶层字段、top_k、并行选项、seed 拒绝；Chat 同协议不受 Gemini 白名单影响。
+新增一个实际 TCP 回环 HTTP 测试：六次 JSON/SSE 成功请求，核对真实上游路径、generationConfig、响应内容/终态；十一次非法输入返回稳定脱敏错误，上游调用数保持6。停服排空后检查六条成功 SQLite 计量、模型、首次尝试/最终归属，以及没有私密错误正文。使用合成 Gemini 上游、隔离 SQLite 与内存凭据替身，不能视作真实账号验收。
+
+四、验证记录
+首轮 .playwright-mcp/gemini-I366-tests.log：54通过、1失败、6忽略；过滤 gemini_ 还执行了多个既有原生 Gemini 模块。失败来自新增 HTTP 测试错误地读取顶层 request_id；原 Chat 错误合同为 error.request_id。编译期间已修正源码，但该次二进制仍包含旧断言，故不计为通过。
+第二轮 .playwright-mcp/gemini-I366-regression-final.log：79通过、1失败、0忽略、1502过滤，执行12.58秒；失败为非布尔 stream 已被 Runtime 入口以400/invalid_input拒绝，新增测试却预期通用适配准备的502/unsupported_version。仅修正测试分别断言既有入口/准备合同，未改产品错误码。
+最终回归：在 src-tauri 下执行 cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture，退出码0。80通过、0失败、0忽略、1502过滤，编译2分44秒，执行12.04秒。日志：.playwright-mcp/gemini-I366-regression-final2.log。四项新增测试均通过；包含 Messages/Responses 的 Gemini top_p 拒绝回归。
+生产检查：cargo check --offline -j 1 --lib，退出码0，用时1分18秒，保留28条既有告警。日志：.playwright-mcp/gemini-I366-production-check.log。测试构建保留1条既有告警，未进行无关清理。
+两项 Cargo 均顺序运行，使用 RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0、CARGO_INCREMENTAL=0、CARGO_BUILD_JOBS=1；无新增依赖或在线下载。
+cargo fmt --check 与 git diff --check 均退出码0；后者仅有既有LF/CRLF提示。日志：.playwright-mcp/gemini-I366-fmt-final.log、.playwright-mcp/gemini-I366-diff-final.log。无前端改动，未重复 UI 构建或桌面验收。
+需求§9.2保留77项编号，与前置需求表逐项一致，无缺失、额外或重复；新增P4/R2两处证据映射后共195处本地链接全部存在。日志：.playwright-mcp/gemini-I366-traceability-final.log。
+
+五、交付限制
+真实 Gemini 账号/模型、SDK/CLI、Tauri/WebView、系统密钥链及 macOS/Linux 未验证；本机合成上游不授予相关资格。
+Messages 跨协议流式、签名 thinking/stop_sequence 无损转换及模型级采样范围仍未完成或待核实；I356 release/便携包未重建。
+全部77项整项状态保持，不以本轮参数修复代替全量验收；整体目标保持 active。

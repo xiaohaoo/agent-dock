@@ -1,0 +1,32 @@
+Agent Dock I82 路由接管持久化，2026-10-18
+
+I82：补齐Codex单文件路由接管的类型化计划、来源摘要与pending同事务登记，以及发布后的绑定、令牌认证模式、活动接管记录、文件快照和完成收据同事务提交。核对启用队列全部Responses/API Key成员、Provider/模型修订及凭据引用、策略、端口、绑定和快照；提交必须具有完整发布收据、当次加密接管点/操作回滚点及首次恢复点。活动记录重开后交叉核对，不导出设备运行记录。存在活动接管或pending时，停止监听、退出内部恢复、模式/Provider切换、普通配置发布、项目工具绑定写入及导入绑定覆盖均拒绝，端口变化拒绝。新增10项隔离集成测试通过（3.40秒），完整929项回归908通过/21忽略/0失败（121.35秒）。首次样例误用不存在列、第二轮未标记恢复就调用回滚、后续样例遗漏策略父记录的失败输出均保留并已修正。真实文件原子发布和加密恢复点使用MemoryCredentialStore；本轮未执行真实密钥链/CLI/账号/Tauri或跨平台验证。Application接管/恢复编排、命令/UI、退出与启动重接管尚未接通；生产工具契约、Provider资格和整项状态不提升。见[路由接管持久化](验证/2026-10-18-路由接管持久化.txt)。
+
+设计及边界
+- domain/routing_takeover.rs：Codex单文件明确确认请求、非敏感活动接管记录。既有direct绑定/原文件必须存在，令牌独立于Provider。
+- repository/routing_takeover_repository.rs：源冻结、pending登记、提交、重放及活动记录完整身份校验；settings routing.active_takeover.codex属于本机运行状态，不新增schema。
+- config_operation_repository.rs：提取既有事务内登记实现供原子核对复用；接管允许既有最多三轮未发布重算，未改通用冲突边界。
+- route_token/provider_switch/tool/settings/project/portable_import仓储及routing_runtime.stop增加活动/pending保护。停止失败保留原监听。
+- Repository只验证数据库收据和备份索引，不能替代Application锁下读取实际文件、密文校验/解密、密钥链完整回读或监听状态核对。未来Application仍需control_gate覆盖接管/停止，credential→backup→规范化目标锁、CLI租约、发布前完整检查和失败标记恢复；当前未提供生产接管入口。
+- 活动记录保存当前绑定/令牌/恢复点身份，未来动态Provider切换必须更新同一活动记录，现内部捷径拒绝。不存在原文件的接管、正式退出字段恢复和启动重新接管仍未实现。
+- 不将完整历史操作、活动settings、路径或凭据引用添加到便携快照白名单。
+
+验证
+- cargo check --tests通过（首次实现）；最后cargo test --lib --no-run通过，保留既有warning。
+- 10项定向通过，3.40秒：真实SQLite、原子配置发布、加密备份/字段投影协作；原ID重放、提交失败全事务回滚后补交、缺失三类恢复点、Provider/模型/队列/令牌/绑定/端口/凭据漂移、收据/备份篡改、中断回滚、监听保持、重开与便携排除。
+- 全量929项：908 passed / 0 failed / 21 ignored，121.35秒。忽略项未在本轮执行，不复用旧报告宣称重新验证。
+- cargo fmt --all --check、默认git diff --check通过；曾使用core.autocrlf=false造成全工作区CRLF误报，已改用仓库默认策略，无行尾批量改写。
+- 未改前端，无新增浏览器交互验证；未修改用户运行中的Vite。
+
+原始证据
+.playwright-mcp/routing-takeover-build-final.txt
+.playwright-mcp/routing-takeover-targeted-first.txt
+.playwright-mcp/routing-takeover-targeted-second.txt
+.playwright-mcp/routing-takeover-targeted-third.txt
+.playwright-mcp/routing-takeover-targeted-snapshot-failure.txt
+.playwright-mcp/routing-takeover-targeted-final.txt
+.playwright-mcp/routing-takeover-regression-final.txt
+.playwright-mcp/routing-takeover-diff-check.txt
+.playwright-mcp/routing-takeover-delivery-audit.json
+
+R3/R10/R11保持未完成，不把Repository阶段当作正式产品启用或完整安全退出。

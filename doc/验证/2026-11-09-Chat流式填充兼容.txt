@@ -1,0 +1,39 @@
+Agent Dock I373：Chat SSE 填充字段兼容
+日期：2026-11-09
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I373、§20.2 D04局部决议。
+
+一、问题、实现和失败合同
+
+官方 Chat 流式对象允许默认出现顶层 obfuscation 可选字符串。GeminiChatEncoder 原白名单拒绝该字段，因此原生合法文本及工具 SSE 可能因无业务含义的填充而失败。本轮在既有转换器白名单中接受该字段，原生 ChatUsageObserver 以 Option<String> 明确校验；不修改请求的 include_obfuscation，不关闭上游默认保护，不新增依赖、迁移、IPC或前端。
+
+原生 Chat 转发保留填充，Gemini 和既有 Responses 转换不将其写入文本、工具参数、usage、最终快照或请求日志。原始字节仍受既有单事件1MiB预算，ResponsesEncoder 的原始累计预算保持。缺失或null沿可选字段处理，空字符串合法；bool/number/array/object返回parse_failed，普通JSON中的非null填充返回unsupported_format。独立填充事件仍缺少合法身份与choices而被拒绝，不以填充刷新空闲期限，不更改已验证的有效事件判定。
+
+沿原身份、choice生命周期、用量细分、坏尾/DONE/真实EOF和响应后不重试边界；未知业务字段不因填充获得兼容资格。跨协议格式转换并不保证维持上游块长度填充的侧信道保护，不给目标协议伪造同名字段或新的安全承诺。
+
+二、依据与待决范围
+
+使用OpenAI Docs技能，实际检索并读取Context7官方索引，精确引用Chat streaming-events的可选字符串/default/include_obfuscation=false语义与create的include_usage末尾用量语义。直接抓取streaming-events返回403，不计已读取官方页面。摘录与失败结果见2026-11-09-Chat流式填充字段依据.json；检索中出现的Realtime/WebSocket/beta字段没有用于扩大本轮范围。
+
+Messages跨协议SSE继续发送前unsupported_format。Chat最终用量在末尾到达，Messages起始Message要求输入/输出计数；尚无同时保持实时性、必填字段及未知不补零的映射决议，已登记D04。不用缓冲整个响应再输出SSE冒充实时流，也不因原生观察器容忍缺失字段而伪造SDK兼容性。
+
+三、验证
+
+新增6项协议单元：原生单字节UTF-8分片保留/未知用量；非字符串及独立填充事件拒绝；原始事件预算；普通JSON范围；Gemini文本/工具/用量分片转换；未知业务语义门禁。
+
+新增2项实际TCP回环测试，逐一覆盖Chat、Responses、Gemini三种入站：文本与工具成功、原生保留/转换不泄露填充、协议观察器核验终态、include_obfuscation请求保留、SQLite工具/实际模型/尝试归属及已知/未知计量。另一项覆盖首帧坏类型、尾部坏类型、超大填充，要求不发布DONE/response.completed/finishReason，不泄露私密错误、不重试，SQLite记录失败且输出/费用未知。测试上游为合成服务器，数据库和凭据为隔离SQLite/内存替身，不代表真实账号或系统密钥链。
+
+首轮相关回归168通过、1失败、0忽略、1502过滤，执行21.59秒，编译2分48秒。失败为新增测试将Responses正常error:null误判为错误，已按非空错误/错误事件契约修正，未修改产品成功行为。原始日志.playwright-mcp/chat-obfuscation-I373-regression.log。
+
+最终相关回归169通过、0失败、0忽略、1502过滤，执行14.44秒，编译3分00秒；native exec会话30805终态exit_code=0。仅1条既有write_memory未使用告警。当前工具目录没有cmd_monitor，按command-monitor技能使用native exec回退，未重复启动已在运行的任务。
+
+回归命令（src-tauri）：cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture。
+环境：RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0；CARGO_INCREMENTAL=0；CARGO_BUILD_JOBS=1。
+最终日志：.playwright-mcp/chat-obfuscation-I373-regression-final.log。
+
+四、交付边界
+
+生产检查cargo check --offline -j 1 --lib通过，31.87秒、28条既有未使用告警；native exec会话22529终态exit_code=0，日志.playwright-mcp/chat-obfuscation-I373-production-check.log。cargo fmt --all -- --check及git diff --check通过（既有CRLF提示保留），日志chat-obfuscation-I373-fmt.log和chat-obfuscation-I373-diff.log；本轮无前端改动，不重复UI/release构建。
+
+需求§9.2仍为77个稳定编号，无缺失/额外/重复，223处本地证据链接全部可达；只为P4/R2/R7/R8追加本轮设计位置和证据，状态不变。日志.playwright-mcp/chat-obfuscation-I373-traceability.log。所有编译/测试会话均已取得终态，无遗留任务。
+
+真实Provider/SDK/CLI、Tauri/WebView、系统密钥链和macOS/Linux联合未验证，缺账号及对应环境证据；不修改正式工具资格，I356 release/便携包未重建。全部77项整项状态保持，不以本轮兼容子范围替代全部开发与验收。

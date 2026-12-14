@@ -1,0 +1,92 @@
+I133：MCP 普通保存与 JSON 导入的凭据检查及原子回滚
+日期：2026-10-19
+状态：本轮写入检查子范围已实现且已验证；不提升 M1/M5/T13 整项状态。
+
+实施合同先登记于实现方案 §12.1，范围边界同步至 §20.2。
+原缺陷：普通 McpService::save/import 只做配置结构校验，未接入现有凭据检查器，
+--token=非空值 又因共享参数检查只遍历相邻两项而漏检，可能进入 config_json
+及 operations.cursor_json。正式服务+隔离SQLite的回归在修复前真实失败：
+.playwright-mcp/mcp-write-safety-before.txt，0 passed / 1 failed；不是浏览器模拟。
+
+实现位置：
+- application/mcp_service.rs：普通save/import接收CredentialStore，复用已有
+  ExportSafetyService::write_json。凭据锁先于SQLite事务；库存、凭据值及编码
+  变体、认证语法、返回值和提交前状态复核均沿用已有会话，失败不返回原凭据。
+- repository/mcp_repository.rs：去掉无检查器的save_mcp/import_mcps入口；两个
+  _in_transaction入口强制接收同一ExportContentGuard。请求、已存收据及新返回值
+  均检查；配置/工具绑定/收据同事务。已有凭据槽位保留检查和pending检查移入事务。
+- repository/snapshot_repository.rs：替换及批量导入MCP传递已有会话的同一检查器，
+  不另开事务、凭据库或不受检查的写入路径。
+- commands/mcp.rs、application/deep_link_service.rs：显式传当前正式凭据库；
+  没有生产空库回退，不增加IPC字段、第三方依赖或数据库迁移。
+- domain/export_safety.rs：逐项核对已定义的9类CLI认证标志，补内联及数组末项；
+  空内联值不误取下一参数，已有空占位/nativeOptions引用映射继续有效。
+- src/components/mcp-form.tsx：参数关联可读帮助aria-describedby，提示普通字段
+  不填认证值、改用现有凭据入口/原生导入。继续使用独立Hash路由、真实shadcn/ui
+  和Tailwind主题令牌。本轮不新增认证值输入框、外部工具发布或MCP执行。
+- tests/mcp_write_safety.rs：8项新增测试；旧调用者显式传隔离或已有夹具凭据库。
+  凭据变动测试使用具备实际库存的MemoryCredentialStore，不用空库绕过检查。
+
+验证：
+1. 相关回归：cargo test --manifest-path src-tauri/Cargo.toml --lib -- mcp_ export_safety snapshot_ --test-threads=4
+   126 passed / 0 failed / 5 ignored；17.96秒。
+   .playwright-mcp/mcp-write-safety-second.txt。此轮仅含最初1项新回归，其余7项
+   随后加入；不能把126与完整回归或安全定向重复相加为独立验收项。
+
+2. 安全定向：cargo test --manifest-path src-tauri/Cargo.toml --lib -- mcp_write_safety export_safety --test-threads=4
+   19 passed / 0 failed / 0 ignored；3.58秒。
+   .playwright-mcp/mcp-write-safety-targeted-final.txt。新增8项验证：
+   - 无凭据库存仍拒绝内联token，重开SQLite确认服务/收据未持久化。
+   - 9种认证标志（含大小写/下划线/短横线）×3拒绝/3空占位样例，共54组，
+     加普通参数；覆盖单项、最后项、成对值和空内联后接普通参数。
+   - 已登记凭据原文/base64/全字节percent编码分别出现在名称/描述/参数中均拒绝，
+     不回显值，服务/绑定/收据数量均不变。
+   - 安全项+不安全项JSON批量整批拒绝；重开后不变，清理后原ID成功，重放及
+     新ID重复导入保持幂等/去重。
+   - 不安全编辑保留原配置、名称、revision、绑定及收据数量。
+   - 两项实际库存下，初次凭据读取失败、事务最终读取失败、最终值变化均拒绝；
+     最终核验故障在插入配置/绑定/收据后触发，重开数据库确认三者一起回滚。
+   - SQLite trigger阻止收据写入时回滚全部；移除故障后原ID可成功并重放，不重复。
+   - 注入旧污染收据，原ID重放拒绝且不回显，已有安全对象不改写；旧污染仍保留，
+     该测试不证明历史数据已清理。
+
+3. 完整Rust库回归：cargo test --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=8
+   1079 passed / 0 failed / 34 ignored；174.63秒。
+   .playwright-mcp/mcp-write-safety-full.txt。包含原生MCP三传输/空占位/认证映射、
+   快照、Prompt、导入导出、路由、同步及资源恢复相关回归。
+   ignored的显式真实环境条件未开启，不计为本轮真实系统密钥链、原生CLI或账号验证。
+   沿用有限并发8；不宣称修复历史默认高并发路由不稳定问题。
+   仅运行lib测试，未运行独立真实环境测试二进制或发布包联合验收。
+
+4. npm run build成功：.playwright-mcp/mcp-write-safety-build.txt，既有chunk提示保留。
+   .playwright-mcp/mcp-write-safety-interactions.js / interactions-final.json：
+   正式组件/工作区/Hash路由27项通过；包含原26项独立编辑交互，新增参数帮助关联、
+   模拟CredentialConflict后草稿/重试保留、修正参数生成新ID并返回列表。
+   浏览器api/关闭事件明确用替身，sessionStorage仅模拟夹具持久化；不替代后端
+   SQLite/事务验证，不证明真实Tauri IPC或原生窗口关闭已经通过。
+
+5. .playwright-mcp/mcp-write-safety-layout-check.js / layout.json：
+   新增/原生映射编辑/普通HTTP编辑 ×390/768/1280×深浅主题，18组通过。
+   无页面横向溢出，按钮和Checkbox标签最小44px，普通文字最低对比度4.74167。
+   已目视截图：2026-10-19-MCP写入凭据检查-浅色.png、-暗色窄屏.png。
+   TypeUI fundamentals和既有主题用于可读性/ARIA检查；未调用不可用的TypeUI MCP，
+   不新增语义CSS。不能据此宣称所有辅助技术、极端长度或原生平台已经验证。
+
+过程记录：
+- mcp-write-safety-first.txt：首次改签名后2处测试引用未定义store，改为同作用域的
+  实际memory凭据库；second.txt通过，不影响生产凭据库传递。
+- mcp-write-safety-targeted.txt：新批量样例漏导入3个领域类型导致编译失败；补正确
+  import后targeted-final.txt通过，未为测试修改生产类型。
+- mcp-write-safety-interactions-first.json：26通过/1失败，首项在夹具热更新/导航期间
+  evaluate上下文销毁；无产品改动，原脚本最终27项全部通过。首次原26项也已通过。
+- 专用filesystem工具因其映射仍指D盘拒绝了C盘路径，随后使用工作区定点编辑；
+  拒绝时未写入文件。相关Rust文件局部rustfmt，没有全文件格式化巨型tests.rs。
+
+交付审计：.playwright-mcp/mcp-write-safety-delivery-audit.mjs/json。
+核对77项稳定编号、三文档证据链接、原整项状态、代码入口和所有最终检查结果。
+
+未完成/未验证：
+本轮不清理历史明文库/历史备份；未知自由文本秘密不能靠这些规则证明安全。
+没有新增自动明文迁移或凭据库写入，不操作用户工具文件、不运行用户MCP服务。
+真实桌面IPC/密钥链/账号、跨平台及跨设备恢复仍未验证；完整MCP兼容和备份恢复
+验收仍按原逐项记录继续，不能由本轮安全子范围或全部lib测试通过替代。

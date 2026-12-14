@@ -1,0 +1,22 @@
+{
+  "tool": "gemini_cli",
+  "toolVersion": "0.64.0",
+  "contractVersion": 4,
+  "platform": "windows",
+  "verificationState": "verified",
+  "sourcePath": "scripts/verify-gemini-native.mjs",
+  "evidencePath": "doc/验证/2026-10-18-Gemini原生会话.txt",
+  "expectedRestartState": "not_applicable",
+  "description": "精确npm包原生CLI的两轮回环SSE与非交互恢复日志，包含原生$set和$patch。会话/消息ID、projectHash及环境正文已规范化；原生类型、时间、用量和结构保留。",
+  "excludedScopeList": [
+    "other_versions",
+    "legacy_json",
+    "subagent",
+    "macos",
+    "linux",
+    "wsl",
+    "interactive_resume",
+    "native_image",
+    "native_tool_execution"
+  ]
+}

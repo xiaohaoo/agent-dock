@@ -1,0 +1,8 @@
+# 项目应用状态查询验证
+
+范围：P13 的待处理状态可见性和 TypeUI 反馈。
+
+- 项目应用返回 `committed_pending_native_projection` 后，页面通过现有 `operation_status` 查询显示 `waiting_user`（等待原生投影）、阶段进度、`recovery_state=pending`、错误码和操作 ID。
+- “重新查询”按钮使用同一操作 ID，不创建新操作，也不写入任何外部工具配置；关闭窗口会清理页面状态。
+- 状态区域使用 `role=region`、`aria-live=polite`，待处理原因和原生投影契约门禁保持可见。
+- `npm run build`：通过。

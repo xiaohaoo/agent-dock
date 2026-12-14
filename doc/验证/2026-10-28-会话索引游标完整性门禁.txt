@@ -1,0 +1,14 @@
+验证标题：会话索引游标完整性门禁
+验证日期：2026-10-28
+关联需求：U1
+关联实现：实现方案 §13.1、I327；`src-tauri/src/repository/session_repository.rs`；`src-tauri/src/tests/session_index_status.rs`
+
+固定夹具：隔离 SQLite 中插入 `session_files` 记录，将 `file_size` 或 `byte_offset` 其中一个写为 -1，调用 `session_file_cursor` 读取续读游标。
+
+预期断言：读取必须返回数据库转换错误，不能返回包含 0 的游标并继续索引。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_index_status --quiet`
+
+结果：11 项通过，0 项失败；新增回归 `session_file_cursor_rejects_negative_size_and_offset_instead_of_silent_zero` 通过。`git diff --check` 通过。
+
+边界：该证据覆盖续读游标读取的负数边界和隔离 SQLite；真实原生会话日志、生产损坏数据库恢复、Tauri/WebView、桌面无障碍及 macOS/Linux 联合仍未验证。U1 整项及全部 77 项验收状态不提升。

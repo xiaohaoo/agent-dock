@@ -1,0 +1,145 @@
+路由日志队列与持久化确认验证（2026-10-15）
+
+范围：实现方案 §23.13 / I13 / D17，R1/R6/R7/R9/R10/U4/U6 的局部增量；全部 78 项需求仍未完成。
+环境：Windows，真实 Tokio 队列、bundled SQLite 临时数据库和现有本机 HTTP/SSE 路由；
+不改生产工具契约，不访问真实 API 账号，不解除配置写入或转发门禁。
+
+实现：容量 1024 缓冲，消费者每批最多 100 项或首项入批后 250ms；仅一个日志消费者。
+同一事务先计算全部尝试健康，再按事件顺序写日志、整数金额和终态；提交后才确认。
+日志不含原始正文/URL/Header/凭据；选定报价及生产时间在入队前冻结。
+每项生命周期票据保证取消入队/处理线程异常可观察；入队后取消确认等待不撤回已接收事实。
+半开守卫随票据移交消费者；排空等待现有生产者，包括连接已结束的流任务，不强制 abort。
+本机 settings.routing.log_integrity 保存 active/hasGap，未干净结束的运行在下次打开数据库时
+标记不完整。旧历史缺少完整性依据也保留不完整；不存在从缺口推断丢失数量的模拟结果。
+
+新增 tests/routing_log.rs 的 10 项测试：
+1. 250ms 定时批次、事务完成后确认、pending 归零和固定事件时间。
+2. 第 100 条日志注入失败使整批回滚；100 条健康事实可恢复，明细/费用不补造，缺口跨重启保留。
+3. 真实阻塞 SQLite，使 100 项当前批次 + 1024 缓冲满载；额外生产者等待 5 秒超时，
+   另一次等待取消均各报告缺口；释放后正常排空 1124 项，未使用缩小容量或伪造成功。
+4. 取消已入队记录的确认等待不丢日志；取消排空等待后可继续等待同一个提交线程。
+5. active 运行中断/旧历史重启时保留 hasGap；旧运行 ID 不能结束新运行。
+6. 注入完整性标记写入失败，重复排空查询仍为失败，不把前次失败变成成功。
+7. 无效批次/终态不写健康和用量。
+8. 排空等待既有生产者，拒绝新生产者，允许已有流任务完成日志。
+9. 半开日志已入队后取消确认等待，租约仍持有到提交；成功计数保留并释放探测。
+10. 入队等待期间修改当前价格，落库仍使用已选定报价和精确金额。
+
+完整 Rust：95 tests，93 passed，0 failed，2 ignored，10.60s。
+忽略项为原生密钥链及 models.dev 真实外网专属测试，本轮未重复；既有真实回环 HTTP/SSE、
+安全重试、流式计费、凭据、迁移、熔断及队列回归保留通过。重试总超时测试的慢凭据夹具
+由 700ms 调整为 200ms，为实际日志批次等待留出时间，仍验证第二次退避中耗尽同一总预算。
+
+npm run build：TypeScript 与 Vite 8.3.4 构建通过，1938 modules；CSS 19.38 kB，JS 345.35 kB。
+界面每秒顺序读取真实运行状态，区分待提交数、当前失败数、跨重启缺口和状态读取失败。
+最终 cargo fmt -- --check、git diff --check 及本轮新增/修改文件空白检查通过。
+需求与验收各 78 个唯一编号，无重复、遗漏或额外项；测试数量不代表需求完成数量。
+
+未验证/未完成：真实桌面交互、真实账号及生产工具、macOS/Linux；完整窗口退出拦截、
+工具直连恢复及路由恢复意图仍属 R10 未完成。异常退出仍可能丢内存记录，标记表示不完整，
+不承诺零丢失；健康表自身故障和完整内存熔断也未由本批次解决。
+
+完整测试原始输出：
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running unittests src\lib.rs (target\debug\deps\tauri_app_lib-6f003b02730430e9.exe)
+
+running 95 tests
+test tests::billing::billing_rounds_the_sum_once_and_distinguishes_free_missing_unknown_and_overflow ... ok
+test tests::credentials::windows_system_keychain_roundtrip_uses_dedicated_random_entry ... ignored, 显式调用：只读写随机专属测试条目，不访问已有用户凭据
+test application::credential_input::tests::expired_cancelled_and_invalid_inputs_cannot_be_consumed ... ok
+test tests::billing::chat_usage_preserves_unknown_missing_breakdowns_and_refuses_complex_prices ... ok
+test tests::credential_input_is_bound_and_single_use ... ok
+test tests::pricing_import::models_dev_decimal_precision_and_unsupported_rules_are_not_silently_flattened ... ok
+test tests::pricing_import::models_dev_live_download_preview_and_import_use_real_public_catalog ... ignored, 显式调用：下载真实公开 models.dev 数据并写入隔离测试数据库
+test tests::compiled_tool_contracts_are_unique_complete_and_not_write_enabled ... ok
+test tests::billing::chat_usage_rejects_missing_terminal_inconsistent_model_invalid_counts_and_oversized_events ... ok
+test tests::atomic_publish_checks_create_update_and_external_hash ... ok
+test tests::billing::chat_usage_stream_handles_utf8_crlf_interleaved_choices_and_duplicate_cumulative_usage ... ok
+test tests::higher_database_version_is_rejected_without_changing_bytes ... ok
+test tests::billing::billing_uses_selected_model_field_fallback_and_persists_an_immutable_price_snapshot ... ok
+test tests::database_backup_create_is_indexed_and_listed_after_consistent_snapshot ... ok
+test tests::credential_rotation_commits_reference_then_cleans_old_entry ... ok
+test tests::boundary_rejects_secret_urls_duplicate_models_and_unknown_fields ... ok
+test tests::credentials::concurrent_credential_updates_publish_only_one_generation_at_expected_revision ... ok
+test tests::pricing::global_price_creation_does_not_overwrite_another_draft_using_absent_revision ... ok
+test tests::model_insert_failure_rolls_back_provider_and_revision ... ok
+test tests::pagination_search_and_reorder_are_persistent_and_atomic ... ok
+test tests::pricing::provider_pricing_rejects_stale_draft_after_model_was_removed_and_recreated ... ok
+test tests::billing::billing_amounts_cross_ipc_as_exact_decimal_text_for_logs_summary_and_trend ... ok
+test tests::credentials::credential_pending_blocks_provider_update_and_reorder_inside_database_transaction ... ok
+test tests::credentials::credential_readback_mismatch_is_never_published_even_after_recovery ... ok
+test tests::credentials::credential_oauth_group_and_undeclared_header_are_rejected_before_consumption ... ok
+test tests::pricing::provider_pricing_accepts_the_same_unicode_model_ids_as_provider_configuration ... ok
+test tests::prompt_crud_search_content_hash_binding_and_delete_are_persistent ... ok
+test tests::pricing_user_override_uses_cas_and_operation_id ... ok
+test tests::credentials::credential_partial_oauth_restart_rolls_back_new_entries_and_replays_failure ... ok
+test tests::pricing_rejects_unsigned_values_outside_sqlite_range ... ok
+test tests::pricing::provider_pricing_preserves_unknown_and_blocks_pending_credentials_and_invalid_targets ... ok
+test tests::initial_migration_creates_all_tables_and_verified_online_backup ... ok
+test tests::operation_status_is_persistent_and_missing_operation_is_not_success ... ok
+test tests::retained_models_keep_capabilities_and_prices ... ok
+test tests::pricing_import::models_dev_stale_preview_and_invalid_selections_cannot_publish_a_partial_batch ... ok
+test tests::project_snapshot_save_list_and_cas_are_persistent ... ok
+test tests::provider_cas_and_operation_id_prevent_duplicates_and_conflicts ... ok
+test tests::pricing_import::models_dev_duplicate_sources_and_changed_user_price_cannot_partially_import ... ok
+test tests::mcp_crud_search_binding_cas_and_delete_are_persistent ... ok
+test tests::credentials::credential_replay_uses_original_result_without_reconsuming_secret ... ok
+test tests::pricing_import::models_dev_import_is_exact_persistent_idempotent_and_has_queryable_source ... ok
+test tests::referenced_provider_cannot_be_deleted_and_replay_does_not_delete_twice ... ok
+test tests::pricing::provider_pricing_falls_back_per_field_preserves_free_prices_and_history ... ok
+test tests::credentials::credential_cleanup_failure_retains_new_reference_and_delete_owner_recovery_cleans_only_old_entries ... ok
+test tests::routing_circuit::routing_circuit_concurrent_failed_logs_merge_latest_health_and_fence_late_results ... ok
+test tests::credentials::credential_restart_forwards_complete_generation_and_clear_keeps_provider ... ok
+test tests::routing_circuit::routing_circuit_failed_half_open_log_repairs_probe_and_recovery_success ... ok
+test tests::routing_circuit::routing_circuit_abandoned_probe_releases_only_matching_token_and_restart_recools ... ok
+test tests::routing_circuit::routing_circuit_half_open_auth_resets_success_failure_reopens_and_reset_fences_old_results ... ok
+test tests::routing_circuit::routing_circuit_cooldown_single_concurrent_probe_and_two_success_recovery ... ok
+test tests::routing_config_defaults_update_replay_and_cas_are_persistent ... ok
+test tests::routing_log::routing_log_batch_validation_does_not_create_health_or_usage_for_invalid_metadata ... ok
+test tests::routing_log::routing_log_cancelled_commit_wait_keeps_accepted_record_and_drain_wait_is_resumable ... ok
+test tests::routing_control_records_port_failure_and_replays_without_starting_again ... ok
+test tests::routing_circuit::routing_circuit_failed_migration_rolls_back_new_columns_and_version ... ok
+test tests::routing_runtime_binds_loopback_health_and_stops ... ok
+test tests::routing_log::routing_log_drain_waits_for_existing_producer_and_rejects_new_producers ... ok
+test tests::routing_circuit::routing_circuit_snapshot_sync_failure_preserves_snapshot_and_blocks_stale_selection ... ok
+test tests::routing_circuit::routing_circuit_pending_snapshot_cannot_overwrite_reset_or_duplicate_attempt ... ok
+test tests::routing_queue::routing_queue_concurrent_absent_drafts_only_commit_once ... ok
+test tests::routing_provider_selection_requires_tool_membership_and_rejects_open_circuit ... ok
+test tests::routing_control_replay_conflict_and_interrupted_record_survive_restart ... ok
+test tests::routing_log::routing_log_accepted_probe_keeps_lease_when_confirmation_wait_is_cancelled ... ok
+test tests::routing_queue::routing_queue_result_failure_rolls_back_members_and_revision ... ok
+test tests::routing_queue::routing_queue_pending_credentials_block_enable_and_runtime_selection ... ok
+test tests::routing_circuit::routing_circuit_log_failure_repairs_health_without_creating_request_usage ... ok
+test tests::routing_health_ignores_auth_errors_and_reset_preserves_history_and_other_tools ... ok
+test tests::routing_circuit::routing_circuit_v1_migration_preserves_rows_and_pre_migration_backup ... ok
+test tests::routing_queue::routing_queue_validates_provider_versions_eligibility_and_references ... ok
+test tests::routing_log::routing_log_batch_of_100_rolls_back_all_logs_and_preserves_all_health_facts ... ok
+test tests::routing_queue::routing_queue_cas_replay_order_and_restart_preserve_aggregation ... ok
+test tests::routing_log::routing_log_keeps_price_quote_selected_before_queue_wait ... ok
+test tests::routing_log::routing_log_timer_commits_before_ack_and_preserves_producer_timestamp ... ok
+test tests::routing_retry::routing_retry_interrupted_persisted_attempts_finalize_once_without_changing_usage_or_health ... ok
+test tests::routing_log::routing_log_failed_drain_marker_never_becomes_success_on_repeated_close ... ok
+test tests::routing_runtime_rejects_origin_unknown_path_and_unverified_contract ... ok
+test tests::second_instance_cannot_write_and_reopen_preserves_provider ... ok
+test tests::session_search_and_usage_summary_preserve_unknown_values ... ok
+test tests::session_preview_is_bounded_but_message_search_and_export_use_complete_history ... ok
+test tests::skill_search_reads_installed_metadata_without_exposing_install_path ... ok
+test tests::settings_are_cas_protected_and_survive_restart ... ok
+test tests::usage_metrics_count_final_outcomes_and_preserve_unknown_and_empty_samples ... ok
+test tests::routing_log::routing_log_unclean_run_and_legacy_history_stay_incomplete_after_restart ... ok
+test tests::routing_circuit_http::routing_circuit_http_probe_is_exclusive_cancel_releases_and_success_restores ... ok
+test tests::routing_retry::routing_retry_connect_failure_switches_provider_preserves_attempts_and_logical_timing ... ok
+test tests::routing_retry::routing_retry_v3_backup_index_failure_rolls_back_all_columns_and_version ... ok
+test tests::routing_retry::routing_retry_v2_migration_keeps_legacy_outcomes_and_verified_backup ... ok
+test tests::routing_retry::routing_retry_log_failure_stops_additional_attempts_and_next_credential_error_finalizes_previous ... ok
+test tests::routing_retry::routing_retry_shutdown_in_backoff_and_total_deadline_preserve_physical_attempt_results ... ok
+test tests::routing_retry::routing_retry_http_rejection_unknown_result_and_started_response_never_replay ... ok
+test tests::routing_retry::routing_retry_tcp_refusal_can_switch_when_connect_error_arrives_before_deadline ... ok
+test tests::routing_runtime_forwards_openai_chat_and_records_attempt ... ok
+test tests::routing_retry::routing_retry_never_disabled_aggregation_attempt_limit_and_exhaustion_are_enforced ... ok
+test tests::routing_log::routing_log_bounded_queue_times_out_after_five_seconds_and_cancelled_admission_reports_gap ... ok
+test tests::encrypted_recovery_point_rejects_tampering_and_weak_password ... ok
+
+test result: ok. 93 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 10.60s
+

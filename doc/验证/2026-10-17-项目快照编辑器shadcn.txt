@@ -1,0 +1,15 @@
+# 项目快照编辑器 shadcn/ui 验证
+
+日期：2026-10-17
+
+## 范围
+
+- `src/components/project-snapshot-editor.tsx` 的项目快照编辑、工具快照列表和采集区域。
+- 主编辑容器、采集区域、工具快照条目和空状态统一使用项目现有 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardContent`。
+- 保留项目名称/目录校验、工具快照采集、资源绑定展示、保存与取消行为。
+
+## 结果
+
+- `npm run build`：通过。
+- `git diff --check`：通过（仅报告工作区既有换行符转换提示）。
+- 未改变项目快照 API、冲突预检、内部提交或回滚语义；真实 Tauri IPC 和桌面键盘/屏幕阅读器交互仍未验证。

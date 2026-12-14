@@ -1,0 +1,7 @@
+# 退出路由恢复闭环验证（2026-10-16）
+
+- 新增 `app_prepare_close` Tauri 命令：退出前保存路由恢复意图，将内部路由/聚合绑定恢复为直连，再调用路由运行时安全停止并排空日志队列。
+- 启动时读取恢复意图，按绑定版本和 Provider 引用校验后恢复内部路由/聚合模式；发现外部或并发变化时保留恢复错误，不覆盖绑定。
+- 前端 Tauri 关闭拦截在路由监听或未保存修改场景调用该命令，成功后才允许关闭窗口；失败时保留窗口并播报错误。
+- `routing_shutdown_restores_internal_binding_after_restart` 与外部绑定变化拒绝测试通过；完整 Rust 测试 304 项中 300 项通过、4 项忽略、0 项失败；`npm run build`、`cargo fmt --all -- --check` 和 `git diff --check` 通过。
+- 原生工具文件直连投影、真实 Tauri CloseRequested 事件、跨平台窗口退出和外部工具契约仍未验证，相关门禁保持不变。

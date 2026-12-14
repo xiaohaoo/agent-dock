@@ -1,0 +1,31 @@
+I387 Responses上游独立计量，2026-11-11
+
+范围与设计
+需求P4/R2/R7/R8/U2/U4；设计§11.3、§13.3、§20.2 I387。既有Chat入站→Responses上游JSON/SSE独立计量；未改变原生Responses、Gemini入站或Messages入站资格，不新增网络许可、凭据投影、IPC、迁移或依赖。
+Responses总input含cache，内部普通输入=total-cache（两者已知），cache_write沿既有合同0。客户端prompt=原生input，completion=原生output，total只保留原生值；缓存读、reasoning投影对应details，reasoning已含在输出中，不重复累加。缺失分类保持未知，无usage不新增全空帧。
+completed正常结束；Chat专用转换接受无error的incomplete/max_output_tokens或content_filter，分别length/content_filter；其他原因/failed拒绝。原生Responses继续拒绝incomplete，Gemini原专用feed只允许长度。service_tier非default或额外非空计费字段保留unsupported_pricing。
+SSE原生组帧/身份/终态/序号/计量验证后再转换；成功DONE等真实EOF和三层校验。取消/超时/停服前若未EOF，已知输入保留、最终输出未知；parse_failed等格式错误清空用量。已响应上游不重试，错误不回显私有正文。
+
+实现位置
+src-tauri/src/router/protocols/openai_responses.rs：复用Usage.normalize的Chat用量投影、Chat专用JSON/SSE终态豁免；原生与Gemini入口保持。
+src-tauri/src/router/protocols/adapters.rs：Responses JSON和SSE保留缓存/推理细分与原生total缺值，统一已投影usage槽仍供Messages使用。
+src-tauri/src/application/routing_runtime.rs：Chat→Responses先原生验证，独立计量/定价资格及EOF边界；JSON已校验的upstream_rejected保留原生可知用量。
+src-tauri/src/tests/routing_chat_stream/responses_upstream_usage.rs：5项（1纯逻辑+4实际HTTP组）。通用harness新增prefix及在途流生命周期，原成功夹具补object；routing_responses_conversion旧SSE夹具补object，失败精确错误改upstream_rejected。
+
+固定验收样例与实际结果
+4组实际TCP共41次入站/41次上游（成功8、缺值/额外计费12、非法18、生命周期3），SQLite实际落库，测试专用临时库和内存凭据。
+总输入12/缓存读2/输出4（含reasoning1），客户端12/4/16，内部普通10/缓存读2/写0/输出4；价格普通2/输出5/缓存读1纳美元每Token，费用42纳美元，成功/长度/过滤JSON/SSE共6条；全零JSON/SSE另2条费用0。
+缺缓存、缺输出、缺total、完全无usage、额外audio计费、priority层级JSON/SSE：10条费用未知，仅缺total但独立分类齐全2条仍42；客户端缺失不补造。
+负数、u64溢出、总数不等、cache>input、reasoning>output、坏object JSON/SSE，另倒退序号/坏尾SSE，共14条parse_failed且计量清空；failed/未知incomplete原因另4条明确拒绝。全部单次尝试，无私有错误正文及成功DONE。
+心跳空闲超时、客户端断开、完整终态帧组后HTTP未EOF停服共3条，实际流Drop释放；均最终输出/费用未知，后者保留普通10/读2/写0，客户端无DONE。
+纯逻辑核对None/null/空usage、零/缺total、非法数值，原生JSON/SSE拒绝length和filter；Chat专用均接受；Gemini专用仍仅接受length。
+
+验证和失败
+首轮：cargo test --offline -j 1 --lib -- routing_chat_stream routing_responses protocols::adapters protocols::anthropic_messages chat_usage billing --test-threads=4
+130通过/1失败/1忽略，编译2m59s，执行48.84s，1603未选，退出101。旧I182测试SSE首帧无object导致缺DONE，失败left0/right1；随后对照I182发现初版I387仅长度会缩小既有content_filter支持，先补决议再修。新5项当轮均通过（当时39次HTTP），不据此声称整轮通过。
+保留日志：.playwright-mcp/responses-usage-I387-regression.log、responses-usage-I387-first-regression-failure.log。
+修正后同一相关命令最终退出0：最终相关回归131通过/0失败/1忽略（63.70秒），生产Rust检查通过；真实Provider/SDK/CLI、系统密钥链/秘密场景及macOS/Linux联合未验证，全部77项整项状态保持。
+日志：.playwright-mcp/responses-usage-I387-final-regression.log、responses-usage-I387-production-check.log。
+1项忽略：responses_native_codex_uses_axum_and_real_keychain_without_exposing_credentials，需要显式Codex0.162.1绝对路径、原生CLI和系统密钥链联合环境，不计通过。
+最终测试编译4m52s，执行63.70s；生产cargo check --offline -j 1 --lib退出0，2m10s、28条既有告警。六个Rust修改文件rustfmt --check、git diff --check退出0。node .playwright-mcp/session-export-I382-traceability.cjs核对77编号，无缺失/额外/重复，283处本地链接全部可达。测试session31140、生产检查session84885均已退出0，首轮session52355退出101，未遗留长任务。
+未重跑无关完整库，I378间歇失败待定位、I383原完整失败仍保留。无前端变更，未重建release/便携目录，现存I385桌面程序不包含本增量；真实Provider/SDK/CLI、真实密钥链/秘密场景和跨平台未验证。Messages跨协议流式起始用量、签名无损和其他组合仍未完成或待决，不能将本机合成上游成功视为完整兼容性。

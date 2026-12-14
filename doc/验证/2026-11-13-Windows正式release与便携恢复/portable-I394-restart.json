@@ -1,0 +1,20 @@
+{
+  "officialRelease": true,
+  "realTauri": true,
+  "apiReplacement": false,
+  "cases": [
+    {
+      "name": "正式release重启后设置/单Provider/项目/三会话60事件/原收据与6请求用量均保持，固定WebView缓存标记复用"
+    },
+    {
+      "name": "真实设置页面展示已保存端口23795，未保存草稿23796被明确丢弃"
+    },
+    {
+      "name": "正式release无草稿关闭先一次真实退出准备后结束",
+      "closeCalls": [
+        "http://ipc.localhost/app_prepare_close"
+      ]
+    }
+  ],
+  "errors": []
+}

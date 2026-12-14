@@ -1,0 +1,98 @@
+
+> tauri-app@0.1.0 build
+> tsc && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 2150 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.97 kB │ gzip:   0.50 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2    7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2      8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2       15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2      16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB
+dist/assets/index-DwT-q4Ss.css                              79.25 kB │ gzip:  14.32 kB
+dist/assets/plus-6BnwExjX.js                                 0.19 kB │ gzip:   0.17 kB
+dist/assets/arrow-left-0XhIuTd6.js                           0.20 kB │ gzip:   0.18 kB
+dist/assets/search-CfTvbSce.js                               0.21 kB │ gzip:   0.19 kB
+dist/assets/upload-1t-njBu-.js                               0.27 kB │ gzip:   0.22 kB
+dist/assets/download-C7H7M38M.js                             0.27 kB │ gzip:   0.22 kB
+dist/assets/archive-C6JtbA8D.js                              0.29 kB │ gzip:   0.23 kB
+dist/assets/arrow-up-QNE4mSMs.js                             0.33 kB │ gzip:   0.24 kB
+dist/assets/shield-check-DHmtomCv.js                         0.36 kB │ gzip:   0.27 kB
+dist/assets/file-check-corner-C70sth2o.js                    0.38 kB │ gzip:   0.27 kB
+dist/assets/textarea-meDYF8Rm.js                             0.72 kB │ gzip:   0.39 kB
+dist/assets/dist-C7S29DdO.js                                 0.89 kB │ gzip:   0.55 kB
+dist/assets/prompt-target-picker-B5VgU8_w.js                 1.62 kB │ gzip:   0.90 kB
+dist/assets/skill-update-BiXECYjj.js                         2.07 kB │ gzip:   0.85 kB
+dist/assets/cli-task-BalayePA.js                             2.28 kB │ gzip:   1.00 kB
+dist/assets/progress-CT4Rw4IK.js                             2.46 kB │ gzip:   1.15 kB
+dist/assets/createLucideIcon-BWbL4Ewz.js                     3.08 kB │ gzip:   1.47 kB
+dist/assets/pricing-BXkk6B2w.js                              3.73 kB │ gzip:   1.60 kB
+dist/assets/project-editor-page-D3gFEPvz.js                  3.86 kB │ gzip:   1.77 kB
+dist/assets/prompts-page-zmKiMbpP.js                         4.27 kB │ gzip:   1.72 kB
+dist/assets/overview-page-DmGA21I5.js                        4.51 kB │ gzip:   1.97 kB
+dist/assets/mcp-page-B1kijV7V.js                             4.89 kB │ gzip:   1.86 kB
+dist/assets/dist-Dcm_va-m.js                                 5.28 kB │ gzip:   2.13 kB
+dist/assets/skill-update-history-F2mOP7bF.js                 5.76 kB │ gzip:   2.43 kB
+dist/assets/dist-PCky6JC6.js                                 6.10 kB │ gzip:   2.27 kB
+dist/assets/skill-source-page-DNA4SJ27.js                    6.92 kB │ gzip:   2.76 kB
+dist/assets/portable-export-page-Cxx6zAJI.js                 6.97 kB │ gzip:   3.02 kB
+dist/assets/tools-page-WD2_LMm4.js                           7.26 kB │ gzip:   2.73 kB
+dist/assets/projects-page-CIFQSV3y.js                        7.77 kB │ gzip:   2.81 kB
+dist/assets/providers-page-Dj_MSH79.js                       8.37 kB │ gzip:   3.24 kB
+dist/assets/skill-binding-editor-page-C5ou5twQ.js            8.65 kB │ gzip:   3.43 kB
+dist/assets/provider-probe-page-sgwiLlcZ.js                  8.94 kB │ gzip:   3.74 kB
+dist/assets/usage-request-page-2PgFyOHL.js                   9.06 kB │ gzip:   3.45 kB
+dist/assets/prompt-editor-page-TYKyu_2E.js                   9.43 kB │ gzip:   3.57 kB
+dist/assets/prompt-source-page-Dyl2NsAS.js                   9.43 kB │ gzip:   3.69 kB
+dist/assets/settings-page-BUXmnJqv.js                        9.80 kB │ gzip:   3.38 kB
+dist/assets/prompt-native-import-page-nQUHPUdF.js           10.26 kB │ gzip:   4.16 kB
+dist/assets/sync-incoming-page-ik0w8Mp4.js                  10.87 kB │ gzip:   3.97 kB
+dist/assets/skill-zip-installer-Bej0ejH-.js                 10.97 kB │ gzip:   4.48 kB
+dist/assets/pricing-editor-CEQS8gNi.js                      12.32 kB │ gzip:   4.67 kB
+dist/assets/hermes-memory-page-CLTuvGrg.js                  12.40 kB │ gzip:   4.60 kB
+dist/assets/cli-task-page-CksmG4q8.js                       12.68 kB │ gzip:   4.55 kB
+dist/assets/mcp-editor-page-1-NqPCVF.js                     12.76 kB │ gzip:   4.56 kB
+dist/assets/routing-recovery-page-Cvu8rqw5.js               12.91 kB │ gzip:   4.68 kB
+dist/assets/remote-upload-page-_lhsGcbH.js                  12.98 kB │ gzip:   4.87 kB
+dist/assets/prompt-tool-sync-page-BhqP_19U.js               13.07 kB │ gzip:   4.75 kB
+dist/assets/session-delete-page-BIhImfME.js                 13.23 kB │ gzip:   4.79 kB
+dist/assets/skill-tool-sync-page-B6hm0koU.js                13.30 kB │ gzip:   4.88 kB
+dist/assets/session-index-page-14XRKlFc.js                  13.42 kB │ gzip:   4.69 kB
+dist/assets/portable-preview-page-Bd1m18Oh.js               13.63 kB │ gzip:   4.86 kB
+dist/assets/provider-record-page-D8F2hlFw.js                14.18 kB │ gzip:   4.72 kB
+dist/assets/sync-archives-page-S3fbWQYF.js                  14.20 kB │ gzip:   4.20 kB
+dist/assets/skill-update-panel-CcYEZEqH.js                  14.49 kB │ gzip:   5.16 kB
+dist/assets/skill-github-installer-Bhe5qz5W.js              14.82 kB │ gzip:   5.30 kB
+dist/assets/mcp-native-import-page-D6SH0sC5.js              15.24 kB │ gzip:   5.34 kB
+dist/assets/cli-page-1_iPygJx.js                            16.42 kB │ gzip:   5.57 kB
+dist/assets/provider-quota-page-Bi7Nb5s1.js                 16.92 kB │ gzip:   5.91 kB
+dist/assets/pricing-importer-C778ruaJ.js                    17.76 kB │ gzip:   6.30 kB
+dist/assets/cli-batch-page-DAT5rviY.js                      19.59 kB │ gzip:   6.60 kB
+dist/assets/skills-page-CzwyZRHV.js                         19.94 kB │ gzip:   6.14 kB
+dist/assets/mcp-tool-sync-page-C4BC0cGj.js                  21.17 kB │ gzip:   7.05 kB
+dist/assets/provider-direct-page-BvOItGoT.js                21.74 kB │ gzip:   7.31 kB
+dist/assets/sessions-page-B4wR0uFn.js                       22.64 kB │ gzip:   6.61 kB
+dist/assets/usage-page-CeQAx3mN.js                          23.70 kB │ gzip:   6.11 kB
+dist/assets/sync-page-QV5ixzlf.js                           24.79 kB │ gzip:   7.56 kB
+dist/assets/session-viewer-CeFdd-XP.js                      27.26 kB │ gzip:   9.24 kB
+dist/assets/portable-import-page-BOSqdyeN.js                38.29 kB │ gzip:  11.30 kB
+dist/assets/button-DuwTqtGF.js                              41.46 kB │ gzip:  16.46 kB
+dist/assets/routing-page-CGzytoWr.js                        46.87 kB │ gzip:  12.99 kB
+dist/assets/index-C7T98W3Z.js                              607.92 kB │ gzip: 182.58 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.21s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 12.8s of this 13.2s build (97%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin @tailwindcss/vite:generate:build transform (95%, 12.6s, 1 call)
+Additional callback time came from callbacks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+

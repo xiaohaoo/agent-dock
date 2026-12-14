@@ -1,0 +1,60 @@
+Agent Dock：S3 完整快照读取与导入衔接（I47）
+日期：2026-10-18
+唯一验收入口：doc/需求开发.md 第 9 章；关联 T3、T4、M16，整项仍未完成。
+
+实现位置
+- domain/snapshot_read.rs：两协议共用的请求、审查、下载收据和 SnapshotReadKind；domain/webdav_snapshot.rs 保留旧类型兼容导出。
+- repository/snapshot_read_repository.rs：从原 webdav_snapshot_repository.rs 迁移的共用状态机；WebDAV 原 action 保持兼容，S3 独立 action，严禁跨协议复用收据。lib.rs 启动调用 recover_snapshot_reads。
+- application/snapshot_read_service.rs：共用 ADSN/1 内容检查、凭据复核、收据提交和后台检查取消；application/webdav_snapshot_service.rs 保留既有入口。
+- application/s3_probe_service.rs、application/s3_snapshot_service.rs：显式目标/密钥链连接配置复用、S3 审查和有界归档读取、索引前后复核。
+- sync/s3.rs、sync/s3/http.rs：官方 SDK GetObject、签名 If-Match、固定对象身份、按对象区分的成功正文限额及独立错误正文限额。
+- commands/s3_snapshot.rs、commands/mod.rs、lib.rs：主窗口 s3_snapshot_review/download，4 个并发槽；下载返回二进制。
+- src/api.ts、src/components/remote-snapshot-source.tsx、portable-import-page.tsx、sync-page.tsx：独立 /sync/import 中选择 WebDAV/S3，审查、确认下载、进度/取消并交接既有完整导入流程。webdav-snapshot-source.tsx 保留兼容导出。
+- tests/s3_http/snapshot.rs：9 项实际 SDK、本地 HTTP、SQLite、文件和内存密钥链隔离测试；既有 WebDAV 共用读取回归同步更新。
+
+合同与真实行为
+1. 来源固定为已登记 S3 目标 ID/revision；新操作 UUID、确认、10 分钟有效审查、原 review ID/摘要与协议必须一致。预检拒绝时不发网络；历史操作 ID 不重新下载。
+2. 使用 I46 官方 aws-sdk-s3 1.152.0 和受限 Smithy 连接器；无 AWS 默认凭据链、代理、重定向或自动重试。前缀重复斜杠精确保留。只 GET 索引及审查指定的 agent-dock.snapshot.<UUID v4>.adsn.zip，不能请求任意键。
+3. 归档最大 64 MiB，传输按索引声明大小拦截；索引及错误正文仍最多 1 MiB。每请求 30 秒，网络下载阶段总计 90 秒，沿用公网 DNS 固定和连接限制。
+4. 归档读取前后，SDK 都以 If-Match GET 索引；强 ETag 与完整 ADIX 必须一致。412、删除、不同 ETag，或相同 ETag 但内容改变均拒绝，不能把忽略条件的服务当作安全成功。
+5. 校验归档大小/SHA-256、manifest SHA-256、快照身份和全部 ADSN 元数据/资源。当前受管凭据检查覆盖 review/index/ETag、ZIP、解压内容/路径和计算出的收据；失败不放行字节。
+6. 终态收据在凭据锁下同事务裁决取消，SQLite 提交成功后才返回字节。启动只读中断分类失败，不重发。下载成功不等于本机导入成功；后续明确预览/选择授权后，复用加密恢复点、暂存及资源/元数据联合提交。
+7. 未实现 S3 上传、条件索引发布或双向同步，不把下载检查当作写权限证明。
+
+9 项定向隔离验证
+命令：cargo test --manifest-path src-tauri/Cargo.toml s3_snapshot --lib
+结果：9 passed、0 failed、0 ignored、609 filtered out；运行 1.97 秒，编译 54.46 秒。
+- 实际官方 SDK 经本地 HTTP 下载完整 ADSN，进入真实预览、授权及联合导入，Prompt 真正写入；下载自身不改本机。If-Match 进入 SDK 签名，原 ID 重放不发网络。
+- 下载前/后 412、强 ETag 改变和相同 ETag 索引内容变化全部拒绝。
+- 大小、SHA、manifest、ZIP 损坏及认证语法内容拒绝，本机状态不变。
+- revision、摘要、review ID、确认、TTL、协议不符在网络前拒绝。
+- NoSuchKey 空索引、跨协议收据均不能下载。
+- 预先取消不发送；最终 SQLite 收据注入失败不返回成功，操作保持 running；实际关闭并重开数据库后，启动分类为 failed，不重发。
+- 大于 1 MiB 的合法归档可读；chunked 传输超过审查大小拦截，错误正文仍限 1 MiB；大于 64 MiB 的对象参数在发送前拒绝。
+- 模拟应用外改变密钥链，使当前受管秘密等于原 ETag，最终复核拒绝并且新操作记录不复制秘密。
+- 实际 HTTP 归档正文挂起时取消，丢弃字节，不发送后续索引读取。
+
+浏览器交互与设计验证
+实际 React、官方 shadcn/ui、Vite 的 /sync/import 组件；仅浏览器 API 替身，不代表真实 Tauri IPC 或 S3 账号。
+- 加载两协议目标并显示目标/协议/端点及 S3 桶/前缀；S3 审查调用独立 s3_snapshot_review。
+- 未勾选确认时下载禁用；确认后传原审查 ID/摘要、目标版本和新的下载操作 ID。成功向现有导入页交接 File 并清除 busy/draft。
+- 组件交接测试只使用 4 字节伪 ZIP 检查 File 通路；完整 ADSN/联合提交证据来自上述 Rust 实际 HTTP 测试，二者不合称桌面端到端验证。
+- 冲突不交接额外 File，清除原审查并提示重审；空索引不出现下载入口，busy/draft 均为 false。修正空审查置 dirty，避免无内容时提示未保存。
+- 挂起读取取消使用原操作 ID，迟到内容不交接；过期验证用 40 ms 有效期替身，不假称等待真实 10 分钟。过期后确认/下载禁用。
+- 切换 WebDAV 清除原审查/确认并调用原 webdav_snapshot_review，保持兼容。
+- 浅/深色 375×812 无横向溢出，实际内容宽 360px；主要按钮高 44px，checkbox 本身 16px、整个可点击 label 高 44px。
+- 逐层合成实际透明背景后，文字最小对比度：浅色 4.62、深色 6.67。
+- 控制台 error/warn 为 0。验证后重置页面模拟并 reload，确认真实标题“完整导入 · Agent Dock”、#/sync/import、临时 DOM/API 替身均消失，无 Tauri 时读取按钮禁用，控制台仍无 error/warn。
+TypeUI：当前工具目录无 callable TypeUI MCP；沿用前序已读取 typeui-fundamentals 原则和官方 shadcn/ui，不声称完成 MCP 生成。
+
+最终回归
+- cargo test --manifest-path src-tauri/Cargo.toml --lib：618 项，614 passed、4 ignored、0 failed，47.02 秒；未将忽略项计为通过。
+- cargo check --manifest-path src-tauri/Cargo.toml：通过，10.60 秒；12 条既有 dead-code warning。
+- npm run build（tsc && vite build）：通过，Vite 2.95 秒，保留既有主 bundle 大于 500 kB 提示。
+- 本增量 12 个 Rust 文件 rustfmt --edition 2024 --check 通过；git diff --check 通过，保留既有 CRLF 提示。
+- 需求第 9 章和验收记录各 77 行、77 个唯一编号，集合一致；需求/方案/验收三份文档共 441 处验证链接均存在，不新增或重编号。
+
+未完成或未验证
+- S3 完整快照上传、条件发布/恢复、双向同步及 incoming/恢复点/远端残留清理未完成。
+- 真实 AWS/S3 兼容账号、TLS/DNS 与服务端验签、系统密钥链、桌面 Tauri IPC/退出/实际进程崩溃、macOS/Linux 实机未验证。
+- 无真实账号或外部环境的项目保留未验证；T3、T4、M16 和整体交付状态保持未完成。

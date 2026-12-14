@@ -1,0 +1,20 @@
+# Skill 批量启停事务验证
+
+日期：2026-10-17
+
+## 修改
+
+- 新增 `SkillSetBindingsEnabledRequest`，携带单个 operation ID、Skill ID、每个工具目标路径及 expected revision。
+- 新增 `skill_set_bindings_enabled` Tauri 命令、Application Service 和 Repository 实现；所有绑定在同一 SQLite 事务中执行 CAS 更新，任一冲突时整批回滚。
+- Skills 页面批量启用/禁用改为一次事务请求；无变化时不提交无效 revision 更新。
+- 同一 operation ID 和请求哈希重放返回原结果，不重复递增绑定 revision。
+
+## 验证
+
+- `skill_batch_enable_is_atomic_and_idempotent`：通过，覆盖冲突整批回滚、成功批量启用和幂等重放。
+- `cargo test --offline --lib --quiet`：324 项测试，320 通过、4 项忽略、0 项失败。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：此前已通过，本轮代码修改未涉及前端构建产物。
+- `git diff --check`：通过。
+
+Skill 原生文件同步仍受工具契约门禁限制；本轮只修复 Agent Dock 数据库内绑定状态的事务边界。

@@ -1,0 +1,18 @@
+# CLI 安装升级请求边界验证（2026-10-16）
+
+变更位置：`src-tauri/src/domain/cli.rs`、`src-tauri/src/commands/cli.rs`、`src/api.ts`。
+
+- `cli_install` 和 `cli_update` 改为类型化请求，固定可执行文件枚举、stable 渠道、参数数组、超时、来源/目标版本、候选路径、UUID v4 operation ID 和 confirm。
+- 参数数组拒绝空值、控制字符、超长值和超过 32 项；更新请求要求 target version 与 source ID 二选一；候选路径只接受受控 ASCII ID。
+- 外部下载源、升级替换和权限提升契约尚未核实，校验通过后仍返回稳定 `unsupported_version`，不执行进程、网络或文件替换。
+
+验证：
+
+```text
+cargo test --offline --lib cli_contract --quiet
+2 passed, 0 failed
+cargo fmt --all -- --check
+通过
+npm run build
+通过
+```

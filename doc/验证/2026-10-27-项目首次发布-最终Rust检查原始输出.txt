@@ -1,0 +1,244 @@
+    Checking tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: associated functions `automatic_once` and `capture_tool_file` are never used
+   --> src\application\backup_service.rs:265:12
+    |
+ 15 | impl BackupService {
+    | ------------------ associated functions in this implementation
+...
+265 |     pub fn automatic_once(
+    |            ^^^^^^^^^^^^^^
+...
+380 |     pub fn capture_tool_file(
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `activate` is never used
+  --> src\application\cli_activation_service.rs:14:18
+   |
+13 | impl CliActivationService {
+   | ------------------------- associated function in this implementation
+14 |     pub async fn activate(
+   |                  ^^^^^^^^
+
+warning: associated function `execute` is never used
+   --> src\application\cli_install_service.rs:179:18
+    |
+ 95 | impl CliInstallService {
+    | ---------------------- associated function in this implementation
+...
+179 |     pub async fn execute(
+    |                  ^^^^^^^
+
+warning: associated function `delete` is never used
+   --> src\application\mcp_service.rs:118:12
+    |
+ 11 | impl McpService {
+    | --------------- associated function in this implementation
+...
+118 |     pub fn delete(
+    |            ^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_backup_service.rs:36:12
+   |
+17 | impl PortableResourceBackupService {
+   | ---------------------------------- associated function in this implementation
+...
+36 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated function `prepare` is never used
+  --> src\application\portable_resource_publish_service.rs:28:12
+   |
+27 | impl PortableResourcePublishService {
+   | ----------------------------------- associated function in this implementation
+28 |     pub fn prepare(
+   |            ^^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_stage_service.rs:72:12
+   |
+22 | impl PortableResourceStageService {
+   | --------------------------------- associated function in this implementation
+...
+72 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated functions `apply_prepared`, `register_publication`, `compose_projection`, `publication_checkpoint`, and `complete_publication` are never used
+   --> src\application\project_service.rs:117:19
+    |
+ 10 | impl ProjectService {
+    | ------------------- associated functions in this implementation
+...
+117 |     pub(crate) fn apply_prepared(
+    |                   ^^^^^^^^^^^^^^
+...
+124 |     pub(crate) fn register_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+133 |     pub(crate) fn compose_projection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+145 |     pub(crate) fn publication_checkpoint(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+152 |     pub(crate) fn complete_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `compose`, `complete`, and `compose_from_paths` are never used
+   --> src\application\project_projection_service.rs:78:19
+    |
+ 76 | impl ProjectProjectionService {
+    | ----------------------------- associated functions in this implementation
+ 77 |     /// 生成完整项目文件集；此函数只读数据库和密钥链，不产生任何持久副作用。
+ 78 |     pub(crate) fn compose(
+    |                   ^^^^^^^
+...
+156 |     pub(crate) fn complete(
+    |                   ^^^^^^^^
+...
+283 |     pub(crate) fn compose_from_paths(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: field `expected_hash` is never read
+   --> src\application\project_projection_service.rs:330:9
+    |
+326 | pub(crate) struct ProjectProjectionPathInput {
+    |                   -------------------------- field in this struct
+...
+330 |     pub expected_hash: Option<String>,
+    |         ^^^^^^^^^^^^^
+
+warning: associated functions `restore_active_with_contract`, `take_over_with_contract`, and `restore_with_contract` are never used
+   --> src\application\routing_takeover_service.rs:177:25
+    |
+103 | impl RoutingTakeoverService {
+    | --------------------------- associated functions in this implementation
+...
+177 |     pub(crate) async fn restore_active_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+239 |     pub(crate) async fn take_over_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+...
+553 |     pub(crate) async fn restore_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `run` is never used
+  --> src\application\remote_publication_service.rs:56:25
+   |
+19 | impl RemotePublicationService {
+   | ----------------------------- associated function in this implementation
+...
+56 |     pub(crate) async fn run(
+   |                         ^^^
+
+warning: function `derive_key` is never used
+   --> src\platform\backup.rs:197:4
+    |
+197 | fn derive_key(password: &str, salt: &[u8]) -> Result<Zeroizing<[u8; KEY_LENGTH]>, CommandError> {
+    |    ^^^^^^^^^^
+
+warning: function `encrypt_with_password` is never used
+   --> src\platform\backup.rs:406:8
+    |
+406 | pub fn encrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `decrypt_with_password` is never used
+   --> src\platform\backup.rs:437:8
+    |
+437 | pub fn decrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `list` is never used
+  --> src\platform\cli.rs:18:8
+   |
+18 | pub fn list(query: &CliQuery) -> Result<Page<CliView>, CommandError> {
+   |        ^^^^
+
+warning: function `check_update_cancellable` is never used
+  --> src\platform\cli.rs:22:15
+   |
+22 | pub(crate) fn check_update_cancellable(
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+
+warning: function `write_file` is never used
+   --> src\platform\hermes.rs:200:4
+    |
+200 | fn write_file(
+    |    ^^^^^^^^^^
+
+warning: methods `cli_selection` and `commit_cli_activation` are never used
+   --> src\repository\cli_activation_repository.rs:59:19
+    |
+ 32 | impl Database {
+    | ------------- methods in this implementation
+...
+ 59 |     pub(crate) fn cli_selection(&self) -> Result<CliSelectionView, CommandError> {
+    |                   ^^^^^^^^^^^^^
+...
+122 |     pub(crate) fn commit_cli_activation(
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `review_cli_install` is never used
+  --> src\repository\cli_install_repository.rs:12:19
+   |
+11 | impl Database {
+   | ------------- method in this implementation
+12 |     pub(crate) fn review_cli_install(
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: field `0` is never read
+  --> src\repository\project_source_repository.rs:72:11
+   |
+72 |     Skill(Option<SkillView>),
+   |     ----- ^^^^^^^^^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+72 -     Skill(Option<SkillView>),
+72 +     Skill(()),
+   |
+
+warning: methods `source_state_hash` and `project_revision` are never used
+  --> src\repository\project_repository.rs:38:19
+   |
+25 | impl ProjectApplyPlan {
+   | --------------------- methods in this implementation
+...
+38 |     pub(crate) fn source_state_hash(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+42 |     pub(crate) fn project_revision(&self) -> u64 {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `apply_prepared_project_plan` is never used
+   --> src\repository\project_repository.rs:381:19
+    |
+ 88 | impl Database {
+    | ------------- method in this implementation
+...
+381 |     pub(crate) fn apply_prepared_project_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `operation` is never read
+  --> src\repository\project_repository\publication.rs:50:9
+   |
+47 | pub(crate) struct ProjectPublicationCheckpoint {
+   |                   ---------------------------- field in this struct
+...
+50 |     pub operation: OperationStatusResponse,
+   |         ^^^^^^^^^
+
+warning: `tauri-app` (lib) generated 25 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.75s

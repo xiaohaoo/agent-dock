@@ -1,0 +1,8 @@
+{
+  "scenario": "recovery",
+  "auditExitCode": 1,
+  "actualCachePathVerified": false,
+  "failure": "Where-Object: You cannot call a method on a null-valued expression",
+  "cause": "Profile audit and short recovery/close UI scenario ran concurrently; child process had exited before CommandLine was read",
+  "resolution": "Preserve this audit as failed. Run profile audit before UI operations for the subsequent recovery-restart process. Do not claim the failed audit passed."
+}

@@ -1,0 +1,22 @@
+I289 MCP 原生配置发现导入
+日期：2026-10-26
+
+变更：MCP 原生导入页新增 Claude Code、Gemini CLI、Codex 工具选择和“读取”入口。后端依据已核实的工具契约、当前平台、CLI 版本和 `mcp_user_projection` 路径只读读取配置，返回路径标识、观察版本、配置摘要和脱敏预览；未核实的工具、版本、路径或格式稳定返回 `unsupported_version`，不写入数据库或密钥链。文件上传入口继续保留。
+
+代码位置：
+- `src-tauri/src/domain/mcp/native.rs`
+- `src-tauri/src/application/mcp_native_import_service.rs`
+- `src-tauri/src/commands/mcp.rs`
+- `src/components/mcp-native-import-page.tsx`
+- `src/api.ts`
+
+证据：
+- `cargo check --offline`：通过；保留既有 dead-code 警告。
+- `npx tsc --noEmit`：通过。
+- `npm run build`：通过；保留既有主 chunk 超过 500 kB 警告。
+- `cargo test --offline --lib mcp_native_import --quiet`：13 项通过、1 项忽略、0 失败。
+- `cargo test --offline --lib codex_mcp --quiet`：5 项通过、1 项忽略、0 失败。
+- `cargo test --offline --lib mcp_tool_sync --quiet`：17 项通过、1 项忽略、0 失败。
+- `git diff --check`：通过。
+
+边界：真实 Tauri/WebView、系统密钥链、Claude Code/Gemini CLI/Codex 桌面运行环境、跨平台路径和真实文件并发仍未验证；其他工具、默认路径、其他版本和未核实格式保持只读或稳定拒绝，不宣称原生 MCP 全量兼容。M1/M2/M3/M5/P6/T6 关联需求整项状态不提升。

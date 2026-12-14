@@ -1,0 +1,37 @@
+{
+  "iteration": "I373",
+  "date": "2026-11-09",
+  "source": "OpenAI Docs：Context7 官方 API Reference 索引实际查询结果",
+  "library": "/websites/developers_openai_api_reference",
+  "query": "chat.completion.chunk obfuscation optional string stream obfuscation random characters include_obfuscation",
+  "excerptList": [
+    {
+      "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/streaming-events",
+      "field": "chat.completion.chunk.obfuscation",
+      "text": "obfuscation: optional string\n\nAn obfuscation string added to normalize the size of streamed chunks as a mitigation to certain side-channel attacks. The field is included by default and omitted when `stream_options.include_obfuscation` is `false`."
+    },
+    {
+      "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+      "field": "stream_options.include_obfuscation",
+      "text": "When true, stream obfuscation will be enabled. Stream obfuscation adds random characters to an `obfuscation` field on streaming delta events to normalize payload sizes as a mitigation to certain side-channel attacks. These obfuscation fields are included by default, but add a small amount of overhead to the data stream. You can set `include_obfuscation` to false to optimize for bandwidth if you trust the network links between your application and the OpenAI API."
+    },
+    {
+      "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+      "field": "stream_options.include_usage",
+      "text": "If set, an additional chunk will be streamed before the `data: [DONE]` message. The `usage` field on this chunk shows the token usage statistics for the entire request, and the `choices` field will always be an empty array.\n\nAll other chunks will also include a `usage` field, but with a null value. **NOTE:** If the stream is interrupted, you may not receive the final usage chunk which contains the total token usage for the request."
+    }
+  ],
+  "directPage": {
+    "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/streaming-events",
+    "tool": "web_fetch.fetch_txt",
+    "httpStatus": 403,
+    "isVerifiedDocument": false,
+    "result": "Failed to fetch https://developers.openai.com/api/reference/resources/chat/subresources/completions/streaming-events: HTTP error: 403"
+  },
+  "decision": "只开放已有 Chat SSE 顶层可选字符串填充字段；校验原始预算，原生保留，跨协议丢弃；不关闭上游填充，不承诺目标协议具有相同长度保护。null 作为既有可选字段兼容，非字符串拒绝，不支持填充独立事件或普通 JSON 非 null 填充。",
+  "excludedResultList": [
+    "检索结果包含 Responses WebSocket/retrieve 字段，不用于扩大 Responses SSE 或本轮请求字段范围",
+    "索引字段证据不代表直接页面成功读取，也不代表真实账号、SDK、CLI 或跨平台联合验收",
+    "Messages 跨协议 SSE 仍需解决起始必填用量与 Chat 尾部用量的冲突，不填零、不伪造实时流"
+  ]
+}

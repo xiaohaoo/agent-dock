@@ -1,0 +1,56 @@
+日期：2026-10-18
+范围：I58 统一应用内路由草稿保护；I57 实际焦点样式收尾。
+关联需求：P14、M16。仅记录本次已实现与验证的增量，整项保持未完成。
+
+实现位置
+- src/lib/hash-router.ts：同一依赖的 createHashRouter；补齐新原生 hash 记录的索引，释放重复初始化/HMR 监听。
+- src/routes.ts：限定直连操作 ID 原位登记的导航例外。
+- src/components/agent-dock-workspace.tsx：RouterProvider、独立路径、工作区生命周期、统一 useBlocker、真实历史确认、忙碌阻断、beforeunload、Hermes/Skill 安装 dirty。
+- src/components/provider-direct-page.tsx：原操作 ID REPLACE 意图，保留正在执行的页面；局部 Tailwind 焦点样式。
+- src/components/ui/dialog.tsx：由调用方批准后卸载对话框，拒绝丢弃时保留可编辑状态。
+- src/App.css：浅色 ring 使用同中性色系 0.556。
+
+输入/输出/失败边界
+1. URL 路径、查询或锚点变化且 dirty=true：先保留原页面/草稿，显示 shadcn/ui 离开确认；取消回到原位置，明确丢弃才执行原导航。
+2. busy=true：拒绝离开并显示等待提示，不提供中断原子提交的假取消，也不在任务结束后自动跳到被拒绝的位置。
+3. 未变化时可直接离开。既有 leave 处理同页工具切换/关闭；明确丢弃时同步清除守卫标志，随后 Router 导航不会重复确认。
+4. 只有 REPLACE、record-operation 意图、同一直连路径/锚点、其他 query 一致时保留工作区；其他 replace 不自动绕过保护。URL 不携带表单、原文或凭据。
+5. 刷新/外部文档跳转用浏览器 beforeunload；桌面窗口继续走现有 Tauri guardWindowClose。系统强制结束不属于可阻止关闭。
+6. 锁定 React Router 7.18.4 的 getUrlBasedHistory/handlePop 及 Router listener 源码显示：没有 history.state.idx 时 delta=null，useBlocker 不会执行恢复。适配器在 Router 的 popstate 监听前为新原生 hash 记录补齐 idx/key，已有 state 字段保留；依赖升级必须复验。第三方任意操纵 history.state 索引不属于已验证范围。
+
+构建
+npm run build：TypeScript 与 Vite 通过，2098 modules transformed。
+  provider-direct-page：19.77 kB / gzip 6.75 kB。
+  主入口：599.02 kB / gzip 180.19 kB；保留已有 >500 kB 提示。data router 用于完整导航阻断，没有新增/升级依赖或无关打包重构。
+git diff --check：收尾通过。
+验收记录与需求第9章核对：77项、77个唯一编号，无缺失或额外编号；14项“已完成但未验证”、63项“未完成”。本次没有提升 P14/M16 整项状态。
+本轮没有修改 Rust，不重复上一轮 717 项 Rust 回归。
+
+浏览器证据
+入口：http://127.0.0.1:1420/，使用真实 App、RouterProvider、useBlocker、window.history、hash 和官方 shadcn/ui 组件。
+临时替换同一 Vite api 模块，提供隔离初始化/列表/配置/受控延迟写入。没有修改生产代码制造成功路径，没有使用真实账号或写入用户配置。
+
+结果
+- 总览“添加 Provider”跨路由后仍打开新增表单；消费并清理一次性 navigation state 不会重建编辑器或丢失编辑意图。
+- Provider 名称填写“不能丢失的草稿”后 history.back：确认前 URL 仍为 /providers，原输入不变，初始焦点为“继续编辑”；取消后仍可编辑，saveCallList=0。
+- 再次后退并明确丢弃：到 /overview，旧编辑器卸载。
+- 前进取消和确认：/providers 的“前进草稿”在取消后保持，确认后才回到 /tools。
+- location.hash='/tools'：先恢复 /providers 原位置，取消保留“hash 草稿”；再次确认后才进入工具页。没有 React Router 未索引 POP 的警告。
+- location.hash='/providers?focus=new'：查询变化也阻断；确认后应用新 URL 并卸载旧编辑器。
+- 设置端口变化后点击 MCP 侧栏：一次现有 leave 确认后进入 /mcp，没有第二个 Router 确认。
+- 延迟 Provider 保存：history.back 被拒绝，仍在原 URL、同一工作区，输入禁用、原保存调用仅一次；没有丢弃入口，beforeunload 受保护。释放原保存后可正常导航，不自动重试写入。
+- 直连页真实 Router + API 替身：登记 operationId 时 initializeCount 不变，switch 调用仅一次、URL ID 与请求一致；忙碌时直接 hash 跳转被拒绝。释放后显示 committed/重启提示，秘密 sentinel 没有渲染。重新生成差异清除 URL 操作 ID 也不重建工作区、不误报导航确认。
+- Hermes MEMORY.md 改为“仍要保留的记忆”：取消关闭、Escape 和原生历史导航均触发保护；拒绝丢弃后正文和编辑器仍可用，明确丢弃才关闭。
+- 远程 Skill 安装目录 skills/example：取消关闭及历史导航均保护草稿，取消后目录和编辑器保留；明确丢弃后关闭，没有发起安装。
+- 设置端口9563时实际请求 location.reload，收到 beforeunload 原生对话框；拒绝后仍是 /settings、输入9563、临时 API 状态还在。恢复原端口后 beforeunload 不阻止，空白未修改的新增 Provider 后退也不误报。
+- 390×844：新导航确认框宽358px、全部在视口内，页面无横向溢出，按钮均44px高，焦点在 Dialog 内；Escape 取消后设置草稿9564仍保留。
+- 新直连页浅/暗实际键盘焦点：不透明 oklch(0.556 0 0) solid 2px、offset=2px；轮廓对 background/card/primary：浅4.742/4.742/3.781，暗4.175/3.781/3.764。
+- 强制配色实际使用系统 Highlight 3px/offset3px；不使用 important 覆盖系统样式。
+- 测试中一次定位按钮名称错误导致脚本超时，改用实际“确认切换…”后继续通过；一次 beforeunload 异步关闭后调用专用关闭工具时已无模态，该工具报错没有改变应用。两者不作为产品通过证据。
+- 控制台没有应用错误；两条 Canvas readback 性能提示来自验证脚本，后续使用 willReadFrequently 修正。结束后恢复全部 API 替换并重载真实路由，不遗留模拟任务或验证 host。
+
+未验证/未完成
+- 以上证明浏览器内真实导航/组件状态。API 替身的 committed 不能作为真实 Tauri IPC、SQLite、密钥链或工具文件发布的端到端证据。
+- 真实 Tauri 窗口关闭、macOS/Linux WebView、屏幕阅读器和200%缩放未验证。
+- 正式 direct_provider_profiles/精确版本证据仍未开放；P14/P6 对全部正式工具的差异与投影不能据此声称完成。
+- M16 的后续未实现业务页面与完整桌面验收继续跟踪；本次补齐现有工作区守卫，不提前宣称整个目标完成。

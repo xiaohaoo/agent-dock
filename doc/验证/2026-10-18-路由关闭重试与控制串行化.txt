@@ -1,0 +1,18 @@
+# 路由关闭重试与控制串行化
+
+日期：2026-10-18
+
+## 行为
+
+- `AppService::prepare_close` 持有路由控制锁，直到内部绑定恢复直连且 Axum 停止，期间新的路由控制等待。
+- 退出恢复意图只在当前仍有 routing/aggregation 绑定时重写。首次关闭已将内部绑定恢复 direct 后再次准备关闭，会保留上次意图供下一次启动接管。
+- 本次修改没有解除 Codex 原生 `routing=unverified` 门禁；活动原生接管仍由现有安全检查阻止关闭。
+
+## 验证
+
+- `cargo test --offline --lib routing_shutdown_restores_internal_binding_after_restart`：1 项通过，覆盖重复退出准备及恢复意图重开数据库后的恢复。
+- `cargo test --offline --lib app_prepare_close_serializes_with_routing_control_and_restores_binding`：1 项通过，使用实际临时回环监听，确认控制锁占用时关闭准备等待，释放后恢复 direct、保留启动意图并停止监听。
+- `cargo fmt --all -- --check`：通过。
+- `git diff --check`：通过。
+
+测试运行于 Windows 隔离 SQLite 和临时回环端口，不代表真实 Tauri 窗口关闭、系统强制终止、原生工具写入、系统密钥链或跨平台行为。R10 仍未完成。

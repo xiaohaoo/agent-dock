@@ -1,0 +1,7 @@
+# shadcn 设置页展示迁移验证（2026-10-16）
+
+- 设置页 CLI 只读状态使用 shadcn `Badge`。
+- 数据库恢复点列表使用 shadcn `Table`、`TableHeader`、`TableBody`、`TableRow`、`TableHead`、`TableCell`、`TableCaption`，保留时间、大小、内容哈希和空状态。
+- 不改变备份清理、立即备份、占用扫描或恢复逻辑。
+- `npm run build` 通过，`git diff --check` 通过。
+- 真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放未验证。

@@ -1,0 +1,63 @@
+Agent Dock：S3 官方 SDK 只读索引检查（I46）
+日期：2026-10-18
+唯一验收入口：doc/需求开发.md 第 9 章；关联 T4、M16，整项仍未完成。
+
+实现位置
+- src-tauri/Cargo.toml、Cargo.lock：aws-sdk-s3 1.152.0、Smithy HTTP 1.x 接口；禁默认 HTTPS 客户端及 SigV4a。SDK 最低 Rust 1.94.1，本机 Rust 1.97.1。
+- sync/s3.rs：显式区域/目标与密钥链凭据配置、SDK SigV4、强 ETag/完整 ADIX 校验、404 精确分类、整个请求超时和取消。
+- sync/s3/http.rs：受限 Smithy connector；校验签名请求的主机/端口/键/方法/查询，固定 DNS、无代理/重定向/自动重试、有界响应、XML DTD 拒绝和稳定错误映射。
+- domain/s3_probe.rs：类型化请求、索引存在/不存在/失败/取消/中断与非敏感摘要。
+- repository/s3_probe_repository.rs：目标版本和并发门禁、幂等、最终取消事务、历史摘要读取、启动中断分类。
+- application/s3_probe_service.rs：凭据锁到操作登记、异步执行/持久取消、当前受管凭据与摘要内容检查、结果保存与错误返回。
+- commands/sync_target.rs、lib.rs：sync_target_s3_probe 主窗口命令、4 个并发槽和启动分类。
+- src/api.ts、src/components/sync-page.tsx：独立 /sync 路由上的官方 shadcn/ui 确认、状态/错误、查询和取消；S3 与 WebDAV 检查结果分开保存。
+- tests/s3_http.rs、sync/s3/http.rs 内测试：实际 SDK + 本地 HTTP、SQLite、内存密钥链隔离验证。
+
+兼容范围与失败结果
+1. 普通桶、公网 HTTPS 根端点、显式区域、固定相对前缀。支持 path-style/vhost；带点桶名在 HTTPS 下允许 SDK 回退到原主机 path-style，前缀重复斜杠保留。拒绝 Express/Object Lambda/MRAP 专用后缀，不开放 ARN/Access Point。
+2. 只读 prefix/agent-dock.index.json。只允许空正文 GET 和 SDK 固定 x-id=GetObject 查询项（或无查询），不接受任意地址/对象/请求选项。
+3. 认证全部由官方 SDK 生成；直接构建服务配置，不加载 AWS 环境/profile/实例元数据凭据链，不调用 aws-config 默认加载器。Secret/Session Token 由目标密钥链引用读取，SDK 凭据内部清零；Header 标敏感，不格式化 SDK/reqwest 原始错误。
+4. 每次实际 HTTP call 先进行 5 秒 DNS 解析，任一非公网地址即拒绝；连接固定解析结果，禁系统代理/重定向/reqwest retry，连接 10 秒、整个读取 30 秒。禁 SDK retry，并以单次实际 HTTP call 兜底防止隐式重试；最多 4 个并行检查。
+5. 响应正文（包括错误）上限 1 MiB，覆盖 Content-Length 与流式累计；拒绝压缩编码、多 ETag、缺失/弱/非法强 ETag、XML DTD。成功必须 HTTP 200 且完整 ADIX/1 无未知/重复字段、内容完整性字段合法。
+6. 只有 HTTP 404 且 SDK 解析为 NoSuchKey 才保存 index_absent；403、NoSuchBucket、未知 404、503 和重定向均失败。不存在索引不证明桶写权限，索引通过不证明完整快照/条件发布兼容。
+7. 返回成功之前，在凭据锁下检查远端索引/ETag及计算出的摘要是否含当前受管秘密，复核凭据，持锁至 SQLite 终态提交；无法核实密钥链时不报成功。只保存版本/时间/HTTP 状态/索引版本及摘要/稳定错误，不保存远端正文或 ETag。
+8. 输入绑定新 operationID、targetID/revision 与确认。进行中的 sync 操作阻止目标/凭据变更，取消覆盖网络读取，终态同事务复查取消；SQLite 收据失败不返回成功。启动将只读未完成操作标中断失败，不重新发送远端请求；同身份重放只读取历史。
+
+定向隔离验证
+命令：cargo test --manifest-path src-tauri/Cargo.toml s3_ --lib
+最终：14 passed、0 failed、0 ignored，595 filtered out；运行 0.69 秒（编译 59.15 秒）。其中本增量 13 项，另 1 项为既有 S3 密钥链更新测试。
+- 实际官方 SDK 发出 SigV4 Authorization/区域 scope/签名、Session Token；path-style 与 vhost、UTF-8/空格对象路径正确。测试未自行实现 SigV4，也不冒充真实 S3 服务端验签。
+- 无 Session Token、带点桶名回退、重复斜杠前缀；专用桶后缀拒绝。
+- 404 NoSuchKey 单独接受；403/NoSuchBucket/不明确 404/503/301 各只收到一次请求，无重试/跨主机跳转；返回错误不包含服务器回显的签名秘密。
+- DNS 空/私网/混合/IPv4-mapped loopback 拒绝；签名范围中的异主机、异端口、其他键、其他查询、HTTP 拒绝。
+- XML DTD、压缩响应、多/弱/缺失 ETag、无效 JSON、未知/重复索引字段拒绝。
+- 声明长度和 chunked 响应超 1 MiB 拒绝；收到请求后取消未结束正文；正文挂起超时为 upstream_timeout。
+- 目标编辑/删除并发门禁；成功保存摘要，原身份重放无网络，游标无秘密/ETag/完整索引正文。
+- 当前受管秘密出现在远端索引、ETag 或计算出的摘要时拦截，HTTP 200 也不虚报成功，不写入秘密。
+- HTTP 403 的失败与状态码真实持久化，原请求重放仍失败；新请求的明确 NoSuchKey 保存无索引结果。
+- 运行中取消、最终事务前取消均胜出；启动恢复函数将未完成只读记录标 interrupted，重复恢复不再改动，同身份不重发。
+- 注入 SQLite 最终收据失败：操作保持 running、无成功返回；解除故障后启动分类为 interrupted，不再请求远端。本轮为真实 SQLite 操作与恢复函数调用，未执行实际进程崩溃或断电。
+首次定向发现正文读取超时被归为 upstream_unavailable，已修正 reqwest 流错误映射，以上为修正后的最终结果。
+
+浏览器组件验证
+实际 React、官方 shadcn/ui、Vite 页面；只在临时 DOM 注入 API 替身，不代表 Tauri IPC 或真实 S3 账号。
+- 明确确认前无探测调用；取消确认不发请求，焦点回到“检查索引”；对话框初始焦点为“取消”。
+- 参数只包含新操作 UUID、目标 ID/revision/confirm；成功显示完整性结果/索引版本并说明未检查写权限。
+- 403 显示失败和 HTTP/error code，无成功通知；NoSuchKey 显示尚无索引，不报完整同步成功。
+- 挂起检查进入任务面板并转移焦点，可取消；取消使用原 operationID，终态显示已取消。
+- 迟到的 running 状态不能覆盖 completed；按钮 busy/终态取消能力与返回状态一致。
+- 浅色/深色 375×812 页面无横向溢出，实际内容宽 360px，按钮最小高 44px。
+- 验证期间控制台无 error/warn。最终 reload 清理 API 替身/临时 DOM，恢复真实 /sync 页面，无 Tauri 时操作禁用。
+TypeUI：当前工具目录无 callable TypeUI MCP；沿用已读取 typeui-fundamentals 原则与官方 shadcn/ui，不声称完成 MCP 生成。
+
+最终回归
+- cargo test --manifest-path src-tauri/Cargo.toml --lib：609 项中 605 passed、4 ignored、0 failed，45.77 秒。忽略项为既有专用入口，未将忽略项计为通过。
+- cargo check --manifest-path src-tauri/Cargo.toml：通过，21.63 秒；12 条既有 dead-code warnings。
+- npm run build（tsc && vite build）：通过，Vite 3.55 秒；保留既有主 bundle >500 kB 提示。
+- rustfmt --edition 2024 --check：本增量 7 个 Rust 文件通过；git diff --check 通过（既有 CRLF 提示保留）。
+- 需求第 9 章与验收记录各 77 个唯一编号，集合不变；共 437 处验证链接均存在。
+
+未完成或未验证
+- 真实 AWS/S3 兼容服务账号、TLS/DNS 环境/服务端验签、系统密钥链、桌面 IPC/退出/进程崩溃、macOS/Linux 实机尚未验证。
+- S3 完整快照下载/上传、条件索引发布、跨设备导入和双向同步未完成；本增量不升级 T4/M16 整项验收。
+- WebDAV、incoming/恢复点/远端残留清理和其他需求的既有未完成范围保持在逐项记录中。

@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-11-16T07:19:07.117Z",
+  "endedAt": "2026-11-16T07:20:51.701Z",
+  "pid": 86888,
+  "binary": "src-tauri/target/debug/deps/tauri_app_lib-8141715cfc240107.exe",
+  "testSha256": "d1204e84b60f339b3b94d54514085253d8b92bff686f118cf70945f12c0881cf",
+  "args": [
+    "provider_probe",
+    "provider_network",
+    "router::protocols",
+    "provider_credential",
+    "provider_verification",
+    "routing",
+    "route_token",
+    "codex",
+    "contract",
+    "provider_switch",
+    "--nocapture"
+  ],
+  "code": 0,
+  "signal": null
+}

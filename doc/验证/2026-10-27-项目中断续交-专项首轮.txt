@@ -1,0 +1,24 @@
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+error[E0425]: cannot find type `ProjectApplyResult` in this scope
+   --> src\tests\project_snapshot\project_projection\recovery.rs:127:13
+    |
+127 | ) -> Result<ProjectApplyResult, CommandError> {
+    |             ^^^^^^^^^^^^^^^^^^
+    |
+   ::: src\domain\project.rs:258:1
+    |
+258 | pub struct ProjectApplyRequest {
+    | ------------------------------ similarly named struct `ProjectApplyRequest` defined here
+    |
+help: a struct with a similar name exists
+    |
+127 - ) -> Result<ProjectApplyResult, CommandError> {
+127 + ) -> Result<ProjectApplyRequest, CommandError> {
+    |
+help: consider importing this struct
+    |
+  1 + use crate::tests::project::ProjectApplyResult;
+    |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `tauri-app` (lib test) due to 1 previous error

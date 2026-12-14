@@ -1,0 +1,15 @@
+
+running 1 test
+test tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources ... 
+thread 'tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources' (53600) panicked at src\tests\project_snapshot\project_projection\native_support.rs:86:6:
+called `Result::unwrap()` on an `Err` value: CommandError { code: PathConflict, message: "项目不同逻辑文件不能共享物理目标", retryable: false, operation_id: None, details: Object {} }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    tests::project_snapshot::project_projection::native_claude::project_native_claude_joint_publication_reopens_and_rolls_back_unicode_resources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1759 filtered out; finished in 15.68s
+

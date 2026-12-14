@@ -1,0 +1,80 @@
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 64 tests
+test tests::codex_mcp::codex_mcp_real_production_and_keychain ... ignored, 需要随机隔离 CODEX_HOME/PATH、Codex 0.162.1、回环服务及 Windows 系统密钥链
+test tests::gemini_mcp::gemini_mcp_real_production_and_keychain ... ignored, 需要随机隔离根目录、Gemini CLI 0.64.0、回环服务和 Windows 系统密钥链
+test tests::mcp_native_import::native_mcp_real_format_system_keychain_import_and_cleanup ... ignored, 显式使用随机隔离原生格式产物和系统密钥链，需设置 AGENT_DOCK_NATIVE_MCP_FIXTURE
+test tests::mcp_native_import::native_mcp_legacy_config_serialization_does_not_add_native_options ... ok
+test tests::mcp_native_import::native_mcp_empty_values_and_auth_arguments_roundtrip_and_mapping_tampering_rejected ... ok
+test tests::mcp_native_import::native_mcp_invalid_or_unsupported_input_rejects_entire_batch ... ok
+test tests::gemini_mcp::gemini_mcp_batch_and_single_sync_preserve_auth_user_nodes_and_replay_without_secrets ... ok
+test tests::mcp_snapshot_import_export_preserves_bindings_without_secret_values ... ok
+test tests::export_safety::config_mcp_export_rejects_separate_auth_flag_and_preserves_empty_safe_arguments ... ok
+test tests::gemini_mcp::gemini_mcp_failed_batch_commit_reopens_and_rolls_back_same_id_without_binding_success ... ok
+test tests::mcp_batch_enable_is_atomic_and_idempotent ... ok
+test tests::mcp_native_import::native_mcp_operation_id_conflict_with_missing_cursor_fields_is_stable ... ok
+test tests::config_composition::config_composition_codex_provider_and_mcp_preserve_comments_and_repeat_exactly ... ok
+test tests::mcp_native_import::native_mcp_invalid_selection_keeps_preview_and_discard_prevents_import ... ok
+test tests::mcp_credentials::mcp_credentials_use_keychain_reference_and_cas_revision ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_real_claude_and_system_keychain_production_entry ... ignored, 需要显式的随机隔离根目录、Claude Code 2.1.220 和 Windows 系统密钥链
+test tests::mcp_native_import::native_mcp_cancel_after_first_keychain_write_never_commits_objects ... ok
+test tests::mcp_crud_search_binding_cas_and_delete_are_persistent ... ok
+test tests::mcp_native_import::native_mcp_partial_keychain_failure_rolls_back_all_objects_and_new_references ... ok
+test tests::mcp_native_import::native_mcp_failed_readback_retains_pending_until_absence_can_be_verified ... ok
+test tests::mcp_credentials::mcp_credential_clear_and_delete_remove_keychain_entries ... ok
+test tests::mcp_write_safety::export_safety_rejects_paired_and_inline_auth_arguments_including_last_item ... ok
+test tests::mcp_native_import::native_mcp_database_receipt_failure_rolls_back_all_objects_and_keychain ... ok
+test tests::mcp_native_import::native_mcp_cleanup_failure_keeps_original_id_across_reopen_and_recovery_is_idempotent ... ok
+test tests::mcp_native_import::native_mcp_selection_subset_is_new_and_does_not_reuse_same_named_object ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_invalid_size_duplicates_and_confirmation_are_rejected ... ok
+test tests::mcp_editor::mcp_editor_reopens_exact_record_and_replays_save_without_duplicate_or_revision_change ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_missing_any_secret_rejects_all_nodes_and_preserves_bindings ... ok
+test tests::codex_mcp::codex_mcp_import_separates_secrets_and_rejects_unsupported_fields_without_partial_import ... ok
+test tests::mcp_native_import::native_mcp_preview_capacity_is_bounded_and_discard_releases_capacity ... ok
+test tests::gemini_mcp::gemini_mcp_rejects_stale_sources_unknown_nodes_wrong_versions_and_legacy_fields ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_any_stale_source_or_unknown_node_rejects_entire_batch_without_publication ... ok
+test tests::codex_mcp::codex_mcp_rejects_inline_root_sse_stale_hash_and_foreign_nodes_before_publication ... ok
+test tests::mcp_native_import::native_mcp_three_transports_commit_replay_and_snapshot_preserve_mapping_without_secrets ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_final_commit_failure_reverts_every_binding_and_recovers_original_operation ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_snapshot_failure_rolls_back_bindings_and_leaves_encrypted_recovery ... ok
+test tests::codex_mcp::codex_mcp_commit_failure_reopens_and_restores_same_id_without_success_bindings ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_unchanged_file_and_bindings_are_not_rewritten_or_reversioned ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_missing_key_and_active_credential_rotation_are_rejected ... ok
+test tests::codex_mcp::codex_mcp_provider_and_mcp_share_first_restore_in_both_write_orders ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_database_commit_failure_keeps_original_id_and_encrypted_rollback ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_interruption_is_classified_and_external_changes_block_rollback ... ok
+test tests::gemini_mcp::gemini_mcp_reuses_auth_first_write_without_duplicate_backup_or_claude_leakage ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_no_change_does_not_rewrite_or_duplicate_first_restore_point ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_same_name_unknown_or_modified_node_is_never_adopted ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_add_replay_update_disable_and_delete_preserve_unmanaged_nodes ... ok
+test tests::codex_mcp::codex_mcp_batch_single_and_replay_preserve_user_tables_comments_and_safe_receipts ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_single_file_commits_all_bindings_and_interoperates_with_single_receipts ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_stdio_arguments_environment_and_sse_headers_publish_without_plaintext_receipts ... ok
+test tests::mcp_write_safety::mcp_json_import_rejects_whole_batch_when_any_item_contains_authentication ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_stale_input_bad_json_and_wrong_version_have_no_file_side_effects ... ok
+test tests::mcp_write_safety::mcp_save_rejects_polluted_historical_receipt_without_rewriting_history ... ok
+test tests::mcp_write_safety::mcp_plain_save_rejects_inline_token_before_database_or_receipt_write ... ok
+test tests::mcp_write_safety::mcp_receipt_insert_failure_rolls_back_then_original_id_can_retry ... ok
+test tests::mcp_write_safety::mcp_unsafe_edit_keeps_original_config_binding_revision_and_receipt_count ... ok
+test tests::project_snapshot::project_projection::project_pending_blocks_mcp_deletion_until_publication_or_rollback ... ok
+test tests::portable_snapshot::portable_snapshot_mcp_device_arguments_and_duplicate_database_model_mapping_require_repair ... ok
+test tests::mcp_write_safety::mcp_save_known_credentials_and_encoded_copies_are_rejected_without_database_changes_or_echo ... ok
+test tests::mcp_tool_sync::mcp_tool_sync_rebases_unrelated_edit_but_stops_when_managed_node_changes_during_preparation ... ok
+test tests::mcp_tool_sync::mcp_tool_batch_rebases_unrelated_edits_but_refuses_changed_second_managed_node ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_detect_provider_and_mcp_credential_reference_rotation ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_corrupt_mcp_or_oversize_prompt_before_recording_operation ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_freeze_latest_mcp_prompt_and_skill_ownership_and_reject_new_receipts ... ok
+test tests::mcp_write_safety::mcp_save_keychain_read_failure_or_final_change_rolls_back_config_bindings_and_receipt ... ok
+
+test result: ok. 60 passed; 0 failed; 4 ignored; 0 measured; 1381 filtered out; finished in 13.02s
+

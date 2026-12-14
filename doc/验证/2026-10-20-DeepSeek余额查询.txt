@@ -1,0 +1,55 @@
+I165：DeepSeek 账户余额查询
+日期：2026-10-20
+关联：U7、U8、D05；不表示整项交付完成。
+
+先行设计与来源
+- 实现方案 §20.2 I165；命令清单增加 quota_refresh/quota_refresh_status。
+- 官方接口文档：https://api-docs.deepseek.com/api/get-user-balance/，读取 HTTP 200。
+- 官方首页：https://api-docs.deepseek.com/，读取 HTTP 200；核对基础 URL 与 Bearer API Key 示例。
+- 固定 GET https://api.deepseek.com/user/balance，无凭据且禁重定向时实测 HTTP 401；未使用真实 API Key。
+- 不使用 quick_start/check_balance 跳回首页的结果作为独立余额文档证据。
+- 官方响应包括 is_available、balance_infos；币种 CNY/USD；total_balance、granted_balance、topped_up_balance 为字符串。接口未提供订阅和重置时间。
+
+实现
+- 页面→类型化 API→主窗口命令→QuotaService→Repository/Platform，所有 HTTP 请求由后端负责。
+- 启用、api_key、精确官方根地址或 /v1 才允许刷新；生产请求地址固定，镜像、自定义地址和其他认证方式不发送凭据。
+- 凭据仅从系统密钥链读取；认证 Header 标记敏感；禁环境代理、重定向和隐式重试；复用公网 DNS 校验与连接固定。
+- quota_get 只读当前 Provider revision/凭据引用摘要匹配的 SQLite 缓存；页面进入、列表读取与状态重读不产生自动余额 HTTP 请求。
+- operations(quota/provider) 保存确认请求、摘要与白名单结果。最多四个活动任务，每 Provider 一个，60 秒频控、5 分钟过期、15 秒预算、64 KiB 响应上限。
+- 401/403、无默认 API Key 或密钥链条目缺失归 authentication_required，操作 failed；系统密钥链故障与其他错误归 unavailable。失败不继续把旧余额显示为当前成功。
+- 发送前、等待阶段与结果事务检查取消、版本和凭据 pending；已变更结果不作为有效余额。取消停止本机等待，已发出查询可能已被上游处理。
+- 结果与操作终态同事务；收据失败保留原记录，启动只分类中断，不自动联网；原 ID 重放不再查询。
+- 金额始终保留十进制原串，不浮点转换或跨币种相加；未知、失败、空列表不转零；余额不足与查询失败分开显示。
+- /providers/quota?providerId=...&operationId=... 独立路由，Provider 列表入口改为“余额详情”，移除旧“额度已刷新”的误报。
+- 使用已有第三方 shadcn/ui Card、Badge、Button、Alert、Checkbox、Table、Progress；保留草稿守卫、操作归属检查、来源、时间、历史版本和过期文字。
+
+验证
+1. Rust 余额定向：15 通过、0 失败、0 忽略。
+   覆盖精确小数/负数/零、多币种、不足余额、空列表、重复 JSON 键/币种、未知币种、不合法金额、来源白名单、确认与版本、操作归属、同 ID 重放、单 Provider 和全局四任务上限、频控、过期与凭据变更、取消与配置冲突、数据库释放后重开、中断分类、收据失败回滚、缺少凭据。
+   真实回环 HTTP 服务覆盖 GET 和认证头、JSON 200、401/403/500、禁 302 跟随、错误 MIME、无效 JSON、超大正文、等待期间取消。生产 host 白名单未放开；回环适配仅 cfg(test) 编译。
+   检查 operations cursor 不含隔离 API Key、认证 Header 或原始错误正文；重放不产生第二次请求。
+   首轮两项重开夹具因未释放配置目录锁失败；释放原 Database 后重跑通过，没有削弱生产锁。
+   编译：CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0；cargo rustc --offline --lib --profile test -- -C debuginfo=0。
+   使用本次重新生成的 target/debug/deps/tauri_app_lib-b56a22326e873c38.exe tests::quota:: --nocapture。
+   原始输出：.playwright-mcp/quota-test-compile.txt、quota-rust-tests.txt。
+2. 关联 Provider 协议检查回归：7 通过、0 失败；同一新测试程序 tests::provider_probe:: --nocapture。
+   输出：.playwright-mcp/quota-probe-regression.txt。
+3. 前端构建 npm run build、cargo check --offline、cargo fmt --all -- --check、git diff --check。
+   前端保留既有主 chunk 超过 500 kB 提示；Rust 保留既有 dead_code 警告。
+   输出：.playwright-mcp/quota-build.txt、quota-check.txt。
+4. Chrome 组件隔离验证，接口为明确的测试替身，不充作真实账号或 Tauri 成功。
+   初始只读缓存（refreshCount=0）；确认草稿→单次提交→精确金额和“余额不足”；状态重读不增加 refreshCount；运行中取消；认证失败；过期；启动失败保留原操作查询入口。
+   390×844 视口无页面横向溢出；余额表格在自身容器中水平滚动；主要按钮和确认标签目标高度 44 px。
+   实际应用路由识别为“余额详情”，无 Tauri 时明确提示连接本地数据库。
+   操作地址原位 REPLACE 允许，PUSH 和更换 Provider 不绕过草稿守卫；侧栏归属 Providers。
+   浅/深色成功态已检查文字最小对比度 4.74/6.94；认证失败 4.65/5.36；启动失败 4.65/6.80。
+   检查关闭过渡动画，使用浏览器实际渲染色与祖先背景 alpha 合成计算 WCAG 亮度。
+   修复时仅在余额区域调节既有 destructive 令牌亮度；错误描述使用现有 foreground 令牌，不新增语义 CSS 类或外部色系。
+   TypeUI MCP 未暴露于当前工具清单；使用已安装 typeui-fundamentals 技能、现有 shadcn 组件和主题。未宣称获得 TypeUI MCP 生成结果。
+   证据：.playwright-mcp/quota-harness.html、quota-harness.tsx、quota-contrast.js、quota-*-contrast.json、quota-route-guard.json、quota-real-route.json、quota-narrow.json、quota-dark-390.png、quota-light.png。
+
+未验证/未完成
+- 真实 DeepSeek 账号余额成功、官方 TLS/DNS 与生产客户端联用、系统密钥链与真实 Tauri IPC、真实强退和桌面关闭事件、完整键盘/屏幕阅读器、macOS/Linux。
+- 其他 Provider 余额、订阅额度及可核实的重置时间仍待 D05；DeepSeek 本接口不提供的字段显示未知，不推测周期。
+- 本轮未执行完整 Rust 库回归；不把本轮定向成功替代历史其他模块失败或全项目验收。
+- U7/U8 整项状态仍为未完成。

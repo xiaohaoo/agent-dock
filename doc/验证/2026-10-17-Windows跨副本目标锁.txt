@@ -1,0 +1,45 @@
+Windows 跨副本目标锁与配置操作锁作用域（I34）
+日期：2026-10-17
+对应需求：P8、T14；两项仍为未完成，不解除 D03/D07/D09 生产写入门禁。
+
+决议和实现
+- I15 原问题：各便携副本的 config/locks/<目标摘要>.lock 物理位置不同，不能仅凭同名锁文件实现跨副本互斥。
+- Windows 在原 config 锁文件之外，使用 Global\AgentDock.Target.v1.<规范化目标路径 SHA-256> 命名内核对象。它是“原子创建、对象存在期间占用”的租约，不是 WaitForSingleObject/ReleaseMutex 的线程所有权锁。
+- CreateMutexW(initial_owner=false) 仅在新建成功时保留句柄；ERROR_ALREADY_EXISTS 立即关闭本次打开的句柄并返回 lock_busy。不等待、不递归、不按 PID/TTL 抢占。最后句柄关闭销毁对象，进程退出由系统关闭句柄；可跨线程 Drop。
+- 创建时设置不可继承句柄和受保护私有 DACL，仅当前用户及 SYSTEM，精确 MUTEX_ALL_ACCESS=0x1F0001；回读核验失败关闭。创建本地锁文件失败时，已经取得的公共租约也由 RAII 释放。
+- 新建目标使用真实父目录和文件名；已有目标解析整个文件的真实路径。普通取锁拒绝符号链接、重解析点、不安全父路径及硬链接。目标原子替换后路径身份不变，持有锁不失效。
+- 当前 Windows 范围限定本机固定磁盘，目标文件名限定 ASCII，父目录可为 Unicode。拒绝 UNC、远程/可移动/未知卷、设备与卷 GUID 命名空间、未核实的 Unicode 目标文件名，不回退到 Local 命名空间或隐藏存储目录。
+- application/tool_service.rs 的正式配置发布在读原文件、生成差异和恢复点前取得目标锁，持有到数据库终态或恢复状态登记；config/writer.rs 接收调用方已持有的锁，校验归属，重算期间不释放/重取。
+- 回滚先规范化、排序并去重全部目标，取得所有目标锁后才登记 rolling_back、恢复或删除文件；锁一直保留至数据库终态。
+- 内部 sync_archive 恢复保留专用 acquire_for_recovery：允许取锁时存在同操作中断发布留下的硬链接，但随后仍逐份核验已登记归档哈希/权限，清理同操作临时项，再要求目标单链接。该入口只在 Platform 内可见，不经 IPC，不能用于外部工具写入；未知外部硬链接继续拒绝并保留现场。
+- 无新增依赖、数据库迁移、用户目录或临时目录运行时存储；所有验证临时目录仅由测试创建。
+
+实际验证（Windows 隔离文件及真实 OS API，不改用户工具配置）
+1. 新增 tests/target_lock.rs 六项：不同 copy/config/locks 在新建前后及 ASCII 大小写路径互斥；真实原子替换后仍互斥并拒绝错误目标；同线程不递归、不同目标独立和跨线程 Drop；本地锁文件失败不泄漏公共租约；UNC/设备/Unicode 未核实路径及真实硬链接拒绝；真实子进程竞争与退出释放。
+2. 子进程测试：父持锁时子争用 exit(77)；子持锁后 process::exit(83) 故意跳过 Rust Drop，父进程随后可重新取得锁。验证的是实际系统句柄，不是内存锁替身。
+3. writer 新增两项：错误目标锁在暂存前拒绝且原文件不变；不协作写入修改未知字段后真实重算两次，文件发布边界始终互斥、未知字段保留、函数返回后调用方仍持锁。
+4. 配置操作新增一项：多文件回滚的第二目标被占用时，第一文件也不恢复/删除，数据库阶段不变，先取得的锁释放；解除竞争后真实回滚成功。
+5. cargo test --offline --lib target_lock --quiet：9 passed。该过滤结果包含既有相关测试，不等于新增九项目标锁测试。
+6. 首次完整回归暴露内部归档同操作硬链接恢复被提前拒绝；改用上述专用恢复取锁后，既有同操作恢复和未知别名保留测试均通过。
+7. 最终 cargo test --offline --lib --quiet：453 项，449 passed、4 ignored、0 failed；37.14s。相对 I33 新增九项测试（六项 native、两项 writer、一项回滚）。
+8. 最终 cargo check --offline --lib：通过，5.69s，48 条既有/内部未接生产入口 dead-code 警告保留。
+9. 本轮未改前端，沿用 I32 构建结果；不重复无变更的前端构建/浏览器检查。
+
+官方依据（本轮已读取，核实日期 2026-10-17）
+- https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexw
+  新建/打开原子语义、ERROR_ALREADY_EXISTS、句柄关闭/进程终止及最后句柄销毁；线程所有权与递归规则、命名对象预占风险。
+- https://learn.microsoft.com/en-us/windows/win32/termserv/kernel-object-namespaces
+  Global 跨会话命名空间；SeCreateGlobalPrivilege 的创建限制指向文件映射/符号链接，不能直接类推给 mutex。
+- https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getdrivetypew
+  固定磁盘返回值 3、网络磁盘等分类；不是共享卷跨机器互斥证明。
+- https://learn.microsoft.com/en-us/windows/win32/sync/synchronization-object-security-and-access-rights
+  安全描述符与对象权限，MUTEX_ALL_ACCESS=0x1F0001。
+
+边界与未验证
+- macOS/Linux 仍只有原 config 文件锁域，未实现/验证公共跨副本锁域；共享卷和跨机器协调未开放。
+- 未实际验证跨 RDP 会话、不同 Windows 账号、管理员差异、SUBST、全部 8.3 别名组合及真实网络映射盘。官方命名空间依据不替代这些实际测试。
+- 同机进程可能预占全局名称，或持有额外句柄造成拒绝服务；失败关闭，不强制删除或超时抢占。不同账号无法访问现有对象时可能返回 permission_denied，同样不进行写入。
+- 最后哈希核对与原子发布之间，不协作的外部进程仍可能写入；公共租约只协调遵循相同协议的 Agent Dock，不能证明条件写入或跨文件原子事务。
+- 正式发布入口已接入锁作用域，但工具契约仍为 unverified；未执行真实 Provider 切换、原生凭据投影或真实工具恢复，不宣称 P8/T14 整项完成。
+
+收尾检查：cargo fmt --all -- --check、git diff --check 通过；需求与验收均为 77 个稳定编号且集合一致。全量文档检查发现一处既有 shadcn/ui 证据链接文件名多写“验证”，核对现有历史文件内容后修正链接，未补写历史结果；复查验证目录链接无缺失。

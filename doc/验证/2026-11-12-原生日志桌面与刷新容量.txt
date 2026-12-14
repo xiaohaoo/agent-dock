@@ -1,0 +1,403 @@
+I392 原生日志桌面与刷新容量（2026-11-12）
+
+本轮实现与边界
+工作区 refresh 原一次并发21项读取，随后无界工具绑定与额度读取，真实桌面Gemini详情出现“大纲读取失败：后台任务队列已满”。现有普通任务容量8/control4保持；前端主刷新每批最多4项，批间检查请求代次；额度与绑定各逐项读取，保留失败时旧数据和错误状态，卸载/过期停止后续项，无自动重发写入。无新依赖/IPC/迁移。
+
+真实CLI与桌面证据
+Claude Code 2.1.220、Codex 0.162.1、Gemini CLI 0.64.0使用隔离原生目录和回环合成模型响应产生真实日志；Codex/Gemini执行非交互恢复追加。全新桌面数据库正式初始化，未植入索引、未替换API；通过列表进入独立索引页明确确认，3个原收据、9/30/21共60事件、文本/思考/实际产生工具失败事件、正文与思考搜索和版本对应恢复预览通过。Codex系统元数据也可命中搜索，不能把匹配数等同模型文本数。原生恢复预览分别包含精确版本及来源UUID，未启动交互恢复。Claude /api/hello 404与Gemini stderr保留，不宣称stderr为空。
+系统Codex已升级为0.166.0；原UI正确拒绝不在精确核实范围的索引，失败操作在注册前拒绝且库中无该ID。保留来源与截图，核验本地0.162.1三件套与已保存官方release digest/size完全对应后，使用独立PATH与新原生日志，不篡改旧日志版本。
+
+验证结果
+正式组件+明确IPC替身8项回归通过：主读取峰值4、6额度峰值1、10绑定峰值1、列表/设置失败保留旧列表和额度、后续逐项失败继续、initialize/primary/quota/binding阻塞时卸载停止后续批次，无浏览器脚本异常。替身只用于受控测试，不用于桌面审计。
+前端 tsc+Vite通过（Vite43.15秒），嵌入资产Windows debug构建通过（4分44秒，28条既有告警）；源码和产物摘要绑定。修复后原库三工具导航+列表明确刷新后重进详情、显式重新读取大纲，共6组无alert/大纲完整，消息/原收据/用量保持，另正式关闭共7项通过。
+首次重启、修复后重启、最终原始行摘要验证重启各8项通过。每次明确确认重扫三工具均新增0事件；最终原3项+3轮重扫共12个索引operation均completed，原收据保持，所有本轮已确认应用/连接任务最终exit0。执行环境切换前一次应用句柄丢失且进程已不存在，原退出码未验证，单独记录，不声称那轮正常退出。
+最终离线只读：3会话60事件，6request_logs，9usage_dedup来源映射归并6请求，0 Provider凭据；三来源普通输入30/缓存读16/输出18。额外重扫前后session_messages/sessions/request_logs/usage_dedup完整原始行摘要均相等；API可见消息按既有敏感键脱敏与Serde任意精度小数包装转换后与首次审计一致。四份原生日志（包括被拒0.166来源）摘要保持。费用、耗时未知，不能报零。
+
+中间失败保留
+独立页标题重复定位、系统0.166版本拒绝、Codex搜索预期未包含system元数据、详情模态隐藏背景刷新按钮、组件按钮aria-label/错误提示完整文本定位、Vite证据落盘引发reload、升级脚本误写产物文件名（实际tauri-app.exe，旧程序已保留）、执行环境切换丢失句柄、离线原始/API脱敏差异、Serde小数包装和来源映射计数假设均分开记录。未清库、未重写原生日志掩盖失败。
+
+未验证
+真实账号/密钥链，全部消息/图片/轮次/权限/故障组合，失败大纲原轮显式重试按钮，macOS/Linux，正式release/便携交付。原I378/I389待查及I390完整Rust失败轮保持，本轮无生产Rust变更且未重跑完整Rust。全部77项整项状态不提升，目标保持active。
+
+复核入口
+首次索引、组件回归、修复前错误、修复后截图、用量截图、最终离线核对、CLI版本/来源/构建摘要及原失败记录见同名JSON。
+
+
+原始日志 .playwright-mcp/session-native-I392-frontend-build.txt
+
+> tauri-app@0.1.0 build
+> tsc && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 2152 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.97 kB │ gzip:   0.50 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2    7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2      8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2       15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2      16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB
+dist/assets/index-BR9b3gh-.css                              84.02 kB │ gzip:  15.20 kB
+dist/assets/plus-6BnwExjX.js                                 0.19 kB │ gzip:   0.17 kB
+dist/assets/arrow-left-0XhIuTd6.js                           0.20 kB │ gzip:   0.18 kB
+dist/assets/search-CfTvbSce.js                               0.21 kB │ gzip:   0.19 kB
+dist/assets/upload-1t-njBu-.js                               0.27 kB │ gzip:   0.22 kB
+dist/assets/download-C7H7M38M.js                             0.27 kB │ gzip:   0.22 kB
+dist/assets/archive-C6JtbA8D.js                              0.29 kB │ gzip:   0.23 kB
+dist/assets/arrow-up-QNE4mSMs.js                             0.33 kB │ gzip:   0.24 kB
+dist/assets/shield-check-DHmtomCv.js                         0.36 kB │ gzip:   0.27 kB
+dist/assets/file-check-corner-C70sth2o.js                    0.38 kB │ gzip:   0.27 kB
+dist/assets/textarea-meDYF8Rm.js                             0.72 kB │ gzip:   0.39 kB
+dist/assets/dist-C7S29DdO.js                                 0.89 kB │ gzip:   0.55 kB
+dist/assets/prompt-target-picker-nXej2FO3.js                 1.62 kB │ gzip:   0.90 kB
+dist/assets/skill-update-BiXECYjj.js                         2.07 kB │ gzip:   0.85 kB
+dist/assets/cli-task-BalayePA.js                             2.28 kB │ gzip:   1.00 kB
+dist/assets/progress-CT4Rw4IK.js                             2.46 kB │ gzip:   1.15 kB
+dist/assets/createLucideIcon-BWbL4Ewz.js                     3.08 kB │ gzip:   1.47 kB
+dist/assets/pricing-BXkk6B2w.js                              3.73 kB │ gzip:   1.60 kB
+dist/assets/project-editor-page-BIkE_aMg.js                  3.86 kB │ gzip:   1.77 kB
+dist/assets/prompts-page-CNVULhB4.js                         4.27 kB │ gzip:   1.72 kB
+dist/assets/overview-page-C-7jYZ7E.js                        4.51 kB │ gzip:   1.97 kB
+dist/assets/mcp-page-DLof3304.js                             4.89 kB │ gzip:   1.86 kB
+dist/assets/dist-Dcm_va-m.js                                 5.28 kB │ gzip:   2.13 kB
+dist/assets/skill-update-history-DbIKFvfq.js                 5.76 kB │ gzip:   2.43 kB
+dist/assets/dist-PCky6JC6.js                                 6.10 kB │ gzip:   2.27 kB
+dist/assets/skill-source-page-olVj22xt.js                    6.92 kB │ gzip:   2.76 kB
+dist/assets/portable-export-page-lp8EBmTc.js                 6.97 kB │ gzip:   3.01 kB
+dist/assets/tools-page-aIA31m1D.js                           7.26 kB │ gzip:   2.73 kB
+dist/assets/projects-page-gam_Wy7R.js                        7.88 kB │ gzip:   2.84 kB
+dist/assets/providers-page-DdHc9P4y.js                       8.37 kB │ gzip:   3.24 kB
+dist/assets/skill-binding-editor-page-SkjxOUUE.js            8.65 kB │ gzip:   3.43 kB
+dist/assets/provider-probe-page-bN-pNeeS.js                  8.94 kB │ gzip:   3.74 kB
+dist/assets/usage-request-page-Drj17KPI.js                   9.06 kB │ gzip:   3.45 kB
+dist/assets/prompt-editor-page-2JoGcYrC.js                   9.43 kB │ gzip:   3.57 kB
+dist/assets/prompt-source-page-Cyph05B4.js                   9.43 kB │ gzip:   3.69 kB
+dist/assets/settings-page-Dyu5FZwW.js                        9.80 kB │ gzip:   3.38 kB
+dist/assets/prompt-native-import-page-BAK_MDNG.js           10.26 kB │ gzip:   4.15 kB
+dist/assets/sync-incoming-page-DS4hbI0d.js                  10.87 kB │ gzip:   3.97 kB
+dist/assets/skill-zip-installer-BPc4MgHN.js                 10.97 kB │ gzip:   4.48 kB
+dist/assets/pricing-editor-DwRKsE5R.js                      12.32 kB │ gzip:   4.67 kB
+dist/assets/hermes-memory-page-CppNFEh-.js                  12.40 kB │ gzip:   4.59 kB
+dist/assets/cli-task-page-DI1IEMS9.js                       12.68 kB │ gzip:   4.54 kB
+dist/assets/mcp-editor-page-CubJE-R2.js                     12.76 kB │ gzip:   4.56 kB
+dist/assets/routing-recovery-page-Ce9gPxGX.js               12.91 kB │ gzip:   4.68 kB
+dist/assets/remote-upload-page-BoODLiPn.js                  12.98 kB │ gzip:   4.87 kB
+dist/assets/prompt-tool-sync-page-m_hyAeQH.js               13.07 kB │ gzip:   4.75 kB
+dist/assets/session-delete-page-CwF5TLv6.js                 13.23 kB │ gzip:   4.79 kB
+dist/assets/skill-tool-sync-page-Bow3Y4SB.js                13.30 kB │ gzip:   4.88 kB
+dist/assets/session-index-page-Zlux4CCl.js                  13.42 kB │ gzip:   4.69 kB
+dist/assets/portable-preview-page-8SFv0NSk.js               13.63 kB │ gzip:   4.86 kB
+dist/assets/sync-archives-page-Chob5OB_.js                  14.20 kB │ gzip:   4.19 kB
+dist/assets/skill-update-panel-B0bpjhWE.js                  14.49 kB │ gzip:   5.16 kB
+dist/assets/skill-github-installer-DHy2dxA2.js              14.82 kB │ gzip:   5.30 kB
+dist/assets/mcp-native-import-page-DHQlp8a_.js              15.24 kB │ gzip:   5.34 kB
+dist/assets/cli-page-BeYthUKL.js                            16.42 kB │ gzip:   5.57 kB
+dist/assets/provider-quota-page-NSIIuAGC.js                 16.92 kB │ gzip:   5.91 kB
+dist/assets/pricing-importer-BN-BMUom.js                    17.76 kB │ gzip:   6.30 kB
+dist/assets/provider-record-page-ngKeWv3C.js                18.71 kB │ gzip:   5.84 kB
+dist/assets/cli-batch-page-BH3uhzxW.js                      19.59 kB │ gzip:   6.60 kB
+dist/assets/skills-page-BXbLj-h9.js                         19.94 kB │ gzip:   6.14 kB
+dist/assets/mcp-tool-sync-page-CTy_XZMc.js                  21.17 kB │ gzip:   7.05 kB
+dist/assets/provider-direct-page-DT1wU3Ay.js                21.74 kB │ gzip:   7.31 kB
+dist/assets/sessions-page-CULXpBJr.js                       23.52 kB │ gzip:   6.89 kB
+dist/assets/usage-page-BXVZO7zY.js                          23.70 kB │ gzip:   6.11 kB
+dist/assets/sync-page-tBlDe_N7.js                           24.79 kB │ gzip:   7.56 kB
+dist/assets/session-viewer-r67b2ONM.js                      32.16 kB │ gzip:  10.54 kB
+dist/assets/portable-import-page-CPLlMOiA.js                38.29 kB │ gzip:  11.29 kB
+dist/assets/button-DuwTqtGF.js                              41.46 kB │ gzip:  16.46 kB
+dist/assets/routing-page-bDrSVDx6.js                        46.87 kB │ gzip:  12.99 kB
+dist/assets/index-Db_zJljx.js                              610.23 kB │ gzip: 183.15 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 43.15s
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 42.6s of this 43.1s build (99%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin @tailwindcss/vite:generate:build transform (98%, 42.2s, 1 call)
+Additional callback time came from callbacks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+
+
+原始日志 .playwright-mcp/session-native-I392-native-build.txt
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: associated functions `automatic_once` and `capture_tool_file` are never used
+   --> src\application\backup_service.rs:265:12
+    |
+ 15 | impl BackupService {
+    | ------------------ associated functions in this implementation
+...
+265 |     pub fn automatic_once(
+    |            ^^^^^^^^^^^^^^
+...
+380 |     pub fn capture_tool_file(
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `activate` is never used
+  --> src\application\cli_activation_service.rs:14:18
+   |
+13 | impl CliActivationService {
+   | ------------------------- associated function in this implementation
+14 |     pub async fn activate(
+   |                  ^^^^^^^^
+
+warning: associated function `execute` is never used
+   --> src\application\cli_install_service.rs:179:18
+    |
+ 95 | impl CliInstallService {
+    | ---------------------- associated function in this implementation
+...
+179 |     pub async fn execute(
+    |                  ^^^^^^^
+
+warning: associated function `delete` is never used
+   --> src\application\mcp_service.rs:118:12
+    |
+ 11 | impl McpService {
+    | --------------- associated function in this implementation
+...
+118 |     pub fn delete(
+    |            ^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_backup_service.rs:36:12
+   |
+17 | impl PortableResourceBackupService {
+   | ---------------------------------- associated function in this implementation
+...
+36 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated function `prepare` is never used
+  --> src\application\portable_resource_publish_service.rs:28:12
+   |
+27 | impl PortableResourcePublishService {
+   | ----------------------------------- associated function in this implementation
+28 |     pub fn prepare(
+   |            ^^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_stage_service.rs:72:12
+   |
+22 | impl PortableResourceStageService {
+   | --------------------------------- associated function in this implementation
+...
+72 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated functions `compose`, `complete`, and `compose_from_paths` are never used
+   --> src\application\project_projection_service.rs:110:19
+    |
+108 | impl ProjectProjectionService {
+    | ----------------------------- associated functions in this implementation
+109 |     /// 生成完整项目文件集；此函数只读数据库和密钥链，不产生任何持久副作用。
+110 |     pub(crate) fn compose(
+    |                   ^^^^^^^
+...
+222 |     pub(crate) fn complete(
+    |                   ^^^^^^^^
+...
+383 |     pub(crate) fn compose_from_paths(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `apply_prepared`, `register_publication`, `compose_projection`, `publication_checkpoint`, and `complete_publication` are never used
+   --> src\application\project_service.rs:117:19
+    |
+ 10 | impl ProjectService {
+    | ------------------- associated functions in this implementation
+...
+117 |     pub(crate) fn apply_prepared(
+    |                   ^^^^^^^^^^^^^^
+...
+124 |     pub(crate) fn register_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+133 |     pub(crate) fn compose_projection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+145 |     pub(crate) fn publication_checkpoint(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+152 |     pub(crate) fn complete_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `restore_active_with_contract`, `take_over_with_contract`, and `restore_with_contract` are never used
+   --> src\application\routing_takeover_service.rs:177:25
+    |
+103 | impl RoutingTakeoverService {
+    | --------------------------- associated functions in this implementation
+...
+177 |     pub(crate) async fn restore_active_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+239 |     pub(crate) async fn take_over_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+...
+553 |     pub(crate) async fn restore_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `run` is never used
+  --> src\application\remote_publication_service.rs:56:25
+   |
+19 | impl RemotePublicationService {
+   | ----------------------------- associated function in this implementation
+...
+56 |     pub(crate) async fn run(
+   |                         ^^^
+
+warning: function `derive_key` is never used
+   --> src\platform\backup.rs:197:4
+    |
+197 | fn derive_key(password: &str, salt: &[u8]) -> Result<Zeroizing<[u8; KEY_LENGTH]>, CommandError> {
+    |    ^^^^^^^^^^
+
+warning: function `encrypt_with_password` is never used
+   --> src\platform\backup.rs:406:8
+    |
+406 | pub fn encrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `decrypt_with_password` is never used
+   --> src\platform\backup.rs:437:8
+    |
+437 | pub fn decrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `list` is never used
+  --> src\platform\cli.rs:18:8
+   |
+18 | pub fn list(query: &CliQuery) -> Result<Page<CliView>, CommandError> {
+   |        ^^^^
+
+warning: function `check_update_cancellable` is never used
+  --> src\platform\cli.rs:22:15
+   |
+22 | pub(crate) fn check_update_cancellable(
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+
+warning: function `write_file` is never used
+   --> src\platform\hermes.rs:200:4
+    |
+200 | fn write_file(
+    |    ^^^^^^^^^^
+
+warning: method `require_complete` is never used
+  --> src\platform\sessions.rs:66:8
+   |
+34 | impl NativeSessionDiscovery {
+   | --------------------------- method in this implementation
+...
+66 |     fn require_complete(self) -> Result<Vec<NativeSessionFile>, CommandError> {
+   |        ^^^^^^^^^^^^^^^^
+
+warning: function `discover` is never used
+   --> src\platform\sessions.rs:100:15
+    |
+100 | pub(crate) fn discover(
+    |               ^^^^^^^^
+
+warning: function `discover_claude` is never used
+   --> src\platform\sessions.rs:120:15
+    |
+120 | pub(crate) fn discover_claude(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: function `discover_codex` is never used
+   --> src\platform\sessions.rs:123:15
+    |
+123 | pub(crate) fn discover_codex(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^
+
+warning: function `discover_gemini` is never used
+   --> src\platform\sessions.rs:126:15
+    |
+126 | pub(crate) fn discover_gemini(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: methods `cli_selection` and `commit_cli_activation` are never used
+   --> src\repository\cli_activation_repository.rs:59:19
+    |
+ 32 | impl Database {
+    | ------------- methods in this implementation
+...
+ 59 |     pub(crate) fn cli_selection(&self) -> Result<CliSelectionView, CommandError> {
+    |                   ^^^^^^^^^^^^^
+...
+122 |     pub(crate) fn commit_cli_activation(
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `review_cli_install` is never used
+  --> src\repository\cli_install_repository.rs:12:19
+   |
+11 | impl Database {
+   | ------------- method in this implementation
+12 |     pub(crate) fn review_cli_install(
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `source_state_hash` and `project_revision` are never used
+  --> src\repository\project_repository.rs:40:19
+   |
+27 | impl ProjectApplyPlan {
+   | --------------------- methods in this implementation
+...
+40 |     pub(crate) fn source_state_hash(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+44 |     pub(crate) fn project_revision(&self) -> u64 {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `apply_prepared_project_plan` is never used
+   --> src\repository\project_repository.rs:387:19
+    |
+ 90 | impl Database {
+    | ------------- method in this implementation
+...
+387 |     pub(crate) fn apply_prepared_project_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `operation` is never read
+  --> src\repository\project_repository\publication.rs:63:9
+   |
+60 | pub(crate) struct ProjectPublicationCheckpoint {
+   |                   ---------------------------- field in this struct
+...
+63 |     pub operation: OperationStatusResponse,
+   |         ^^^^^^^^^
+
+warning: `tauri-app` (lib) generated 28 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 44s
+
+
+原始日志 .playwright-mcp/session-native-I392-claude_code-generate.log
+{"fixtureRoot":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch","usesUserSettings":true,"executableSha256":"af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231","exitCode":0,"outputMatches":true,"stderrLength":157,"requestList":[{"pathname":"/api/hello","model":null,"keyMatches":false,"bearerPresent":false},{"pathname":"/v1/messages","model":"agent-dock-native-fixture-model","keyMatches":true,"bearerPresent":false},{"pathname":"/v1/messages","model":"agent-dock-native-fixture-model","keyMatches":true,"bearerPresent":false}]}
+{"sessionPathList":["projects\\C--Users-Yuwan-Documents-Codespace-agent-dock--playwright-mcp-claude-native-k6kxch\\d29edf7d-fbe2-424e-9170-9a2df58047c1.jsonl"]}
+
+
+原始日志 .playwright-mcp/session-native-I392-gemini_cli-generate.log
+{"sessionReport":{"sourcePath":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\\chats\\session-2026-11-12T05-13-7b872ee7.jsonl","recordCount":14,"sessionId":"7b872ee7-8f08-4c44-b77a-0b58affa9eaa","requestCount":2,"resumedNonInteractive":true,"credentialAbsent":true}}
+{"fixtureRoot":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl","observedVersion":"0.64.0","entrySha256":"ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f","phaseList":[{"phase":"user-env","exitCode":0,"outputMatches":true,"rawOutputMatches":true,"renameRetryNoticeList":[],"stderrLength":2129,"requestCount":1},{"phase":"session-resume","exitCode":0,"outputMatches":true,"rawOutputMatches":true,"renameRetryNoticeList":[],"stderrLength":2129,"requestCount":1}],"requestList":[{"phase":"user-env","pathname":"/v1beta/models/gemini-2.5-flash:streamGenerateContent","keyMatches":true,"bearerPresent":false,"toolCallsRequested":false},{"phase":"session-resume","pathname":"/v1beta/models/gemini-2.5-flash:streamGenerateContent","keyMatches":true,"bearerPresent":false,"toolCallsRequested":false}]}
+
+
+原始日志 .playwright-mcp/session-native-I392-codex-verified-generate.log
+{"fixtureRoot":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7","managed":false}
+{"fixtureRoot":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7","executableSha256":"dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a","exitCode":0,"outputMatches":true,"nativeAuthUnchanged":true,"stderrLength":621,"requestList":[{"pathname":"/v1/responses","model":"agent-dock-native-fixture-model","bearerMatches":true,"apiKeyPresent":false}]}
+{"sessionSource":{"logPath":"2026\\11\\12\\rollout-2026-11-12T13-24-01-01a1ce36-845d-7ae0-b3d2-350b11d43551.jsonl","credentialAbsent":true,"eventCount":28,"requestCount":2,"nativeAuthUnchanged":true,"resumedNonInteractive":true}}
+
+
+原始日志 .playwright-mcp/session-native-I392-codex-generate.log
+{"fixtureRoot":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8","managed":false}
+{"fixtureRoot":"C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8","executableSha256":"9d563ee4e0441ff9d59d612013e0460ddf8e5709735c2d9f6b98b7ef8ca4eb42","exitCode":0,"outputMatches":true,"nativeAuthUnchanged":true,"stderrLength":621,"requestList":[{"pathname":"/v1/responses","model":"agent-dock-native-fixture-model","bearerMatches":true,"apiKeyPresent":false}]}
+{"sessionSource":{"logPath":"2026\\11\\12\\rollout-2026-11-12T13-12-45-01a1ce2c-30a3-7ae0-8ace-f1d032ae625e.jsonl","credentialAbsent":true,"eventCount":28,"requestCount":2,"nativeAuthUnchanged":true,"resumedNonInteractive":true}}

@@ -1,0 +1,101 @@
+Agent Dock I120：Gemini CLI 用户 GEMINI.md 原生管理
+日期：2026-10-19
+关联需求：M8、M15、P8、T14；整项保持未完成。
+设计：实现方案 §12.2、§20.2 I120；唯一验收入口为需求开发第 9 章。
+
+范围与实现
+Windows / Gemini CLI 0.64.0 / 显式绝对 GEMINI_CLI_HOME / 既有 .gemini/GEMINI.md。
+普通同步、原生初始全文接管、编辑、工具禁用和已知受管段落外改重新导入接入正式服务。
+固定 selection=gemini_cli/GEMINI.md，不接受前端路径或发布正文；请求含 UUID v4、双摘要、CLI 修订和确认。
+复用既有规范路径锁、CLI 来源租约、凭据审查、加密首写/本次恢复点、临时文件/fsync/原子发布。
+资源、绑定、来源、快照、归属及终态收据同事务；故障保留 pending 和原 ID，重开数据库明确回滚。
+gemini_cli.prompt_user 独立标识工具文件及恢复点，不借用 Claude/Codex 的恢复依据。
+初次全文接管后原文只迁入一次，之后编辑替换；禁用移除接管正文，界面明确告知。
+普通同步保留区外原字节；初次全文接管期间任何原文字节外改停止。
+来源重新导入只更新已知资源/顺序/归属，不改工具文件；重复请求幂等。
+完整目标至多 1 MiB，包含区外正文和标记；预览与发布共用预算检查。
+这是适配器已验证的安全预算，不声称是原生 Gemini 的硬上限。
+不改用户 .env/settings.json，也不删除其他上下文。
+三个独立路由 /prompts/import、/prompts/sync、/prompts/source 的第三方 shadcn/ui 选择器新增 Gemini CLI。
+跨页/恢复保留工具，工具切换遵循草稿和忙碌保护；提示新会话读取并与其他上下文共同加载。
+
+兼容依据
+官方：https://geminicli.com/docs/cli/gemini-md/，本轮 HTTP 200。
+原始页面：.playwright-mcp/gemini-prompt-official.html；元数据：gemini-prompt-official.json。
+正文 SHA256：2b0d60bebef3481fae272aa27f40984cddff8c62ee039844f3074542eb3a01ea
+指南声明全局 ~/.gemini/GEMINI.md、项目分层、context.fileName 和 @import；网页不绑定发行版本。
+精确 npm：@google/gemini-cli@0.64.0，既有隔离安装 .playwright-mcp/gemini-cli-0.64.0。
+原生入口 bundle/gemini.js SHA256：ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f
+入口哈希仅标识入口文件，不声称等于整个 npm 包哈希。
+固定版本 chunk-NR7L3FXV.js 的 memoryTool：setGeminiMdFilename 将已有默认文件名追加到新集合；
+memoryDiscovery 的 getGlobalMemoryPaths 读取全部名称，原生加载与 Codex override 规则不同。
+gemini-Q2GRYIAK.js 的 loadCliConfig 根据 settings.context.fileName 调用 set/reset。
+实际加载由下面的原生请求另行核实，不仅依据源码或网页推断。
+
+原生预探测
+node scripts/verify-gemini-prompt.mjs <官方 JS 入口绝对路径> --preflight
+.playwright-mcp/gemini-prompt-preflight.txt
+随机根 .playwright-mcp/gemini-prompt-b6b16138-3da8-4ab1-ac49-81b2758b171d。
+base/custom/project/budget 四阶段 CLI 均 exit 0，用户正文标记在四次请求均恰好一次。
+用户 context.fileName=CUSTOM.md 时 CUSTOM 正文与默认用户正文同时载入。
+项目 context.fileName=PROJECT.md 时项目正文与默认用户正文同时载入。
+接近 1 MiB 的全局文件尾标记实际载入，未用文件哈希代替读取证据。
+所有模型请求使用本次合成 Key，无 Bearer；不使用真实账号或远程模型。
+
+代码位置
+src-tauri/src/domain/prompt_sync.rs；config/contract.rs；config/prompt_markdown.rs
+src-tauri/src/platform/tool_paths.rs；application/prompt_sync_service.rs
+src-tauri/src/repository/prompt_sync_repository.rs；contracts/tools/gemini_cli.toml（版本 5）
+src-tauri/src/tests/gemini_prompt.rs；src-tauri/src/tests.rs
+src/api.ts；src/components/prompt-target-picker.tsx
+复用 prompt_native_import_service.rs、prompt_source_service.rs、现有 IPC 与三个 Prompt 页面。
+scripts/verify-gemini-prompt.mjs；未新增依赖或数据库迁移。
+
+真实 CLI / 正式服务 / Windows 系统密钥链
+node scripts/verify-gemini-prompt.mjs C:/Users/Yuwan/Documents/Codespace/agent-dock/.playwright-mcp/gemini-cli-0.64.0/node_modules/@google/gemini-cli/bundle/gemini.js
+.playwright-mcp/gemini-prompt-production.txt
+随机根 .playwright-mcp/gemini-prompt-4687070e-1c41-4007-a192-d50827668e85。
+现场：native-test.txt、native-observation.json、production-report.json、report.json。
+gemini_prompt_real_production_and_keychain 显式 --ignored：1 passed / 0 failed。
+使用正式 preview/execute/来源审查入口、同一个实际原生文件、真实 npm wrapper/Node 和 Windows 密钥链。
+四次真实 /v1beta/models/gemini-2.5-flash:streamGenerateContent 请求依次观察到：
+原文一次；编辑正文且无原文；重新导入的外部正文且无旧正文；禁用后无受管指令或标记。
+全部请求 Key 匹配合成认证、无 Bearer；回环 SSE 是观察夹具，不把固定回复作为模型遵从证据。
+同 ID 导入/重新导入幂等；首写 ADBK 解密与原字节完全一致；最终快照哈希匹配，pending=0。
+原始 .env/settings.json 字节未变；4 个仅本次创建的系统密钥链引用全部删除并回读不存在，Drop 保底。
+PATH 只作用于子进程，配置/项目/数据库均在随机隔离根，不修改用户环境或原工具认证文件。
+
+前端验证
+npm run build：通过，.playwright-mcp/gemini-prompt-build.txt，6.09 秒。
+正式 Workspace/Hash 路由和第三方 shadcn/ui，API/关闭事件为显式替身，不作为 Tauri 原生证据。
+夹具：.playwright-mcp/gemini-prompt-ui.{html,jsx}；gemini-prompt-ui-audit.js；gemini-prompt-ui-result.json。
+13 组通过：草稿、取消回焦、忙碌/关闭/原 ID/持久阶段、提交后刷新、四种坏预览、未核实版本、
+失败无回执、错回执/归属/结果、原 ID 恢复和二次确认、独立入口、切换工具保护/实例重建、
+来源到同步保留 Gemini、按工具及操作类型查询状态。
+gemini-prompt-accessibility-audit.js；gemini-prompt-accessibility-result.json：
+390/1280 × 浅/深主题均无文档或内容横向溢出；目标控件高 44px；最小文本对比度 4.741667/6.938930。
+TypeUI MCP 无可调用工具；沿用此前已读 TypeUI fundamentals 和现有 shadcn/ui/主题令牌。
+
+Rust 完整验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast
+.playwright-mcp/gemini-prompt-full-final.txt：1047 项，1020 passed / 0 failed / 27 ignored，160.49 秒。
+6 项新增 Gemini 普通行为测试全部通过；27 条件测试默认忽略，不计为实际通过。
+Gemini 原生生产/系统密钥链测试已按上文单独显式执行；旧 Gemini 只读发现 ignored 测试本轮未显式执行。
+首轮 .playwright-mcp/gemini-prompt-full.txt：1019 passed / 1 failed / 27 ignored，154.54 秒。
+唯一失败为 gemini_direct 仍断言契约版本 4；本轮合法升级到 5，修正该断言及旧条件发现测试断言后重跑。
+失败日志保留，不把首轮描述为通过。
+
+交付核对
+node .playwright-mcp/gemini-prompt-delivery-audit.mjs
+.playwright-mcp/gemini-prompt-delivery-audit.json：77 个稳定编号与 77 行验收逐项对应；
+需求优先级表 77 行均保持纯 P0/P1/P2；三份文档 775 处证据链接存在，无缺失。
+26 个相关文件无尾随空白或冲突标记；6 项新增普通测试、原生请求/密钥清理和前端证据均核对通过。
+M8/M15/P8/T14 仍为未完成，编号和链接完整不等于全部需求已经完成。
+
+过程与限制
+首次预探测将 stdout/stderr 合并用于版本精确比较，遇到原生系统配置 ACL 警告而失败；
+修正为单独比较 stdout 精确 0.64.0，保留 stderr，不修改 ACL 或放宽版本边界。
+普通 Prompt 定向首轮 52 passed / 0 failed / 4 ignored，未包含之后补充的普通同步边界测试，不作为最终全量结论。
+macOS/Linux、其他版本、默认/新建/项目目标、真实账号/Tauri、强杀断电与跨设备恢复仍待对应验收。
+相对 @import 保留在原文件位置，由原生工具处理；本轮不递归管理、迁移或单独验收依赖文件。
+M8/M15/P8/T14 整项不提升；通用数据库重开和注入故障不替代真实桌面强杀验收。

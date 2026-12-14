@@ -1,0 +1,10 @@
+验证主题：会话恢复命令剪贴板降级（I197）
+日期：2026-10-21
+
+实现位置：src/components/session-viewer.tsx
+
+固定行为：session_restore_command 返回并通过 sessionId/toolId 归属校验后，前端先保存命令收据，再调用 navigator.clipboard.writeText。剪贴板 API 缺失或写入拒绝时，保留命令文本并显示 destructive Alert，提示用户手动选择复制；不会重新调用后端以伪造成功，也不会绕过后端版本、目录和会话标识校验。
+
+工程验证：npm run build 通过；git diff --check 通过。
+
+未验证：真实 Tauri/WebView 剪贴板权限、系统剪贴板策略、桌面屏幕阅读器及 macOS/Linux 联合操作。

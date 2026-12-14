@@ -1,0 +1,18 @@
+I336 会话删除预览计数完整性门禁
+日期：2026-10-28
+
+实现：src-tauri/src/repository/session_repository.rs
+
+会话删除预览读取 SQLite 聚合结果后，统一通过非负整数边界转换；负值返回内部错误“会话删除会话数量/消息数量损坏，请重新索引”，不再通过 unwrap_or(0) 把损坏值伪装为零。正常的零值和正值保持原有语义。
+
+验证命令：
+cargo test --manifest-path src-tauri/Cargo.toml --lib session_delete -- --nocapture
+
+结果：11 项通过、0 项失败，其中包含负值转换边界回归以及会话删除收据、重启读取、范围冲突、提交失败回滚和来源损坏保护回归。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+git diff --check：通过。
+
+补充全量回归：
+cargo test --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=8：1455 passed / 0 failed / 39 ignored。
+
+边界：COUNT(*) 和 COALESCE(SUM(...)) 在正常 SQLite 数据库中不会产生负值；本回归直接覆盖转换门禁，真实页级数据库损坏、生产恢复、Tauri/WebView、系统密钥链及 macOS/Linux 联合环境仍未验证。本证据不提升 77 项整体验收状态。

@@ -1,0 +1,85 @@
+日期：2026-10-18
+范围：实现方案§20.2 I77，关联S1/S8/T7；77项整体开发仍未完成。
+
+实现位置
+- application/cli_service.rs：会话CLI归属解析、安装/选用目标锁、完整文件租约与快照复核。
+- application/session_index_service.rs：正式索引入口使用已选受管版本及现有精确版本契约。
+- application/session_service.rs：来源/版本/目录核实、受管绝对路径与PowerShell调用运算符。
+- commands/session.rs、domain/session.rs、src/api.ts：传入AppPaths，增加来源和受管修订/UUID视图。
+- src/components/session-viewer.tsx：第三方shadcn Card显示来源/修订，重新生成先清除旧命令。
+- src/components/session-file-discovery.tsx、cli-discovery-panel.tsx：说明会话入口与工具配置的实际归属。
+- tests/cli_activation.rs、application/session_service.rs内测试、tests/cli_session_native.rs。
+- scripts/verify-cli-session.mjs。
+
+行为与兼容边界
+1. Windows x86_64的受管Codex选择对Agent Dock内会话索引/恢复命令生效；其他PATH
+   候选不改变明确选择。不修改全局PATH，不改变Provider配置发现/发布的CLI归属。
+2. 按安装→选用顺序取得与既有服务相同的目标锁，读取选择和完整ready清单；
+   三件套大小/全摘要、固定原生--version精确匹配及会话版本契约都必须通过。
+   文件读租约和锁持续覆盖索引/恢复生成；索引写入前、恢复返回前复核原快照。
+3. 缺失/损坏/未核实版本明确失败，无PATH回退、下载、新建旧槽或选择变更。
+   无受管选择时保留唯一PATH版本核实与重复来源拒绝；Claude/Gemini沿用原行为。
+4. 受管恢复返回绝对exe、agent_dock来源及修订/UUID；原生来源身份仍必须匹配。
+   无工作目录也使用PowerShell &，目录/参数/路径中的单引号逐项转义。
+   仅生成/复制命令，不启动交互工具；之后切换或文件变化应重新生成。
+5. 核实中清除旧恢复卡片，失败不再提供旧命令的再次复制按钮。
+   页面保留独立会话路由、第三方shadcn/ui及既有Tailwind主题令牌。
+
+普通验证
+本轮测试exe完成编译后直接执行--quiet，全量874项：855通过、19按约定忽略、0失败，113.40秒。
+完整输出：.playwright-mcp/cli-session-full-tests.txt。
+新增3项普通测试覆盖：安装锁冲突及失败释放、不因缺失文件创建目录/改变选择；
+MZ失败夹具不能冒充原生版本/索引成功、坏清单拒绝；
+PowerShell绝对路径/单引号转义和缺少工作目录时仍可调用。
+已有全部会话解析、事务、原生契约、CLI选用/清单漂移及恢复测试保持通过。
+编译输出cli-session-test-compile.txt；保留既有未使用导入/dead_code提示，未抑制警告。
+cargo check离线、cargo fmt --check与最终npm run build通过。
+前端输出cli-session-build-final.txt，保留既有主bundle超过500kB提示。
+
+真实官方缓存与生产入口联合验证
+命令：node scripts/verify-cli-session.mjs <本轮Rust测试exe绝对路径>。
+隔离目录：.playwright-mcp/cli-session-UdfLjw，脚本退出0。
+显式ignored测试1通过、0失败、873过滤，136.04秒；不计入普通855通过。
+只读来源：既有正式GET的0.162.1官方发行清单与本机三件套，共359413128字节。
+三份源文件大小/完整SHA256与官方清单一致，执行后全摘要再次核实不变。
+不把缓存复用当作本轮公网下载或实际沙箱功能成功。
+
+正式激活选用准备UUID：c0076746-0480-4484-8332-fb07c72aa102，revision1。
+正式索引操作：dc3bc962-bb14-4835-b6a0-4d6ec7d05d51，indexed，17事件，byteOffset8024。
+日志为已留证Codex 0.162.1原生日志的规范化夹具，仅替换隔离工作目录；
+本轮没有重新生成真实模型会话，不能据此声称交互恢复或账号验收通过。
+正式恢复生成返回实际0.162.1、agent_dock、revision1和受管绝对exe；
+参数为resume及11111111-1111-4111-8111-000000000001。
+带单引号/空格工作目录与无目录两种命令均正确。
+锁持有时安装及选用锁竞争均lock_busy，exe写打开被OS拒绝；
+测试直接改写准备清单版本后原解析对象复核conflict，恢复清单后复核通过。
+只在隔离目录移走command-runner，正式恢复/解析均失败；本次稳定结果permission_denied。
+PATH放置两个独立codex.cmd哨兵，整个受管索引/恢复及缺失helper过程均未执行哨兵。
+选择保持revision1。原日志前后完整字节一致，SHA256：
+b43f7a1f6a1c2b70d9b2694333026e710a2c75feaaa0fcfa9a70423ad33f7851。
+证据：隔离目录下session-managed-report.json、source-integrity-before.json、
+source-integrity-report.json、official-release.json、test-output.txt。
+
+前端与TypeUI
+使用已安装typeui-fundamentals的交互/无障碍原则，当前会话没有可调用远端TypeUI MCP。
+使用真实业务组件与第三方shadcn Card/Button；浏览器API是明确夹具，不代表Tauri。
+正式后端报告作为展示数据，受管/PATH×浅深主题×1100/390px共8种组合无横向溢出。
+受管卡片文本对比度最小浅4.582195、深6.553348，再次复制按钮44px。
+来源/修订/绝对路径提示正确，PATH卡片无受管说明；键盘Enter复制的正文与后端一致。
+核实期间按钮禁用、旧卡片清除，注入失败后卡片仍不存在；再次成功可重新生成。
+首轮失败注入从Vite动态import取得另一模块实例，reject未登记，未触发预定断言；
+改用夹具实际API对象后重新验证通过，未将该次脚本错误算作产品故障或成功证据。
+报告：.playwright-mcp/cli-session-ui-report.json；
+截图：.playwright-mcp/cli-session-managed-{light,dark}-{1100,390}.png。
+
+最终交付核对
+需求与验收均77个稳定编号，集合一致、验收表无重复；S1/S8/T7均关联I77且保持未完成。
+三份文档612个证据链接均存在；原生报告/源完整性/8种UI组合与本轮完整回归已核对。
+最终cargo check退出0，git diff --check退出0；现有dead_code、bundle大小及LF/CRLF提示保留。
+核对报告：.playwright-mcp/cli-session-delivery-audit.json。
+
+未完成/未验证
+- 真实Tauri IPC/桌面复制、交互恢复、新模型会话、真实账号及其他平台未在本轮验收。
+- 受管Provider配置归属、其他CLI受管入口、批量升级及辅助程序实际沙箱功能仍待开发或验证。
+- 只开放现有会话契约核实的精确版本，安装新版本不自动扩大日志/工具兼容范围。
+- S1/S8/T7保持未完成；本轮证据不替代全部P0/P1/P2逐项验收。

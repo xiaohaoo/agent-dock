@@ -1,0 +1,15 @@
+验证对象：受管配置字段差异预览（只读）
+
+实现位置：
+- `src-tauri/src/config/reader.rs`：复用受保护读取源，核对读取前后哈希、文件类型和大小。
+- `src-tauri/src/config/writer.rs`：`preview_managed_fields` 先校验受管字段并合并到内存，再解析 before/after；`publish_managed_fields` 在登记恢复点后使用原子发布器，受管字段外部变化立即冲突，未知字段变化最多重算三次；未声明字段、重复路径、非法 URL 和 secret 通用写入会拒绝。
+- `src-tauri/src/application/tool_service.rs`、`commands/tool.rs`：新增 `tool_preview_config`，要求调用方携带 expectedConfigHash，始终返回只读结果。
+- `src/api.ts`、`src/App.tsx`：新增 `toolPreviewConfig` 类型化 API，并在工具配置详情中提供键盘可达的内存草稿和差异状态区域；脱敏字段不可编辑。
+
+证据：
+- `cargo test --offline --lib config::writer`：4 passed, 0 failed；覆盖 JSON/TOML/YAML 合并及差异预览，验证未知字段保留和 secret 脱敏。
+- 配置发布夹具测试覆盖私有临时文件、原子发布、未知字段保留、expected hash 和一次尝试终态。
+- 全量回归 `cargo test --offline --lib --quiet`：284 项测试，280 passed、0 failed、4 ignored；`npm run build` 和 `cargo fmt --all -- --check` 通过。
+- 预览接口不执行文件发布；版本契约未核实、原生写入和跨平台发布门禁保持不变。
+- TypeUI 约束：使用现有 Button/Input、可见焦点环和 `role=alert` 错误播报，差异区域保留清晰的原值/新值层级。
+- TypeUI MCP 连通性：`typeui_check_access` 返回 service available、account connected；本地项目已存在 `.agents/skills/typeui-fundamentals/`，本轮未重复安装设计系统。

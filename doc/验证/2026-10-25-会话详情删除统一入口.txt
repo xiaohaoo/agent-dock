@@ -1,0 +1,31 @@
+I234 会话详情删除统一入口（2026-10-25）
+关联：S9；实现方案 §13.2、§20.2 I234；需求 §9.2 为唯一验收入口。
+
+问题与实现
+1. 正式列表已使用独立删除路由和持久收据恢复，详情仍有直接调用 sessionDelete 的嵌套确认弹窗，缺少同等的原操作地址登记、结果未知恢复和提交保护。
+2. session-viewer.tsx 改为 onDelete 导航入口，移除其平行预览/提交状态和函数；agent-dock-workspace.tsx 经 leave 守卫导航 sessionDeleteSelectionPath([routeSessionID])，只携带当前详情ID，不复用列表选中集合。
+3. 工作区 busy 或断连传入 deleteDisabled，按钮使用现有第三方shadcn/ui Button、destructive变体及min-h-11。预览、二次确认、原UUID/摘要、持久收据、原ID恢复和提交保护统一复用已有独立删除页。
+4. 沿用 API → Tauri 命令 → SessionService → Repository，无Rust、迁移、依赖或后端能力变更。I234合同初稿将P6误关联为界面行为，已更正为S9；P6本身是Provider切换，未修改其需求。
+
+检查与证据
+- npx tsc --noEmit：退出0（本轮源代码完成后执行）。
+- .playwright-mcp/session-delete-workspace.html/.jsx：正式Workspace、HashRouter和第三方shadcn/ui；IPC及关闭事件是显式替身。仅新增详情读取与可控制初始化等待，不把替身当真实数据库。
+- verify-session-detail-delete.js：passed=true，12组；结果 session-detail-delete-result.json。
+  列表选择隔离与只读导航、影响计数/保留项、历史返回/预览刷新、二次确认取消、原UUID/摘要登记及完成刷新只读、同源范围、响应丢失不重发、未提交原ID确认恢复、提交期关闭/离页保护、初始化busy禁用及恢复、断连禁用、键盘/布局/对比度。
+- verify-session-delete.js：passed=true，21组；结果 session-detail-delete-workspace-regression.json。覆盖正式列表多选、两种范围、二次确认、原收据身份与摘要、未知结果、无效地址、旧结果隔离及提交保护。
+- session-copy-ui-audit.js：passed=true；结果 session-detail-delete-copy-regression.json。完整已索引复制、筛选视图、凭据/边界失败不写剪贴板、剪贴板拒绝、防重复、换会话/卸载迟到结果及其他工具轮次边界通过。
+- 320/768/1280×light/dark六组：实际dark类与持久化设置一致、无横向溢出、入口可聚焦并以Enter导航、动画结束后可视高度及offsetHeight均44px。以Canvas解析现有CSS颜色并按祖先背景合成半透明背景，sRGB对比度light=6.331218048156631、dark=6.087532250970823，达到普通文本AA。
+
+- git -c core.safecrlf=false diff --check：退出0；本轮14个源码/夹具/结果/文档文件定向行尾空白及冲突标记检查通过。
+- 需求§9.2逐项映射为77个稳定编号，无重复；数量沿用I65已决议的78→77，不增删或重编号。首次PowerShell正则管道转义造成错误计数，改用逐列读取和静态regex后复核为77，错误计数不作为验收结果。
+
+运行中如实记录
+- 初次尝试被既有session-query标签beforeunload阻塞，解除遗留弹窗后重新执行，未计为通过。
+- 初次布局测得43.985px，为Radix入场缩放中间帧；审计改为等待相关动画finished后保持44px阈值重跑，未修改产品尺寸来掩盖误差。
+- 中间版本手动切dark被工作区主题初始化覆盖，虽脚本返回passed，暗色实际仍light，未作为最终主题证据。最终通过持久化settings设置主题、重载并断言实际dark类，重新完成六组审计。
+- 一次浏览器页面/上下文关闭错误后新建标签重新运行。禁用按钮初版审计错误地在focus失败后按Enter，实际激活其他已有焦点；修为明确断言不可聚焦并调用原生click无导航/IPC，完整重跑12组通过，不改变产品行为。
+
+范围限制
+- 显式IPC替身只证明前端状态机与交互，不证明真实Tauri、SQLite事务或原生工具端到端。
+- 真实Windows WebView/SQLite联合、系统读屏、macOS/Linux未验证；无Rust改动，未运行Rust编译/测试或全量构建。
+- 仍只删除索引并按明确范围重置游标；不删除原日志、config/sessions缓存或历史用量/去重记录。D14剩余范围及部分失败策略待决，S9和项目整体未完成。

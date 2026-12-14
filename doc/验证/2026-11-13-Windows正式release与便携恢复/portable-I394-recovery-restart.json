@@ -1,0 +1,21 @@
+{
+  "phase": "recovery-restart",
+  "officialRelease": true,
+  "realProductBackup": true,
+  "apiReplacement": false,
+  "cases": [
+    {
+      "name": "正式release从真实恢复点重启，设置/Provider/项目/三会话60事件/6请求用量逐字段保持"
+    },
+    {
+      "name": "正常关闭先一次真实退出准备，按是否存在运行时返回明确结果",
+      "responses": [
+        {
+          "status": 200,
+          "body": "{\"listening\":false,\"address\":\"127.0.0.1\",\"port\":23795,\"activeTools\":[],\"status\":\"not_listening\",\"logWriteFailures\":0,\"logQueuePending\":0,\"logCollectionIncomplete\":false,\"restoreIntentPending\":false,\"restoreError\":null}"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

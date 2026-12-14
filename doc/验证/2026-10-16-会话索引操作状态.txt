@@ -1,0 +1,27 @@
+# 会话索引操作状态验证
+
+## 覆盖范围
+
+- `src-tauri/src/application/session_index_service.rs`
+- `src-tauri/src/repository/session_repository.rs`
+- `src-tauri/src/repository/database.rs`
+- `src-tauri/src/tests/session_index.rs`
+
+## 结果
+
+- 会话索引开始时登记 `session_index` 操作，使用原操作 ID 重放已完成结果不会重复写入消息。
+- 索引提交、会话消息、文件游标和操作终态在同一 SQLite 事务内完成；提交前取消会阻止写入，提交阶段关闭取消入口。
+- 进程启动时将未完成的会话索引标为失败并保留原操作 ID；下一次重试可继续扫描，不把中断误报为成功。
+- 新增 `session_index_operation_is_atomic_and_idempotent`、`session_index_cancel_request_blocks_commit` 两项测试。
+
+## 验证命令
+
+- `cargo test --offline --lib session_index`：9 项通过，0 失败。
+- `cargo test --offline --lib`：243 项通过，4 项按既有约定忽略，0 失败。
+- `cargo fmt --all -- --check`：通过。
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+## 边界
+
+真实 Claude Code、Codex、Gemini CLI 日志契约和桌面 IPC 仍未核实；本增量只验证 Agent Dock 内部操作状态、事务原子性和重放行为，不解除原生日志格式门禁。

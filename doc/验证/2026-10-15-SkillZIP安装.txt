@@ -1,0 +1,55 @@
+Agent Dock：受限 ZIP Skill 安装增量证据
+日期：2026-10-15
+需求：M10；设计：实现方案 §12.3、§20.2 I21。
+结论：本轮增量已实现并做定向验证；M10 整项仍未完成。
+
+实现位置
+- domain/skill.rs：GitHub／ZIP 判别来源、受限输入、独立结果；GitHub 请求保留历史序列化顺序及请求哈希。
+- platform/skill_archive.rs：受限 Base64 解码、SHA-256、标准 ZIP 尾记录与条目数、全目录预检、解压及 CRC 校验。
+- application/skill_install_service.rs：复用暂存、扫描、目录发布和元数据提交；修正下载清单缺少 Skill ID 前缀导致的哈希不一致；逐文件暂存取消检查与自建临时目录清理；GitHub 暂存路径同时拒绝 Windows 盘符和 ADS 冒号路径。
+- repository/skill_repository.rs：ZIP 不创建仓库；来源为 urn:sha256，元数据事务、进行中安装排他、操作进度、发布取消门禁和恢复依据。
+- commands/skill.rs：ZIP 在既有受限阻塞任务队列执行，避免解压和文件 I/O 阻塞异步运行时。
+- src/components/skill-zip-installer.tsx、src/App.tsx、src/api.ts：选择文件、可选根目录、SHA-256、类型化 IPC、进度、取消、错误、未核实结果状态读取和草稿保护接入；修正既有 GitHub 安装表单把空目录误判为非法的校验。
+- src/components/ui/dialog.tsx：可选 closeDisabled 状态；ZIP 安装中关闭按钮和 Escape 关闭停用。
+
+已执行验证
+1. cargo test --offline --lib skill_
+   24 passed；0 failed；0 ignored；185 filtered out。
+   包含 12 项既有 Skills 测试及本轮 12 项新增测试。
+   本轮新增测试覆盖：
+   - Stored 和 Deflate 的真实文件发布、SQLite Skill 元数据、无虚构仓库、来源哈希、清单一致及同操作重放。
+   - 越界、绝对路径、Windows 设备路径、反斜杠、尾点、控制字符；另有 UTF-8 路径成功安装验证，发布前失败无最终实体目录。
+   - 未选中目录中的危险条目、精确重名、大小写目录别名及文件／目录冲突。
+   - 多 Skill 根目录显式选择及根 SKILL.md 优先规则。
+   - 符号链接、加密标志、内容损坏／CRC、单文件和总解压大小、压缩包大小、目录声明条目数上限。
+   - 条目间取消、发布前取消门禁、暂存中取消后的清理及已存在暂存目录保护。
+   - 通过 SQLite 触发器注入元数据提交失败，确认已发布正文保留、数据库未假提交、operation 为 recovery_required，保留来源与内容哈希且不保存 Base64。
+   - 非 UTF-8 SKILL.md 在发布前失败并清理暂存。
+   - IPC DTO 反序列化、错误来源字段拒绝，以及带凭据 GitHub URL 在操作登记前拒绝。
+   - 历史 GitHub 请求 JSON 的字节哈希保持一致，历史结果仍可反序列化。
+   仍有既有 QuotaStatus 未构造变体的 dead_code warning，不属于本轮 ZIP 失败。
+2. npm run build：通过（TypeScript + Vite）。
+3. cargo fmt --all -- --check：通过。
+4. git diff --check：通过（既有 LF／CRLF 提示）。该命令只覆盖 Git 已跟踪变更，不代替新增文件的编译和定向测试。
+
+TypeUI 与浏览器证据
+- 继续使用项目已安装 typeui-fundamentals，阅读交互、无障碍、间距、排版与 UI 原则；未重复安装。
+- 本轮 typeui_get_section_prompt 实际仅返回 fundamentals 安装指引，没有返回页面专属设计；不将其描述为 TypeUI 自动生成设计。
+- Playwright 加载真实 SkillZipInstaller 组件；仅在浏览器内替换 api 对象作为临时夹具，未修改生产 API 文件。
+- 文件选择后提交启用，dirty=true；请求含 SHA-256、Base64 和 rootPath=null。
+- 夹具报告校验进度时进度条可见、关闭按钮停用、有取消安装入口。
+- 错误文本可见，保留文件选择并允许安全失败后的重试；取消请求生效，最终取消提示可见。
+- 发布阶段隐藏取消入口并显示等待提示；成功回调触发、dirty=false、显示完成状态。
+- 文件选择器在弹窗打开后获得焦点；Tab 到相对目录，Escape 调用关闭回调。
+- 390px 视口：页面宽度 375px，弹窗宽度 337px、内容滚动宽度 335px，无横向溢出。
+- 对实际 CSS 色值做 sRGB 采样计算：浅色正文约 16.46:1、次要文字／占位符 5.51:1、输入边界 5.58:1、主按钮 5.48:1；暗色正文 13.74:1、次要文字／占位符 6.30:1、输入边界 6.30:1、主按钮 7.09:1。暗色错误文字对卡片背景约 6.58:1。
+- 截图：2026-10-15-SkillZIP安装-暗色窄屏.png、2026-10-15-SkillZIP安装-浅色.png。
+- 浏览器验证仅证明组件及 API 参数交互；不是 Tauri IPC、系统文件选择器、真实后端或跨平台端到端测试。后端真实文件／数据库证据来自上述 Rust 测试。
+
+兼容范围与未完成项
+- 首版受限为非加密、单卷标准 ZIP，Stored／Deflate、UTF-8 或 ZIP 标准解码路径；ZIP64、自解压仍不支持。GitHub/ZIP 执行位现已传入 Unix 发布阶段，Windows 和目标 Unix 桌面仍需实机验证。
+- 发布后数据库失败有持久化恢复依据；启动中断分类、元数据补交／回滚和恢复 UI 尚未实现，不声称可自动恢复。
+- 不参与 Agent Dock 实例锁的外部进程仍可能在检查和目录改名之间修改路径；重复检查不等于无竞态发布。
+- 清理失败的独立重试入口尚未实现；系统断电、强制退出、macOS／Linux 目录持久化及真实 Tauri 文件上传仍未验证。
+- 未验证真实 GitHub 网络、工具原生同步、真实账号或外部服务。
+- 本轮结果不能替代全部 78 项逐项验收；M10 保持“未完成”。

@@ -1,0 +1,19 @@
+# Skills GitHub 搜索分页
+
+## 变更
+
+- `api.searchSkillsRemote(query, page)` 将页码传入既有 `skill_search_remote` 命令，仍使用固定每页 20 条。
+- Skills 页面使用第三方 shadcn/ui `Button` 加载第 2～10 页，显示已加载候选数与 GitHub 返回总数。
+- 合并分页结果时按 `repositoryId` 去重；搜索、加载更多和清除共享请求代次，旧响应不会覆盖当前查询。
+- 第 10 页后不再显示继续加载按钮，避免发送后端拒绝的第 11 页请求。
+
+## 验证
+
+- `npm run build`：通过；Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+
+## 未验证
+
+- 真实 GitHub API 限流、网络中断和跨页数据变化。
+- 真实 Tauri IPC、桌面屏幕阅读器和 macOS/Linux 行为。
+- 搜索结果仍只是候选，安装前继续由 GitHub tree/blob、SKILL.md、路径、大小和哈希校验决定是否发布。

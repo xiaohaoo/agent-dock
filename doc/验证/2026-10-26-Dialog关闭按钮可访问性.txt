@@ -1,0 +1,26 @@
+# Dialog 关闭按钮可访问性
+
+日期：2026-10-26
+
+## 范围
+
+- 使用正式第三方 shadcn/ui `DialogContent`、Radix Dialog、会话详情夹具和会话删除确认路由。
+- 仅 IPC/会话 API 使用显式夹具；浏览器结果不替代真实 Tauri、桌面 WebView 或屏幕阅读器验收。
+
+## 实现
+
+- `src/components/ui/dialog.tsx` 的通用关闭按钮保留 `Button` `icon-sm` 语义，同时增加 `size-11`，实际区域至少 44×44 CSS px。
+- 增加 `aria-label="关闭"`，屏幕阅读器文本改为“关闭”。Radix 的关闭、焦点恢复、忙碌禁用和离页守卫保持不变。
+
+## 浏览器回归
+
+1. 会话详情弹窗：关闭按钮 `width=44`、`height=44`、`ariaLabel=关闭`，键盘聚焦 `:focus-visible=true`。
+2. 会话删除确认弹窗：关闭按钮 `width=44`、`height=44`、`ariaLabel=关闭`；通过键盘 Tab 到达后 `:focus-visible=true`。
+
+深浅主题和正式工作区布局未出现横向溢出；确认弹窗仍可通过“返回检查”取消，不执行删除。
+
+## 其他检查
+
+- `npx tsc --noEmit`：通过。
+- 本轮未修改 Rust，未运行 Rust 检查。
+- 真实 Tauri/WebView、桌面读屏和 macOS/Linux：未验证。

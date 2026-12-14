@@ -1,0 +1,16 @@
+I161 路由状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/routing-details.tsx` 的路由日志筛选和读取失败反馈。
+- `src/components/routing-token-panel.tsx` 的令牌读取、准备和恢复失败反馈。
+- 使用第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`；保留日志查询代次、熔断重置、令牌恢复、操作 ID 和密钥链边界。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- Rust 离线库回归基线：1099 通过、34 忽略、0 失败（I160 已验证）。
+
+边界与未验证
+- 未验证真实 Tauri IPC、回环路由进程、系统密钥链、桌面 WebView、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- R7/R9/R10 继续按逐项验收记录保持原状态。

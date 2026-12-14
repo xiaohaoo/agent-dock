@@ -1,0 +1,44 @@
+I354 主窗口正常退出与 Windows 便携包
+日期：2026-10-28；关联需求：T1/R10（发布目录复核关联 T5）。
+设计位置：技术实现方案第 4 章 I354、D01；不新增依赖、迁移或 IPC。
+
+问题与修改：
+- I353 真实桌面中 app_prepare_close 成功，但关闭后进程仍存在；直接 destroy 返回 Command plugin:window|destroy not allowed by ACL。
+- 本地 @tauri-apps/api 2.12.3 的 window.js:onCloseRequested 在事件未 preventDefault 时 await this.destroy()；与 Rust tauri 2.12.3 对照。
+- src-tauri/capabilities/default.json 为原 windows=[main] 增加 core:window:allow-destroy，保留原 allow-close；未授权其他窗口。
+- 继续使用既有未保存草稿、忙碌、CLI 安装、路由恢复与日志排空守卫，不改变延时强制退出条件。
+
+真实构建：npm run tauri build -- --no-bundle
+退出 0，release 17m14s，前端 TypeScript/Vite 成功。保留既有大 chunk 提示和 29 项 Rust warnings（28 项 dead-code、一项链接器提示）。
+src-tauri/target/release/tauri-app.exe：2026-10-28 11:42:14 本机时间，29430784 bytes。
+SHA256：25d2209ff25b3b5b8fd6932d93fa83e17ddd6a8b23dbf31c99fe3d106ac1b569。
+
+实际打包：
+npm run package:portable:windows -- -OutputDirectory dist-portable-windows-0.1.0-20261028-I354 -BinaryPath src-tauri/target/release/tauri-app.exe
+退出 0；目录仅 Agent Dock.exe、config、README.txt、release-manifest.json。
+源、目标及清单 SHA256 一致，config 为空，无 .incomplete；该发布目录始终未启动。
+同一目标重复 PowerShell 打包退出 1，二进制与清单哈希不变；不覆盖旧包。
+I353 首包保留用于问题复现，当前 Windows 局部检查通过的替代产物为 I354 包，不代表完整便携或全部需求通过。
+
+真实桌面检查（没有 API 替身）：
+- 另打 dist-portable-smoke-I354-20261028，WebView2 通过回环 CDP 61064 连接实际 http://tauri.localhost 页面。
+- 仅测试子进程设置 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS、WEBVIEW2_USER_DATA_FOLDER=config/webview-smoke，未设置全局环境；产品默认缓存问题仍未修复。
+- 第一次 PID 93684：总览已连接本地数据库；实际 app_initialize 返回 exe 旁 config/config.db；设置页实际加载，窗口无横向溢出。
+- runtime 为 not_listening，activeTools=[]，restoreIntentPending=false，restoreError=null，日志失败/队列数均 0。
+- 设置端口 15721 改为 15722，未保存。调用真实 plugin:window|close，显示“关闭应用”和未保存修改/直连恢复/日志排空说明；点击“取消”后窗口仍开，进程仍在，草稿仍为 15722。
+- 第二次真实 close 再次显示确认；点击“确认”后实际 WebView page close，2026-10-28T03:43:45.9797338Z OS 查询确认 PID 不存在。未直接预调用 app_prepare_close，未调用 destroy 绕过守卫，未强制终止进程。
+- 同一测试目录重启 PID 88428：再次连接实际 SQLite，设置端口恢复为 15721，未保存草稿未持久化。没有新草稿时真实 close 直接经过既有退出流程，2026-10-28T03:44:16.7025373Z OS 查询 PID 不存在；仍未强制终止。
+- 重启首次 CDP 连接先于端点就绪而 ECONNREFUSED，关闭步骤尚未执行；待端点可连接后重试上述检查通过，不将前置条件失败记为退出失败。
+- 两次正常退出后 Node 内建 SQLite 以 readOnly 打开：user_version=10，integrity_check=ok，routing.listen_port 尚无持久行（仍用默认 15721）。
+
+机器证据：
+.playwright-mcp/portable-I354-launch.json
+.playwright-mcp/portable-I354-restart-launch.json
+.playwright-mcp/portable-I354-desktop.json
+.playwright-mcp/portable-I354-artifact.json
+
+状态：
+已完成且已验证（局部）：main 关闭权限修复、草稿取消/确认、无草稿退出、重启、真实 IPC/SQLite、Windows release 和干净打包。
+未完成/未验证：产品默认 WebView 缓存固定目录（D01）、macOS/Linux、签名/安装器、云盘跨设备/凭据重关联、活动 CLI 提交和真实原生接管退出恢复联合、桌面读屏。
+原生接管恢复与全部 77 项验收状态不因无活动路由场景退出通过而提升。
+后续 I356 已生成包含固定 WebView 缓存修复的替代 release 便携包，详见 2026-10-28-Windows固定缓存release与便携产物.txt；I354 原包保留，原哈希和验证结果不变。

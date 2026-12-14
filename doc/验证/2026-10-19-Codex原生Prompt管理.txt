@@ -1,0 +1,103 @@
+Agent Dock I119：Codex 用户 AGENTS.md 原生管理
+日期：2026-10-19
+关联需求：M8、M15、P8、T14；整项保持未完成。
+设计：实现方案 §12.2、§20.2 I119；唯一验收入口为需求开发第 9 章。
+
+限定范围与实现
+Windows / Codex 0.162.1 / 显式绝对 CODEX_HOME / 既有用户 AGENTS.md。
+普通同步、明确全文接管、编辑、按工具禁用、已知受管段落外改审查与重新导入均接入正式服务。
+沿用规范路径锁、CLI 来源及修订租约、凭据审查、加密首写/本次恢复点、临时文件/fsync/原子发布。
+发布后资源/绑定/来源/文件快照/归属与终态收据同事务；失败保留 pending 和原 ID 恢复。
+claude_code.prompt_user 与 codex.prompt_user 分别维护恢复点及文件归属。
+新增 prompt_operation_status：按 selection 和操作类型核实状态；错工具/类型拒绝。
+普通发布恢复页同时接受普通同步和初始接管，来源重新导入不进入文件回滚。
+旧 Claude 请求摘要及既有收据保持兼容；不新增依赖或数据库迁移。
+原生覆盖优先级：任何同目录 AGENTS.override.md 存在均拒绝预览/发布/重新导入。
+使用 symlink_metadata，空文件、目录和链接也不视为“无覆盖文件”；IO 异常停止。
+投影、备份准备后、发布前及终态重复核对，不扩大非协作外部写入的竞态保证。
+Windows 规范路径转小写，文件名校验按不区分 ASCII 大小写处理；不能误拒合法规范化目标。
+Codex 最终完整文件（区外正文、受管正文和标记）至多 1 MiB；预览和发布均检查。
+全文接管后原文只迁入一次，后续编辑替换原文；禁用会移除受管正文，界面明确告知。
+三个独立路由 /prompts/import、/prompts/sync、/prompts/source 使用 toolId 查询参数。
+使用第三方 shadcn/ui Select 选择目标，来源跳转/恢复保留工具，切换遵循草稿与忙碌保护。
+
+主要代码
+src-tauri/src/domain/prompt_sync.rs；config/contract.rs；config/prompt_markdown.rs
+src-tauri/src/platform/tool_paths.rs
+src-tauri/src/application/prompt_sync_service.rs；prompt_native_import_service.rs；prompt_source_service.rs
+src-tauri/src/repository/prompt_sync_repository.rs；commands/prompt.rs；lib.rs
+src-tauri/contracts/tools/codex.toml（契约版本 4）
+src-tauri/src/tests/codex_prompt.rs；src-tauri/src/tests.rs
+src/api.ts；src/components/prompt-target-picker.tsx；prompt-native-import-page.tsx
+src/components/prompt-tool-sync-page.tsx；prompt-source-page.tsx；agent-dock-workspace.tsx
+scripts/verify-codex-prompt.mjs
+
+原生兼容探测
+.playwright-mcp/verify-codex-prompt-preflight.mjs；codex-prompt-preflight.txt
+随机根 codex-native-1zt2bL：AGENTS.md 标记一次；override 存在时原文零次/override 一次；
+移除 override 后，34k 正文的头尾标记均实际载入。三个 CLI 请求 exit 0，auth.json 未变。
+.playwright-mcp/verify-codex-prompt-budget.mjs；codex-prompt-budget.txt
+随机根 codex-native-ecHUUk：接近 1 MiB 正文尾标记实际载入；三个阶段均 exit 0。
+上述仅为原生读取探测，不能代替下述正式服务联合验证。
+OpenAI Docs 技能用于查证原生约定；本轮官方搜索/指南返回 403，未读取正文，不列为内容证据。
+
+最终 Rust 验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast
+.playwright-mcp/codex-prompt-full.txt
+1040 项：1014 passed；0 failed；26 ignored；0 filtered out；164.16 秒。
+6 项新增普通测试均在完整套件显式通过，不与全量重复相加：
+1. 全文导入/同 ID 重放/编辑/禁用、BOM 保留、原文不重复、加密恢复点还原。
+2. 发布后 SQL 插入失败，数据库无新资源/快照；重开库按原 ID 回滚并幂等重放。
+3. 来源外改重新导入幂等、后续同步；错工具/操作类型状态拒绝；双工具恢复点不混用。
+4. 空 override/目录拒绝，错误文件名/目标/未核实版本拒绝；已有归属上的同步及来源审查拒绝 override。
+5. 完整文件精确 1 MiB 与超一字节边界，标记及区外正文计入预算，初始预览超限拒绝。
+6. 备份准备期间新出现 override 停止发布，目标原字节保持，新资源未创建。
+包含共享 Claude Prompt、配置发布/恢复、MCP、路由及同步回归；3 条既有 warning 保留。
+26 项条件测试在普通套件跳过；本次新增原生测试另行显式执行，其他跳过项不视为已验证。
+
+真实 CLI / 正式服务 / Windows 系统密钥链联合验证
+node scripts/verify-codex-prompt.mjs C:/Users/Yuwan/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe
+.playwright-mcp/codex-prompt-production-final.txt
+随机根：.playwright-mcp/codex-prompt-41817102-36ab-4a63-b883-26786e7b2af7
+原始现场 native-test.txt、native-observation.json、production-report.json、report.json。
+codex_prompt_real_production_and_keychain 显式 --ignored：1 passed / 0 failed。
+实际版本 codex-cli 0.162.1；Authenticode Valid，签署者 OpenAI OpCo, LLC。
+SHA256 dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a
+正式 preview/execute 从相同固定原生文件读写，初始原文恰好出现一次。
+四次实际 /v1/responses 请求依次为：原文一次；仅编辑正文；仅外部重新导入正文；禁用后无受管指令。
+所有请求命中合成模型与合成 Bearer；本地 SSE 为观察夹具，未用真实账号或远程模型。
+正式来源重新导入两次同 ID 幂等且不改原生文件；override 出现时正式同步/审查入口均拒绝。
+config.toml/auth.json 字节未变；首写 ADBK 解密与原字节完全一致；最终快照 hash 与文件一致；pending=0。
+本次 4 个系统密钥链引用均显式删除并回读不存在，Drop 保底；复制 codex.exe 已删除。
+所有配置/项目/数据库位于随机隔离根，唯一 PATH 只在子进程生效，不修改用户工具配置。
+
+前端验证
+npm run build 通过：.playwright-mcp/codex-prompt-build-final.txt（9.68 秒）。
+正式 Workspace/Hash 路由/shadcn/ui，API/关闭事件为显式替身，不作为 Tauri 原生证据。
+.playwright-mcp/codex-prompt-ui.{html,jsx}；codex-prompt-ui-audit.js；codex-prompt-ui-result.json。
+13 组通过：草稿保护、取消回焦、忙碌/关闭/原 ID/持久阶段、提交后刷新、四种坏预览、
+未核实版本、失败无回执、错回执/归属/结果、恢复和取消/确认回滚、独立路由、
+工具切换保护及实例重建、来源到同步保留 Codex、专用状态 API 传工具与类型。
+共享 Claude 来源页回归 9 组通过：codex-prompt-regression-source.js；codex-prompt-source-final.json。
+覆盖来源双栏、草稿、取消回焦、忙碌/关闭、单请求、持久提交、四种坏预览、失败/错收据及独立路由。
+可访问性：codex-prompt-accessibility-audit.js；codex-prompt-accessibility-result.json。
+390/1280 × 浅/深主题均无文档或内容横向溢出，全部目标控件高度 44px。
+最小文本对比度：浅色 4.741667、深色 6.938930。
+TypeUI MCP 仍无可调用工具；本轮沿用已读取的本地 TypeUI fundamentals 与第三方 shadcn/ui/主题令牌。
+
+交付记录核对
+node .playwright-mcp/codex-prompt-delivery-audit.mjs
+结果：codex-prompt-delivery-audit.json；77 个稳定需求编号与验收表一一对应，无重复/遗漏。
+三份文档的 766 个证据链接均存在，24 个本次相关文件无冲突标记或行尾空白。
+该核对只确认追踪与证据完整性，不代表 77 项功能全部通过；四项关联需求仍为未完成。
+
+过程问题与修正
+初次新增测试发现 Windows 规范路径小写后，精确大小写文件名检查误拒；按文件系统语义修正后全量通过。
+浏览器早期 load 等待/旧页面 beforeunload 使夹具运行中断，Codex 最终交互夹具使用独立页和 DOMContentLoaded。
+共享来源回归旧断言要求同步 URL 无查询参数，保留工具后断言过期；改为 toolId=claude_code 后 9 组全通过。
+保留 codex-prompt-source-first.json，不把过程失败算为最终通过。
+
+尚未完成或未验证
+默认目录、新建文件、项目文件、其他 Codex 版本/macOS/Linux、Gemini Prompt、Hermes、Skills 仍不在本次已验证范围。
+真实 Tauri 窗口交互、真实账号、跨设备恢复、强杀/断电及所有非协作外写竞态仍待对应验收。
+本次隔离数据库重开和注入故障不替代真实桌面强杀验收；M8/M15/P8/T14 整项不提升。

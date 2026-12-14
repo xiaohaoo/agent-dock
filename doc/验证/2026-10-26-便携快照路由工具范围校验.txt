@@ -1,0 +1,22 @@
+# 便携快照路由工具范围校验
+
+日期：2026-10-26
+
+## 范围
+
+- `ADSN/1` 完整快照的工具绑定和路由清单拒绝不支持路由的工具携带 Routing 配置。
+- Aggregation 模式及聚合成员只接受 Claude Code/Codex。
+- 项目快照沿用同一工具模式边界；拒绝发生在便携导入 Repository 直接写入前。
+
+## 验证命令
+
+```text
+cargo test --offline --lib portable_snapshot_rejects_non_routing_tool_modes_and_members -- --nocapture
+cargo test --offline --lib portable_snapshot_ -- --nocapture
+```
+
+结果：新增夹具 1 项通过；便携快照定向套件 16 项通过，0 失败；保留既有 `write_memory` dead_code 警告。
+
+## 边界
+
+本证据覆盖 PortableSnapshot/ProjectSnapshot Domain 校验与隔离 SQLite 快照测试；未覆盖真实云端归档、WebDAV/S3、Tauri IPC、生产数据库、工具原生投影、桌面屏幕阅读器及 macOS/Linux 联合环境。

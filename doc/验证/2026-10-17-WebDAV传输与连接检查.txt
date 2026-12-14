@@ -1,0 +1,57 @@
+验证日期：2026-10-17
+对应需求：T3（保持未完成）；T4 的 S3 传输仍未实现。
+设计合同：实现方案 §16.6 / I27。此证据覆盖底层 WebDAV 传输和真实只读检查，不代表完整云同步交付。
+
+实现范围
+1. sync/webdav.rs 使用 reqwest 实现 PROPFIND、GET、PUT、DELETE；生产仅接受公网 HTTPS，每请求重新 DNS 解析并检查全部地址，固定该组地址连接，禁用代理、重定向和自动重试。共享客户端缓存最多 8 组，连接 10 秒、DNS 5 秒、完整网络请求 30 秒上限。
+2. Basic/Bearer 认证从 CredentialStore 读取，临时拼装值归零，Header 标为 sensitive；不输出底层错误、响应正文、认证值或 URL。测试使用隔离凭据存储，不读取真实用户密钥。
+3. PROPFIND Depth:0 请求仅包含 resourcetype/getetag。quick-xml 0.42 按 DAV 命名空间解析，限制 UTF-8、XML1.0、大小、深度、事件和属性数；拒绝 DTD、外部实体、xml:base、跨源 href、重复/矛盾响应和非目录结果。
+4. 对象名固定为 agent-dock.snapshot.<UUID>.adsn.zip / agent-dock.index.json，快照 64 MiB、索引/XML 1 MiB 上限。PUT 必须 If-None-Match:* 或强 If-Match，DELETE 必须强 If-Match；ETag 独立于内容哈希。412 作为冲突，结果不明的写入标记 remote_may_have_changed，不盲目重试。
+5. sync_target_probe 在凭据锁下核对登记目标、revision、pending 和凭据，再登记 operations(sync)。最多 4 个并行检查；进行中操作阻止目标/凭据修改删除。结果和操作终态同事务保存，成功/失败按同 ID 重放而不重复联网。目标 revision 变化后旧检查自动失效，同毫秒结果按 rowid 区分先后。
+6. 通用 task_cancel 的取消意图通过轮询传入 CancellationToken，覆盖解析/发送/流读取；取消终态持久化后才解除占用。提交失败保留记录，下次启动把未终结只读检查标为 interrupted，解除目标占用并保留依据，不修改其他同步操作。
+7. 独立 /sync 路由直接使用官方 shadcn/ui：连接检查确认、运行进度/操作 ID、状态查询、安全取消及最近检查结果。成功明确只证明目录可读取，未检查写权限。S3 检查未开放，完整云同步门禁保留。
+
+后端验证
+新增 13 项测试：tests/webdav_http.rs 11 项，sync/webdav_xml.rs 2 项。
+真实 Axum loopback 隔离服务收发 HTTP；HTTP/loopback 绕过仅在 cfg(test) 编译，生产不存在该入口。
+覆盖：
+- PROPFIND 的 Depth、XML 请求与 Basic 认证投影；
+- PUT -> GET -> 条件替换 -> DELETE 的完整对象生命周期、对象路径和 ETag；
+- 412 不重试、弱 ETag 在发送前拒绝、成功写入无 ETag 时标记远端可能改变；
+- 重定向、401 脱敏、404、有界 chunked 读取；
+- 流式读取取消、写入取消的不确定性、超时、预取消不发送、混合私网 DNS 拒绝；
+- 结果持久化/幂等、不同行为的 operation ID 冲突、revision 失效；
+- 通用取消解除占用、结果提交失败后数据库重开/启动恢复；
+- 缺凭据不登记/不发送、4 并发限制、登记密钥链引用投影和检查期间凭据保护；
+- XML 命名空间、预定义/字符引用、跨源 href、重复 response、DTD 等拒绝。
+
+完整回归：cargo test --offline --lib --quiet
+  running 369 tests
+  365 passed; 0 failed; 4 ignored; finished in 29.41s
+忽略项保持原有平台/原生环境专属限制，未将其计为通过。
+正常非 test 分支：cargo check --offline --lib，通过，16.01s。
+保留既有 backup/MCP/quota 及本轮内部对象读写尚未接入生产命令的 dead-code 警告；未伪装为无警告构建。
+cargo fmt --all -- --check：通过。
+
+前端与组件验证
+npm run build：tsc 与 Vite 通过，sync-page 独立 chunk 21.69 kB；主 chunk 511.49 kB，仍有 >500 kB 提示。
+浏览器使用真实 React/shadcn 组件、替换 API 回调的隔离夹具，明确标注非真实 WebDAV/IPC：
+- 确认前不调用检查 API，Tab/Enter 确认后调用一次，请求包含目标 revision=3、confirm=true，无密码/Token 字段。
+- 检查运行期间 busy=true，目标编辑/凭据/删除禁用，查询和取消可用。
+- 通用取消沿用检查 operation ID，cancel_requested 阶段仍保持 busy；取消结束后显示“检查已取消”和禁用的“已取消”按钮，busy=false。
+- 第二次检查生成新 operation ID；成功回调后显示“WebDAV 目录可读取，尚未检查写权限”、completed 及 busy=false，无上传成功文案。
+- 390×844 视口无横向溢出（文档宽 375px <= 视口 390px），确认 Dialog 宽 358px。
+- 组件夹具仅在第 4 个隔离页面注入，结束后 reload，确认 fixture 及容器均消失；未操作其他页面。
+组件夹具用于核对交互，不作为 Tauri IPC、真实网络或密钥链成功证据；实际网络证据来自上述隔离 HTTP 测试。
+
+参考与边界
+RFC 4918：https://www.rfc-editor.org/rfc/rfc4918.txt
+本轮获取 HTTP 200；按 UTF-8 解码/重编码文本 SHA-256：619ad705b4c0e26af2d0652bb48ca1fa9bd080546993d46730d604b9fe2bdf25。
+来源获取不等于全部协议兼容性验证，当前实现范围以 I27 合同及测试为准。
+
+未完成/未验证
+- 完整 ADSN/1、资源实体/跨设备重关联、远端索引 CAS 发布与写入恢复尚未完成。
+- GET/PUT/DELETE 是真实内部方法，未暴露对象写 IPC；sync_preview/sync_execute 仍稳定返回不支持，不上传本地子集冒充完整快照。
+- S3 官方 SDK/SigV4、S3 真实传输尚未实现。
+- 真实 WebDAV 账号、TLS 服务、外部 DNS、公网端到端、系统密钥链和 Tauri IPC 未验证；当前隔离服务使用测试 HTTP/固定地址。
+- macOS/Linux 桌面与网络行为未验证。T3/T4 均保持未完成。

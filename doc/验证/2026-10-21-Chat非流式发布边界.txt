@@ -1,0 +1,71 @@
+Agent Dock I184 Chat非流式发布边界
+日期：2026-10-21
+关联需求：R2/R5/R7/R8；唯一验收入口：需求开发.md第9章。
+设计：实现方案.md §11.4、§20.2 I184；编码前登记边界后实施，不新增生产资格。
+
+问题与修改
+原生Chat普通JSON此前走网络块转发路径，完整JSON/终态校验在转发后进行，可能先发200和半截或上游错误正文。
+现将其接入共用非流式分支，10MiB累计上限内读至EOF，使用现有ChatUsageObserver校验身份、choice终态和用量，通过后才发布。
+正常原生Chat保留原始字节和未知字段，不重建message；非null error明确失败，不把原始上游错误写入日志或返回客户端。
+共用读取按非空块刷新空闲时间，仍受原逻辑请求总预算；上游响应已到达后的非流式任务独立持有日志生产者，监听客户端断开/停服并完成记账与排空。
+上游已经响应时，不因客户端尚未收到响应头而重试或切换Provider。
+
+实现与夹具
+- src-tauri/src/application/routing_runtime.rs：共用有界缓冲、客户端取消监听、后台日志生产者、原生Chat校验及原始字节发布。
+- src-tauri/src/router/protocols/openai_chat.rs：非流式错误对象明确识别，其余复用已有观察规则。
+- src-tauri/src/tests/routing_chat_stream.rs：复用隔离HTTP Harness，新增3项JSON联合测试，Gemini仍按原alt=sse路径提供SSE。
+- src-tauri/src/tests.rs：超时稳定HTTP错误及缓冲期间客户端取消断言。
+- src-tauri/src/tests/routing_retry.rs：截断JSON返回502/parse_failed，不重试已响应上游。
+- src-tauri/src/tests/routing_circuit_http.rs：缓冲期间探测独占、取消释放、后续成功恢复。
+- tests/fixtures/protocols/openai_chat/1/json-policy/response.json、metadata.json：UTF-8正文、工具调用、未知字段及原始空白。
+无新依赖、命令、前端或数据库迁移。
+
+真实本机HTTP与SQLite断言（合成上游）
+3项新增测试共19条请求，两个合格候选、failover_enabled=1、max_attempts=3、声明Idempotency-Key契约，每次上游检查UUID幂等键：
+1. success/missing_usage/exact_limit/slow_json：4次成功，逐字节比较原始响应；10MiB边界以合法响应尾部空白补足，慢分块超过1秒但持续有进度，不应误报空闲超时。
+   已知用量3条：requested_model=model-a、actual_model=model-a-actual、input_tokens=10（原始prompt12减cache2）、output_tokens=4、cache_read_tokens=2。
+   缺失用量1条仍成功，但input/output/cost保持NULL，不补造价格或Token。
+2. truncated_json/primitive_json/error_json/embedded_error/invalid_identity/missing_finish/duplicate_choice/invalid_usage/oversized_json/wrong_mime：10次客户端502。
+   对应稳定码parse_failed/upstream_rejected/body_too_large/unsupported_format；完整错误JSON含可解析UUID，不含原正文“中文回答”或fixture-private-upstream-token。
+   SQLite均is_success=0、request_outcome=failure、attempt_number=1、is_final_attempt=1、无输出用量及费用，错误/价格快照字段无上游原始敏感正文。
+3. wait_json/drizzle_json/transport_error：3次客户端504/upstream_result_unknown，SQLite is_success=NULL、request_outcome=unknown。
+   wait_json收到部分数据后空闲截止；drizzle每400ms继续传输但原总预算3秒仍截止；transport_error先发响应头与部分正文后中断，不重试。
+4. 缓冲中的客户端请求尚未收到响应头即可取消，随后再次启动缓冲请求并停服：2条cancelled，is_success=NULL，停服请求可读取503/cancelled。
+   ActiveStream Drop及最终为0的活跃计数验证实际上游释放，停服排空后核对两条取消记录。
+以上每个请求只调用一次上游，未因后备Provider或幂等声明而重新执行；上游HTTP物理状态200可保留在日志，客户端脱敏错误返回502/504/503，不将物理状态当成功结果。
+全部使用MemoryCredentialStore、隔离SQLite及真实127.0.0.1 Axum/reqwest连接；未读取真实凭据，不是付费账号或真实推理成功。
+
+最终执行证据
+生产代码完成后的测试编译：cargo rustc --offline --lib --profile test -- -C debuginfo=0
+CARGO_BUILD_JOBS=1/CARGO_INCREMENTAL=0，成功2m40s；.playwright-mcp/chat-json-compile-final.txt。
+最终仅修正测试夹具Gemini判定后重新编译：同命令成功3m12s，既有write_memory dead_code 1条。
+.playwright-mcp/chat-json-compile-fixture-final.txt
+
+测试产物：src-tauri/target/debug/deps/tauri_app_lib-b56a22326e873c38.exe
+每次过滤均--test-threads=1：
+- chat_json：3 passed，12.24s；chat-json-tests-final.txt。
+- chat_stream：10 passed，30.90s，含重复执行的3项chat_json（模块名含chat_stream）；chat-json-stream-final.txt。
+- protocols::adapters：27 passed，0.03s；chat-json-adapters-final.txt。
+- routing_runtime_：4 passed，5.25s；chat-json-runtime-final.txt。
+- routing_responses：17 passed、1 ignored，14.02s；chat-json-responses-final.txt。含I80原生Responses与I182转换；真实Codex CLI/密钥链联合用例默认忽略。
+- chat_usage：3 passed，0.16s；chat-json-usage-final.txt。
+- routing_retry：10 passed，16.45s；chat-json-retry-final.txt。
+- routing_circuit_http：1 passed，1.19s；chat-json-circuit-final.txt。
+上述日志均在.playwright-mcp/，最终生产代码一致；最后一次夹具变更仅限定JSON测试分支到OpenaiChat，已复跑整个共用Harness所在过滤10项。
+按测试完整名称去重：72 passed、1 ignored、0 failed；共76次记录中3次重复。汇总：.playwright-mcp/chat-json-result-aggregate.json。
+库共1271项，未全量运行。
+
+cargo check --offline：成功33.51s，既有19条dead_code警告；.playwright-mcp/chat-json-check-final.txt。
+五文件定向rustfmt --check --config skip_children=true及git diff --check通过，仅既有LF/CRLF提示；未对大量既有改动的tests.rs全量格式化。
+无前端变更，未重复前端构建或视觉检查。
+
+初轮失败与修正
+- chat-json-compile-first.txt：E0373，后台任务使用的错误响应闭包借用request_id；改为move持有可复制ID，后续编译成功。
+- chat-json-stream-before-fixture-fix.txt：7通过、3失败。新增JSON夹具按payload.stream判断，误将Gemini的alt=sse请求当JSON，夹具断言失败；已限定该新增分支只处理原生Chat，最终过滤10项全通过。
+- 首轮JSON3项和既有路由4项已经通过，最终结果另存，不混用失败轮次或省略失败。
+
+验收边界
+复用已有Chat响应身份/choice字段/用量规则，不新增所有message结构或所有finish_reason值的兼容声明，其他语义仍需独立验收。
+原生Responses和既有转换只据实际回归范围记证，不代表全部方向或协议参数组合完成。
+未验证真实Provider账号、SDK/CLI、系统密钥链、Tauri/WebView及macOS/Linux联合；本轮无需申请真实凭据。
+I183记载的原生Chat非流式先发布后验证问题在本轮受测子范围关闭；R2/R5/R7/R8及全部77项交付仍未完成，goal保持active。

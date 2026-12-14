@@ -1,0 +1,40 @@
+Agent Dock：Skill 单项安装中断恢复增量证据
+日期：2026-10-15
+范围：需求 M10；实现方案 §12.3、§20.2 I21／I22。
+结论：单 Skill 安装的启动分类、显式恢复和恢复面板已实现并通过定向验证；M10 整项仍未完成。
+
+实现位置
+- `domain/skill.rs`：版本化逐文件恢复计划、分类视图、显式动作和独立恢复 operation ID。
+- `application/skill_install_service.rs`：暂存前持久化计划；暂存失败清理不完整时转入恢复状态。
+- `platform/skill_recovery.rs`：按固定 UUID 路径核验实体、文件大小与 SHA-256；拒绝链接、重解析点和清单外条目；目录发布及清理前重复检查。
+- `repository/skill_recovery_repository.rs`：启动分类、稳定分页、独立恢复动作、幂等重试；恢复计划／归属／动作状态和技能元数据在事务内核验及提交。
+- `application/skill_recovery_service.rs`、`commands/skill.rs`：已发布补交元数据、完整暂存继续发布、部分暂存确认后清理、无计划旧记录保守结束；冲突时保留现场。
+- `src/api.ts`、`src/components/skill-recovery-panel.tsx`、`src/App.tsx`：恢复列表、核验、明确确认、失败保留操作 ID、分页和 Skills 列表刷新。
+
+验证结果
+1. `cargo fmt --all`：通过。
+2. `cargo test --offline --lib skill_`：37 passed、0 failed、1 ignored、185 filtered out。忽略项是父测试在独立子进程执行的退出入口，父测试本身通过。
+3. Rust 定向测试包括：
+   - 已发布实体跨 Database 重开后补交原来源和版本，重放原安装及恢复两个 operation；请求哈希或动作不匹配时拒绝。
+   - 完整暂存继续发布；部分暂存只在显式确认后清理；取消确认不改变暂存。
+   - 外部改写、未知文件、额外目录、目标与暂存双实体冲突时停止，且保留用户文件。
+   - SQLite 触发器注入元数据提交失败；恢复动作失败，原安装保持 recovery_required，重开后以同一恢复 ID 重试成功。
+   - 提交前数据库内再次检查计划、Skill 归属、已有元数据和恢复动作状态；计划／归属或动作状态被修改时拒绝结束原安装。
+   - 受控 GitHub 恢复保留仓库 URL、分支、实际子目录和 40 位版本 SHA；该夹具不访问 GitHub 网络。
+   - 缺少旧计划时保留任何文件；仅实体和暂存均不存在时允许结束未发布安装。
+   - cursor 中伪造绝对路径无效，损坏计划拒绝处理；普通扫描不会把待恢复实体登记成无来源的本地 Skill。
+   - 父测试启动真实测试子进程，在 ZIP 文件已暂存且数据库操作状态被置于发布阶段后以 `process::exit` 退出；重新打开数据库识别 staged 并恢复发布。
+   - Windows 条件测试用系统 PowerShell 创建 Junction，恢复拒绝该重解析点；外部目录 sentinel 内容不变。
+4. `npm run build`：通过，包含 TypeScript 类型检查与 Vite 生产构建。
+5. 浏览器使用实际 `SkillRecoveryPanel` React 组件及临时 API 夹具，非 Tauri 端到端：
+   - 六种分类均有对应文案；恢复操作需二次确认；夹具提交失败后展示错误且保留对话框。
+   - 第一页 20 条加载下一页后取得其余 3 条；390px viewport 的文档宽度为 375 CSS px，无横向溢出。
+   - 暗色截图：`2026-10-15-Skill安装恢复-暗色窄屏.png`；浅色截图：`2026-10-15-Skill安装恢复-浅色.png`。
+   - 窄屏卡片改为纵向排布操作按钮；状态说明 14px，标识使用可换行等宽文字。
+
+仍未完成／验证
+- ZIP 首版仅接受 ASCII 路径，未支持完整 Unicode 规范化和原包 Unix 执行位。
+- 批量 Skill 更新的目录替换恢复不属于此入口，尚未实现。
+- 实际 GitHub 网络与账号、Tauri 文件选择及 IPC、真实桌面重启恢复，以及 macOS／Linux 的文件系统行为尚未验证。
+- Agent Dock 实例锁无法排除不参与锁的外部进程在检查与发布之间改写文件的竞态；出现可观察冲突时保留现场，不声称消除了该竞态。
+- 上述是 M10 的局部证据，不替代全部 78 项稳定需求验收。

@@ -1,0 +1,24 @@
+{
+  "increment": "I396",
+  "verifiedAt": "2026-11-13T08:33:54.760Z",
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 324,
+    "missingLinks": []
+  },
+  "archives": 30,
+  "sourceFiles": 13,
+  "archiveHashesMatchSources": true,
+  "scriptSyntax": true,
+  "scopedRustFormat": true,
+  "gitDiffCheck": true,
+  "ownedProcesses": [],
+  "releaseSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+  "releaseConfigEmpty": true,
+  "releaseContainsI395I396": false,
+  "goalComplete": false
+}

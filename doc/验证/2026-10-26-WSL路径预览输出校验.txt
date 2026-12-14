@@ -1,0 +1,22 @@
+验证主题：WSL 路径预览输出校验（I281）
+验证日期：2026-10-26
+
+实现位置：
+- src-tauri/src/platform/wsl.rs
+- src-tauri/src/domain/wsl.rs
+
+实现结论：
+- `wslpath -w` 输出必须只有一条非空路径。
+- 仅接受盘符绝对路径（例如 `C:\\Users\\agent`）或 UNC 路径（例如 `\\\\wsl$\\Ubuntu\\home\\agent`）。
+- 相对路径、`..` 片段、控制字符和多行输出均拒绝；结果仍只用于界面预览。
+- 未开放 WSL 文件读取、写入、工具执行或配置目录推断。
+
+验证命令及结果：
+- cargo test --offline wsl --lib
+  - 5 项通过，0 失败。
+  - 覆盖 UTF-8/UTF-16 发行版解析、重复发行版去重、请求路径拒绝及 Windows 路径输出校验。
+
+未验证边界：
+- 当前环境未启动真实 Windows WSL 发行版。
+- 未验证 Linux 工具路径、配置归属、权限、执行环境、Tauri/WebView 或 macOS/Linux 联合流程。
+- 既有 Hermes write_memory dead_code 警告仍存在。

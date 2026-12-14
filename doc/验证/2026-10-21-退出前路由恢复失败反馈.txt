@@ -1,0 +1,23 @@
+# 退出前路由恢复失败反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/agent-dock-workspace.tsx`
+- 关联需求：R3、R4、P6
+- 关联实现方案：§10.4、§20.2 I224
+
+## 实现证据
+
+1. 退出前路由恢复失败在 Dialog 内通过 destructive `Alert`、`AlertTitle` 和 `AlertDescription` 展示。
+2. 原错误文本、等待倒计时、重试恢复、强制退出和“下次启动保留恢复状态”说明未改变。
+3. 关闭拦截、恢复意图登记、路由停止顺序和 `closeWindow` 失败后的重新阻止逻辑未改变。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 Tauri 关闭事件、路由进程、原生工具文件、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善退出前恢复失败的可见性，不改变关闭恢复状态机或强制退出语义；R3/R4/P6 仍按真实环境和既有契约逐项验收。

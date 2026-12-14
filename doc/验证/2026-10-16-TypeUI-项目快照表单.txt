@@ -1,0 +1,16 @@
+验证日期：2026-10-16
+
+范围：项目快照编辑表单的字段语义、错误关联和窄屏触达尺寸。
+
+实现位置：`src/components/project-snapshot-editor.tsx` 的 `ProjectSnapshotEditor`。
+
+变更：
+- 项目名称、目录标识和采集工具补齐稳定 ID 与显式标签关联。
+- 目录标识帮助文本通过 `aria-describedby` 绑定；校验错误通过表单 `aria-describedby` 关联到 `role=alert`。
+- 采集工具下拉框最小触达高度调整为 44px，保持窄屏操作可用。
+
+验证结果：
+- `npm run build`：通过；
+- `git diff --check`：通过。
+
+边界：未进行真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放实机验证。

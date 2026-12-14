@@ -1,0 +1,14 @@
+验证对象：`src/components/session-viewer.tsx`
+
+本轮将恢复命令、会话筛选、事件大纲、显式步骤摘要和事件内容改为直接使用项目内第三方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardContent`，保留原有会话搜索、分页、复制、导出、恢复命令和删除 API。修复 HashRouter 下事件大纲锚点会被误判为路由的问题，改用按钮调用受控滚动并将焦点移到目标事件；原生事件折叠项继续补充 `focus-visible` 焦点环。
+
+验证结果：
+
+- `npm run build` 通过（TypeScript 检查与 Vite 生产构建通过）。
+- `git diff --check` 通过；仅保留工作区既有换行符转换提示。
+- 未执行真实 Tauri IPC、原生日志契约导入、屏幕阅读器和桌面端键盘端到端验证。
+
+- 事件大纲和显式步骤摘要中的定位按钮已统一使用 shadcn/ui Button（outline/sm），保留受控滚动、焦点转移和键盘可见焦点。
+npm run build、git diff --check：通过。
+- 后端回归：cargo test --offline --lib --quiet 共 334 项，330 项通过、4 项忽略、0 项失败；保留既有 quota 枚举 dead-code 警告。
+

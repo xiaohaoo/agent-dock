@@ -1,0 +1,20 @@
+# 资源列表读取恢复
+
+日期：2026-10-26
+关联：MCP、Prompt、Skills、项目首屏读取 / I257
+
+## 变更
+
+- 全局刷新分别处理 MCP、Prompt、Skills 和项目首屏列表读取。
+- 任一列表接口失败时保留对应旧列表、分页游标和筛选状态，页面沿用已有 Alert 和重试入口。
+- 成功读取后清除对应错误；其他工作区刷新结果继续提交。
+
+## 验证
+
+- npx tsc --noEmit：通过。
+- npm run build：通过；Vite 仍提示既有主 chunk 超过 500 kB。
+- git diff --check：通过。
+
+## 范围
+
+真实 Tauri/WebView IPC、SQLite 并发变化、资源原生同步、桌面屏幕阅读器及 macOS/Linux 尚未验证；资源完整需求保持未完成。

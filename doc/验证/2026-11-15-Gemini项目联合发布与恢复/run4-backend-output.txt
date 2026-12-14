@@ -1,0 +1,15 @@
+
+running 1 test
+test tests::project_snapshot::project_projection::native_gemini::project_native_gemini_cli_joint_publication_reopens_and_rolls_back_unicode_resources ... 
+thread 'tests::project_snapshot::project_projection::native_gemini::project_native_gemini_cli_joint_publication_reopens_and_rolls_back_unicode_resources' (40468) panicked at src\tests\project_snapshot\project_projection\native_gemini.rs:41:14:
+原生 Gemini CLI超时: Elapsed(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    tests::project_snapshot::project_projection::native_gemini::project_native_gemini_cli_joint_publication_reopens_and_rolls_back_unicode_resources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1764 filtered out; finished in 95.40s
+

@@ -1,0 +1,60 @@
+Agent Dock I117：Prompt 明文写入检查
+日期：2026-10-19
+状态：本轮限定实现及隔离自动化验证完成；整体开发未完成。
+影响：M8、T3、T4、T19 均保持“未完成”，不新增稳定需求编号。
+
+问题与实现
+1. 原生 Prompt 同步/重新导入和配置导出已有凭据检查，普通 Prompt 保存、JSON 导入此前没有复用；绑定启停还会把原正文复制到操作收据。现将这四个入口接入既有 ExportSafetyService 的事务写入检查，不改变 JSON IPC 字段和确认/CAS 规则。
+2. 检查全部请求字符串（含名称、正文和绑定目标），同时读取本机受管凭据并匹配既定编码及明确认证语法。凭据锁覆盖采集至 COMMIT；同一 SQLite 事务在资源修改前和终态提交前复核库存/代次及密钥链值，失败全部撤回正文、绑定和子收据。
+3. Repository 在写入 Prompt 正文收据之前检查完整返回视图，阻止历史正文/绑定里的认证材料被复制到新收据。Application 返回前还检查整个结果，历史幂等收据不能绕过检查。
+4. 深度链接三类导入预览在登记 nonce 前检查 nonce 与载荷，登记和最终复核处于同一事务；认证材料被拒时没有预览记录。旧 Prompt 预览的确认执行仍重新检查载荷。只读 open 动作保持原行为。
+5. 旧四类配置快照导入复用相同检查，保留原有整批事务、冲突处理和幂等规则。已登记父操作失败时只保留原摘要和非敏感错误，不保存被拒正文。完整 profile/云协议没有改变。
+6. 共享检查错误改为适用于内容操作的描述，不再把普通保存失败提示成“重试导出”。没有新增依赖、数据库迁移或前端页面；现有独立路由、shadcn/ui 及错误反馈沿用。
+
+代码位置
+- src-tauri/src/application/export_safety_service.rs：write_json、事务内库存/密钥复核。
+- src-tauri/src/application/prompt_service.rs：保存、导入、单/批绑定启停。
+- src-tauri/src/application/deep_link_service.rs：预览登记前检查和 Prompt 确认导入。
+- src-tauri/src/application/snapshot_service.rs：旧快照导入检查，重复收据仍经检查。
+- src-tauri/src/repository/prompt_repository.rs：同事务修改和正文收据写前检查。
+- src-tauri/src/repository/deep_link_repository.rs：原 nonce 登记移入调用方事务。
+- src-tauri/src/repository/snapshot_repository.rs：快照内部 Prompt 保存使用同一检查会话。
+- src-tauri/src/repository/portable_export_repository.rs：复用事务内凭据库存查询。
+- src-tauri/src/domain/export_safety.rs：保持原识别规则，错误措辞通用化。
+- src-tauri/src/commands/{prompt,snapshot,deep_link}.rs：传入实际 CredentialStore，前端参数不变。
+- src-tauri/src/tests/prompt_write_safety.rs：10 项新增行为回归。
+
+最终验证
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast
+输出：.playwright-mcp/prompt-write-safety-full.txt
+1024 项：1000 passed；0 failed；24 ignored；0 filtered out。
+测试运行 157.59 秒；本次编译 43.30 秒。3 条既有 warning 保留。
+新增 10 项均在此完整套件中显式通过，不与整体结果重复相加：
+- 认证语法出现在名称/正文/目标时拒绝，不生成收据；普通中文/Markdown/精确脱敏 JSON 示例可保存并幂等重放。
+- 当前受管秘密及 Base64/百分号编码拒绝，原正文、资源 revision、绑定 revision 不变。
+- 混合安全/敏感 JSON 批量导入整批拒绝；清理后原 ID 重试并重放不重复创建。
+- 历史敏感正文的单/批绑定启停拒绝，不复制到新收据；清理正文后可正常禁用。
+- 任一受管引用缺少密钥链值、存在凭据 pending 时失败关闭，不能跳过无关槽位。
+- 凭据值在资源写入后、提交前变化时撤回全部新记录，解除故障后原 ID 可重试。
+- 事务触发器改变凭据 revision 时终态拒绝并回滚；移除故障后原 ID 可重试。
+- 深度链接预览与旧确认、旧四类快照不能绕过受管秘密/认证语法检查，操作记录不含被拒正文。
+- nonce 含本机秘密时预览拒绝；安全预览、取消确认、确认导入和重复确认保持正确。
+- 历史收据正文含认证材料时同 ID 重放拒绝，不向调用方返回敏感正文。
+完整套件同时覆盖既有配置导出、Prompt 原生同步/来源重新导入、可移植快照和旧快照替换/并发重放。旧快照的两个凭据保留测试改用合法 MCP 所有者/槽位引用及内存密钥值，未放宽生产门禁。
+
+其他检查
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check：通过。
+git diff --check：通过；既有 LF/CRLF 提示保留。
+本轮未修改前端，没有重复运行前端构建或浏览器验证。
+文档/证据审计输出：.playwright-mcp/prompt-write-safety-delivery-audit.json。
+最终审计：77/77 稳定编号一致且无重复，742 条文档证据链接均存在；本轮 22 个文件无行尾空白或冲突标记，四个受影响编号均保持未完成。
+
+过程输出与修正
+.playwright-mcp/prompt-write-safety-first.txt：编译失败；一个测试目标数据库参数为 destination，签名更新时遗漏 CredentialStore 参数，已补齐。
+.playwright-mcp/prompt-write-safety-second.txt：31 passed / 1 failed / 1 ignored；新增 pending 样例缺少父 operations 记录，触发真实外键约束。已补齐同事务父记录，没有关闭外键。
+.playwright-mcp/prompt-write-safety-third.txt：修正后 32 passed / 0 failed / 1 ignored，属于加入最终第 10 项用例及收据写前检查前的中间版本。
+最终以 prompt-write-safety-full.txt 的完整结果为准，失败原输出保留。
+
+验证范围与限制
+本轮新增测试全部使用项目 TestRoot 的隔离 SQLite/文件和 MemoryCredentialStore，秘密均为固定合成样例，不需要网络；既有 HTTP 测试的隔离边界以其原证据为准。新增用例不操作真实用户工具目录、不读取真实账号密钥、不调用真实上游账号。本轮没有执行真实 Tauri、系统密钥链写入、原生 CLI 联合链或跨平台验证；24 个显式条件测试跳过，不计为已验证。
+检查仅识别已登记秘密的既定编码和明确认证语法，不能识别任意未登记的自由秘密。不改写工具文件，不自动清理旧库正文，不承诺擦除旧 SQLite 历史页；无法消除不参与应用锁的外部密钥链写入竞态。Prompt 初始原生发现/全文导入、其他工具/平台/默认/新建/项目路径、Hermes 写入和真实桌面验收继续未完成或未验证，M8/T3/T4/T19 整项状态不提升。

@@ -1,0 +1,24 @@
+日期：2026-10-16
+需求：P3、P6 的通用实现增量；设计：实现方案 §8.2、§8.4、§9，I17 门禁。
+
+实现：
+- 新增 `src-tauri/src/config/writer.rs`，按工具契约声明的 KeyPath 对 JSON、TOML、YAML 进行字段级合并。
+- JSON 保留未受管节点语义；TOML 使用 `toml_edit` 保留注释、顺序和未知字段；YAML 保留未知节点语义。
+- 未声明字段、重复路径、控制字符、超大值、非法 URL、非对象/非映射父节点均拒绝。
+- secret 字段固定拒绝通用文本写入，必须由密钥链凭据投影层处理。
+- 模块只生成目标字节，不负责路径锁、恢复点、文件发布或数据库提交；生产工具契约未核实前不从 Command 开放。
+
+自动验证：
+- `cargo test --offline --lib config::writer --quiet`：3 passed，0 failed。
+- `cargo fmt --all -- --check`：通过。
+
+夹具覆盖：
+- JSON 未知字段保留、嵌套字段删除。
+- TOML 注释和未知字段保留、嵌套 URL 更新。
+- YAML secret 写入拒绝、未声明字段拒绝。
+
+限制：
+- 当前 10 个生产工具契约仍为 unverified/managed_fields 为空，不能据此宣称原生工具 Provider 投影或文件写入完成。
+- 尚未接入密钥链认证字段投影、多文件发布状态机或真实工具版本夹具。
+
+全量回归（随后新增 Hermes 写入夹具后复跑）：cargo test --offline --lib --quiet：278 项，274 passed，0 failed，4 ignored。

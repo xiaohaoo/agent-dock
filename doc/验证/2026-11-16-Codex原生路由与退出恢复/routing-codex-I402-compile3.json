@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-11-16T02:02:35.528Z",
+  "endedAt": "2026-11-16T02:05:48.461Z",
+  "pid": 33440,
+  "code": 0,
+  "signal": null,
+  "args": [
+    "rustc",
+    "--manifest-path",
+    "src-tauri/Cargo.toml",
+    "--offline",
+    "--lib",
+    "--profile",
+    "test",
+    "-j",
+    "1",
+    "--",
+    "-C",
+    "debuginfo=0",
+    "-C",
+    "codegen-units=256"
+  ]
+}

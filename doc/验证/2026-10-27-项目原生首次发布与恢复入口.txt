@@ -1,0 +1,28 @@
+# 项目原生首次发布与恢复入口（I304，2026-10-27）
+
+## 范围
+
+本轮依据《实现方案》§12.4 I304 和 §20.2 I304，完成已核实 Windows 显式资源目录下项目原生首次发布的后端编排、主窗口 IPC/API 和前端确认/待恢复入口。入口覆盖 Provider 主配置、MCP、伴随认证文件和 Prompt 文件；Skills 目录、路由/聚合、历史未记录模型、默认资源目录和跨设备凭据恢复继续保持门禁。
+
+## 实现位置
+
+- 后端授权与发布：`src-tauri/src/application/project_projection_service/authorization.rs`、`publication.rs`、`recovery.rs`、`src-tauri/src/application/project_projection_service.rs`。
+- 项目服务与数据库：`src-tauri/src/application/project_service.rs`、`src-tauri/src/repository/project_repository/publication.rs` 及 `publication/completion.rs`、`publication/recovery.rs`、`src-tauri/src/domain/project.rs`。
+- 主窗口入口：`src-tauri/src/commands/project.rs`、`src-tauri/src/lib.rs`；提供 `project_native_preview`、`project_native_apply`、`project_native_resume`、`project_native_pending`。
+- 前端：`src/api.ts`、`src/components/project-native-publication-dialog.tsx`、`project-native-pending-panel.tsx`、`project-snapshot-editor.tsx`、`projects-page.tsx`、`agent-dock-workspace.tsx`。
+
+预检在凭据锁和全部目标锁下读取并组合真实字节，只返回意图摘要、脱敏差异和逻辑文件身份，不创建操作、恢复点或暂存。首次发布使用相同原请求和 `expected_intent_hash` 重新核对，登记后创建 ADBK 首写点、操作回滚点、私有暂存和原子发布收据，最后复用 I302 联合提交。已完成的原 ID 只读重放；待完成操作进入恢复要求。发布阶段不强制取消，取消只在已登记且已实现的预备检查点生效。
+
+## 验证结果
+
+- `project_snapshot` 最终回归：144 passed / 0 failed / 0 ignored，71.41 秒；见[交付项目回归](2026-10-27-项目首次发布-交付项目回归原始输出.txt)。
+- I304 安全专项：9 passed / 0 failed，5.43 秒；见[安全专项](2026-10-27-项目首次发布-安全专项原始输出.txt)。专项场景包含三工具零写入预检、完整发布、凭据不外传、原 ID 完成重放、请求/意图/文件/来源/凭据变化拒绝、取消边界、暂存及部分发布重开续交、首写点复用、密文损坏和未验证恢复点拒绝。
+- 配置恢复回归：32 passed / 0 failed / 0 ignored，9.24 秒；见[配置恢复回归](2026-10-27-项目首次发布-配置恢复回归原始输出.txt)。
+- Rust 检查通过，保留既有 dead_code 警告；见[Rust 检查](2026-10-27-项目首次发布-最终Rust检查原始输出.txt)。前端构建通过，共 2150 modules；见[最终前端构建](2026-10-27-项目首次发布-最终前端构建原始输出.txt)。
+- 主窗口工作区、失败反馈、重复原请求、取消/恢复方向和 390/1100 px 深浅主题布局使用真实新组件与完整 Workspace 做了隔离 API/窗口事件验证；证据见[交互](2026-10-27-项目首次发布-浏览器交互原始输出.json)、[工作区](2026-10-27-项目首次发布-浏览器工作区原始输出.json)、[错误反馈](2026-10-27-项目首次发布-浏览器错误反馈原始输出.json)、[布局](2026-10-27-项目首次发布-浏览器布局原始输出.json)。替身没有注入产品模拟 API，不能代替 Tauri 端到端。
+
+## 失败修正与边界
+
+早期专项编译缺少导入、恢复方法可见性和摘要移动问题已修正。首轮故障注入错误地命中了 ADBK 备份阶段，随后限定到恢复点已验证后的目标阶段；下一轮发现无变化文件未登记 published 和未写完暂存无法证明归属，分别补齐实际读回收据并保留不完整现场，未放宽生产安全规则。SQLite 事务/外层 COMMIT 失败、部分发布和重开续交均保留 pending、恢复点与暂存。
+
+本轮已完成且已验证的是 Windows 隔离文件、真实 SQLite 重开、内存凭据和前端隔离替身。真实 Tauri IPC/WebView、生产 CLI 与用户目录、系统密钥链、跨进程非协作写入、macOS/Linux、Skills 实际目录字节、路由/聚合和跨设备凭据恢复仍未验证或未实现；因此 P6/P7/P13/P14/M3/M4/M8/M15/T14 及全部 77 项整体状态保持，不能以本轮专项通过替代完整验收。

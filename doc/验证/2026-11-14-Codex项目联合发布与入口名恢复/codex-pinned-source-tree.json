@@ -1,0 +1,206 @@
+{
+  "sha": "092d3acd6bec3e3a14bdc7e7a2810ab628ab759d",
+  "truncated": false,
+  "files": [
+    {
+      "path": "codex-rs/config/src/skills_config.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a8a338fe1e0cf0b1a0fa6b21d89acb2920ed3e5",
+      "size": 7307,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/9a8a338fe1e0cf0b1a0fa6b21d89acb2920ed3e5"
+    },
+    {
+      "path": "codex-rs/config/src/skills_config_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d9a31e5755c159f095d0dc9609aa6eb0abf5322",
+      "size": 7390,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/4d9a31e5755c159f095d0dc9609aa6eb0abf5322"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/config.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "563bcb55dd29ca8a15fa2791ecd4124ad6cdf2c4",
+      "size": 734,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/563bcb55dd29ca8a15fa2791ecd4124ad6cdf2c4"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/discovery.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad68d3ba02d7e017d4fd4635672c95135996cea1",
+      "size": 6987,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/ad68d3ba02d7e017d4fd4635672c95135996cea1"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/discovery_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e90cf93b9140e7368bc077047d9f89ebeec1dae4",
+      "size": 4009,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/e90cf93b9140e7368bc077047d9f89ebeec1dae4"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/environment.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c887ef41c0ecc5ed1f136941c7a8091f140a8ad8",
+      "size": 13664,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/c887ef41c0ecc5ed1f136941c7a8091f140a8ad8"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/environment_io_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c88e91db860aa8468e3ff6f7c3929255152aa015",
+      "size": 8656,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/c88e91db860aa8468e3ff6f7c3929255152aa015"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/environment_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "713308495a27794ee49e605c9704091b5b30b761",
+      "size": 8141,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/713308495a27794ee49e605c9704091b5b30b761"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/host.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "168513dec763a8d2be10579ca3d815aa2f603ad3",
+      "size": 14787,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/168513dec763a8d2be10579ca3d815aa2f603ad3"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/host_io_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36bd34046e019d87a728fc7104124fc1eb31dff9",
+      "size": 4918,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/36bd34046e019d87a728fc7104124fc1eb31dff9"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/host_merge.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f13644868e28fe8720f848ca8f2cb8406876a5d",
+      "size": 10921,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/9f13644868e28fe8720f848ca8f2cb8406876a5d"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/host_merge_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3eb50ba1fa2d61f30c6a11a80ac8292d3be8834",
+      "size": 17904,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/d3eb50ba1fa2d61f30c6a11a80ac8292d3be8834"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/host_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4894c9dd100913357bbc42c22aa9a451dacb0fbc",
+      "size": 24683,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/4894c9dd100913357bbc42c22aa9a451dacb0fbc"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/io_test_support.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3abebbe5e6ebe467539327131f1bc15d9b8ea1f6",
+      "size": 7176,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/3abebbe5e6ebe467539327131f1bc15d9b8ea1f6"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/metadata.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0527b3c8819675654149f5af1dd2a8588433274b",
+      "size": 7988,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/0527b3c8819675654149f5af1dd2a8588433274b"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/mod.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0802dc670c8f00ea3eb54d1c1af1c27800d890d1",
+      "size": 1442,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/0802dc670c8f00ea3eb54d1c1af1c27800d890d1"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/namespace.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d991b6c4ca84640260f1c2500fc1a7486ad8efb2",
+      "size": 7682,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/d991b6c4ca84640260f1c2500fc1a7486ad8efb2"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/loader/namespace_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96f0408a206c864b058f579d1ce1e61d31dbea70",
+      "size": 5706,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/96f0408a206c864b058f579d1ce1e61d31dbea70"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/shadow_selection_experiment/mod.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15c79a9efeecd26289ff1b37eec901d1b84f398f",
+      "size": 22267,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/15c79a9efeecd26289ff1b37eec901d1b84f398f"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/tools/mod.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64d2eaddde86d81e36d02a4392ba94923ee3bfc4",
+      "size": 14048,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/64d2eaddde86d81e36d02a4392ba94923ee3bfc4"
+    },
+    {
+      "path": "codex-rs/skills/src/assets/samples/openai-docs/references/latest-model.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4fca8c4f0cde0f146f78143e5816aacd16dea3f",
+      "size": 2147,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/d4fca8c4f0cde0f146f78143e5816aacd16dea3f"
+    },
+    {
+      "path": "codex-rs/skills/src/assets/samples/openai-docs/references/model-migration.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "934c5c1ec32766088680ae1a996ecf60357e23ba",
+      "size": 5094,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/934c5c1ec32766088680ae1a996ecf60357e23ba"
+    },
+    {
+      "path": "codex-rs/skills/src/assets/samples/openai-docs/references/model-selection.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ff3dfaecaead748e4ff2fa6f65d6eae314e8264",
+      "size": 1344,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/6ff3dfaecaead748e4ff2fa6f65d6eae314e8264"
+    },
+    {
+      "path": "codex-rs/skills/src/model.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13a4764e847ebdb9de65699d5d8c3b9a4e349951",
+      "size": 3383,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/13a4764e847ebdb9de65699d5d8c3b9a4e349951"
+    },
+    {
+      "path": "codex-rs/skills/src/model_tests.rs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ec524ac7ba5e850f35e06deffb06ca0020ed135",
+      "size": 1251,
+      "url": "https://api.github.com/repos/openai/codex/git/blobs/0ec524ac7ba5e850f35e06deffb06ca0020ed135"
+    }
+  ]
+}

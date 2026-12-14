@@ -1,0 +1,52 @@
+I355 Windows WebView 固定目录与启动失败提示
+日期：2026-10-28；关联需求 T1/T5，设计位置为实现方案§4 I355、§20.2 D01、§22.15。
+
+合同与本地 SDK 依据：
+- tauri 2.12.3，manager/webview.rs:559 起：Windows/Linux 未提供 data_directory 时使用 app_local_data_dir。
+- tauri-utils 2.10.1，config.rs:2271 起与 tauri 2.12.3 webview/mod.rs:400 起：配置字段接受相对路径；绝对路径通过 WebviewWindowBuilder.data_directory 传入。
+- tauri-utils config.rs:2280 起、wry 0.57.0 wkwebview/mod.rs:232 起：macOS data_directory 不受支持；dataStoreIdentifier 不是程序旁目录的等价实现。没有擅自选择系统持久目录或私密模式代替需求。
+
+修改：
+- Platform 的 AppPaths 增加固定 config/webview，复用目录创建/写入探针；Windows 同时拒绝 Junction 等重解析点。拒绝 WEBVIEW2_USER_DATA_FOLDER 环境覆盖，检查发生于打开业务数据库之前。
+- Windows 禁止 Tauri 自动创建窗口，在 setup 中以实际 AppPaths 绝对目录创建原 main 窗口；capability、关闭守卫和 IPC 保持。
+- 目录失败不创建 WebView，使用 Win32 MessageBoxW 提示。目录正常而主库失败仍创建使用固定缓存的恢复界面。窗口构造失败显示固定错误，不暴露原始 SDK 错误。
+- 仅增加已有 windows-sys 的 WindowsAndMessaging feature，无新依赖、迁移、业务配置或凭据投影。
+
+定向检查：
+cargo test --offline platform::tests --lib：3 passed、0 failed（固定目录/重复初始化保留缓存、文件冲突保留原文件、写入探针清理）。Unix 符号链接测试受 cfg 限制，本机未运行。
+cargo build --offline --features tauri/custom-protocol --bin tauri-app：最终 exit 0，2m07s。嵌入既有真实前端资源，保留 29 项既有告警。不是 release 构建或发布包验收。
+rustfmt --check --edition 2024 --config skip_children=true src-tauri/src/lib.rs src-tauri/src/platform/mod.rs src-tauri/src/platform/startup.rs：通过。
+git diff --check：通过，仅既有 CRLF 提示；需求源表/§9 验收映射均 77 项，无缺项、额外编号或重复。
+最终调试二进制 src-tauri/target/debug/tauri-app.exe：81380864 bytes，2026-10-28 12:02:43 本机时间。
+SHA256：f0e9237882589dc17470bca5e5fb7838b886ef75d57eec7da26b3cf472790e0c。
+
+真实 Windows 原生失败检查：
+- 各用全新 dist-portable-native-I355-<case>-20261028，仅复制本轮真实调试程序。
+- file：config/webview 为原文件；显示“程序目录不可写，请移动程序后重试”。原 keep-I355 字节保留。
+- junction：config/webview 指向本测试 external；显示“固定数据目录不能是符号链接或重解析点”。链接和 external/keep 字节保留。
+- denied：仅对本测试 config/webview 添加当前账户写入拒绝 ACL，显示不可写提示；检查后恢复本次新增拒绝项，无遗留拒绝权限。
+- environment：仅给子进程设置 WEBVIEW2_USER_DATA_FOLDER=本测试 forbidden-override；显示移除覆盖变量提示。该路径和数据库均未创建。
+- 四例均在对话框显示时无子进程、无 config/config.db；点击真实原生“确定”后 OS 查询进程结束，无强制终止。
+- 首次自动化错误地假设确认按钮 ID=1，导致 file/junction/environment 关闭等待超时；检查实际按钮 ID=2，改为定位实际“确定”按钮并 BM_CLICK 后退出，不能把初次超时记为通过。denied 首次 SID 参数缺少 icacls 所需 * 前缀，未设置权限/未启动应用；保留该准备失败目录，修正后重新检查通过。
+
+真实桌面（没有缓存目录覆盖变量、API 替身或强杀）：
+- 独立 dist-portable-smoke-I355-debug-20261028。仅子进程配置回环 CDP 61065，不设置 WEBVIEW2_USER_DATA_FOLDER。
+- PID 43452：实际 WebView2 子进程命令行含本目录 config/webview；实际 http://tauri.localhost 总览“已连接本地数据库”，真实 app_initialize 返回程序旁 config/config.db；runtime not_listening、无活动工具/恢复错误/日志失败。
+- 测试 localStorage 写入非敏感标记 keep-I355。真实 window close 经过既有守卫，页面关闭后 OS 查询进程结束；未直接调用 prepareClose/destroy。
+- 同目录重启 PID 33772：实际 WebView2 仍使用 config/webview，数据库连接正常，标记仍为 keep-I355，正常关闭后进程结束。实际缓存生成 config/webview/EBWebView。
+- 另一独立损坏主库目录 PID 91416/93136：app_initialize 返回稳定 internal 错误，数据库恢复界面可见；WebView2 仍使用该目录的 config/webview。最初仅复制 SQLite 主文件的测试候选缺少 WAL 内容，被正确标为 invalid；未将其作为有效备份。随后对已关闭的正常测试库使用 Node SQLite backup API 生成一致性候选，user_version=10、integrity_check=ok，真实扫描标为 valid（512000 bytes、SHA256 58254e430cf90ba63cd58c448ab74f72a2de290f6a69519e03339f3a9103237a）。无效候选保留且继续拒绝；没有执行数据库恢复。损坏主库样例不变，两次窗口均正常关闭。
+- 2026-10-28T04:11:31Z 最终确认本轮 8 个应用进程全部结束，四个失败现场保留、主库未被创建，测试 ACL 已恢复。
+
+机器证据与复现脚本：
+.playwright-mcp/portable-I355-native-check.ps1
+.playwright-mcp/portable-I355-native-{file,junction,denied,environment}.json
+.playwright-mcp/portable-I355-start.ps1
+.playwright-mcp/portable-I355-{normal,restart,corrupt,corrupt-restart}-launch.json
+.playwright-mcp/portable-I355-desktop.json
+.playwright-mcp/portable-I355-final-check.json
+
+验收边界：
+已完成且已验证（局部）：本机 Windows 固定缓存、重复启动、四类启动拒绝、可见错误/确认退出、损坏主库恢复入口。
+未验证/未完成：包含本增量的 release 及便携发布包、WebView2 企业策略覆盖、非协作外部目录替换、真实只读卷/受保护安装目录、缺少 Runtime 的机器、macOS/Linux 固定缓存及原生错误反馈、签名/安装器、跨设备云盘/凭据恢复。I354 release 便携包不包含本修复，不更新其哈希或冒充新发布产物。
+T1/T5 与全部 77 项整体验收仍未完成。
+后续 I356 已完成包含本修复的 Windows release/便携产物及真实启动/缓存/重启/正常退出复核，详见同目录 2026-10-28-Windows固定缓存release与便携产物.txt；本记录的调试程序、原始结果和其他未验证边界不变。

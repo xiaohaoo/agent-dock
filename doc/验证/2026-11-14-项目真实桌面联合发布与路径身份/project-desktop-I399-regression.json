@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-11-14T04:30:27.6073819Z",
+  "finishedAt": "2026-11-14T04:37:25.1899826Z",
+  "exitCode": 0,
+  "sourceUnchanged": true,
+  "testExecutable": "src-tauri/target/debug/deps/tauri_app_lib-dfb06fa5759292fc.exe",
+  "testExecutableSha256": "a5f09ad15b08d3d9e58d5410153938a5b13956dbbd5c363e18735e7278efe640",
+  "sourceFingerprint": "dfe627ae753d4b98fd70486da15bb612cca8a841c7963bf662b6886f5f817723",
+  "defaultConcurrency": true,
+  "compilerOverrides": false
+}

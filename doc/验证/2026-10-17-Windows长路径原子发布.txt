@@ -1,0 +1,41 @@
+Windows 长路径原子发布（I37）
+日期：2026-10-17
+对应需求：P8、T14、T19；关联 T3/T4 的完整导入资源发布基础。整项验收状态不提升。
+
+问题与设计决议
+- I36 真实资源前置发布曾在创建较长确定性临时名时失败；独立 Rust/Win32 探针已确认普通路径 273 个 UTF-16 字符时 CreateFileW 返回 ERROR_PATH_NOT_FOUND(3)，相同扩展盘符路径可创建。原始调查证据保留在 2026-10-17-完整快照元数据原子导入.txt。
+- 修改代码前已在方案第 20.2 节 I37 及第 22.8 节明确输入、输出、失败状态、恢复兼容范围和验收样例。修复限定 Platform 原生文件接口，不变更归档格式、数据库结构、操作 ID、临时文件名或目标锁身份。
+
+实现
+- platform/windows_path.rs：仅在 Windows 编译，供私有文件创建和原子发布共用。输入为普通/扩展盘符绝对文件路径，拒绝相对路径、父级分量、UNC/设备命名空间、NUL、无文件名、无真实父目录、无效 Unicode 及转换后超出总长度上限的路径。
+- 只 canonicalize 已存在的父目录，再拼接原文件名，得到扩展盘符路径和以零终止的 UTF-16 参数；不要求最终目标已存在，不改变最终文件名的 Unicode/大小写，不执行大小写折叠或有损编码。含终止零最多 32767 个 UTF-16 单元，组件长度和文件系统权限限制仍由 OS 决定。
+- platform/private_file.rs：CreateFileW 使用上述参数；CREATE_NEW、禁止共享、创建时当前用户/SYSTEM 私有 DACL、不可继承句柄和写前权限检查保留。路径转换失败不创建文件，无用户目录或短目录回退。
+- platform/filesystem.rs：MoveFileExW 新建与 ReplaceFileW 替换使用同一转换，输入转换失败在调用前返回 not_published。新建仍不覆盖，目标抢先出现时为 external_modified/not_published；真正进入系统调用后的其他错误仍保守为 publication_uncertain。成功后仍读回哈希，不把原生调用成功等同数据库提交。
+- 旧操作仍可使用已登记的普通盘符路径和相同确定性临时名重建计划；恢复也接受扩展盘符路径，核验同一个真实文件后继续。没有重编号、重新生成正文、截断已有暂存或改变已登记状态来绕过恢复。
+- 既有调用方的路径/链接/硬链接检查、受控清理、目标锁、fsync、私有权限和哈希条件不放宽。本辅助函数不取代这些检查，也不能消除不协作外部写入在最后核对后的竞态。
+
+验证与结果
+- tests/file_publish/windows_long_path.rs 新增 7 项，均使用真实 Windows 文件、真实原子 API 和中文/大小写混合的真实父目录，不是模拟文件发布。
+- 原目标小于 260 字符、仅确定性临时路径超过 260：私有准备、DACL 核验、重复准备拒绝、真实新建及暂存消失均通过。
+- 目标及临时路径均超过 260、父目录超过 300 字符：私有下载暂存、真实 MoveFileExW 新建、ReplaceFileW 替换、原文件发布前保持不变、哈希读回及清理通过。
+- 子进程在 TemporarySynced 和 Published 边界直接 exit(84)，不运行析构；父进程用同操作 ID 从普通路径切换扩展路径重建，确认原/暂存字节、继续发布或核对已发布结果，并执行归属校验清理。两条路径均通过。
+- 最后哈希检查后外部文件抢先创建：真实不覆盖调用返回 external_modified/not_published，外部字节不变，恢复暂存保留且可核验/显式清理。
+- 替换前插入禁止共享的真实文件句柄：返回 publication_uncertain，释放句柄后原字节仍在，暂存核验后可继续替换。
+- 最后哈希核对后、原生调用前，外部移动真实父目录：路径转换失败返回 not_published，原文件和暂存字节在移动后的目录中保持完整；恢复父目录后按原计划核验并继续发布。未通过模拟错误替代真实目录变化。
+- 不同便携副本锁目录、普通/扩展盘符路径在目标不存在与发布后均竞争同一公共锁；持锁期间均 lock_busy，释放后可取得，路径转换未产生第二套锁身份。
+- platform/windows_path.rs 新增 2 项边界测试：Unicode/大小写保留、原输入路径不变、重复转换一致、最终目标可不存在；相对/盘符相对/UNC/设备/父级/NUL/根目录/缺父目录/总长度超限拒绝。
+- cargo test --offline --lib windows_long_path --quiet：首次 6 passed（0.33s）；补充真实父目录变化测试后，最终 7 passed、0 failed，0.32s。
+- cargo test --offline --lib windows_native_path_encoding --quiet：2 passed、0 failed，0.00s。
+- cargo test --offline --lib --quiet：首次 489 项，485 passed、4 ignored、0 failed，40.63s；补充父目录变化测试后，最终 490 项，486 passed、4 ignored、0 failed，40.48s。既有私有权限放宽拒写、正常路径发布/回滚/恢复、数据库、完整快照和路由/同步回归保留。
+- cargo check --offline --lib 通过（5.78s）；76 条既有及未接生产入口的 dead-code 警告保留。格式、差异与文档检查见本记录收尾。
+
+边界与未完成
+- 验证平台为当前 Windows 本机固定磁盘；未取得 macOS/Linux 运行证据，Windows 路径转换模块不参与这些平台编译。不据此宣称任意卷、所有 NTFS 名称/大小写语义或完整应用的所有第三方库均支持 32767 字符路径。
+- 不新增 UNC/共享卷/设备文件支持，不解除目标锁对非 ASCII 最终文件名和未核实卷的限制；测试的中文位于父目录，最终锁目标名为 ASCII。
+- 完整导入的资源可恢复发布/SQLite 联合编排、凭据和项目目录授权、导入 IPC/UI 及生产云同步仍未完成。此次只修复已复现的三个原生接口的长路径调用，P8/T14/T19/T3/T4 整项仍保持原状态。
+- 前端未修改，不重复前端构建；没有写用户工具配置、系统密钥链或外部云账户。
+
+交付记录收尾
+- cargo fmt --all -- --check、git diff --check 通过，Git 仅提示既有 LF/CRLF 转换警告。
+- 需求与验收表的 77 个唯一编号集合一致；三份文档的 391 处验证目录链接均存在；P8/T14/T19/T3/T4 保持未完成且有本轮 I37 记录。
+- 仅清理本轮 windows-long-path-tests.log、windows-native-path-tests.log、windows-long-path-full-tests.log、windows-long-path-check.log，不提交、重置或清理其他既有改动。

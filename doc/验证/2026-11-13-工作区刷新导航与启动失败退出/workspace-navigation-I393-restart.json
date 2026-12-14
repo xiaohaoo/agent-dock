@@ -1,0 +1,28 @@
+{
+  "realTauri": true,
+  "apiReplacement": false,
+  "transportResponseDelay": true,
+  "cases": [
+    {
+      "name": "真实进程重启后，会话30事件、原索引收据、单项目、用量与零Provider均保持"
+    },
+    {
+      "name": "实际首次刷新未连接、原初始化响应尚未交付时，窗口关闭仍先执行一次退出恢复并结束",
+      "initialState": {
+        "connected": false,
+        "refreshing": true,
+        "commands": [
+          "app_initialize",
+          "plugin:event|listen",
+          "plugin:deep-link|get_current",
+          "plugin:event|listen"
+        ],
+        "heldStatus": 200
+      },
+      "restoreCalls": [
+        "http://ipc.localhost/app_prepare_close"
+      ]
+    }
+  ],
+  "errors": []
+}

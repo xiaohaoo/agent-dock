@@ -1,0 +1,141 @@
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 44s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 124 tests
+test tests::project_snapshot::configuration_diff::project_configuration_diff_validates_hash_and_requires_project_revision ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_shows_mode_change_while_preserving_conflict_gate ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_missing_tool_can_only_be_kept_without_recreating_its_binding ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_isolates_same_resource_between_tools_and_deduplicates_multiple_path_entity_conflicts ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_keep_local_records_effective_changes_and_bounds_current_bindings ... ok
+test tests::portable_metadata::portable_metadata_reference_rebasing_advances_project_snapshot_version_when_only_its_name_was_changed ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_hash_is_stable_and_ignores_unbound_resources ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_preserves_legacy_ambiguous_bindings_without_guessing_a_resource_kind ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_disables_omitted_prompt_and_resets_its_order_without_deleting_it ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_shows_missing_tool_and_path_binding_without_creating_them ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_preserves_legacy_receipt_without_inventing_an_empty_diff ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_rejects_incomplete_duplicate_extra_unavailable_and_inconsistent_choices ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_rejects_drift_for_both_resolution_preview_and_commit ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_keeps_skipped_tools_in_original_observation ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_reads_effective_snapshot_without_registering_or_modifying_bindings ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_cannot_bypass_native_takeover_guard_at_commit ... ok
+test tests::project_snapshot::legacy_project_import_does_not_guess_resource_versions_from_tool_revision ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_keeps_entire_resource_including_extra_paths_and_only_preserves_selected_binding ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_matches_committed_mode_provider_and_resource_bindings ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_use_current_applies_snapshot_mode_after_explicit_mode_conflict_choice ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_keep_provider_preserves_current_selection_while_other_tool_settings_apply ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_keep_tool_skips_every_binding_and_retains_original_scope_hash ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_keeps_missing_bindings_without_creating_resources_or_binding_rows ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_reviews_mixed_current_versions_without_writing_then_applies_saved_binding_values ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_replays_original_receipt_after_database_reopen ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_freezes_request_and_commits_then_replays_after_database_reopen ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_missing_project_or_snapshot_never_uses_frozen_copy_as_source ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_rejects_reused_operation_id_or_changed_request ... ok
+test tests::project_snapshot::conflict_resolution::project_resolution_rolls_back_sql_failure_retries_original_request_and_replays_after_reopen ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_same_plan_concurrent_commits_increment_binding_only_once ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_resolves_three_resource_kinds_without_writing_until_commit ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_validation_matches_existing_application_boundary ... ok
+test tests::project_snapshot::project_apply_keep_local_preserves_changed_provider_and_resource_bindings ... ok
+test tests::project_snapshot::project_apply_keep_local_skips_tool_revision_conflicts ... ok
+test tests::project_snapshot::project_apply_pending_can_rollback_internal_bindings_and_replay ... ok
+test tests::project_snapshot::project_apply_review_preserves_legacy_request_hash_and_validates_revision_bounds ... ok
+test tests::project_snapshot::project_apply_review_rejects_changed_project_before_preview_or_commit ... ok
+test tests::project_snapshot::project_apply_review_strict_confirmation_rejects_new_binding_conflicts_atomically ... ok
+test tests::project_snapshot::project_apply_review_rolls_back_database_failure_and_retries_same_frozen_request ... ok
+test tests::project_snapshot::project_apply_review_replays_original_commit_after_project_edit_and_database_reopen ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_preview_and_empty_effective_plan_preserve_existing_receipt_semantics ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_rejects_project_or_snapshot_drift_even_without_request_preconditions ... ok
+test tests::project_snapshot::project_capture_reads_distinct_versions_bindings_and_no_sensitive_content ... ok
+test tests::project_snapshot::project_apply_updates_internal_binding_state_and_marks_native_projection_pending ... ok
+test tests::project_snapshot::project_apply_rollback_stops_when_internal_binding_changed ... ok
+test tests::project_snapshot::project_capture_rejects_missing_and_duplicate_tools_without_writing_operations ... ok
+test tests::project_snapshot::project_get_returns_saved_snapshot_after_reopen_and_rejects_stale_editor_revision ... ok
+test tests::project_snapshot::project_preflight_identifies_the_changed_target_when_resource_has_multiple_bindings ... ok
+test tests::project_snapshot::project_capture_round_trip_export_import_and_restart_preserve_independent_versions ... ok
+test tests::project_snapshot::project_projection::project_pending_blocks_mcp_deletion_until_publication_or_rollback ... ok
+test tests::project_snapshot::project_preflight_reports_changed_resource_and_binding_revisions_separately ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_database_statement_or_outer_commit_failure_rolls_back_then_retries_same_plan ... ok
+test tests::project_snapshot::project_projection::project_projection_detects_same_revision_source_drift_before_and_during_composition ... ok
+test tests::project_snapshot::project_projection::project_projection_path_reader_uses_actual_file_and_rejects_stale_expected_hash ... ok
+test tests::project_snapshot::project_projection::project_projection_orders_prompts_by_requested_order_and_rejects_sort_overflow ... ok
+test tests::project_snapshot::project_projection::project_projection_enforces_original_document_budget_before_parsing ... ok
+test tests::project_snapshot::project_projection::project_projection_stops_when_keychain_value_changes_during_generation ... ok
+test tests::project_snapshot::project_projection::project_projection_reuses_old_receipts_and_preserves_bytes_on_repeated_composition ... ok
+test tests::project_snapshot::project_snapshot_rejects_duplicate_bindings_unsafe_paths_and_invalid_revisions ... ok
+test tests::project_snapshot::project_typed_reference_is_not_ambiguous_when_another_resource_kind_reuses_the_id ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_binding_validation_rejects_duplicate_keys_and_invalid_versions ... ok
+test tests::project_snapshot::project_pending_apply_rejects_orphaned_project_and_corrupted_cursor ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_captures_mapping_and_distinguishes_absent_from_legacy ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_applies_and_rolls_back_complete_mapping_without_touching_other_provider ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_keep_local_parent_preserves_current_provider_and_mapping ... ok
+test tests::project_snapshot::project_projection::project_projection_refuses_skill_metadata_and_old_directory_ownership ... ok
+test tests::project_snapshot::prepared_apply::project_prepared_plan_checks_complete_observation_for_keep_local_and_snapshot_external_bindings ... ok
+test tests::project_snapshot::project_projection::project_projection_composes_real_two_tool_plan_and_registers_only_nonsecret_intent ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_concurrent_registration_is_one_group_and_blocks_internal_apply_or_generic_commit ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_frozen_file_plan_cannot_be_changed_by_generic_rebase ... ok
+test tests::project_snapshot::project_projection::project_projection_validates_block_receipt_hashes_and_preserves_external_prompt_text ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_detects_mapping_body_and_unselected_binding_drift_after_preparation ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_conflicting_rollback_preserves_whole_project ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_database_reopen_rebuilds_source_but_preserves_recovery_state ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_creates_and_removes_binding_with_reversible_absence ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_reserves_rollback_revision_before_updates_or_deletion ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_parent_decisions_require_consistent_binding_choice ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_sql_and_outer_commit_failure_roll_back_mapping_and_all_bindings ... ok
+test tests::project_snapshot::project_projection::project_projection_composes_three_native_formats_and_shared_files_without_publishing ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_registers_exact_sources_and_two_tools_without_binding_or_file_writes ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_capture_dangling_outside_resource_as_unknown_instead_of_revision_zero ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_committed_receipt_replay_precedes_resource_and_credential_checks ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_ignore_superseded_or_uncommitted_ownership_but_detect_current_receipt_edit ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_limits_corrupt_json_and_refuses_unknown_intent_version ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_other_project_same_tool_and_same_project_other_operation_are_reserved ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_typed_plan_partial_files_reopen_then_encrypted_rollback_is_real ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_ignored_other_tool_bindings_do_not_change_sources_but_current_tool_targets_do ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_freeze_native_snapshot_rows_and_detect_same_revision_mutation ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_rejects_existing_non_native_operation_and_terminal_native_receipt ... ok
+test tests::project_snapshot::project_projection::project_projection_checks_nonsecret_sources_and_keychain_failures_without_scanning_injected_key ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_export_v3_roundtrip_and_legacy_import_remain_explicit ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_unknown_or_externally_changed_managed_nodes ... ok
+test tests::project_snapshot::project_projection::project_projection_removes_disabled_omitted_and_orphaned_resources_using_old_ownership ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_keep_global_disable_separate_from_desired_binding_enable ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_include_omitted_binding_as_disabled_and_keep_unknown_model_unrecorded ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_rejects_unknown_patch_duplicate_mapping_and_invalid_model_without_leaking_input ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_sql_and_outer_commit_failures_leave_no_partial_rows_then_retry_original_id ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_detect_provider_and_mcp_credential_reference_rotation ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_rejects_changed_observation_before_any_binding_or_receipt_write ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_keep_multiple_paths_and_tools_separate ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_prepare_freezes_real_current_sources_and_desired_values_without_writes ... ok
+test tests::project_snapshot_import_export_is_non_sensitive_deduplicated_and_idempotent ... ok
+test tests::project_snapshot_save_list_and_cas_are_persistent ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_skip_kept_tool_but_keep_original_binding_observation ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_freeze_latest_mcp_prompt_and_skill_ownership_and_reject_new_receipts ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_enforce_aggregate_budget_before_writing_any_receipt ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_corrupt_mcp_or_oversize_prompt_before_recording_operation ... ok
+test tests::project_snapshot::project_projection::project_projection_checks_snapshot_hashes_and_native_parser_errors_without_publishing ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_invalid_credential_ownership_without_returning_account ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_rejects_preview_empty_tools_and_changed_original_request ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_corrupt_and_cross_path_receipts ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_invalid_prompt_sources_and_item_budgets ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_corrupt_or_oversize_ownership_without_writing_or_disclosing_body ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_pending_credentials_during_prepare_and_delayed_commit ... ok
+test tests::project_snapshot::provider_binding::project_provider_snapshot_resolves_changed_and_missing_bindings_using_current_observation ... ok
+test tests::project_snapshot::project_projection::project_publication_commits_files_bindings_snapshots_and_native_receipts_once ... ok
+test tests::project_snapshot::project_projection::project_projection_refuses_unrecorded_or_ambiguous_provider_and_routed_modes ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_rejects_changed_file_hash_path_and_cli_identity_on_same_operation ... ok
+test tests::project_snapshot::project_projection::project_projection_requires_complete_unique_file_set_and_consistent_cli_identity ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_rejects_incomplete_extra_duplicate_and_invalid_file_sets ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_same_revision_resource_provider_or_skill_metadata_drift ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_detects_cursor_pending_file_or_owner_corruption_without_repairing_it ... ok
+test tests::project_snapshot::publication_intent::project_publication_intent_registration_and_checkpoint_reject_all_frozen_source_drift ... ok
+test tests::project_snapshot::project_projection::project_publication_rejects_drift_missing_evidence_and_restart_without_losing_pending ... ok
+
+test result: ok. 124 passed; 0 failed; 0 ignored; 0 measured; 1320 filtered out; finished in 56.53s
+

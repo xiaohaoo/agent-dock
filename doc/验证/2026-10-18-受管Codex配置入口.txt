@@ -1,0 +1,117 @@
+日期：2026-10-18
+范围：实现方案§20.2 I78，关联P8/P14/T7/T14；77项整体开发仍未完成。
+
+实现位置
+- application/cli_service.rs：共用CLI归属解析、正整数修订核对和原快照检查。
+- application/tool_service.rs：工具发现、脱敏读取、通用差异及发布接通受管选用。
+- application/provider_switch_service.rs：直连审查回填修订，执行核对原审查修订。
+- commands/tool.rs、commands/provider_switch.rs：按分层传入SQLite及固定AppPaths。
+- domain/mod.rs、domain/provider_switch.rs、domain/cli_managed.rs、config/reader.rs。
+- src/api.ts、src/components/agent-dock-workspace.tsx、provider-direct-page.tsx、cli-discovery-panel.tsx、overview-page.tsx。
+- tests/cli_config.rs、tests/codex_direct.rs及受影响服务测试调用；scripts/verify-codex-native.mjs。
+
+行为与兼容边界
+1. Windows x86_64、已选受管Codex对配置发现/读取、通用预览/发布、Provider直连
+   审查/执行生效；与I77会话入口共用解析。三件套及原生精确版本必须核实，
+   缺失、损坏或未知版本不回退PATH。没有受管选择时保留原唯一PATH来源门禁。
+2. 持有安装→选用规范化目标锁、完整文件读租约，覆盖读取或完整加密恢复点、
+   原子发布和收据事务。沿用原配置哈希复核、受管字段保留和pending恢复依据。
+   CLI核实失败允许脱敏只读读取，发布失败；发现时保留已有无效路径原因。
+3. 通用读取/预览返回cliRevision；请求expectedCliRevision仅允许1..i64::MAX，
+   None序列化省略，旧PATH请求编码不变。通用预览核对读取修订，发布核对预览修订。
+   直连首次审查允许省略修订，由后端填入；执行必须携带正确受管修订。
+   选用变更后即使版本字符串一致也须重新读取/审查；完成收据仍优先重放。
+4. 前端独立/tools和/providers/switch沿用真实第三方shadcn/ui。
+   显示受管选用修订；通用预览与发布携带原修订；直连提交原审查selection。
+   生成新预览前清除旧差异，预览期间锁定编辑，发布期间禁止关闭弹窗；
+   只读预览显示原因并禁用发布。失败保留草稿，关闭未保存编辑时确认丢弃。
+   状态说明使用已有主题令牌，相关输入和操作按钮使用44px最小高度。
+5. 未扩大版本兼容：仍仅对已核实的Windows Codex 0.162.1、既有config.toml、
+   OpenAI Responses/API Key子范围开放。安装其他版本不自动获得配置写入能力。
+   不修改用户原始CLI安装或全局PATH；未参与锁协作的外部写入仍有原合同竞态边界。
+
+普通验证
+新增3项测试覆盖修订0/溢出、合法边界、旧请求编码兼容、非法修订无操作、
+受管载荷缺失时直连和通用发布拒绝且原选择/工具恢复点/凭据/pending不变。
+初次877项回归857通过、1失败、19忽略；新增失败断言把Database::open生成的
+数据库迁移恢复点计入了工具配置恢复点。修正为仅统计三种工具配置恢复点，
+同时修正原生新增断言；不修改数据库备份策略或绕过备份门禁。
+初次输出保留：.playwright-mcp/cli-config-full-tests-initial.txt。
+重新编译后同一测试exe直接执行--quiet：877项，858通过、19忽略、0失败，108.00秒。
+最终输出：.playwright-mcp/cli-config-full-tests.txt；编译：cli-config-compile.txt。
+19项忽略按既有环境条件处理，下述原生测试另显式运行，不冒充普通测试已覆盖账号。
+
+真实受管配置联合验证
+命令：node scripts/verify-codex-native.mjs <原Codex绝对exe> <本轮测试exe>
+      --managed-source <既有0.162.1官方发行目录>。
+隔离目录：.playwright-mcp/codex-native-wiOLnC，脚本退出0。
+显式ignored：1通过、0失败、876过滤，252.01秒。
+载荷源为已留证官方0.162.1三件套缓存，共359413128字节；本轮前后再次核实
+大小、完整SHA256与官方清单相同。没有重下载，不视为公网安装或沙箱功能验证。
+准备UUID：c1e480e1-6fe7-4db9-b4b3-9597158e73d6；正式准备/激活后修订1。
+正式ToolService发现返回agent_dock、0.162.1、verified；脱敏读取可写且revision1。
+只在隔离副本移走command-runner，读取变只读，直连审查/执行拒绝；恢复原helper。
+显式SQL故障注入把选用修订改2：旧修订1和遗漏修订的执行均conflict，
+原config.toml字节不变、工具配置恢复点0、pending0。重新审查得到修订2。
+通过正式系统密钥链保存随机测试Provider凭据并执行直连，配置和绑定committed。
+再通过正式通用预览/发布把model改为临时模型后改回原生观察模型；两次均拒绝
+旧修订1、接受预览修订2，最终pending0。SQL故障注入修订3后重放原直连请求，
+返回历史committed收据、文件字节不变；两处PATH哨兵均未执行。
+以上SQL仅为测试夹具注入，不冒充真实升级操作；真实跨版本升级/恢复依据I76。
+
+四份工具配置恢复点全部为ADBK密文且无合成Key明文：两份解密为初始字节，
+另两份解密为通用修改前带测试凭据的完整原生配置。数据库/WAL不含该Key，
+其他Provider及原生auth.json保持不变。随机系统密钥链引用清理后读回为空。
+随后从正式选用槽的实际绝对exe运行原生Codex exec --ephemeral：
+退出0，读取已发布同一config.toml，访问本地/v1/responses；请求模型和Bearer
+与夹具匹配，未发送x-api-key；CLI输出预期夹具文本，原生登录文件保持不变。
+本地服务为明确合成Responses SSE观察服务，不使用真实远端模型/账号。
+主exe完整SHA256：dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+证据：隔离目录official-release.json、source-integrity-before.json、
+source-integrity-report.json、projection-test-output.txt、projection-report.json、report.json；
+脚本输出：.playwright-mcp/cli-config-native.txt。
+
+既有PATH兼容验证
+另以不带--managed-source的既有脚本执行唯一PATH直连与重复候选拒写，
+隔离目录.playwright-mcp/codex-native-S98mOQ，脚本退出0；重复拒写显式1项通过
+（0.14秒），唯一PATH真实系统密钥链/发布/两份加密恢复点显式1项通过（0.57秒），
+各876项过滤。唯一PATH仍不要求受管修订；原生CLI读取已发布同文件的模型/
+Bearer/响应文本匹配，其他Provider/auth.json保持不变，随机密钥清理通过。
+duplicate-report.json、projection-report.json、report.json及两个test-output文件保留。
+汇总：.playwright-mcp/cli-config-path-native.txt。
+
+前端与TypeUI
+沿用本地typeui-fundamentals的交互/无障碍原则；当前工具列表未暴露远端TypeUI MCP，
+不宣称进行了远端设计调用。真实业务组件、第三方shadcn及真实Hash /tools路由运行；
+API仅为明确浏览器回调夹具，不代表Tauri IPC/桌面验收。
+两个入口×受管/PATH×浅深主题×1100/390px共16种组合通过，无页面/容器横向溢出。
+操作按钮44px；普通正文最低对比度：直连浅4.741667/深6.938930，
+配置弹窗浅4.620972/深6.671881，均达到4.5:1。
+键盘Space勾选确认后直连提交审查修订2；注入conflict不显示成功。
+通用预览请求修订2、发布两次均为2；预览锁定编辑/阻止Escape关闭、
+只读预览禁止发布并显示原因、预览失败清除旧差异但保留草稿、
+发布锁定编辑/禁止关闭、发布失败保留草稿、未保存关闭确认均通过。
+初次浏览器脚本尝试导入Node文件API受执行环境限制；另因未先清理脏草稿，
+触发了实际beforeunload保护而中断。改为通过真实关闭入口清理上一场景，
+完整重跑16种组合及全部状态断言通过，不将中断脚本当作成功证据。
+夹具：.playwright-mcp/cli-config-ui.{html,jsx}，脚本：cli-config-ui-audit.js。
+报告：.playwright-mcp/cli-config-ui-report.json；passed=true，16场景。
+截图：cli-config-{direct,tools}-dark-390.png，已目视核对配置弹窗。
+
+最终交付核对
+最终cargo check --offline --tests退出0（15.77秒），cargo fmt --check退出0，
+最终npm run build退出0；已有dead_code/未使用导入和主bundle超过500kB提示保留。
+git diff --check退出0；Git原有LF/CRLF提示保留，未覆盖用户Git配置。
+输出分别为.playwright-mcp/cli-config-check-final.txt、cli-config-fmt.txt、
+cli-config-build-final.txt、cli-config-diff-check.txt。
+需求第9章与验收表稳定编号集合均77，验收表77行且无重复；需求正文与追踪表
+有意重复同一编号，审计按集合核对。P8/P14/T7/T14均已补I78位置与证据，
+整项继续标记未完成；三份文档619个证据链接全部存在。
+官方源完整性/受管与PATH原生报告/16种UI场景/最终全量回归已联合审计通过。
+核对：.playwright-mcp/cli-config-delivery-audit.{mjs,json}。
+
+未完成/未验证
+- 真实Tauri桌面IPC、工具运行期间的交互切换、真实远端账号及其他操作系统未验收。
+- 其他CLI受管配置/会话、批量任务、完整辅助程序沙箱功能仍待开发或验证。
+- 其他工具版本/认证协议保持原能力门禁；P8/P14/T7/T14整项均保持未完成。
+- 本轮是受管Codex配置入口的局部交付，不替代全部P0/P1/P2及77项逐项验收。

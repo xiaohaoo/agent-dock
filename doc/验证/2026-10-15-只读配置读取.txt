@@ -1,0 +1,28 @@
+# 只读配置读取验证
+
+日期：2026-10-15
+
+## 范围
+
+- `tool_read_config` 的领域返回类型、Tauri 命令和 TypeScript API 契约。
+- TOML/JSON/YAML 受管字段读取、未知字段隔离、secret 字段脱敏。
+- 超过 64 MiB、非 UTF-8、语法损坏和符号链接的只读边界。
+
+## 固定输入
+
+- `src-tauri/src/tests/tool_reader.rs` 中的临时 TOML 文件和 Codex 契约，以及读取器 JSON 隔离夹具。
+- 受管字段：`model`、`model_providers.proxy.base_url`、`model_providers.proxy.env_key`。
+- 未知字段：`unknown`；secret 样例值为 `SECRET-MUST-NOT-LEAK`。
+
+## 结果
+
+分别执行 `cargo test --offline --lib tool_reader` 和 `cargo test --offline --lib config::reader::tests`：合计 8 项通过，0 项失败。
+
+- 只返回契约声明的受管字段，未知字段未进入快照。
+- secret 字段返回 `<secret>`，不会返回原始认证内容。
+- 快照包含配置哈希并标记 `read_only = true`。
+- 超大文件和符号链接均被拒绝；损坏 TOML/JSON/YAML 和非 UTF-8 输入不产生部分结果。
+
+## 边界
+
+当前接入 TOML/JSON/YAML 只读解析；工具版本、跨平台路径、写入字段和 Provider 投影仍未核实。该证据不能解除 D03/D09 门禁，也不能作为 P3/P6 的完整通过依据。

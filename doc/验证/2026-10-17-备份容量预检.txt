@@ -1,0 +1,12 @@
+# 备份容量预检验证
+
+日期：2026-10-17
+
+- `BackupService::create` 在获取 `backup_write_lock` 后扫描固定 `config/backups`，扫描存在问题时返回 `backup_unavailable`；总占用达到 2 GiB 时返回 `backup_unavailable`，不会调用数据库备份发布流程。
+- 自动备份在达到容量上限时先调用既有数据库备份清理，再复用创建入口的容量检查；清理不能确认出空间时不产生新的操作记录或暂存文件。
+- `backup_create_stops_when_backup_directory_reaches_capacity_limit` 使用 2 GiB 稀疏文件夹具，确认错误码为 `backup_unavailable`，且 `operations` 中没有新增备份操作。
+- `cargo test --offline --lib backup_ -- --nocapture`：13 项通过，0 项失败。
+- `cargo fmt --all -- --check`、`git diff --check`：通过。
+- 全量回归：`cargo test --offline --lib --quiet` 共 330 项，326 项通过、4 项忽略、0 项失败；`npm run build` 通过。
+
+限制：本验证未模拟真实物理磁盘耗尽、跨平台文件系统配额或桌面长期调度；受管文件按修改细粒度触发仍未实现。

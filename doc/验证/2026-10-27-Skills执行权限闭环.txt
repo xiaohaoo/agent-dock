@@ -1,0 +1,22 @@
+# Skills 执行权限闭环
+
+日期：2026-10-27
+
+## 变更
+
+- `native_skills::capture` 从同一条目元数据读取执行位，不再把原生 Skill 文件统一记录为不可执行。
+- 执行位变化（正文哈希不变也包括）会进入 `update` 变更集合。
+- 发布后通过固定权限策略恢复受管文件权限：Unix 执行文件为 `0700`，普通文件为 `0600`；Windows 保持平台无模式位语义。
+- 权限修正复用现有目标锁、暂存文件和原子正文发布流程，不改变用户未知文件保留规则。
+
+## 验证
+
+```text
+cargo test --manifest-path src-tauri/Cargo.toml --offline --lib skill_native_sync --quiet
+15 passed / 0 failed / 3 ignored
+
+cargo test --manifest-path src-tauri/Cargo.toml --offline --lib --quiet
+1426 passed / 0 failed / 39 ignored
+```
+
+Unix 专项测试 `native_skill_sync_preserves_and_updates_executable_mode` 已加入；本次 Windows 环境按平台条件忽略。真实 Claude Code/Gemini CLI/Codex 进程、系统密钥链、Tauri 桌面和跨平台运行仍未验证。

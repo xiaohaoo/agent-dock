@@ -1,0 +1,49 @@
+# Skills 批量更新取消与逐项结果
+
+日期：2026-10-17
+关联需求：M10、M11；设计位置：《实现方案》§12.3、I22。
+
+## 实现
+
+- Skills 独立路由页面接入 skill-update-panel.tsx，直接使用现有官方 shadcn/ui Card、Button、Checkbox、Badge、Table 组件。
+- 从当前已加载的 GitHub 来源 Skill 中显式选择，每批最多 100 项；ZIP 来源不参与远程更新。请求携带 operation ID、action、每项 Skill ID 和 expectedRevision。
+- 顺序轮询真实 operation_status 展示已处理数量；通过 operation_cancel 取消未发布项。目录发布计划登记与取消在 SQLite 事务边界互斥，发布阶段不强行中断。
+- 下载文件、暂存条目和 Skill 之间检查取消。当前 HTTP 读取保留既有 60 秒超时，不承诺点击后立即终止网络读取。
+- 既有逐项结果保留，未处理项返回 cancelled；父批次仅在确有取消项时进入 cancelled，实际进度不计入取消项。同一 operation ID 重放原结果。
+- 已取消父批次的旧版本备份仍按登记哈希清理，外部修改保留现场和失败状态，独立清理操作可重试并重放。
+- 请求代次和运行标记阻止卸载、旧轮询及迟到取消响应覆盖新结果；旧进度快照不能撤销已接受的取消意图。
+- ZIP 相对根目录输入允许 UTF-8，按字节检查 512 字节上限，并保留越界、控制字符、尾点及尾空格检查。
+
+## 后端验证
+
+新增 src-tauri/src/tests/skill_update_cancel.rs，覆盖：
+
+1. 已处理项持久化、取消意图、数据库重开后恢复、未处理项取消、原文件不变、1/2 真实进度以及终态重放。
+2. 已取消父批次的真实旧备份被外部改写后拒绝清理，失败项继续可发现；恢复登记内容后以新清理操作成功删除，清理结果可幂等重放。
+3. 取消先赢则不登记发布计划；发布先赢则拒绝取消。带发布计划恢复时仍不可取消，也不能提前完成父批次。
+4. 所有项已有结果时，迟到取消不把完整结果伪造为取消。
+
+首次全量回归暴露 mark_skill_update_cleanup 只处理 completed 的遗漏，取消批次清理成功后仍出现在待清理列表。已修复为同时接受 completed / cancelled。
+
+修复后 cargo test --offline --lib --quiet：340 项测试，336 passed、4 ignored、0 failed。
+随后加强真实备份改写与清理重放断言，cargo test --offline --lib skill_update_ --quiet：5 passed、0 failed。
+既有 quota 枚举 dead-code 警告保留。
+
+## 浏览器组件验证
+
+使用 Chrome 隔离上下文 skill-update-20261017，挂载真实 SkillUpdatePanel，临时覆写该页面内 API 响应；没有修改产品 API，也没有把夹具结果当作真实 Tauri 或 GitHub 业务成功。
+
+- 两个 GitHub 候选和一个 ZIP 项：只出现两个候选，选择后请求包含 revision 2、3 和唯一 operation ID。
+- 提交期间目标选择、检查和重复更新按钮禁用，进度显示 0/2。
+- 延迟一次旧轮询响应，点击取消并接受后再释放旧快照：“已请求取消”仍禁用，cancelCount=1，状态没有倒退。
+- 返回 updated + cancelled 及 cleanupStatus=failed：展示已处理 1 项、取消 1 项、逐项版本与 cancelled 错误码，并显示旧备份清理失败提示；busy=false，刷新回调执行 1 次，没有重复提交。
+- publishing + cancellable=false：取消按钮禁用，显示等待原子提交说明。
+- 检查动作返回 update_available + failed：显示可更新、失败和 upstream_rejected 错误码；检查动作不额外触发更新回调。
+- 完成后 reload 专用页面，临时 API 覆写和夹具已移除，原设置页面未修改。
+
+## 工程检查与限制
+
+npm run build：通过；既有主 chunk 超过 500 kB 提示保留。
+cargo fmt --all -- --check、git diff --check：通过。
+
+真实 GitHub 网络和账号、桌面 Tauri IPC、跨进程目录改写、macOS/Linux 发布权限及屏幕阅读器仍未验证；本记录不解除原生 Skill 工具同步契约门禁，不将 M10/M11 记为全项已验证。

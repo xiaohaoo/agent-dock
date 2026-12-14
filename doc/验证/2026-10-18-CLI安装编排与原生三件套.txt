@@ -1,0 +1,54 @@
+日期：2026-10-18；实施记录：I74；需求：T7（整项仍未完成）。
+
+本轮新增持久化安装父任务，并将真实官方0.162.1三件套的缓存复用、原生激活和受管发现联合验证打通。
+这不是0.163.0公网下载成功，也不是所有CLI、沙箱功能、跨平台或产品安装入口的完成证明。
+实现前合同见实现方案§20.2 I74，当前仍为内部服务，不注册新的安装IPC/UI。
+
+一、实现位置
+domain/cli_install.rs：明确确认请求只含operationId、expectedRevision、confirm；拒绝前端URL、路径、摘要及未知字段。
+application/cli_install_service.rs：正式审查从固定官方latest服务获取清单，不接受调用方下载源；同ID原审查重放。固定安装目标锁串行执行，先登记原计划，再准备/恢复原子操作及激活。下载阶段传递父取消到可取消的准备子任务，并等待其安全结束；不丢弃正在发布的future。准备完成不等于父完成。
+repository/cli_install_repository.rs：operations action=codex_windows_install_v1；冻结官方发行清单、原选用revision/当前前次引用、准备子UUID、激活子UUID，审查有效期10分钟，最多20个有效未确认审查。明确确认/恢复核对原revision及当前基线；已完成只重放旧收据，不倒退后续选用。取消后不沿旧操作重新授权；失败留待恢复及稳定错误码。
+repository/cli_activation_repository.rs：安装父计划身份、取消和激活原计划在同一事务核对；选用指针、激活子完成收据、安装父完成收据同事务提交。父收据SQL失败时三者全部回滚。
+application/cli_activation_service.rs：安装专用入口在执行候选前核对父/子原清单和基线，100ms探测检查参与父取消，最终提交再次核对。独立激活旧收据不能冒充安装父完成；失败保留旧选用。
+lib.rs：启动只分类中断父任务为recovery_required，保留原计划，不自动下载或执行。
+platform/cli_artifact.rs：修正异步续传中的64KiB大栈缓冲，改为堆缓冲；不改变范围、大小、摘要或发布规则。
+tests/cli_install.rs、scripts/verify-cli-install.mjs：普通事务/拒绝边界与显式真实三件套观察分开。
+唯一主库继续config/config.db，schema仍为v8；未新增明文配置/凭据或第二数据库。
+
+二、普通测试
+CLI安装过滤定向8项：7 passed / 1 ignored / 0 failed，0.63秒；含6项本轮新增普通测试及既有CLI请求边界测试。
+验证审查不创建载荷目录、同ID变清单/未确认/错误revision/到期拒绝、未知输入字段拒绝、完成重放保留后续选用、父子收据及指针原子提交、SQL触发器失败回滚、启动不自动重授权、原ID/原子ID恢复、外来父任务不能提交激活、晚父取消优先、取消后不允许旧操作重授权、跨操作ID复用拒绝、选用变化后恢复拒绝。
+完整四字节不可执行夹具的服务用例明确拒绝原生探测：准备子completed，父recovery_required，旧选用未变；不把DB ready当安装成功。
+最终完整普通回归：cargo test --offline --manifest-path src-tauri/Cargo.toml --lib --quiet，共858项，841 passed / 17 ignored / 0 failed，104.45秒。
+cargo check --offline、cargo fmt --check及验证脚本语法/实际执行通过；未接IPC的内部入口仍有dead_code警告，不以警告抑制代替功能接线。前端本轮未修改，未重复构建。
+
+三、官方依据与真实载荷
+本轮正式GET：https://api.github.com/repos/openai/codex/releases/tags/rust-v0.162.1
+HTTP 200，300194字节；原文保存在.playwright-mcp/cli-native-source/official-release.json。
+name=0.162.1、tag_name=rust-v0.162.1、draft=false、prerelease=false，三份唯一精确资产的URL/大小/完整SHA256均核实。
+主程序：333479728字节，dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a。
+command-runner：8209704字节，4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76。
+sandbox-setup：17723696字节，b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b。
+总量359413128字节；来自本机已有0.162.1安装的只读正文，三份文件在观察前后再次完整核对官方摘要，源安装未变化。
+
+布局依据：官方同tag的codex-rs/windows-sandbox-rs/src/helper_materialization.rs通过GitHub contents API HTTP 200取得，解码保存于.playwright-mcp/cli-native-source/helper_materialization.rs。
+bundled_executable_path_for_exe先检查主exe所在目录的同名helper，再检查codex-resources；证明当前原始三件套同槽布局符合该版本查找规则。
+初次误用windows-sandbox路径返回404，后按官方crate列表确认windows-sandbox-rs后取得来源；失败请求不计为依据。
+布局源码和完整字节证明不能替代真实管理员沙箱设置、command-runner执行或OS隔离能力验收，本轮未运行这些副作用步骤。
+
+四、首轮失败与原操作恢复
+真实观察目录：.playwright-mcp/cli-install-uSttiU。
+安装父UUID：4165f526-eaaa-4066-be33-b073563dadf3。
+原准备子UUID：47cd890c-fc06-4abc-9551-fa08c18fddad。
+初次三份真实文件均经私有暂存、完整摘要及原子发布后，进入安装准备嵌套future时发生Windows栈溢出；退出码3221225725，test-output.txt保留原失败，未报告安装成功。
+只读复核确认父running/preparing、准备子running/transferring，完整三份文件保留。修正异步续传及观察代码的大栈缓冲为堆缓冲，没有增大RUST_MIN_STACK或更改线程栈配置。
+使用脚本--resume沿原目录、原父UUID、原准备子UUID恢复，正式启动分类后复用完整字节；没有重新下载、复制为新安装操作或把部分文件改称成功。
+最终显式生产服务用例1 passed / 0 failed，74.59秒；脚本exitCode=0、sourceUnchanged=true。
+父与两个子任务均completed；359413128/359413128，父及激活子收据与settings选用revision=1一致。
+隔离PATH只有System32，CliService正式检查只发现一个agent_dock候选，实际version=0.162.1，managed.status=runtime_verified；完成重放保留原选用，不再执行新安装。
+证据：native-install-report.json、source-integrity-report.json、source-integrity-resume-report.json、test-output.txt、test-output-resume.txt及原SQLite/三件套文件均保留在上述目录。
+
+五、未完成/未验证范围
+本轮没有前端变更，沿用I73第三方shadcn/ui状态页；安装/恢复产品入口、后台任务IPC、渠道归属、受管工具配置/会话恢复调用、批量升级、其他CLI/平台仍须继续完成。
+官方0.163.0公网准备操作仍为此前6864065字节的中断现场；没有以0.162.1本机缓存替代其网络验收。
+前次恢复跨真实版本、辅助程序实际沙箱功能、真实Tauri交互仍未验证，T7保持未完成，77项及阶段0门禁不提升。

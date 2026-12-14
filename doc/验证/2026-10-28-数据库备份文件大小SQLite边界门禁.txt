@@ -1,0 +1,14 @@
+I338 数据库备份文件大小 SQLite 边界门禁
+日期：2026-10-28
+
+实现：src-tauri/src/repository/backup_repository.rs
+
+数据库备份正文大小来自文件系统 u64，但 backup_records.file_size 使用 SQLite INTEGER。创建数据库备份和恢复完成登记前都调用同一转换：不超过 i64::MAX 才进入 SQL，超范围立即返回 BackupFailed，避免先发布正文再以溢出值登记索引。既有加密工具恢复点仍由其 64 MiB 计划上限约束。
+
+验证命令：
+cargo test --manifest-path src-tauri/Cargo.toml --lib backup -- --nocapture
+
+结果：56 项通过、0 项失败，覆盖数据库备份创建、在线备份、启动恢复、清理、索引失败、加密恢复点和新增大小边界回归。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+
+边界：超大文件无法在当前隔离环境真实生成；本证据覆盖转换和恢复索引边界，真实生产数据库、Tauri/WebView、系统密钥链及 macOS/Linux 联合环境仍未验证，不提升 77 项整体验收状态。

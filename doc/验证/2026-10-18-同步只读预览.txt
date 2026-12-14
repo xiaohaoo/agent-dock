@@ -1,0 +1,59 @@
+同步只读预览（I49，2026-10-18）
+
+实现位置：
+- src-tauri/src/application/sync_preview_service.rs
+- src-tauri/src/commands/unsupported.rs
+- src-tauri/src/application/mod.rs
+- src-tauri/src/domain/sync.rs
+- src/api.ts
+- 复用 portable_export_service、snapshot_read_service 与 snapshot_read_repository
+- src-tauri/src/tests/webdav_http/sync_preview.rs
+- src-tauri/src/tests/s3_http/sync_preview.rs
+- src-tauri/src/tests/sync_contract.rs（补充 UUID v4 边界）
+
+已实现与语义边界：
+1. 仅主窗口按登记目标 ID、类型、revision 和显式 confirm 发起只读预检；snapshotId 是预期远端 UUID v4，不是本机归档 ID 或写入授权。
+2. 持凭据锁读取密钥链、使用 capture_checked 采集完整本机白名单、检查未压缩资源路径/正文和受管凭据；返回独立 localContentSha256，重复采集不因随机快照 UUID/时间而变化。
+3. WebDAV/S3 只读取固定 agent-dock.index.json，S3 使用真实官方 SDK SigV4 连接器；复用公网 DNS、禁代理/重定向/隐式重试、有界响应、超时、强 ETag 及 ADIX/1 校验。
+4. remote_empty 表示索引不存在；remote_identity_matches 仅表示与传入的预期远端身份相同；conflicts_detected 表示不符。conflictCount 是 0/1 个索引身份冲突，manifestHash 为远端清单摘要或 null，remoteSnapshotId 为实际远端身份或 null。
+5. 不用新编码的随机 UUID 比较本机/远端配置，不返回 up_to_date 或 ready_to_publish，不以远端身份匹配证明配置同步成功、内容相同或具有写权限。
+6. 准备成功后复用 operations(sync/sync) 原 WebDAV/S3 只读审查 action。不可变准备对象绑定请求/连接；终态前阻止目标及凭据变更，支持 task_cancel/网络读取中取消和读取前取消，启动把未完成的只读读取标为失败，不自动重发。
+7. 返回前按当前受管凭据检查远端索引和收据，数据库终态提交成功后才返回预检结果。操作记录不保存本机资源正文；失败不复制远端错误正文，收据提交失败不返回成功。
+8. 共享协议四个传输槽位和单个完整导出租约，不新增活动 SQLite、WAL 或密钥链上传通道，不发 PUT/DELETE。
+9. sync_execute 继续返回 unsupported_version。I42 本机完整导入和 I44/I48 专用确认上传已有的实现，不因此被描述为未实现；通用双向 incoming、逐项冲突执行、同步恢复及远端残留清理尚未完成。
+
+新增验证用例（14 项，均随全量回归通过）：
+- WebDAV：三种方向远端为空、重复采集的稳定本机摘要。
+- WebDAV：三种方向远端身份匹配，不冒充配置已同步。
+- WebDAV：三种方向身份变化，只返回一个索引身份冲突。
+- WebDAV：500 错误/弱 ETag 传播、稳定错误落库、GET-only。
+- WebDAV：联网前取消、终态取消和操作 ID 拒绝复用。
+- WebDAV：实际流读取中取消，不重试。
+- WebDAV：准备阶段取消和旧 revision 在登记/联网前失败。
+- WebDAV：收据提交故障后无成功结果；真实 SQLite 重开并按原启动规则分类。
+- WebDAV：已登记读取阻止目标修改，结束后释放占用。
+- WebDAV：真实 Skill 文件中的认证材料在采集时被拒绝，不以压缩字节扫描代替正文检查。
+- WebDAV：准备后模拟外部密钥链变更，远端摘要命中新凭据，拒绝返回和持久化该摘要。
+- S3：真实 SDK 签名 GET，明确 NoSuchKey 才返回空索引，未发写请求。
+- S3：身份匹配/不符和独立本机内容摘要。
+- S3：403/500 不伪装为空、不隐式重试、不返回远端错误正文。
+
+验证命令与结果：
+- cargo test --offline --manifest-path src-tauri/Cargo.toml --lib --quiet
+  641 项：637 passed、4 ignored、0 failed。
+- cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+  通过。
+- npm run build
+  通过（TypeScript 与 Vite）；保留现有主 chunk 超过 500 kB 的提示。
+- cargo check --manifest-path src-tauri/Cargo.toml
+  通过；保留现有 12 条 dead-code 警告。
+- git diff --check
+  通过；保留工作区既有 LF/CRLF 提示，无差异格式错误。
+
+验证环境与未验证原因：
+- Windows 实际临时 SQLite、受管 Skill 文件和本地 HTTP 服务，凭据由内存密钥链夹具提供；传输结果来自真实 HTTP/官方 S3 SDK，不是业务 API 的模拟成功响应。
+- 未提供真实 WebDAV/S3 账号，未验证公网账号/TLS/外部 DNS 和服务端条件写入语义。
+- 未运行真实 Tauri 窗口或系统密钥链，未验证桌面 IPC/退出交互。
+- 数据库重开与故障触发器不冒充真实进程崩溃/断电；macOS/Linux 未执行。
+- 本轮只更新前端 API 类型，未新增或调整页面布局，不宣称使用 TypeUI MCP 或完成新的 UI 交互验证。
+- T3/T4 整项仍未完成，不能用本轮预检通过替代完整双向同步验收。

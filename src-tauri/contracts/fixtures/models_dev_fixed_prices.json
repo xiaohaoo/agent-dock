@@ -1,0 +1,20 @@
+{
+  "deepinfra": {
+    "models": {
+      "tencent/Hy3": {
+        "id": "tencent/Hy3",
+        "name": "Hy3",
+        "cost": { "input": 0.13, "output": 0.53, "cache_read": 0.033 }
+      }
+    }
+  },
+  "siliconflow": {
+    "models": {
+      "tencent/Hy3": {
+        "id": "tencent/Hy3",
+        "name": "Hy3",
+        "cost": { "input": 0.132, "output": 0.528, "cache_read": 0.033 }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-recovery-20261113",
+  "source": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\backups\\database\\ed83f596-24fe-475d-8860-7d65ced49d55.db",
+  "candidate": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-recovery-20261113\\config\\backups\\database\\ed83f596-24fe-475d-8860-7d65ced49d55.db",
+  "backup": {
+    "backupId": "ed83f596-24fe-475d-8860-7d65ced49d55",
+    "backupType": "database",
+    "operationId": "0d27aaf8-e894-4df9-9a43-6e47f7377c0a",
+    "sourcePathId": "config.db",
+    "contentHash": "e3edd488a6370cbff62ffb4f5f3f02312d1aae9dd1e66ede70fdc37cc75d23ba",
+    "fileSize": 708608,
+    "storageFormat": "plain",
+    "keyWrapMode": "none",
+    "verifiedAt": 1794549967131,
+    "createdAt": 1794549967131
+  },
+  "realProductBackup": true,
+  "seededSessionIndex": false,
+  "corruptPrimarySha256": "e46f5fbfbd6fb5093a4db425241eb0703e13ab69a16fe7ce46d7ff2b91b0cebc",
+  "candidateSha256": "e3edd488a6370cbff62ffb4f5f3f02312d1aae9dd1e66ede70fdc37cc75d23ba",
+  "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+  "sourceProgramExitedZero": true
+}

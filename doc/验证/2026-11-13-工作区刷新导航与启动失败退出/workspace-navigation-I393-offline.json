@@ -1,0 +1,44 @@
+{
+  "programExited": true,
+  "readOnly": true,
+  "sqliteIntegrity": "ok",
+  "schemaVersion": 10,
+  "sessionCount": 1,
+  "messageCount": 30,
+  "messageRowsSha256": "c3483fc4c4a4bb885d98cf2d3b64210f7e5c89aa59fc4fc5a782f05b07552794",
+  "projectCount": 1,
+  "originalIndexReceiptKept": true,
+  "providers": 0,
+  "credentials": 0,
+  "pending": 0,
+  "usage": {
+    "count": 2,
+    "input_tokens": 12,
+    "output_tokens": 6,
+    "cache_read_tokens": 8
+  },
+  "sourceHashes": [
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\claude-native-k6kxch\\projects\\C--Users-Yuwan-Documents-Codespace-agent-dock--playwright-mcp-claude-native-k6kxch\\d29edf7d-fbe2-424e-9170-9a2df58047c1.jsonl",
+      "sha256": "6424832d9933103ac46ef85e89c36b73411f3c78ff1a580ced5d9c0cc7c63afa",
+      "bytes": 5942
+    },
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\\chats\\session-2026-11-12T05-13-7b872ee7.jsonl",
+      "sha256": "585a484012a67eacdce0481d72a95bc67df17196e657c975dcbafd25eb10890d",
+      "bytes": 2633
+    },
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-p4D2E7\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-24-01-01a1ce36-845d-7ae0-b3d2-350b11d43551.jsonl",
+      "sha256": "cc4b32b5df34c9b141795b4052b2b25b685aee75e9241442947dc28e60fa3c82",
+      "bytes": 70594
+    },
+    {
+      "path": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\codex-native-lWGHf8\\sessions\\2026\\11\\12\\rollout-2026-11-12T13-12-45-01a1ce2c-30a3-7ae0-8ace-f1d032ae625e.jsonl",
+      "sha256": "f28f9d3c90f01fccbc7f7e372fbfb126817dc97c21e67735a7faa27504e3ff3b",
+      "bytes": 71076
+    }
+  ],
+  "nativeExecutableSha256": "876b9b7a19941c69cd6f6ef4ab329d9387d014bc8bd6311ad97bd20bd4a121de",
+  "workspaceSha256": "bc674c9a27edcd06e7dadce31b850bf493977514236e3b98f7a530e2b5aa057c"
+}

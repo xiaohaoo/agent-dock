@@ -1,0 +1,42 @@
+Agent Dock I372：Gemini 入站到 Anthropic Messages 上游 SSE 路由
+日期：2026-11-09
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I372、§13.3、§20.3 D04局部决议；门禁沿§20.2。
+
+一、实现与失败边界
+
+精确 streamGenerateContent/alt=sse 入口沿 I369 的 Messages 请求转换、Provider选择、资格、网络/凭据许可及Runtime生命周期开通流式。maxOutputTokens必须显式提供，发送stream=true，不发送Responses store或Chat stream_options。无新增依赖、数据库迁移、IPC或前端。
+
+GeminiMessagesEncoder直接消费MessagesObserver组帧并验证后的原生事件；转换专用feed_for_conversion包含message_stop用于生命周期/空闲期限，原生feed仍将message_stop留待EOF。文本初始值和text_delta即时发送；文本块按序，工具可并行交错input_json_delta，调用后文本、思考/签名/引用/未知非空语义拒绝。对象参数、完整工具对象与STOP/MAX_TOKENS终态经真实EOF校验后发布；end_turn/tool_use/max_tokens外的停止语义不冒充成功。已响应上游不重试，错误正文脱敏。
+
+单事件1MiB；累计文本/参数/标识10MiB；内容块和非空delta各1024；最终重建原生JSON和Gemini JSON另含结构开销各10MiB；合并函数后的最终事件仍限1MiB，不截断。有效事件含message_stop刷新空闲时限，注释心跳和原生ping不刷新；取消/超时/停服不发布成功终帧且释放上游。
+
+原生独立用量在成功EOF及最终预算验证前全部未知，缺失不补零。普通输入10/缓存读2/缓存写3/输出4投影Gemini prompt15/候选4/总数19；内部仍分别保存10/2/3/4。最终message_delta缺输出时保持NULL，不继承message_start下界1。TTL/非标准服务等级定价资格仍保留原生unsupported_pricing，费用继续沿既有价格快照规则。
+
+二、外部依据
+
+复用I362完整留存的官方SDK文件 src/resources/messages/messages.ts，固定提交50572e0dd036a85347dc870010ad313490df6830，本轮重新计算SHA256为e4a57d12f91fa40aecaa14304e93132eab36b2427741030d720e92cd913c8cb9，与原记录一致；Google入站方法及函数/计量依据沿I368/I369。摘录见doc/验证/2026-11-09-Gemini到Messages-SSE字段依据.json。
+
+本轮直连官方 streaming 页面HTTP200，但实际标题为App unavailable in region，正文留存.playwright-mcp/messages-I372-official.html，不计成功文档读取。未使用真实账号，不将合成上游或固定SDK源码作为真实模型/CLI兼容性验收。
+
+三、验证记录
+
+首轮编译发现新协议测试缺Protocol导入，补齐后共享协议和路由相关回归160通过、0失败、0忽略、1502过滤，执行15.62秒。日志：.playwright-mcp/gemini-I372-regression-first.log（失败编译）、gemini-I372-regression.log（160通过）。随后补充终帧合并大小和内容块数独立预算测试，最终161通过、0失败、0忽略、1502过滤，执行15.96秒，日志为.playwright-mcp/gemini-I372-regression-final.log。
+
+最终回归命令（src-tauri目录）：cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture。RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。仅1条既有write_memory未使用告警；monitor任务完成、exit_code=0，原始输出同时保存到项目日志，未使用截断的监控返回代替完整日志。
+
+生产检查cargo check --offline -j 1 --lib通过，36.90秒、28条既有未使用告警；monitor任务00cee2ec-bac6-4b36-9c3c-b93b3d8bf8e5终态completed/exit_code=0，原始日志.playwright-mcp/gemini-I372-production-check.log。最终测试编译2分35秒，monitor任务f8ef8a3d-817e-47b4-a64f-62f430edde3b终态completed/exit_code=0。
+
+新增10项协议单元覆盖：请求stream/max_tokens、单字节UTF-8/多行CRLF、初始文本/对象、不重复终帧、并行调用/乱序闭合、长度、缺最终输出/未知类别、TTL资格、语义/生命周期/坏参数/坏尾/截断、ping不续期以及事件/累计/delta/块数/合并终帧预算。
+
+新增5项实际TCP回环HTTP测试使用合成上游、隔离SQLite及内存凭据替身：
+- success/tools/length/missing_usage/missing_final_output，验证/v1/messages、stream/max_tokens、无store/stream_options、原生Gemini观察器可读及SQLite原生计量/尝试归属；已知3条、未知输出/费用2条。
+- error/after_done/truncated/unknown_usage/bad_tool/unknown/signed/oversized_event八类失败，检查不发布成功终态、不泄露私密错误、不重试及SQLite用量未知。
+- 原生入口未知字段400与目标转换topK拒绝502均零上游调用；缺maxOutputTokens沿既有入口/协议测试拒绝。
+- 文本700ms内送达，心跳空闲超时、客户端断开、终态未EOF停服，连接释放且三条unknown/cancelled、用量未知。
+- 慢速700ms批次的参数/终态/真实EOF，超过1秒总历时保持成功，文本提前、工具及成功终态等EOF，SQLite两条一次最终成功。
+
+四、交付边界
+
+cargo fmt --all -- --check 与git diff --check通过（保留既有换行提示），日志为.playwright-mcp/gemini-I372-fmt.log、gemini-I372-diff.log。需求§9.2的77个稳定编号无缺失、额外或重复，219处本地证据链接可达，P4/R2/R7/R8仅追加设计位置和证据；日志为.playwright-mcp/gemini-I372-traceability.log。
+
+仅替代旧记录中Gemini→Messages SSE未完成的限定文本/自定义函数子范围；正式CLI接管、多方法契约、凭据投影、签名/思考/引用无损转换和其他未登记语义仍未完成或受D04门禁约束。真实Provider/SDK/CLI、Tauri/WebView、系统密钥链及macOS/Linux联合未验证，缺对应账号/外部运行环境证据。全部77项整项状态保持，I356 release/便携包未重建，不宣称整体开发完成。

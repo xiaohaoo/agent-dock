@@ -1,0 +1,20 @@
+# 路由日志延迟 SQLite 边界门禁
+
+## 变更
+
+- `RoutingLogEvent::validate` 拒绝超过 `i64::MAX` 的 `latency_ms` 和 `first_byte_ms`。
+- `insert_attempt_log` 使用 checked conversion；转换失败返回 `invalid`，不再饱和写入 `i64::MAX`。
+
+## 验证命令
+
+```text
+cargo test --manifest-path src-tauri/Cargo.toml routing_log_rejects_latency_values_that_do_not_fit_sqlite_integer --lib
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+git diff --check
+```
+
+结果：定向测试 1 passed、0 failed；格式检查和 diff 检查通过。
+
+## 覆盖范围
+
+测试在 Windows 隔离 SQLite 中分别注入超界请求延迟和首字节延迟，确认批次被拒绝且 `request_logs` 保持 0 行。未验证真实超长运行时长、生产数据库损坏、Tauri/WebView、系统密钥链、真实 Provider 以及 macOS/Linux 联合环境。

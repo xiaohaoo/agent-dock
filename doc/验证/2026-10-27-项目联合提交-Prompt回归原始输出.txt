@@ -1,0 +1,81 @@
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.80s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 65 tests
+test tests::codex_prompt::codex_prompt_real_production_and_keychain ... ignored, 需要随机隔离根目录、Codex 0.162.1、回环服务和 Windows 系统密钥链
+test tests::gemini_prompt::gemini_prompt_real_production_and_keychain ... ignored, 需要随机隔离根目录、Gemini CLI 0.64.0、回环服务和 Windows 系统密钥链
+test tests::prompt_native_import::prompt_native_import_real_claude_production_and_keychain ... ignored, 需要随机隔离根目录、Claude Code 2.1.220、回环服务和 Windows 系统密钥链
+test tests::prompt_native_import::prompt_native_import_parser_enforces_utf8_nonempty_markers_controls_and_body_budget ... ok
+test tests::gemini_prompt::gemini_prompt_adopts_once_edits_and_disables_without_duplicate_original ... ok
+test tests::prompt_editor::prompt_editor_rejects_stale_service_or_binding_and_rolls_back_content_and_receipt ... ok
+test tests::prompt_batch_enable_is_atomic_and_idempotent ... ok
+test tests::project_snapshot::configuration_diff::project_configuration_diff_disables_omitted_prompt_and_resets_its_order_without_deleting_it ... ok
+test tests::prompt_crud_search_content_hash_binding_and_delete_are_persistent ... ok
+test tests::project_snapshot::project_projection::project_projection_orders_prompts_by_requested_order_and_rejects_sort_overflow ... ok
+test tests::prompt_editor::prompt_editor_reopens_exact_content_and_replays_create_edit_with_independent_binding_revision ... ok
+test tests::prompt_native_import::prompt_native_import_refuses_any_external_edit_while_preparing_backups ... ok
+test tests::gemini_prompt::gemini_prompt_refuses_any_external_edit_while_preparing_backups ... ok
+test tests::prompt_native_import::prompt_native_import_rejects_secrets_missing_keys_and_unverified_contracts_before_publication ... ok
+test tests::portable_metadata::portable_metadata_replaced_prompt_clears_both_native_source_fields_and_kept_content_preserves_them ... ok
+test tests::codex_prompt::codex_prompt_refuses_override_created_while_preparing_backups ... ok
+test tests::portable_import::portable_import_selected_skill_uses_incoming_bytes_while_kept_prompt_uses_local_content ... ok
+test tests::prompt_snapshot::prompt_snapshot_import_replay_does_not_duplicate_items ... ok
+test tests::portable_export::portable_export_known_credentials_and_encoded_copies_in_prompt_are_rejected_without_echo ... ok
+test tests::prompt_snapshot::prompt_snapshot_import_rolls_back_the_whole_batch_on_validation_failure ... ok
+test tests::prompt_native_import::prompt_native_import_final_verification_rolls_back_resource_binding_snapshot_and_receipt ... ok
+test tests::codex_prompt::codex_prompt_rejects_override_files_directories_stale_versions_and_wrong_targets ... ok
+test tests::prompt_native_import::prompt_native_import_rejects_occupied_id_and_target_count_size_sort_limits_without_publication ... ok
+test tests::prompt_sync::prompt_tool_sync_real_claude_production_and_keychain ... ignored, 需要随机隔离根目录、Claude Code 2.1.220、回环服务和 Windows 系统密钥链
+test tests::codex_prompt::codex_prompt_commit_failure_keeps_no_resource_and_recovers_original_id_after_restart ... ok
+test tests::prompt_native_import::prompt_native_import_stale_file_local_sources_and_reused_request_id_refuse ... ok
+test tests::gemini_prompt::gemini_prompt_commit_failure_keeps_no_resource_and_recovers_original_id_after_restart ... ok
+test tests::prompt_native_import::prompt_native_import_commit_failure_keeps_no_resource_and_recovers_original_id_after_restart ... ok
+test tests::codex_prompt::codex_prompt_adopts_once_edits_and_disables_without_duplicate_original ... ok
+test tests::codex_prompt::codex_prompt_source_reimport_status_and_restore_points_stay_tool_scoped ... ok
+test tests::prompt_sync::prompt_source_commit_failure_rolls_back_content_order_provenance_and_ownership ... ok
+test tests::gemini_prompt::gemini_prompt_source_reimport_status_and_restore_points_stay_tool_scoped ... ok
+test tests::gemini_prompt::gemini_prompt_ordinary_sync_preserves_unmanaged_bytes_and_rejects_wrong_tool_or_version ... ok
+test tests::prompt_native_import::prompt_native_import_adopts_once_edits_and_disables_without_duplicate_original ... ok
+test tests::portable_commit::portable_commit_does_not_copy_replaced_sensitive_local_prompt_into_operation_intent ... ok
+test tests::prompt_sync::prompt_source_final_file_verification_failure_rolls_back_the_database_transaction ... ok
+test tests::prompt_sync::prompt_source_reimports_external_body_preserves_file_and_recognizes_next_sync ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_reject_corrupt_mcp_or_oversize_prompt_before_recording_operation ... ok
+test tests::project_snapshot::project_projection::project_projection_validates_block_receipt_hashes_and_preserves_external_prompt_text ... ok
+test tests::prompt_sync::prompt_source_stale_local_file_and_operation_parameters_refuse_without_changes ... ok
+test tests::prompt_sync::prompt_source_reorders_all_known_blocks_without_reenabling_disabled_bindings ... ok
+test tests::codex_prompt::codex_prompt_complete_projection_budget_includes_unmanaged_bytes_and_markers ... ok
+test tests::gemini_prompt::gemini_prompt_complete_projection_budget_includes_unmanaged_bytes_and_markers ... ok
+test tests::prompt_sync::prompt_source_unknown_deleted_duplicate_empty_and_sensitive_blocks_cannot_be_imported ... ok
+test tests::prompt_sync::prompt_sync_source_change_after_publication_never_commits_success ... ok
+test tests::project_snapshot::publication_sources::project_publication_sources_freeze_latest_mcp_prompt_and_skill_ownership_and_reject_new_receipts ... ok
+test tests::prompt_sync::prompt_sync_add_update_order_disable_and_delete_preserve_unmanaged_bytes ... ok
+test tests::prompt_sync::prompt_sync_commit_failure_retains_encrypted_restore_and_original_id_across_reopen ... ok
+test tests::prompt_write_safety::prompt_write_safety_rejects_authentication_in_all_free_fields_without_receipts ... ok
+test tests::prompt_write_safety::prompt_write_safety_rejects_whole_import_then_allows_clean_same_id_and_replay ... ok
+test tests::prompt_write_safety::prompt_write_safety_replay_checks_legacy_body_in_receipts ... ok
+test tests::prompt_write_safety::prompt_write_safety_legacy_body_cannot_be_copied_into_binding_receipts ... ok
+test tests::prompt_sync::prompt_sync_replay_and_unchanged_content_do_not_rewrite_file_or_duplicate_backups ... ok
+test tests::prompt_sync::prompt_sync_stale_source_file_hash_and_unverified_version_refuse_before_pending ... ok
+test tests::prompt_sync::prompt_sync_global_disable_and_request_validation_preserve_file_until_confirmed ... ok
+test tests::prompt_sync::prompt_sync_reserved_content_or_authentication_material_is_rejected_without_file_changes ... ok
+test tests::prompt_write_safety::prompt_write_safety_missing_or_pending_credentials_do_not_skip_unrelated_slots ... ok
+test tests::prompt_write_safety::prompt_write_safety_rechecks_credential_generation_inside_the_write_transaction ... ok
+test tests::prompt_write_safety::prompt_write_safety_rechecks_secret_values_before_commit_and_rolls_back_batch ... ok
+test tests::prompt_write_safety::prompt_write_safety_deep_link_nonce_is_checked_and_safe_confirmation_replays ... ok
+test tests::prompt_sync::prompt_sync_unknown_modified_and_malformed_markers_never_gain_ownership ... ok
+test tests::prompt_write_safety::prompt_write_safety_rejects_managed_secret_and_encodings_preserving_existing_revision ... ok
+test tests::prompt_write_safety::prompt_write_safety_deep_link_and_legacy_snapshot_cannot_bypass_the_guard ... ok
+test tests::prompt_sync::prompt_sync_rebases_unmanaged_edits_but_stops_on_managed_edits_during_preparation ... ok
+test tests::project_snapshot::project_projection::project_projection_rejects_invalid_prompt_sources_and_item_budgets ... ok
+
+test result: ok. 61 passed; 0 failed; 4 ignored; 0 measured; 1380 filtered out; finished in 14.96s
+

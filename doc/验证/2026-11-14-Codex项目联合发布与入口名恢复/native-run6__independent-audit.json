@@ -1,0 +1,66 @@
+{
+  "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-native-I397-a6f1eaca-2b29-4022-8425-e59b5bf4cfde",
+  "integrity": "ok",
+  "pendingCount": 0,
+  "encryptedBackupCount": 8,
+  "referenceCount": 9,
+  "allReferencesAbsent": true,
+  "databaseUnchanged": true,
+  "databaseSha256": "35e14f7ad05139ba13f999ca80b76e6fe48cbf95420f2ee04dd8207a46c605cb",
+  "referenceList": [
+    {
+      "service": "agent-dock",
+      "account": "backup/04de5695-da3d-438f-b6e3-7f1fe5513cbd/5aeccf65-4d2d-4159-9a81-d6750844c2d7",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/127169d2-1c43-4dd1-ab25-d3f7fe53c46e/17089cfe-8c38-489e-86c5-3cb8b150a34f",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/667a20aa-7cf8-4908-99ea-28ea3a5a4593/d7ffc5f0-3839-4a62-9791-75018967ee23",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/67d18826-7b01-4027-9513-e916ab1d80b3/693bac76-a527-4f76-b032-508ae553717b",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/940c448c-c9aa-42f4-8ed6-83c5c37ffe33/e81f0a38-3d92-4c96-a3cb-dfe051637b66",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/9e46d1e3-9032-40eb-bd8c-a8fa625a399e/bdc625cd-1899-43de-ba0d-57f20f7539f6",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/a216216e-584f-4c6b-9d6f-131ea26a2c8c/cd7fff02-8259-4f3d-af19-d468712ed3be",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/da957af3-0c31-4075-94fe-08f8bf6e012a/d05b84fa-5448-4b34-80e4-7c843079f39c",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "provider/711de267-04c4-498b-b37e-186f2dc21371/api_key/fc7ea17f-8362-4b4e-87ac-fcf57b0c9099",
+      "absent": true,
+      "errorCode": 1168
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# 表单辅助按钮类型验证（2026-10-17）
+
+## 变更
+
+为所有位于表单中的非提交操作按钮补充 `type="button"`，覆盖 Provider、MCP 凭据、项目快照、价格、Skill ZIP、Prompt、Skill 绑定和 Hermes 记忆编辑器。提交按钮继续明确使用 `type="submit"`。
+
+## 目的
+
+避免浏览器将取消、关闭、重新读取、恢复、移除和采集等操作误当作表单提交，导致保存回调被意外触发或触发表单原生校验。
+
+## 证据
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- `cargo test --offline --lib --quiet`：324 项测试，320 通过、4 项忽略、0 项失败。
+- 对 `src/components/**/*.tsx` 的每个 `<form>` 扫描 `<Button>` 标签，未发现缺少 `type` 属性的表单按钮。
+- 仅修改前端按钮属性，未改变 Tauri 命令、业务 API 或数据持久化逻辑。

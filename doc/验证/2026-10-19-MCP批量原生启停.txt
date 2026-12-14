@@ -1,0 +1,77 @@
+Agent Dock I114：按工具批量 MCP 原生启停
+日期：2026-10-19
+关联稳定需求：M4、M3、T14；技术合同：实现方案 §12.1 I114、§9、§20.2。
+结论：限定范围业务闭环已实现并验证；三项整体验收状态仍为未完成。
+
+一、实现范围
+Windows / Claude Code 精确版本 2.1.220 / 显式绝对 CLAUDE_CONFIG_DIR / 已存在用户 .claude.json。
+单工具一批 1～32 个不同且已有绑定的 MCP，可指定每项目标启停状态。界面提供整批启用或整批禁用。
+一次完整预览、一次合并文件目标、一个原操作 UUID，不逐项调用同步。其他节点与设置保留。
+必须先审查全部来源双版本、节点归属、凭据和 CLI 来源，任一项冲突则整批停止。
+临时文件、fsync、原子发布及读回后，在同一 SQLite 事务更新全部变化绑定、完整文件快照、非敏感归属和操作终态。
+无变化绑定不递增 revision；无文件变化不重写文件。tool_snapshots 使用 mcp-user-v1，只存完整文件哈希/恢复点引用，不存节点秘密正文。
+归属收据 ownershipList 与 I113 ownership 统一查询；批量→单条→批量交替时按 MCP/工具/规范化路径取最新成功收据。
+批次 operation_kind=mcp_sync / owner_kind=tool / owner_id=NULL，遵循既有状态 DTO 的可空 UUID；工具来源保存在 pending.tool_id 和归属中，不把工具枚举字符串写成 UUID。
+失败不提交绑定；文件可能已发布，保留 pending/加密恢复点、原 ID 回滚和启动中断分类。
+所有批次涉及的 MCP 均受删除/凭据轮换保护；回滚不改变既有成功归属。
+
+二、代码位置
+src-tauri/src/domain/mcp/tool_sync.rs：批次选择、边界和回执 DTO。
+src-tauri/src/application/mcp_tool_sync_service.rs：正式批次预览/执行与单条共用的安全发布管线。
+src-tauri/src/repository/mcp_tool_sync_repository.rs：整批来源事务、兼容归属查询、绑定/快照/收据联合提交及活动投影保护。
+src-tauri/src/repository/config_operation_repository.rs：批次 pending、重算、原 ID 恢复及中断分类。
+src-tauri/src/commands/mcp.rs、src-tauri/src/lib.rs：主窗口 mcp_tool_batch_preview/execute。
+src/api.ts、src/components/mcp-tool-sync-page.tsx：类型化 API、独立 /mcp/sync?mode=batch&toolId=claude_code。
+src/components/mcp-page.tsx、agent-dock-workspace.tsx、tools-page.tsx：批次入口及待恢复路由。
+src-tauri/src/tests/mcp_tool_sync.rs：新增 8 项普通测试及扩展条件原生联合测试。
+scripts/verify-claude-mcp-sync.mjs：沿用隔离脚本，不修改真实工具配置或系统 PATH。
+
+三、后端定向验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib mcp_ --no-fail-fast
+输出：.playwright-mcp/mcp-batch-regression-final.txt
+37 passed / 0 failed / 2 ignored，5.53 秒；39 条匹配，958 条未匹配。
+新增 8 项覆盖：批量与单条归属互通、全部绑定版本/幂等、终态 SQL 失败整批回滚、原 ID 恢复及模拟中断分类、任一来源过期或未知节点整批拒绝、无变化不改写/不递增、数量/重复/确认边界、文件快照 SQL 失败、缺少任一凭据、无关变更第 2 次重算与第二个受管节点变化时整批停止。
+失败后加密恢复原文、所有涉及 MCP 的活动保护、完整文件快照哈希均有断言。
+
+cargo test --manifest-path src-tauri/Cargo.toml --lib config_ --no-fail-fast
+输出：.playwright-mcp/mcp-batch-config-final.txt
+61 passed / 0 failed / 2 ignored，8.99 秒；934 条未匹配。属于定向回归，不是全库回归。
+
+四、真实原生 CLI / Windows 系统密钥链 / 正式服务联合验证
+node scripts/verify-claude-mcp-sync.mjs C:/Users/Yuwan/.local/bin/claude.exe
+输出：.playwright-mcp/mcp-batch-native-final.txt
+隔离根：.playwright-mcp/claude-mcp-sync-36374be5-c980-43bb-955d-9ef4c39fbf4f
+证据：该目录 native-test.txt、sync-report.json、claude/.claude.json、app/config/config.db 与加密备份。
+1 passed / 0 failed，19.21 秒。
+实际 CLI：2.1.220 (Claude Code)，SHA256 af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231。
+正式 production preview/execute 通过单条新增/移除，再以正式 batch_preview/batch_execute 一次启用两个此前禁用的服务。
+两个节点均由真实 claude mcp get 读取到 User config，exit 0。目标仅 http://127.0.0.1:9，不代表 MCP 服务器连接成功，不使用真实账号。
+同批原 ID 重放保持文件字节不变；正式批量禁用后两个节点消失、全部绑定禁用、快照哈希与最终文件一致。
+原有 user-owned 节点保留；pending 0。
+7 个本轮系统密钥链引用（含合成 MCP 凭据和加密备份密钥）均显式删除并回读确认不存在。
+CLI 复制仅在随机隔离 bin 中用于唯一来源门禁；成功后已 unlink。未改原安装/全局 PATH/真实用户配置。
+此前未加快照断言的一轮通过保留于 .playwright-mcp/mcp-batch-native.txt 及 claude-mcp-sync-71a61467-de51-4c33-9f15-8c0b96fefed6，不替代最终证据。
+
+五、前端验证
+npm run build：.playwright-mcp/mcp-batch-build-closed.txt 通过；既有主包大于 500 kB 提示保留。
+正式 Workspace、Hash 路由、第三方 shadcn/ui Checkbox/Input/Card/Button/Badge/Dialog，API 与关闭事件显式替身，不作为 Tauri 或原生端到端证据。
+.playwright-mcp/mcp-batch-ui.html / mcp-batch-ui.jsx / mcp-batch-ui-audit.js / mcp-batch-ui-result.json：10 组通过。
+覆盖选择草稿导航、预览冻结选择、键盘取消与焦点返回、一个批次请求与原 ID、忙碌导航/关闭保护、成功后真实接口刷新绑定、批量禁用、原 ID 回滚、错误预览/版本/回执/状态拒绝。
+.playwright-mcp/mcp-batch-single-ui-regression-result.json：既有单条 UI 10 组回归通过，执行脚本仍为 mcp-sync-ui-audit.js。
+.playwright-mcp/mcp-batch-accessibility-audit.js / mcp-batch-accessibility-result.json：390/1280 宽度 × 深浅主题共 4 组通过；无溢出，最低文本对比度浅 4.741667、深 6.938930；页面全部 10 个操作按钮或 Checkbox 所在标签的实际高度至少 44 px。
+界面复用本地 TypeUI Fundamentals 的交互/可访问性原则及既有主题令牌，无新增语义 CSS 类。
+
+六、保留失败与修正
+.playwright-mcp/mcp-batch-regression.txt：首轮新增测试编译因私有仓储守卫及 OwnerKind 与字符串比较失败；改为 crate 内守卫与枚举 matches，不放松业务边界。
+.playwright-mcp/mcp-batch-regression-second.txt：32 passed / 2 failed / 2 ignored。两条在持久状态读取失败，原因是批次将工具枚举字符串写入要求 UUID 的 owner_id；改为既有工具配置操作的 NULL，工具来源仍在计划和所有归属中。第三轮 34 普通通过后补全快照/边界测试，最终 37 通过。
+初次无障碍脚本在选择服务之前等待依赖选择的预览按钮启用而超时；mcp-batch-accessibility-first-result.json 保留。改为等待 Checkbox 可用、选择再预览；产品未为检查脚本放宽按钮条件。
+两次编辑脚本语法/换行匹配失败未落盘；改用定界补丁完成。上述失败不算通过。
+
+七、未覆盖与剩余限制
+真实原生批次仅两个服务；32 项为输入上限，不声称真实 32 服务性能验收。
+其他工具/版本/平台、默认用户路径、新建文件、项目/本地级和多工具文件组仍未开放。
+CLAUDE_CONFIG_DIR 切换后的首写恢复点迁移规则沿用 I113：不同目标拒绝，不自动重关联。
+真实 Tauri 命令到 WebView 的完整闭环、强杀重启和跨平台尚未验证；进程中断仅由持久状态模拟覆盖。
+取消选择/预览不写文件；执行从加密恢复点准备至提交不能强制中断。
+哈希复核与路径锁不能消除不协作进程在最终替换瞬间的竞态，边界仍见实现方案 §9、§20.2。
+M3/M4/T14 继续标未完成；此证据不代表全部 77 项需求交付。

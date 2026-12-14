@@ -1,0 +1,454 @@
+{
+  "increment": "I398",
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-e64df0e9-9244-44aa-849d-ac06aa2cb8b1",
+  "startedAt": "2026-11-14T03:42:11.589Z",
+  "artifactList": [
+    {
+      "name": "codex.exe",
+      "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+      "bytes": 333479728,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-command-runner.exe",
+      "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+      "bytes": 8209704,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-windows-sandbox-setup.exe",
+      "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+      "bytes": 17723696,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+    }
+  ],
+  "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-93539bb6d483a727.exe",
+  "testSha256": "ce13bda5d59cd92b7d8ff5394bc0aa16b341977da170cf6dda2ca22638fadae6",
+  "remoteAccountUsed": false,
+  "testProcessId": 37576,
+  "exitCode": 0,
+  "requestList": [
+    {
+      "phase": "enabled",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": false,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": {
+        "name": "project_probe",
+        "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+      }
+    },
+    {
+      "phase": "enabled",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": true,
+      "resourceUpdatedObserved": false,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": null
+    },
+    {
+      "phase": "updated",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": false,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": {
+        "name": "project_probe",
+        "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+      }
+    },
+    {
+      "phase": "updated",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": null
+    },
+    {
+      "phase": "rolled_back",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": false,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": {
+        "name": "project_probe",
+        "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+      }
+    },
+    {
+      "phase": "rolled_back",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": null
+    },
+    {
+      "phase": "disabled",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": false,
+      "descriptionObserved": false,
+      "bodyObserved": false,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": false,
+      "mcpDeclared": false,
+      "mcpResultObserved": false,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [],
+      "requestedTool": null
+    },
+    {
+      "phase": "reenabled",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": false,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": {
+        "name": "project_probe",
+        "namespace": "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff"
+      }
+    },
+    {
+      "phase": "reenabled",
+      "keyMatches": true,
+      "model": "fixture-project-model",
+      "originalPromptObserved": true,
+      "promptObserved": true,
+      "descriptionObserved": true,
+      "bodyObserved": true,
+      "resourceOriginalObserved": false,
+      "resourceUpdatedObserved": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "declaredToolNameList": [
+        "exec_command",
+        "write_stdin",
+        "list_mcp_resources",
+        "list_mcp_resource_templates",
+        "read_mcp_resource",
+        "request_user_input",
+        "view_image",
+        "multi_agent_v1",
+        "mcp__agent_dock_2bebbc3d_3599_45b0_b5e1_dedb183f98ff",
+        "get_goal",
+        "create_goal",
+        "update_goal"
+      ],
+      "mcpShapeList": [
+        {
+          "type": "namespace",
+          "keys": [
+            "type",
+            "name",
+            "description",
+            "tools"
+          ],
+          "members": [
+            {
+              "type": "function",
+              "name": "project_probe"
+            }
+          ]
+        }
+      ],
+      "requestedTool": null
+    }
+  ],
+  "authUnchanged": true,
+  "keychainCleanedCount": 21,
+  "mcpId": "2bebbc3d-3599-45b0-b5e1-dedb183f98ff",
+  "nativeSharedRootAbsent": true,
+  "originalConfigDecrypted": true,
+  "originalEnvelopeHash": "f9a57936e98233d7a9d2a446318742786448447d1501e95f3e3a25729c341b72",
+  "pendingCount": 0,
+  "phaseList": [
+    "enabled",
+    "updated",
+    "rolled_back",
+    "disabled",
+    "reenabled"
+  ],
+  "postPreviewExternalChangeRejected": true,
+  "productionAuthorization": true,
+  "providerId": "e7a7ed5c-984a-4f55-ac12-621fda2185f8",
+  "skillId": "c11f494a-ac84-4703-9250-4c91858f4200",
+  "sqlResumeOperationId": "43bd4e47-29a9-418f-bcb0-b0565b562a69",
+  "sqlRollbackOperationId": "4f939121-5b50-4d4e-ae6e-c11c6531c914",
+  "scannedFileCount": 53,
+  "syntheticSecretFound": false,
+  "mcpCallCount": 4,
+  "passed": true,
+  "finishedAt": "2026-11-14T03:43:31.622Z"
+}

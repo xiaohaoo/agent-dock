@@ -1,0 +1,46 @@
+Agent Dock I293 项目配置差异与预检摘要
+日期：2026-10-26
+关联需求：P13/P14。唯一验收入口：需求开发.md §9；设计：实现方案.md §12.4 I293、§22.6。
+
+实现与边界
+- 类型化 API → 原 project_apply Tauri 命令 → ProjectService → Repository；前端不读 SQLite 或原生文件。
+- 当前工具模式/Provider、完整 MCP/Prompt/Skill 绑定及引用版本均在原事务内观察；三类绑定各一次 JOIN 查询，不读取正文/连接认证/凭据/设备路径。单工具当前绑定上限512。
+- 差异按资源种类、UUID、目标相对路径匹配，显示当前/目标启停及 Prompt 顺序。未列出绑定与既有应用语义一致：禁用、Prompt顺序归零，不删除；缺失绑定展示缺失且仍被原冲突分支阻止。
+- currentStateHash 覆盖完整观察（含模式、当前/直连/路由Provider引用、工具/绑定/资源revision）及原冲突集合；所选范围之外的未绑定资源不影响摘要。
+- expectedCurrentStateHash 为可选64位小写十六进制，提交时必须同时提供expectedProjectRevision。主窗口冻结二者并复用原operationId重试；老请求缺失字段时原编码和hash保持，旧回执缺少configurationDiff时返回未记录。
+- 收据先重放，之后才重读摘要；不匹配返回conflict，整个事务不写绑定和成功收据。KeepLocal结果以有效快照重算展示差异；不扩大其已有冲突处置语义。
+- 不开放外部文件、上游请求或凭据投影；原生投影仍为真实pending状态，历史正文恢复和逐项冲突决议尚未实现。
+
+验证
+1. cargo test --offline --lib project_ --quiet：48通过、0失败、0忽略，1278 filtered out，12.43s。
+   新增10项 project_configuration_diff，全部包含在以上通过结果：
+   - 模式/Provider/资源差异与真实提交后状态一致，同ID多目标不会误配，输出不包含固定敏感正文/路径标记。
+   - 快照未包含Prompt时明确禁用和顺序归零，真实提交仍保留绑定。
+   - 模式变化保留当前/目标差异且原冲突门禁不被绕过。
+   - 相同状态摘要稳定，未绑定Provider变化不影响所选工具摘要。
+   - 7类观察变化（新增绑定、删除绑定、顺序、绑定revision、直连Provider引用、资源revision、Provider revision）均拒绝，绑定与操作收据不变。
+   - 相同请求在SQLite关闭重开后重放提交前差异，不重复递增版本；修改同ID摘要返回operation_id_conflict。
+   - 旧回执无configurationDiff时不制造空差异；旧请求不写新字段。
+   - 缺失工具/目标绑定正确展示，不创建占位绑定或成功结果。
+   - 摘要长度、大小写、Unicode及缺少项目版本均拒绝。
+   - KeepLocal跳过工具后的实际差异为空，当前绑定超限稳定拒绝。
+   既有I292的5项与其他项目相关回归同时通过，包含旧请求字节/hash兼容、原操作重试与数据库故障回滚。
+2. cargo check --offline --quiet：exit 0，保留19项既有dead-code警告，无新依赖/迁移。
+3. npx tsc --noEmit：exit 0；npm run build：exit 0，2147 modules，11.49s；保留既有主chunk >500kB提示。
+4. git -c core.safecrlf=false diff --check：exit 0。
+5. 正式Workspace/HashRouter/ProjectPreflightDialog/新增真实差异组件，API及原生窗口事件为隔离替身：
+   - 预检呈现Provider当前/目标、Skill禁用、Prompt顺序9→0、目标相对路径。
+   - 双击提交只产生一次执行；提交中按钮/关闭禁用，Escape保留弹窗。
+   - IPC失败后原UUID、revision5和64位摘要完全相同；成功保留提交前/提交目标差异和原生投影pending提示。
+   - 历史无差异回执明确提示未记录且应用禁用；冲突回执不提供应用入口，缺失绑定不冒充已创建。
+   - 深浅主题 × 390/1100px：弹窗clientWidth/scrollWidth分别375/375、585/585，无弹窗横向溢出；390px背景项目页body宽400px，已有10px溢出，本次未修改背景布局。
+   - 新增差异标签对比度4.7417/7.6628，标题约19.7981；应用按钮稳定态44px，可键盘聚焦。
+   - 临时入口 .playwright-mcp/project-i293.html/.jsx 使用显式API替身，验证后删除；不属于产品逻辑，不作为真实Tauri/原生工具证据。
+
+验证过程中的修正
+- 首次新增测试编译遗漏rusqlite::params导入，补齐后重试。
+- 新测试初次运行8通过/1失败：夹具将已有模式冲突误当作可提交场景；拆为直连成功与模式冲突两个真实断言，最终全部48项通过，未修改生产冲突门禁。
+- 浏览器补测曾因页面状态重置后继续定位旧弹窗超时，重读现场并重新预检后完成；按钮尺寸第一次在Radix入场缩放动画中测得41.8px，等待动画结束后两主题均为44px。
+
+未验证/未完成
+真实Tauri IPC/WebView、生产SQLite跨进程并发、系统关闭事件和读屏、macOS/Linux未验证；未使用真实账号或外部工具写入。项目原生多资源发布、正文历史恢复、逐项冲突决议及跨设备重关联仍未完成。上述证据只覆盖P13/P14局部，不改变77项整体验收状态。

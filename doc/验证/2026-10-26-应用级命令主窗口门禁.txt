@@ -1,0 +1,22 @@
+验证主题：应用级命令主窗口门禁（I279）
+验证日期：2026-10-26
+
+实现位置：
+- src-tauri/src/commands/app.rs
+
+实现结论：
+- app_initialize、app_get_paths、app_open_directory、app_get_runtime_status、app_prepare_close 均接收 WebviewWindow。
+- 所有入口在读取路径、调用外部目录打开器、读取运行状态或执行退出恢复前调用 require_snapshot_window。
+- 非 main 窗口统一返回 invalid；退出准备失败时原有 reopen 行为保持不变。
+
+验证命令及结果：
+- cargo test --offline cli_batch --lib
+  - 16 项通过，1 项忽略，0 失败。
+  - 同时编译包含 Tauri command 宏的应用入口，确认新增窗口参数可被命令注册接受。
+- git diff --check
+  - 通过；仅保留既有 LF/CRLF 提示。
+
+未验证边界：
+- 未启动真实 Tauri/WebView 验证非主窗口 IPC 或关闭事件。
+- 未调用真实文件管理器、路由监听、系统密钥链或 macOS/Linux 联合验证。
+- 既有 Hermes write_memory dead_code 警告仍存在。

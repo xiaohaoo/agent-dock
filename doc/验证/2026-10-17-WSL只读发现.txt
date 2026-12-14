@@ -1,0 +1,19 @@
+验证日期：2026-10-17
+
+变更范围：`domain/wsl.rs`、`platform/wsl.rs`、`application/wsl_service.rs`、`commands/wsl.rs`、设置页 WSL 状态卡和 `src/api.ts`。
+
+验证内容：
+
+- Windows 仅执行固定 `wsl.exe --list --quiet`，超时 5 秒，stdout/stderr 各受 1 MiB 上限约束。
+- 发行版输出兼容 UTF-8 和 UTF-16LE，名称去除空白并按不区分大小写去重；不返回绝对路径，不启动发行版，不读取或写入 WSL 文件。
+- 非 Windows 返回 `unsupported_platform`；Windows 无发行版返回 `no_distribution`，命令不可用或超时返回 `unavailable`。
+- 设置页使用 shadcn/ui `Card` 和 `Badge` 展示发行版与 `configPathStatus=unverified`，明确提示 D13 路径、权限和执行归属仍未核实。
+- 设置页允许在已发现发行版中输入绝对 Linux 路径，调用固定 `wslpath -w` 只读预览转换；拒绝相对路径、`..`、控制字符和超长输入，转换结果不触发工具执行或文件写入。
+
+验证证据：
+
+- `cargo test --offline --lib wsl -- --nocapture`：4 项通过。
+- `cargo fmt --all -- --check` 通过。
+- `npm run build` 通过。
+- `git diff --check` 通过。
+- 当前 Windows 环境执行 `wsl.exe --list --quiet` 无发行版输出，页面状态应为 `no_distribution`；未进行任何 WSL 文件写入或工具执行。

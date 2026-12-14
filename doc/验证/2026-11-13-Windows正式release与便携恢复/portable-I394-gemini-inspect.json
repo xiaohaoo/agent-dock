@@ -1,0 +1,418 @@
+{
+  "sessionId": "6dc429d6-6225-46ea-9aea-ed7306dbb0ee",
+  "toolId": "gemini_cli",
+  "sourceSessionId": "7b872ee7-8f08-4c44-b77a-0b58affa9eaa",
+  "projectId": null,
+  "projectName": null,
+  "directory": "c:\\users\\yuwan\\documents\\codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7eopl\\project",
+  "directoryId": "dir-392bd883e435fc37aeb383e85a3f03cdedc2cf39b1f06108ea3487f6395fc442",
+  "title": "configuration fixture",
+  "startedAt": 1794460394804,
+  "endedAt": 1794460398208,
+  "inputTokens": 12,
+  "outputTokens": 10,
+  "updatedAt": 1794549656204,
+  "messageList": [
+    {
+      "messageId": "c390415e-00fb-42e3-8556-0d8c4df0b9e3",
+      "sequence": 0,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "kind": "main",
+          "lastUpdated": "2026-11-12T05:13:14.804Z",
+          "projectHash": "4cea504003fc9e142d2cb8c92d418abc01e1d12bc0e114e6268942253bdcf415",
+          "sessionId": "7b872ee7-8f08-4c44-b77a-0b58affa9eaa",
+          "startTime": "2026-11-12T05:13:14.804Z"
+        },
+        "recordIndex": 0
+      },
+      "createdAt": 1794460394804
+    },
+    {
+      "messageId": "7cf93abf-4f4e-489c-b74e-4c5d5de071c4",
+      "sequence": 1,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "content": [
+            {
+              "text": "<session_context>\nThis is the Gemini CLI. We are setting up the context for our chat.\nToday's date is 2026年11月12日星期四 (formatted according to the user's locale).\nMy operating system is: win32\nThe project's temporary directory is: C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\n- **Workspace Directories:**\n  - C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\project\n- **Directory Structure:**\n\nShowing up to 200 items (files + folders).\n\nC:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\project\\\n└───.gemini\\\n\n\n</session_context>"
+            }
+          ],
+          "id": "d04923d38bb0f6017037e74183378ef4",
+          "timestamp": "2026-11-12T05:13:14.812Z",
+          "type": "user"
+        },
+        "recordIndex": 1
+      },
+      "createdAt": 1794460394804
+    },
+    {
+      "messageId": "7d155acb-02f6-4c33-927c-2a00287f2e1a",
+      "sequence": 2,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "lastUpdated": "2026-11-12T05:13:14.818Z"
+          }
+        },
+        "recordIndex": 2
+      },
+      "createdAt": 1794460394818
+    },
+    {
+      "messageId": "7762adc0-8571-4e11-b413-232f0aa05baa",
+      "sequence": 3,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "content": [
+            {
+              "text": "configuration fixture"
+            }
+          ],
+          "id": "604e45a9-69b3-486d-9f83-222863a4a0dd",
+          "timestamp": "2026-11-12T05:13:14.868Z",
+          "type": "user"
+        },
+        "recordIndex": 3
+      },
+      "createdAt": 1794460394818
+    },
+    {
+      "messageId": "b2109051-2c79-434c-9080-01097d97ad32",
+      "sequence": 4,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "lastUpdated": "2026-11-12T05:13:14.871Z"
+          }
+        },
+        "recordIndex": 4
+      },
+      "createdAt": 1794460394871
+    },
+    {
+      "messageId": "ab2d1155-9c1c-4d4d-90f5-3a187b5010b9",
+      "sequence": 5,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "content": "agent-dock-native-fixture-ok",
+          "id": "6d0cc064-905e-4d6d-8826-08124f6eb73a",
+          "model": "gemini-2.5-flash",
+          "thoughts": [
+            {
+              "description": "Synthetic session reasoning.",
+              "subject": "",
+              "timestamp": "2026-11-12T05:13:14.979Z"
+            }
+          ],
+          "timestamp": "2026-11-12T05:13:14.979Z",
+          "tokens": "<redacted>",
+          "type": "gemini"
+        },
+        "recordIndex": 5
+      },
+      "createdAt": 1794460394871
+    },
+    {
+      "messageId": "09b1cf33-10e1-4f7a-bd35-4dd0ca7f5155",
+      "sequence": 6,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "lastUpdated": "2026-11-12T05:13:14.981Z"
+          }
+        },
+        "recordIndex": 6
+      },
+      "createdAt": 1794460394981
+    },
+    {
+      "messageId": "6649b523-0f77-468d-863b-130e7e78c678",
+      "sequence": 7,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "sessionId": "7b872ee7-8f08-4c44-b77a-0b58affa9eaa"
+          }
+        },
+        "recordIndex": 7
+      },
+      "createdAt": 1794460394981
+    },
+    {
+      "messageId": "9ddd253b-740f-4764-a85a-b974e99b150e",
+      "sequence": 8,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$patch": {
+            "updates": [
+              {
+                "content": [
+                  {
+                    "text": "Synthetic session reasoning.",
+                    "thought": true
+                  },
+                  {
+                    "text": "agent-dock-native-fixture-ok"
+                  }
+                ],
+                "id": "6d0cc064-905e-4d6d-8826-08124f6eb73a"
+              }
+            ]
+          }
+        },
+        "recordIndex": 8
+      },
+      "createdAt": 1794460394981
+    },
+    {
+      "messageId": "63cbc5d8-fe1f-48ce-b563-c90fb13a22b7",
+      "sequence": 9,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "block": {
+          "text": "<session_context>\nThis is the Gemini CLI. We are setting up the context for our chat.\nToday's date is 2026年11月12日星期四 (formatted according to the user's locale).\nMy operating system is: win32\nThe project's temporary directory is: C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\home\\.gemini\\tmp\\project\n- **Workspace Directories:**\n  - C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\project\n- **Directory Structure:**\n\nShowing up to 200 items (files + folders).\n\nC:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\gemini-native-e7EOpl\\project\\\n└───.gemini\\\n\n\n</session_context>"
+        },
+        "blockIndex": 0,
+        "message": {
+          "id": "d04923d38bb0f6017037e74183378ef4",
+          "timestamp": "2026-11-12T05:13:14.812Z",
+          "type": "user"
+        }
+      },
+      "createdAt": 1794460394812
+    },
+    {
+      "messageId": "363fe8f3-bef6-4500-9494-95fbc8e7a320",
+      "sequence": 10,
+      "messageType": "text",
+      "content": "configuration fixture",
+      "metadataJson": {
+        "block": {
+          "text": "configuration fixture"
+        },
+        "blockIndex": 0,
+        "message": {
+          "id": "604e45a9-69b3-486d-9f83-222863a4a0dd",
+          "timestamp": "2026-11-12T05:13:14.868Z",
+          "type": "user"
+        }
+      },
+      "createdAt": 1794460394868
+    },
+    {
+      "messageId": "0d082914-fb2c-4ef5-a95e-6de41957d5a6",
+      "sequence": 11,
+      "messageType": "thinking",
+      "content": "Synthetic session reasoning.",
+      "metadataJson": {
+        "block": {
+          "description": "Synthetic session reasoning.",
+          "subject": "",
+          "timestamp": "2026-11-12T05:13:14.979Z"
+        },
+        "blockIndex": 0,
+        "message": {
+          "id": "6d0cc064-905e-4d6d-8826-08124f6eb73a",
+          "model": "gemini-2.5-flash",
+          "timestamp": "2026-11-12T05:13:14.979Z",
+          "tokens": "<redacted>",
+          "type": "gemini"
+        }
+      },
+      "createdAt": 1794460394979
+    },
+    {
+      "messageId": "41c4aa73-9193-41cc-a0a2-f2b413211074",
+      "sequence": 12,
+      "messageType": "text",
+      "content": "agent-dock-native-fixture-ok",
+      "metadataJson": {
+        "block": {
+          "text": "agent-dock-native-fixture-ok"
+        },
+        "blockIndex": 1,
+        "message": {
+          "id": "6d0cc064-905e-4d6d-8826-08124f6eb73a",
+          "model": "gemini-2.5-flash",
+          "timestamp": "2026-11-12T05:13:14.979Z",
+          "tokens": "<redacted>",
+          "type": "gemini"
+        }
+      },
+      "createdAt": 1794460394979
+    },
+    {
+      "messageId": "51dd47bd-0521-4eea-a834-08ce1e4aab07",
+      "sequence": 13,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "lastUpdated": "2026-11-12T05:13:18.105Z"
+          }
+        },
+        "recordIndex": 9
+      },
+      "createdAt": 1794460398105
+    },
+    {
+      "messageId": "1b5b2c10-4c12-41c2-aaf9-c8ddfc325d53",
+      "sequence": 14,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "content": [
+            {
+              "text": "configuration fixture resumed"
+            }
+          ],
+          "id": "eb468bdd-df12-4600-93a3-6b6e519fab10",
+          "timestamp": "2026-11-12T05:13:18.121Z",
+          "type": "user"
+        },
+        "recordIndex": 10
+      },
+      "createdAt": 1794460398105
+    },
+    {
+      "messageId": "f3d26522-5533-4f0d-b555-3a2d2db7dcc5",
+      "sequence": 15,
+      "messageType": "text",
+      "content": "configuration fixture resumed",
+      "metadataJson": {
+        "block": {
+          "text": "configuration fixture resumed"
+        },
+        "blockIndex": 0,
+        "message": {
+          "id": "eb468bdd-df12-4600-93a3-6b6e519fab10",
+          "timestamp": "2026-11-12T05:13:18.121Z",
+          "type": "user"
+        }
+      },
+      "createdAt": 1794460398121
+    },
+    {
+      "messageId": "ab513f5e-9636-4dae-aabb-dad36d7bba70",
+      "sequence": 16,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "lastUpdated": "2026-11-12T05:13:18.122Z"
+          }
+        },
+        "recordIndex": 11
+      },
+      "createdAt": 1794460398122
+    },
+    {
+      "messageId": "d441f217-28d8-47a2-ae9a-3375aab2bc88",
+      "sequence": 17,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "content": "agent-dock-native-fixture-ok",
+          "id": "a133b0b1-18d7-4c18-8c0e-26ae23e2215c",
+          "model": "gemini-2.5-flash",
+          "thoughts": [
+            {
+              "description": "Synthetic session reasoning.",
+              "subject": "",
+              "timestamp": "2026-11-12T05:13:18.207Z"
+            }
+          ],
+          "timestamp": "2026-11-12T05:13:18.207Z",
+          "tokens": "<redacted>",
+          "type": "gemini"
+        },
+        "recordIndex": 12
+      },
+      "createdAt": 1794460398122
+    },
+    {
+      "messageId": "a7e5c234-8666-461e-b788-9a04798d3bc5",
+      "sequence": 18,
+      "messageType": "thinking",
+      "content": "Synthetic session reasoning.",
+      "metadataJson": {
+        "block": {
+          "description": "Synthetic session reasoning.",
+          "subject": "",
+          "timestamp": "2026-11-12T05:13:18.207Z"
+        },
+        "blockIndex": 0,
+        "message": {
+          "id": "a133b0b1-18d7-4c18-8c0e-26ae23e2215c",
+          "model": "gemini-2.5-flash",
+          "timestamp": "2026-11-12T05:13:18.207Z",
+          "tokens": "<redacted>",
+          "type": "gemini"
+        }
+      },
+      "createdAt": 1794460398207
+    },
+    {
+      "messageId": "c3450880-c319-48b9-bed5-b8ce8814fc26",
+      "sequence": 19,
+      "messageType": "text",
+      "content": "agent-dock-native-fixture-ok",
+      "metadataJson": {
+        "block": {
+          "text": "agent-dock-native-fixture-ok"
+        },
+        "blockIndex": 1,
+        "message": {
+          "id": "a133b0b1-18d7-4c18-8c0e-26ae23e2215c",
+          "model": "gemini-2.5-flash",
+          "timestamp": "2026-11-12T05:13:18.207Z",
+          "tokens": "<redacted>",
+          "type": "gemini"
+        }
+      },
+      "createdAt": 1794460398207
+    },
+    {
+      "messageId": "e98de451-670e-4662-b2ac-c7420e4dce63",
+      "sequence": 20,
+      "messageType": "system",
+      "content": null,
+      "metadataJson": {
+        "record": {
+          "$set": {
+            "lastUpdated": "2026-11-12T05:13:18.208Z"
+          }
+        },
+        "recordIndex": 13
+      },
+      "createdAt": 1794460398208
+    }
+  ],
+  "messageCount": 21,
+  "hasMoreMessages": false,
+  "messageNextCursor": null
+}

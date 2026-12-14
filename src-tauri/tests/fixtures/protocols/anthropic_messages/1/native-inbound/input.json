@@ -1,0 +1,6 @@
+{
+  "model": "model-a",
+  "messages": [{ "role": "user", "content": "你好" }],
+  "max_tokens": 64,
+  "stream": true
+}

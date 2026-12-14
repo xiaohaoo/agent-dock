@@ -1,0 +1,364 @@
+{
+  "increment": "I401",
+  "createdAt": "2026-11-16T01:35:40.048Z",
+  "goalComplete": false,
+  "scope": "Windows / isolated SQLite and real loopback TCP / in-memory credential adapter / real React components with explicit IPC substitute",
+  "productionBehaviorChanged": true,
+  "changedSource": [
+    "src-tauri/src/application/provider_probe_service.rs",
+    "src-tauri/src/application/provider_probe_service/tool_roundtrip.rs",
+    "src-tauri/src/domain/provider_probe.rs",
+    "src-tauri/src/repository/provider_probe_repository.rs",
+    "src-tauri/src/tests/provider_probe.rs",
+    "src-tauri/src/tests/provider_probe/tool_roundtrip.rs",
+    "src/api.ts",
+    "src/components/provider-probe-page.tsx"
+  ],
+  "sourceCount": 680,
+  "compilation": {
+    "pid": 19496,
+    "startedAt": "2026-11-16T01:27:25.512Z",
+    "endedAt": "2026-11-16T01:30:18.458Z",
+    "code": 0,
+    "signal": null,
+    "args": [
+      "rustc",
+      "--manifest-path",
+      "src-tauri/Cargo.toml",
+      "--offline",
+      "--lib",
+      "--profile",
+      "test",
+      "-j",
+      "1",
+      "--",
+      "-C",
+      "debuginfo=0",
+      "-C",
+      "codegen-units=256"
+    ],
+    "incremental": false
+  },
+  "testBinary": "src-tauri/target/debug/deps/tauri_app_lib-8141715cfc240107.exe",
+  "testSha256": "a6396245399b28c9a4c49eb4bc603c00ae665c71fc3af94a441e8f70c1825db4",
+  "targeted": {
+    "passed": 5,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 1765,
+    "seconds": 3.81,
+    "wholeSuite": false
+  },
+  "regression": {
+    "passed": 133,
+    "failed": 0,
+    "ignored": 1,
+    "filtered": 1636,
+    "seconds": 7.51,
+    "wholeSuite": false
+  },
+  "ui": {
+    "records": [
+      {
+        "name": "默认两步兼容与切换范围撤销计费确认",
+        "passed": true
+      },
+      {
+        "name": "键盘选择范围并保留未保存草稿",
+        "passed": true
+      },
+      {
+        "name": "四步请求字段与四步进度实际呈现",
+        "passed": true
+      },
+      {
+        "name": "历史四步成功准确说明工具范围与未知能力",
+        "passed": true
+      },
+      {
+        "name": "丢失启动回执按原UUID重试并保留范围",
+        "passed": true
+      },
+      {
+        "name": "失败结果显示检查范围而不声称四步通过",
+        "passed": true
+      },
+      {
+        "name": "取消扩展检查保持四步总数",
+        "passed": true
+      },
+      {
+        "name": "历史旧结果缺少profile仍显示两步",
+        "passed": true
+      },
+      {
+        "name": "布局 390 light",
+        "passed": true
+      },
+      {
+        "name": "布局 390 dark",
+        "passed": true
+      },
+      {
+        "name": "布局 1280 light",
+        "passed": true
+      },
+      {
+        "name": "布局 1280 dark",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "realComponents": true,
+    "ipcSubstitute": true,
+    "realTauri": false
+  },
+  "archiveList": [
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-build-final.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-build-final.log",
+      "sha256": "0b25e3e8ef1875cb57ead3d65a1305acb0e74b842b38d67d1ccf3020975cd946",
+      "bytes": 7764
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-build.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-build.log",
+      "sha256": "4a97d62e07524461f36ba75a9780960f6743b2ede2c689869e536f1d98d20eb4",
+      "bytes": 7764
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-check.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-check.log",
+      "sha256": "10cfbe45f018029a3a756515293ba7279d6e41654c210be699cf9d1cd3cf1c0d",
+      "bytes": 8934
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile1.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile1.log",
+      "sha256": "4f00d402cef8c8a61e18e1ee2dc1cd271d4dbe4b505badfeccfefe617e2f89a5",
+      "bytes": 505
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile2.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile2.log",
+      "sha256": "00cd1c809582ff6c933f3ce8a20b6da67f07aadc91fd6db212f0c1cc44aa8e6f",
+      "bytes": 1812
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile4.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile4.log",
+      "sha256": "b73198d3a54f9a6f9e6974aaec7298300cbd82346dbe081f4cdd30822713262a",
+      "bytes": 6421
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile5.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile5.log",
+      "sha256": "7a9778d7430cdb131a25c8876dd435cef5071d89919807e0db692727d91178b5",
+      "bytes": 449
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile6.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile6.log",
+      "sha256": "0c85a419ab8084ca4f29d772e977558e24c7003365cc3e2f8be2970326f11732",
+      "bytes": 321
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile7.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-compile7.log",
+      "sha256": "ff6b7d3817c5db8f3e0adf6fe3678fc0015ca2ddf6352e0e2dd6512563bbeeeb",
+      "bytes": 438
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-regression.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-regression.log",
+      "sha256": "4c7f4db7dcfb66861e79c003a21cd9d2bdf3f960ad1eeffb387bc5b7ae1961c5",
+      "bytes": 17456
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-target1.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target1.log",
+      "sha256": "bc1c1baaef5759e5699f7b38b4e25f4bb0b1f5a2ab8fb9ff94658cf0b9de1162",
+      "bytes": 1657
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-target2.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target2.log",
+      "sha256": "db9b21ad026235e0520b52233ba90913178723c9f86649c36850d7ef96859426",
+      "bytes": 1601
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-target3.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target3.log",
+      "sha256": "72b264158a94d954f7b9f4bea3e5089e6131e1ac510a71a431a2e50672dc41c3",
+      "bytes": 6727
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-target5.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target5.log",
+      "sha256": "9820724e46757983e21591bb673c745681f5f3b4fd457be31330720824e9c4ed",
+      "bytes": 2303
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-target7.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target7.log",
+      "sha256": "1f68ec3e49e2a5bf01881972492144cab4c9f8e66cbdc0676885f8c57affea21",
+      "bytes": 2303
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-target8.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-target8.log",
+      "sha256": "58386582fc16fe040eb5346cffc01c4a076e7d05c123216aeaf1b363b8d81f45",
+      "bytes": 831
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-vite.log",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/provider-tools-I401-vite.log",
+      "sha256": "414c04b4490c2e27cb7dd8f7922e3b2b2a816aa72c56e650596b6b25734a7afe",
+      "bytes": 763
+    },
+    {
+      "sourcePath": "src-tauri/src/application/provider_probe_service.rs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__application__provider_probe_service.rs",
+      "sha256": "ef6ec7e8d5f399259f10cae6a93e840095b37bcf4cc0e2f88c12ac6f40b538e6",
+      "bytes": 18255
+    },
+    {
+      "sourcePath": "src-tauri/src/application/provider_probe_service/tool_roundtrip.rs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__application__provider_probe_service__tool_roundtrip.rs",
+      "sha256": "6f46a12b49140df73f2c0393a107eb69a0c810aa1fdae2c50d15187caceab315",
+      "bytes": 14702
+    },
+    {
+      "sourcePath": "src-tauri/src/domain/provider_probe.rs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__domain__provider_probe.rs",
+      "sha256": "abdf4b86f9c258f2695e32b6bbbd1ab640bcdb1858394ff94de9ff6d744f372e",
+      "bytes": 2470
+    },
+    {
+      "sourcePath": "src-tauri/src/repository/provider_probe_repository.rs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__repository__provider_probe_repository.rs",
+      "sha256": "db4a2296227561bf742fd9aa5789b308b7d5f6c29dd2d345b69b3ef68473d8c2",
+      "bytes": 10337
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/provider_probe.rs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__tests__provider_probe.rs",
+      "sha256": "708b3925ee1ac5ddd7a983b7069d4d7b47473bab30dcd53fcaafe0796d6da465",
+      "bytes": 29415
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/provider_probe/tool_roundtrip.rs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src-tauri__src__tests__provider_probe__tool_roundtrip.rs",
+      "sha256": "c5f984e9e9830a49e4b17c20be099364e55cf726f66b6b6b924c18f3d445bcd0",
+      "bytes": 21216
+    },
+    {
+      "sourcePath": "src/api.ts",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src__api.ts",
+      "sha256": "8c0ea5e391bbf2ec294df571038ada31f90ae5c899eed04a91032a3ca46cfe39",
+      "bytes": 95167
+    },
+    {
+      "sourcePath": "src/components/provider-probe-page.tsx",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/src__components__provider-probe-page.tsx",
+      "sha256": "0b097a26eb76e5004899411736fe7470f3a0f95b7818ffe6546e954f29b0201e",
+      "bytes": 14516
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-source.json",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/source.json",
+      "sha256": "77826bacc608b11c31add0c265d4894aa710480b6322407d36dc4545e9457c6d",
+      "bytes": 107505
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-ui-12.json",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/ui-12.json",
+      "sha256": "7967f08dacd78acebbf624784dbe94b743dcbd6e83083962a984256ecb0ffd66",
+      "bytes": 1178
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-ui-check.js",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/ui-check.js",
+      "sha256": "adf9a1ad0ec3d6c3ca292b3ced108686c57cba056755d0b53b8e58d76251cb8a",
+      "bytes": 6935
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-ui.jsx",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/ui.jsx",
+      "sha256": "c49d3af8319e784edc4b179c39ab337dab0a0040296e9a45b6fbfb23d18acbf2",
+      "bytes": 10061
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-ui.html",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/ui.html",
+      "sha256": "ae83031c0ad8dfe03407bdd4964fdfc91a586a54618ecae0a78a070fb412680e",
+      "bytes": 244
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile7.json",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/compile7.json",
+      "sha256": "7485a0512c2e6ada0b5b6b41364428211d39b21d29dbbae8b2ac6a2f4a3f110a",
+      "bytes": 389
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-compile.cjs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/compile.cjs",
+      "sha256": "fcbb6545af0366faebaacd7f250bc8029b6fd7c5f373ae6f5e1736281dd77611",
+      "bytes": 924
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-inventory.cjs",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/inventory.cjs",
+      "sha256": "e656f6a9a456d073351291d12c09f9c713a6449f8389bb6002e191028278067d",
+      "bytes": 918
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-390-light.png",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/390-light.png",
+      "sha256": "75afb9f97e4ca098aa6a9b3b13def1c6f13bedabbc8659da2be3eeda1906cd62",
+      "bytes": 64580
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-390-dark.png",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/390-dark.png",
+      "sha256": "60eaee61edb12ba84bbe24f00484eb1696e02200dc110b0a14dfc92a1d5a1bd8",
+      "bytes": 65268
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-1280-light.png",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/1280-light.png",
+      "sha256": "19a6ac5685536470775f5d2167e4fcba8368d44511549ce53d2fe6a24630a947",
+      "bytes": 88659
+    },
+    {
+      "sourcePath": ".playwright-mcp/provider-tools-I401-1280-dark.png",
+      "archivePath": "doc/验证/2026-11-16-Provider工具能力诊断/1280-dark.png",
+      "sha256": "d52432153e58e5013cd4277a899ce0185a640908e099a84825f92fb0405087dd",
+      "bytes": 88716
+    }
+  ],
+  "unverified": [
+    "real upstream accounts",
+    "public network",
+    "system keychain joint path",
+    "real Tauri UI",
+    "macOS",
+    "Linux"
+  ],
+  "incomplete": [
+    "streaming tool diagnostics",
+    "account/model qualification orchestration",
+    "production native routing takeover"
+  ],
+  "failedIntermediateEvidence": {
+    "target1": "test retained database instance lock",
+    "compile1": "missing fixture profile field",
+    "compile2": "test Debug bound",
+    "target2": "test moved protocol value",
+    "target3": "rustc LLVM out of memory",
+    "compile4": "duplicate --test compiler flag",
+    "target5": "Messages fixture expected array rather than string",
+    "compile6": "no successful terminal, exec exit -1073741571; root cause unproven",
+    "target7": "accidentally executed intermediate 81c83e47 binary; not final source evidence"
+  }
+}

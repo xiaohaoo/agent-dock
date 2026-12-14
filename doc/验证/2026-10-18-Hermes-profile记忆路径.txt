@@ -1,0 +1,19 @@
+# Hermes profile 记忆路径验证
+
+日期：2026-10-18
+
+## 固定来源
+
+- Hermes Agent `v0.22.2` 的 `hermes_constants.py`、`website/docs/user-guide/features/memory.md` 和 `website/docs/user-guide/profiles.md`：默认 home 为 `~/.hermes`，命名 profile 为 `~/.hermes/profiles/<name>`，每个 home 的记忆文件位于 `memories/MEMORY.md` 与 `memories/USER.md`；`HERMES_HOME` 选择当前 home。
+- GitHub 固定 release API 返回的源码 blob 可读取并核对上述路径；没有使用浮动分支或在线文档推断版本行为。
+
+## 实现与验证
+
+- `platform/tool_paths.rs`：Hermes 记忆目录优先解析绝对 `HERMES_HOME/memories`，未设置时回退当前用户默认 `.hermes/memories`；相对 `HERMES_HOME` 返回稳定无效参数错误。
+- `cargo test --lib hermes_memory_files_use_the_documented_memories_directory`：通过。
+- `HERMES_HOME=<绝对隔离 profile home> cargo test --lib hermes_memory_files_use_the_documented_memories_directory`：通过，断言解析结果为 `<HERMES_HOME>/memories`。
+- `cargo test --lib platform::hermes`：8 项通过，覆盖缺失、UTF-8、大小限制、符号链接、CAS 原子发布和双文件读取。
+- `cargo fmt --check`、`git diff --check`：通过。
+- `npm run build`：通过；Vite 仍报告既有大 chunk 提示。
+
+本验证只覆盖 profile 路径只读发现和隔离边界；Hermes 真实发行版运行、文件归属标记、写入 pending、加密恢复点、真实 Tauri 和跨平台仍未验证，S13 继续未完成。

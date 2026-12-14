@@ -1,0 +1,15 @@
+# Provider 与资源命令主窗口边界补齐
+
+## 变更
+
+为 Provider、MCP、Prompt、Skills 的本地读写、同步、恢复、安装和远端搜索命令增加主 WebView 窗口校验。校验发生在 `AppState`、数据库、凭据存储、固定目录和网络访问之前；前端 `invoke` 参数不变，Tauri 负责注入窗口参数。
+
+## 验证
+
+- `cargo check --offline`：通过。
+- `npx tsc --noEmit`：通过。
+- `git diff --check`：通过。
+
+## 边界
+
+未执行真实 Tauri/WebView 非主窗口 IPC、系统密钥链、原生工具文件、外部网络和 macOS/Linux 联合验证；该记录只证明入口边界和编译契约。

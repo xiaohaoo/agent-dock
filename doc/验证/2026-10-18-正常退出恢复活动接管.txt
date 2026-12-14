@@ -1,0 +1,21 @@
+# 正常退出恢复活动接管
+
+日期：2026-10-18
+
+后续纠正（I105）：本文保留当时实现和验证记录。下文“恢复提交移除 Codex 对应意图”的行为违背 R10，现已移除；恢复直连后保留原生恢复意图，缺少活动接管时明确拒绝仅恢复数据库模式。启动只读审查和当前未完成范围见[活动接管启动审查](2026-10-18-活动接管启动审查.txt)。
+
+## 实现
+
+- `AppService::prepare_close` 在 `control_gate` 内检查是否存在活动 Codex 接管。
+- 活动接管存在时，先通过 `CliService::resolve_for_tool` 保持 CLI 安装/选用租约，校验精确版本和当前选用；再依据正式工具契约解析当前平台配置路径，并与持久化接管路径规范化比较。
+- 对实际当前文件计算 SHA-256，复用 `RoutingTakeoverService` 的恢复编排。该编排再次核对接管收据、密钥链令牌、加密恢复点、发布前哈希和文件读回，并以事务提交直连绑定及恢复收据。
+- 关闭准备先保存全部内部路由恢复意图；Codex 原生恢复提交时在同一事务移除 Codex 对应意图，再允许停止监听。校验或恢复失败时关闭准备返回错误，全部意图和活动接管依据保留；Tauri 命令保留已有错误处理，路由不停止。
+
+## 验证
+
+- `cargo fmt --all -- --check`：通过。
+- `cargo test --offline --lib routing_takeover_application_publishes_then_restores_native_fields`：1 项通过，使用隔离配置文件、SQLite 和 `MemoryCredentialStore` 验证活动接管字段恢复、外部非受管编辑保留及提交收据。
+- `cargo test --offline --lib app_prepare_close_serializes_with_routing_control_and_restores_binding`：1 项通过，验证关闭仍与路由控制串行化，并覆盖无活动原生接管时的内部恢复意图和停服顺序。
+- `git diff --check`：通过。
+
+未验证真实 Tauri 窗口、系统密钥链、真实已安装 Codex 配置或跨平台环境。当前没有产品接管命令/UI；恢复失败产生 pending 后的自动续做/回滚入口尚未接通；进程中断后的活动原生接管启动恢复也未实现。R10、R3、R11 保持未完成。

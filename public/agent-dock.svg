@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Agent Dock</title>
+  <rect width="64" height="64" rx="16" fill="#18181b"/>
+  <path d="M17 45 29.5 19h5L47 45h-7l-2.7-6.3H27.7L25 45zm13.2-12.2h4.2L32.3 27z" fill="#fafafa"/>
+</svg>

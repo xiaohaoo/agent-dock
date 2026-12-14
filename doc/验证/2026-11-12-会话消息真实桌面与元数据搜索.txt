@@ -1,0 +1,857 @@
+I391 会话消息真实桌面与元数据搜索（2026-11-12）
+关联：S3/S4/S5；实现方案§13.2、§20.2；逐项状态不提升。
+
+问题与最小修复
+正式WebView的“搜索文本或元数据”对空正文fixtureCase长标记返回0。原查询长度>=3仅查正文FTS，短词才查元数据。
+保留正文trigram FTS，在当前会话/序列/类型内OR匹配序列化metadata_json；同一行双处命中不重复，保持limit+1和序列游标、脱敏及错误。
+元数据使用instr(lower(metadata_json),lower(?6))。lower只折叠ASCII，其他Unicode字面匹配；JSON中的转义内容需要按序列化形式检索。未增加FTS元数据索引、迁移、IPC或依赖，不扩展会话列表的“消息正文”搜索。
+查询计划在同一真实夹具DB只读核对：旧结果[]，新结果sequence11；外层使用session_id/sequence索引，FTS是一次LIST SUBQUERY，无逐行相关FTS。
+新增2项行为测试覆盖NULL/空正文/首屏之外、正文和元数据双命中去重、ASCII大小写、跨会话/类型/分页、脱敏、重复查询不写库、中文/短词/空查询/转义/SQL和FTS字面输入/非法输入及缺失会话。
+
+真实桌面范围
+当前前端tsc+Vite及Windows Tauri debug嵌入资产程序已重建。独立固定程序目录正式初始化、退出后仅植入一次675条合成索引，三工具各225条；不使用原生账号日志。
+实际WebView2 Edg/142.0.3595.94，http://tauri.localhost/，CSS视口1280×820；截图为Windows缩放后的物理像素，未强行缩小正式窗口限制。
+正式CSP包含img-src 'self' asset: https://asset.localhost data:。真实IPC/解码；未替换API、图片结果或错误。
+原生homes全部在夹具内，缓存未用环境覆盖，使用程序固定config/webview目录。没有访问真实凭据或发上游请求。
+每工具13组、总39组消息检查，加全局无违规和正式退出，共41条成功记录：
+  首屏200/225，文本/思考/工具调用/失败结果/错误/系统/空正文/孤立结果保留，字面HTML不执行；显式调用-失败配对和待结果摘要。
+  PNG首屏及原未加载尾部、JPEG/GIF/WebP/JPG别名实际解码且自然尺寸1或2像素；坏内容首屏/尾部真实解码失败、role=status反馈和元数据保留。
+  远程/file/SVG/非法Base64不创建img；审计内无对应请求、图片CSP违规或页面脚本错误。
+  长正文卡片无横向溢出；三工具明暗系统偏好经CDP模拟，反馈在视口内，对比度4.7417/6.9389。未验证设置页面主题持久化。
+  每会话正式读取200→225，50事件一页到第5页，未加载尾部图片解码成功；搜索元数据可以读取首屏之外的图片事件。
+  同一DB正常退出、重启，再通过真实IPC查三会话及各sequence202的元数据图片，Gemini UI显示坏图片反馈，正式关闭且退出码0。
+离线只读核对3会话/675事件逐字段SHA256与基线完全相同、3来源文件原摘要不变；provider_credentials=0、request_logs=0。
+事件摘要：72b88f69fd1f6235701edb001b608d77f27b172689039be4798dd298de16f2ee
+旧程序：6f2d8223b11d9069af4760d66659cb1f8c4851dce0bf6dc833d2131eb02480b1
+修复程序：61b5a55a63e283a0a7e8bf236355ac334646f45749e03f392337e77278d0826d
+
+失败留证与边界
+旧程序元数据漏搜失败、修复后组合脚本Claude结束切Codex被busy导航守卫阻断、三工具全部通过后关闭被busy守卫阻断，原JSON/截图均保留于结构化事实及独立截图。失败轮分别完成1/13/40条检查，均保持failed/1，不累计为最终通过。
+WorkspaceRoute在位置变化时使用新key重挂AgentDockWorkspace，首次effect会refresh并setBusy；实际请求列表亦显示会话关闭返回列表后app_initialize等刷新命令。脚本原先只在启动等idle，现每次导航和最终退出前核对正式刷新按钮可用；没有修改生产守卫或调用强制退出。
+最终完整脚本41条成功、重启脚本成功和应用两次退出成功都取得monitor终态。此证据解释本轮等待缺口，不关闭I389历史导航根因。
+首轮审计还曾因折叠/摘要重复文本选择器而等待失败，改为展开并从正文pre读取；长文本额外独立测量已保存。保留本轮原始脚本和日志，不清库或重植入掩盖失败。
+
+验证与未完成
+导航相关7通过/0失败/0忽略，1.28秒；扩大session相关145通过/0失败/4忽略，34.04秒；两者范围有重叠，不相加。4忽略是外部原生会话/系统条件，不能记为通过。
+前端约67秒、首次原生3分37秒、修复原生4分19秒均成功，原生28条既有告警。本轮后端范围回归不替代I390原完整1700通过/1失败/39忽略的失败轮。
+合成索引不能证明原生日志解析、真实账号、系统密钥链、跨平台、完整消息和轮次组合、桌面读屏；没有重建正式release或最终便携包。
+I378历史间歇失败和I389历史问题保留；全部77项未整项完成，目标继续active。
+浅/深主题截图已人工查看，失败反馈及原元数据入口可见。追踪、格式和证据摘要检查结果在交付记录补记。
+
+原始构建及测试日志
+
+--- frontend-build.log ---
+
+> tauri-app@0.1.0 build
+> tsc && vite build
+
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 2152 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.97 kB │ gzip:   0.50 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2    7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2      8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2       15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2      16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB
+dist/assets/index-BR9b3gh-.css                              84.02 kB │ gzip:  15.20 kB
+dist/assets/plus-6BnwExjX.js                                 0.19 kB │ gzip:   0.17 kB
+dist/assets/arrow-left-0XhIuTd6.js                           0.20 kB │ gzip:   0.18 kB
+dist/assets/search-CfTvbSce.js                               0.21 kB │ gzip:   0.19 kB
+dist/assets/upload-1t-njBu-.js                               0.27 kB │ gzip:   0.22 kB
+dist/assets/download-C7H7M38M.js                             0.27 kB │ gzip:   0.22 kB
+dist/assets/archive-C6JtbA8D.js                              0.29 kB │ gzip:   0.23 kB
+dist/assets/arrow-up-QNE4mSMs.js                             0.33 kB │ gzip:   0.24 kB
+dist/assets/shield-check-DHmtomCv.js                         0.36 kB │ gzip:   0.27 kB
+dist/assets/file-check-corner-C70sth2o.js                    0.38 kB │ gzip:   0.27 kB
+dist/assets/textarea-meDYF8Rm.js                             0.72 kB │ gzip:   0.39 kB
+dist/assets/dist-C7S29DdO.js                                 0.89 kB │ gzip:   0.55 kB
+dist/assets/prompt-target-picker-DEcIyUDD.js                 1.62 kB │ gzip:   0.90 kB
+dist/assets/skill-update-BiXECYjj.js                         2.07 kB │ gzip:   0.85 kB
+dist/assets/cli-task-BalayePA.js                             2.28 kB │ gzip:   1.00 kB
+dist/assets/progress-CT4Rw4IK.js                             2.46 kB │ gzip:   1.15 kB
+dist/assets/createLucideIcon-BWbL4Ewz.js                     3.08 kB │ gzip:   1.47 kB
+dist/assets/pricing-BXkk6B2w.js                              3.73 kB │ gzip:   1.60 kB
+dist/assets/project-editor-page-B73ve0sX.js                  3.86 kB │ gzip:   1.77 kB
+dist/assets/prompts-page-CrwopVBy.js                         4.27 kB │ gzip:   1.72 kB
+dist/assets/overview-page-Da9FkLJ_.js                        4.51 kB │ gzip:   1.97 kB
+dist/assets/mcp-page-Bj-6MKdY.js                             4.89 kB │ gzip:   1.86 kB
+dist/assets/dist-Dcm_va-m.js                                 5.28 kB │ gzip:   2.13 kB
+dist/assets/skill-update-history-B2wbjMI7.js                 5.76 kB │ gzip:   2.43 kB
+dist/assets/dist-PCky6JC6.js                                 6.10 kB │ gzip:   2.27 kB
+dist/assets/skill-source-page-DKNLyoyJ.js                    6.92 kB │ gzip:   2.76 kB
+dist/assets/portable-export-page-D_SMYeJH.js                 6.97 kB │ gzip:   3.01 kB
+dist/assets/tools-page-CC6AlZO_.js                           7.26 kB │ gzip:   2.73 kB
+dist/assets/projects-page-BeaJks7P.js                        7.88 kB │ gzip:   2.84 kB
+dist/assets/providers-page-_blDlE89.js                       8.37 kB │ gzip:   3.24 kB
+dist/assets/skill-binding-editor-page-DzzNWIFe.js            8.65 kB │ gzip:   3.43 kB
+dist/assets/provider-probe-page-DFLlm4-c.js                  8.94 kB │ gzip:   3.74 kB
+dist/assets/usage-request-page-DvvTEBkB.js                   9.06 kB │ gzip:   3.45 kB
+dist/assets/prompt-editor-page-Dybi3jtD.js                   9.43 kB │ gzip:   3.57 kB
+dist/assets/prompt-source-page-CEjOB5ZG.js                   9.43 kB │ gzip:   3.69 kB
+dist/assets/settings-page-BO_twzUJ.js                        9.80 kB │ gzip:   3.38 kB
+dist/assets/prompt-native-import-page-DyGPOFkX.js           10.26 kB │ gzip:   4.15 kB
+dist/assets/sync-incoming-page-B7krfxDJ.js                  10.87 kB │ gzip:   3.97 kB
+dist/assets/skill-zip-installer-DeZ7r7sY.js                 10.97 kB │ gzip:   4.48 kB
+dist/assets/pricing-editor-Bqr06TCd.js                      12.32 kB │ gzip:   4.67 kB
+dist/assets/hermes-memory-page-BkMf2nsl.js                  12.40 kB │ gzip:   4.59 kB
+dist/assets/cli-task-page-BPhXn2iI.js                       12.68 kB │ gzip:   4.54 kB
+dist/assets/mcp-editor-page-D7Hl6rvJ.js                     12.76 kB │ gzip:   4.56 kB
+dist/assets/routing-recovery-page-Dn47XV21.js               12.91 kB │ gzip:   4.68 kB
+dist/assets/remote-upload-page-eTyIyGFC.js                  12.98 kB │ gzip:   4.87 kB
+dist/assets/prompt-tool-sync-page-Dy__qebN.js               13.07 kB │ gzip:   4.75 kB
+dist/assets/session-delete-page-DhO97xrT.js                 13.23 kB │ gzip:   4.79 kB
+dist/assets/skill-tool-sync-page-D9NK-wEu.js                13.30 kB │ gzip:   4.88 kB
+dist/assets/session-index-page-CKVNOHFH.js                  13.42 kB │ gzip:   4.69 kB
+dist/assets/portable-preview-page-COll8Nvn.js               13.63 kB │ gzip:   4.86 kB
+dist/assets/sync-archives-page-BGh-dTU8.js                  14.20 kB │ gzip:   4.19 kB
+dist/assets/skill-update-panel-B76d1j5M.js                  14.49 kB │ gzip:   5.16 kB
+dist/assets/skill-github-installer-tFPQZUk-.js              14.82 kB │ gzip:   5.30 kB
+dist/assets/mcp-native-import-page-da-aBZ-w.js              15.24 kB │ gzip:   5.34 kB
+dist/assets/cli-page-Czr3trn3.js                            16.42 kB │ gzip:   5.57 kB
+dist/assets/provider-quota-page-C8-UphWO.js                 16.92 kB │ gzip:   5.91 kB
+dist/assets/pricing-importer-nUMZ5cfF.js                    17.76 kB │ gzip:   6.30 kB
+dist/assets/provider-record-page-B-F_TGTU.js                18.71 kB │ gzip:   5.84 kB
+dist/assets/cli-batch-page-0l91jKln.js                      19.59 kB │ gzip:   6.60 kB
+dist/assets/skills-page-qdxasXL7.js                         19.94 kB │ gzip:   6.14 kB
+dist/assets/mcp-tool-sync-page-DJijG0vN.js                  21.17 kB │ gzip:   7.05 kB
+dist/assets/provider-direct-page-Bhpxm0vg.js                21.74 kB │ gzip:   7.31 kB
+dist/assets/sessions-page-Dl1_iEzL.js                       23.52 kB │ gzip:   6.89 kB
+dist/assets/usage-page-CFuBKIGp.js                          23.70 kB │ gzip:   6.11 kB
+dist/assets/sync-page-BXH4D5Pd.js                           24.79 kB │ gzip:   7.56 kB
+dist/assets/session-viewer-DqB8A59w.js                      32.16 kB │ gzip:  10.54 kB
+dist/assets/portable-import-page-NGQzgEOX.js                38.29 kB │ gzip:  11.29 kB
+dist/assets/button-DuwTqtGF.js                              41.46 kB │ gzip:  16.46 kB
+dist/assets/routing-page-D8uBpuO7.js                        46.87 kB │ gzip:  12.99 kB
+dist/assets/index-oIXazP75.js                              609.91 kB │ gzip: 183.10 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1m 7s
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 66.2s of this 66.8s build (99%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin @tailwindcss/vite:generate:build transform (99%, 65.8s, 1 call)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+
+
+--- native-build.log ---
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: associated functions `automatic_once` and `capture_tool_file` are never used
+   --> src\application\backup_service.rs:265:12
+    |
+ 15 | impl BackupService {
+    | ------------------ associated functions in this implementation
+...
+265 |     pub fn automatic_once(
+    |            ^^^^^^^^^^^^^^
+...
+380 |     pub fn capture_tool_file(
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `activate` is never used
+  --> src\application\cli_activation_service.rs:14:18
+   |
+13 | impl CliActivationService {
+   | ------------------------- associated function in this implementation
+14 |     pub async fn activate(
+   |                  ^^^^^^^^
+
+warning: associated function `execute` is never used
+   --> src\application\cli_install_service.rs:179:18
+    |
+ 95 | impl CliInstallService {
+    | ---------------------- associated function in this implementation
+...
+179 |     pub async fn execute(
+    |                  ^^^^^^^
+
+warning: associated function `delete` is never used
+   --> src\application\mcp_service.rs:118:12
+    |
+ 11 | impl McpService {
+    | --------------- associated function in this implementation
+...
+118 |     pub fn delete(
+    |            ^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_backup_service.rs:36:12
+   |
+17 | impl PortableResourceBackupService {
+   | ---------------------------------- associated function in this implementation
+...
+36 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated function `prepare` is never used
+  --> src\application\portable_resource_publish_service.rs:28:12
+   |
+27 | impl PortableResourcePublishService {
+   | ----------------------------------- associated function in this implementation
+28 |     pub fn prepare(
+   |            ^^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_stage_service.rs:72:12
+   |
+22 | impl PortableResourceStageService {
+   | --------------------------------- associated function in this implementation
+...
+72 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated functions `compose`, `complete`, and `compose_from_paths` are never used
+   --> src\application\project_projection_service.rs:110:19
+    |
+108 | impl ProjectProjectionService {
+    | ----------------------------- associated functions in this implementation
+109 |     /// 生成完整项目文件集；此函数只读数据库和密钥链，不产生任何持久副作用。
+110 |     pub(crate) fn compose(
+    |                   ^^^^^^^
+...
+222 |     pub(crate) fn complete(
+    |                   ^^^^^^^^
+...
+383 |     pub(crate) fn compose_from_paths(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `apply_prepared`, `register_publication`, `compose_projection`, `publication_checkpoint`, and `complete_publication` are never used
+   --> src\application\project_service.rs:117:19
+    |
+ 10 | impl ProjectService {
+    | ------------------- associated functions in this implementation
+...
+117 |     pub(crate) fn apply_prepared(
+    |                   ^^^^^^^^^^^^^^
+...
+124 |     pub(crate) fn register_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+133 |     pub(crate) fn compose_projection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+145 |     pub(crate) fn publication_checkpoint(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+152 |     pub(crate) fn complete_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `restore_active_with_contract`, `take_over_with_contract`, and `restore_with_contract` are never used
+   --> src\application\routing_takeover_service.rs:177:25
+    |
+103 | impl RoutingTakeoverService {
+    | --------------------------- associated functions in this implementation
+...
+177 |     pub(crate) async fn restore_active_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+239 |     pub(crate) async fn take_over_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+...
+553 |     pub(crate) async fn restore_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `run` is never used
+  --> src\application\remote_publication_service.rs:56:25
+   |
+19 | impl RemotePublicationService {
+   | ----------------------------- associated function in this implementation
+...
+56 |     pub(crate) async fn run(
+   |                         ^^^
+
+warning: function `derive_key` is never used
+   --> src\platform\backup.rs:197:4
+    |
+197 | fn derive_key(password: &str, salt: &[u8]) -> Result<Zeroizing<[u8; KEY_LENGTH]>, CommandError> {
+    |    ^^^^^^^^^^
+
+warning: function `encrypt_with_password` is never used
+   --> src\platform\backup.rs:406:8
+    |
+406 | pub fn encrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `decrypt_with_password` is never used
+   --> src\platform\backup.rs:437:8
+    |
+437 | pub fn decrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `list` is never used
+  --> src\platform\cli.rs:18:8
+   |
+18 | pub fn list(query: &CliQuery) -> Result<Page<CliView>, CommandError> {
+   |        ^^^^
+
+warning: function `check_update_cancellable` is never used
+  --> src\platform\cli.rs:22:15
+   |
+22 | pub(crate) fn check_update_cancellable(
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+
+warning: function `write_file` is never used
+   --> src\platform\hermes.rs:200:4
+    |
+200 | fn write_file(
+    |    ^^^^^^^^^^
+
+warning: method `require_complete` is never used
+  --> src\platform\sessions.rs:66:8
+   |
+34 | impl NativeSessionDiscovery {
+   | --------------------------- method in this implementation
+...
+66 |     fn require_complete(self) -> Result<Vec<NativeSessionFile>, CommandError> {
+   |        ^^^^^^^^^^^^^^^^
+
+warning: function `discover` is never used
+   --> src\platform\sessions.rs:100:15
+    |
+100 | pub(crate) fn discover(
+    |               ^^^^^^^^
+
+warning: function `discover_claude` is never used
+   --> src\platform\sessions.rs:120:15
+    |
+120 | pub(crate) fn discover_claude(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: function `discover_codex` is never used
+   --> src\platform\sessions.rs:123:15
+    |
+123 | pub(crate) fn discover_codex(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^
+
+warning: function `discover_gemini` is never used
+   --> src\platform\sessions.rs:126:15
+    |
+126 | pub(crate) fn discover_gemini(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: methods `cli_selection` and `commit_cli_activation` are never used
+   --> src\repository\cli_activation_repository.rs:59:19
+    |
+ 32 | impl Database {
+    | ------------- methods in this implementation
+...
+ 59 |     pub(crate) fn cli_selection(&self) -> Result<CliSelectionView, CommandError> {
+    |                   ^^^^^^^^^^^^^
+...
+122 |     pub(crate) fn commit_cli_activation(
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `review_cli_install` is never used
+  --> src\repository\cli_install_repository.rs:12:19
+   |
+11 | impl Database {
+   | ------------- method in this implementation
+12 |     pub(crate) fn review_cli_install(
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `source_state_hash` and `project_revision` are never used
+  --> src\repository\project_repository.rs:40:19
+   |
+27 | impl ProjectApplyPlan {
+   | --------------------- methods in this implementation
+...
+40 |     pub(crate) fn source_state_hash(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+44 |     pub(crate) fn project_revision(&self) -> u64 {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `apply_prepared_project_plan` is never used
+   --> src\repository\project_repository.rs:387:19
+    |
+ 90 | impl Database {
+    | ------------- method in this implementation
+...
+387 |     pub(crate) fn apply_prepared_project_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `operation` is never read
+  --> src\repository\project_repository\publication.rs:63:9
+   |
+60 | pub(crate) struct ProjectPublicationCheckpoint {
+   |                   ---------------------------- field in this struct
+...
+63 |     pub operation: OperationStatusResponse,
+   |         ^^^^^^^^^
+
+warning: `tauri-app` (lib) generated 28 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 37s
+
+
+--- native-rebuild.log ---
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: associated functions `automatic_once` and `capture_tool_file` are never used
+   --> src\application\backup_service.rs:265:12
+    |
+ 15 | impl BackupService {
+    | ------------------ associated functions in this implementation
+...
+265 |     pub fn automatic_once(
+    |            ^^^^^^^^^^^^^^
+...
+380 |     pub fn capture_tool_file(
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `activate` is never used
+  --> src\application\cli_activation_service.rs:14:18
+   |
+13 | impl CliActivationService {
+   | ------------------------- associated function in this implementation
+14 |     pub async fn activate(
+   |                  ^^^^^^^^
+
+warning: associated function `execute` is never used
+   --> src\application\cli_install_service.rs:179:18
+    |
+ 95 | impl CliInstallService {
+    | ---------------------- associated function in this implementation
+...
+179 |     pub async fn execute(
+    |                  ^^^^^^^
+
+warning: associated function `delete` is never used
+   --> src\application\mcp_service.rs:118:12
+    |
+ 11 | impl McpService {
+    | --------------- associated function in this implementation
+...
+118 |     pub fn delete(
+    |            ^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_backup_service.rs:36:12
+   |
+17 | impl PortableResourceBackupService {
+   | ---------------------------------- associated function in this implementation
+...
+36 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated function `prepare` is never used
+  --> src\application\portable_resource_publish_service.rs:28:12
+   |
+27 | impl PortableResourcePublishService {
+   | ----------------------------------- associated function in this implementation
+28 |     pub fn prepare(
+   |            ^^^^^^^
+
+warning: associated function `resume` is never used
+  --> src\application\portable_resource_stage_service.rs:72:12
+   |
+22 | impl PortableResourceStageService {
+   | --------------------------------- associated function in this implementation
+...
+72 |     pub fn resume(
+   |            ^^^^^^
+
+warning: associated functions `compose`, `complete`, and `compose_from_paths` are never used
+   --> src\application\project_projection_service.rs:110:19
+    |
+108 | impl ProjectProjectionService {
+    | ----------------------------- associated functions in this implementation
+109 |     /// 生成完整项目文件集；此函数只读数据库和密钥链，不产生任何持久副作用。
+110 |     pub(crate) fn compose(
+    |                   ^^^^^^^
+...
+222 |     pub(crate) fn complete(
+    |                   ^^^^^^^^
+...
+383 |     pub(crate) fn compose_from_paths(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `apply_prepared`, `register_publication`, `compose_projection`, `publication_checkpoint`, and `complete_publication` are never used
+   --> src\application\project_service.rs:117:19
+    |
+ 10 | impl ProjectService {
+    | ------------------- associated functions in this implementation
+...
+117 |     pub(crate) fn apply_prepared(
+    |                   ^^^^^^^^^^^^^^
+...
+124 |     pub(crate) fn register_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+133 |     pub(crate) fn compose_projection(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+145 |     pub(crate) fn publication_checkpoint(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+152 |     pub(crate) fn complete_publication(
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: associated functions `restore_active_with_contract`, `take_over_with_contract`, and `restore_with_contract` are never used
+   --> src\application\routing_takeover_service.rs:177:25
+    |
+103 | impl RoutingTakeoverService {
+    | --------------------------- associated functions in this implementation
+...
+177 |     pub(crate) async fn restore_active_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+239 |     pub(crate) async fn take_over_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+...
+553 |     pub(crate) async fn restore_with_contract(
+    |                         ^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `run` is never used
+  --> src\application\remote_publication_service.rs:56:25
+   |
+19 | impl RemotePublicationService {
+   | ----------------------------- associated function in this implementation
+...
+56 |     pub(crate) async fn run(
+   |                         ^^^
+
+warning: function `derive_key` is never used
+   --> src\platform\backup.rs:197:4
+    |
+197 | fn derive_key(password: &str, salt: &[u8]) -> Result<Zeroizing<[u8; KEY_LENGTH]>, CommandError> {
+    |    ^^^^^^^^^^
+
+warning: function `encrypt_with_password` is never used
+   --> src\platform\backup.rs:406:8
+    |
+406 | pub fn encrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `decrypt_with_password` is never used
+   --> src\platform\backup.rs:437:8
+    |
+437 | pub fn decrypt_with_password(
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `list` is never used
+  --> src\platform\cli.rs:18:8
+   |
+18 | pub fn list(query: &CliQuery) -> Result<Page<CliView>, CommandError> {
+   |        ^^^^
+
+warning: function `check_update_cancellable` is never used
+  --> src\platform\cli.rs:22:15
+   |
+22 | pub(crate) fn check_update_cancellable(
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+
+warning: function `write_file` is never used
+   --> src\platform\hermes.rs:200:4
+    |
+200 | fn write_file(
+    |    ^^^^^^^^^^
+
+warning: method `require_complete` is never used
+  --> src\platform\sessions.rs:66:8
+   |
+34 | impl NativeSessionDiscovery {
+   | --------------------------- method in this implementation
+...
+66 |     fn require_complete(self) -> Result<Vec<NativeSessionFile>, CommandError> {
+   |        ^^^^^^^^^^^^^^^^
+
+warning: function `discover` is never used
+   --> src\platform\sessions.rs:100:15
+    |
+100 | pub(crate) fn discover(
+    |               ^^^^^^^^
+
+warning: function `discover_claude` is never used
+   --> src\platform\sessions.rs:120:15
+    |
+120 | pub(crate) fn discover_claude(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: function `discover_codex` is never used
+   --> src\platform\sessions.rs:123:15
+    |
+123 | pub(crate) fn discover_codex(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^
+
+warning: function `discover_gemini` is never used
+   --> src\platform\sessions.rs:126:15
+    |
+126 | pub(crate) fn discover_gemini(root: &Path) -> Result<Vec<NativeSessionFile>, CommandError> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: methods `cli_selection` and `commit_cli_activation` are never used
+   --> src\repository\cli_activation_repository.rs:59:19
+    |
+ 32 | impl Database {
+    | ------------- methods in this implementation
+...
+ 59 |     pub(crate) fn cli_selection(&self) -> Result<CliSelectionView, CommandError> {
+    |                   ^^^^^^^^^^^^^
+...
+122 |     pub(crate) fn commit_cli_activation(
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `review_cli_install` is never used
+  --> src\repository\cli_install_repository.rs:12:19
+   |
+11 | impl Database {
+   | ------------- method in this implementation
+12 |     pub(crate) fn review_cli_install(
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: methods `source_state_hash` and `project_revision` are never used
+  --> src\repository\project_repository.rs:40:19
+   |
+27 | impl ProjectApplyPlan {
+   | --------------------- methods in this implementation
+...
+40 |     pub(crate) fn source_state_hash(&self) -> &str {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+44 |     pub(crate) fn project_revision(&self) -> u64 {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `apply_prepared_project_plan` is never used
+   --> src\repository\project_repository.rs:387:19
+    |
+ 90 | impl Database {
+    | ------------- method in this implementation
+...
+387 |     pub(crate) fn apply_prepared_project_plan(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `operation` is never read
+  --> src\repository\project_repository\publication.rs:63:9
+   |
+60 | pub(crate) struct ProjectPublicationCheckpoint {
+   |                   ---------------------------- field in this struct
+...
+63 |     pub operation: OperationStatusResponse,
+   |         ^^^^^^^^^
+
+warning: `tauri-app` (lib) generated 28 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4m 19s
+
+
+--- navigation-tests.log ---
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 02s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-93539bb6d483a727.exe)
+
+running 7 tests
+test tests::session_navigation::session_navigation_rejects_foreign_deleted_and_invalid_anchors ... ok
+test tests::session_navigation::session_navigation_metadata_search_keeps_short_empty_literal_and_invalid_query_boundaries ... ok
+test tests::session_navigation::session_navigation_window_reads_sparse_context_and_redacts_metadata_without_writing ... ok
+test tests::session_navigation::session_navigation_outline_rejects_invalid_boundaries_and_distinguishes_missing_session ... ok
+test tests::session_navigation::session_search_fts_deduplicates_matches_and_preserves_combined_filters_and_pages ... ok
+test tests::session_navigation::session_navigation_outline_pages_entire_index_with_bounded_unicode_summaries ... ok
+test tests::session_navigation::session_navigation_searches_metadata_beyond_initial_window_without_duplicate_or_foreign_matches ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1735 filtered out; finished in 1.28s
+
+
+
+--- session-tests.log ---
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.36s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-93539bb6d483a727.exe)
+
+running 149 tests
+test application::session_index_service::tests::malformed_event_is_rejected_without_guessing_content ... ok
+test application::session_service::tests::restore_arguments_reject_control_characters ... ok
+test repository::session_repository::tests::session_delete_count_rejects_negative_values_instead_of_using_zero ... ok
+test tests::claude_session::windows_claude_native_sessions_use_production_discovery_index_and_restore_command ... ignored, 仅由原生 CLI 隔离脚本提供 CLAUDE_CONFIG_DIR 和唯一 PATH 后执行
+test application::session_service::tests::restore_command_without_directory_invokes_quoted_absolute_executable ... ok
+test tests::cli_session_native::cli_session_managed_native_version_indexes_and_renders_absolute_restore_without_path_fallback ... ignored, 需要脚本提供官方完整摘要核实的0.162.1缓存与隔离CODEX_HOME/PATH；不使用真实账号、不启动交互恢复
+test application::session_service::tests::restore_arguments_are_tool_specific_and_shell_safe ... ok
+test application::session_index_service::tests::parser_converts_rfc3339_timestamp_with_offset_to_utc_millis ... ok
+test application::session_index_service::tests::parser_keeps_codex_function_call_output_and_reasoning_summary_content ... ok
+test application::session_index_service::tests::parser_unwraps_codex_rollout_payload_and_keeps_thread_identity ... ok
+test application::session_index_service::tests::parser_keeps_event_metadata_and_normalizes_common_fields ... ok
+test application::session_index_service::tests::parser_classifies_structured_tool_thinking_image_and_failure_events ... ok
+test platform::sessions::tests::session_discovery_entry_io_errors_are_bounded_and_exclude_raw_error_text ... ok
+test application::session_index_service::tests::parser_rejects_message_larger_than_fts_limit ... ok
+test tests::claude_session::claude_native_cancellation_finishes_operation_without_committing_messages ... ok
+test tests::claude_session::claude_native_image_unknown_and_tool_result_preserve_each_block_without_loading_references ... ok
+test tests::codex_session::windows_codex_native_sessions_use_production_discovery_index_and_restore ... ignored, 仅由原生 CLI 脚本提供隔离 CODEX_HOME、持久日志和唯一 PATH 时执行
+test tests::claude_session::claude_native_credentials_are_rejected_before_message_or_metadata_persistence ... ok
+test tests::claude_session::claude_native_truncation_rebuilds_messages_and_keeps_usage_without_duplicate_requests ... ok
+test tests::claude_session::claude_native_response_model_is_not_used_as_unverified_request_model_for_pricing ... ok
+test tests::claude_session::claude_native_two_sources_cannot_merge_the_same_session_uuid ... ok
+test tests::codex_session::codex_native_partial_append_replays_context_and_response_correction_without_double_counting ... ok
+test tests::codex_session::codex_native_missing_first_metadata_and_duplicate_json_keys_do_not_advance_cursor ... ok
+test tests::codex_session::codex_native_session_delete_receipt_rescan_preserves_source_and_usage_dedup ... ok
+test tests::codex_session::codex_native_discovery_rejects_wrong_date_names_nested_paths_and_hard_links ... ok
+test tests::codex_session::codex_native_session_usage_is_priced_from_normalized_request_model ... ok
+test tests::claude_session::claude_native_hard_links_and_expansion_over_budget_are_rejected ... ok
+test tests::codex_session::codex_native_authentication_text_is_rejected_before_message_persistence ... ok
+test tests::codex_session::codex_native_index_duplicate_and_wrong_owner_calls_preserve_active_original ... ok
+test tests::claude_session::claude_native_database_failure_rolls_back_messages_usage_cursor_and_marks_operation_failed ... ok
+test tests::claude_session::claude_native_partial_tail_append_duplicate_uuid_and_usage_correction_are_idempotent ... ok
+test tests::gemini_session::windows_gemini_native_sessions_use_production_discovery_index_and_restore ... ignored, 仅由原生脚本提供隔离GEMINI_CLI_HOME与唯一npm入口时执行
+test tests::codex_session::copy::session_copy_checks_current_credentials_and_rejects_unreadable_or_matching_secrets ... ok
+test tests::s3_http::s3_official_sdk_signs_path_and_virtual_host_requests_with_session_token ... ok
+test tests::cli_activation::cli_session_resolution_shares_install_lock_and_releases_it_after_failure ... ok
+test tests::claude_session::claude_native_same_size_early_rewrite_is_detected_beyond_old_tail_window ... ok
+test tests::claude_session::claude_native_discovery_index_search_usage_and_export_share_real_log_contract ... ok
+test tests::codex_session::codex_native_batch_sql_failure_and_cancellation_leave_no_partial_messages_or_usage ... ok
+test tests::codex_session::codex_native_discovery_index_search_export_preserve_context_and_count_only_response_usage ... ok
+test tests::codex_session::copy::session_copy_turn_rejects_missing_ambiguous_mixed_and_corrupt_boundaries ... ok
+test tests::claude_session::claude_native_expanded_line_stays_atomic_at_batch_boundary ... ok
+test tests::codex_session::copy::session_copy_complete_turn_reads_unpaged_snapshot_and_excludes_the_next_turn ... ok
+test tests::codex_session::codex_native_truncation_rebuild_and_batch_replay_keep_models_and_historical_usage ... ok
+test tests::codex_session::codex_native_unknown_usage_stays_unknown_and_cumulative_counter_is_not_a_request ... ok
+test tests::gemini_session::gemini_native_file_discovery_ignores_invalid_names_old_json_subagents_and_rejects_hard_links ... ok
+test tests::cli_activation::cli_session_resolution_rejects_non_native_managed_files_and_damaged_manifest ... ok
+test tests::gemini_session::gemini_native_cancel_before_commit_does_not_apply_history_mutations ... ok
+test tests::claude_session::claude_native_managed_secret_and_missing_keychain_fail_before_persistence ... ok
+test tests::gemini_session::gemini_native_changed_project_marker_rebuilds_directory_even_when_log_did_not_change ... ok
+test tests::gemini_session::gemini_native_batch_replay_half_tail_truncation_and_early_rewrite_do_not_double_count ... ok
+test tests::codex_session::copy::session_copy_rejects_nil_ids_and_oversized_content_without_partial_artifact ... ok
+test tests::session_directories::session_directories_choose_deterministic_path_and_repeated_empty_queries_are_read_only ... ok
+test tests::session_directories::session_directories_reject_invalid_pagination_control_characters_and_long_queries ... ok
+test tests::session_delete::session_delete_rejects_corrupt_source_before_any_index_write ... ok
+test tests::session_delete::session_delete_rejects_duplicates_invalid_ids_and_empty_actual_scope_without_writes ... ok
+test tests::session_directories::session_directories_keyset_survives_deletion_and_refresh_includes_earlier_insert ... ok
+test tests::session_delete::session_delete_receipt_binds_canonical_request_and_replays_without_deleting_rescanned_data ... ok
+test tests::session_delete::session_delete_reused_operation_rejects_changed_selection_scope_hash_and_owner ... ok
+test tests::session_delete::session_delete_legacy_result_is_read_only_and_cannot_authorize_reexecution ... ok
+test tests::session_directories::session_directories_search_literals_unicode_and_ascii_case_without_sql_wildcards ... ok
+test tests::session_delete_has_explicit_index_scope_and_preserves_usage_logs ... ok
+test tests::session_delete::session_delete_scope_change_and_receipt_commit_failure_rollback_all_index_changes ... ok
+test tests::session_discovery::session_discovery_report_isolates_directory_failures_and_does_not_invent_empty_success ... ok
+test tests::session_discovery::session_discovery_report_does_not_hide_database_corruption_as_partial_success ... ok
+test tests::gemini_session::gemini_native_unknown_content_and_missing_usage_preserve_unknown_values ... ok
+test tests::session_delete::session_delete_status_rejects_inconsistent_operation_metadata_without_reexecution ... ok
+test tests::session_delete::session_delete_status_survives_reopen_and_rejects_corrupt_receipt_without_reexecution ... ok
+test tests::gemini_session::gemini_native_usage_without_cache_write_count_remains_unpriced ... ok
+test tests::gemini_session::gemini_native_tool_result_patch_image_and_explicit_error_keep_structure_without_guessing_success ... ok
+test tests::gemini_session::gemini_native_sql_failure_rolls_back_history_mutations_usage_and_cursor_together ... ok
+test tests::codex_session::codex_native_managed_secret_encoding_and_unavailable_keychain_fail_closed ... ok
+test tests::gemini_session::gemini_native_secret_row_is_not_persisted_and_marker_links_fail_closed ... ok
+test tests::session_discovery::session_discovery_report_keeps_healthy_native_source_and_hides_failed_history ... ok
+test tests::gemini_session::gemini_native_repeated_message_replaces_blocks_and_corrects_usage_once ... ok
+test tests::gemini_session::gemini_native_two_turns_apply_resume_patch_without_duplicate_thoughts_or_billing ... ok
+test tests::gemini_session::gemini_native_patch_remove_reorder_and_rewind_change_visible_history_but_preserve_usage ... ok
+test tests::session_directories::session_directories_page_entire_index_group_tools_and_skip_unknown_identity ... ok
+test tests::session_export::read_snapshot::session_export_read_checkpoint_rejects_wrong_owner_action_and_terminal_state ... ok
+test tests::session_export::read_snapshot::session_export_snapshot_empty_missing_and_decode_failure_release_connections ... ok
+test tests::session_discovery::session_discovery_report_discards_source_that_exceeds_shared_limit ... ok
+test tests::session_export::session_export_task_cancellation_before_read_waits_for_worker_and_returns_no_artifact ... ok
+test tests::session_export::session_export_task_final_cancellation_wins_over_generated_content ... ok
+test tests::session_export::session_export_task_finishes_with_scoped_status_and_rejects_replay_without_persisting_content ... ok
+test tests::session_export::session_export_task_failures_are_terminal_and_progress_rejects_regression_and_cancelled_work ... ok
+test tests::session_export::read_snapshot::session_export_snapshot_read_allows_persistent_cancel_before_remaining_rows ... ok
+test tests::session_export::session_export_task_receipt_failure_returns_no_artifact_and_reopen_marks_only_interrupted_exports ... ok
+test tests::session_export::streaming::session_export_stream_keeps_original_snapshot_when_callback_replaces_index ... ok
+test tests::session_index::session_index_commits_valid_prefix_and_retains_parse_error_offset ... ok
+test tests::session_groups::session_groups_keep_same_name_projects_separate_across_filtered_session_pages ... ok
+test tests::session_index::session_index_cancel_request_blocks_commit ... ok
+test tests::session_groups::session_groups_preserve_dangling_project_identity_and_unknown_project_without_guessing ... ok
+test tests::session_groups::session_groups_resolve_project_name_on_search_get_and_rename_without_reindexing ... ok
+test tests::session_index::session_discovery_rejects_non_directory_root ... ok
+test tests::session_index::session_discovery_lists_fixed_directory_files_without_exposing_absolute_paths ... ok
+test tests::session_index::session_index_operation_is_atomic_and_idempotent ... ok
+test tests::session_index::session_index_operation_id_cannot_be_reused_for_another_file ... ok
+test tests::session_index::session_index_deduplicates_usage_events_after_source_rewrite ... ok
+test tests::session_export_preserves_structured_metadata_without_credentials ... ok
+test tests::session_get_bounds_large_message_history_but_complete_export_remains_available ... ok
+test tests::session_index::session_index_command_keeps_unverified_tool_contract_read_only ... ok
+test tests::gemini_session::gemini_native_oversized_projection_and_identity_stop_at_the_bad_record ... ok
+test tests::session_index::session_index_reads_usage_and_model_from_response_envelope ... ok
+test tests::session_export::streaming::session_export_stream_yields_before_later_bad_row_and_cancel_prevents_decoding_it ... ok
+test tests::session_export::streaming::session_export_stream_rejects_unread_or_ignored_errors_and_releases_snapshot ... ok
+test tests::session_index::session_index_records_missing_file_state ... ok
+test tests::session_export::streaming::session_export_streams_all_events_in_order_and_preserves_empty_and_output_receipts ... ok
+test tests::session_index::session_index_rejects_unbounded_incomplete_tail ... ok
+test tests::session_index::session_index_resumes_incomplete_tail_and_does_not_duplicate_messages ... ok
+test tests::session_index::session_index_updates_cumulative_usage_snapshot_without_duplicate_request ... ok
+test tests::session_index::session_list_cursor_paginates_each_filtered_result_without_duplicates ... ok
+test tests::session_index::session_list_rejects_malformed_cursor_without_touching_database ... ok
+test tests::session_index::session_usage_is_priced_from_default_model_price_without_provider_attribution ... ok
+test tests::session_index::session_rescan_rejects_negative_previous_usage_instead_of_dropping_it ... ok
+test tests::session_export::read_snapshot::session_export_snapshot_keeps_header_count_and_messages_during_replace_or_delete ... ok
+test tests::session_index_status::session_index_latest_does_not_hide_old_active_task_behind_newer_terminal_receipt ... ok
+test tests::session_index::session_usage_cost_survives_daily_refresh_and_expired_archive ... ok
+test tests::session_index_status::session_index_status_rejects_other_kind_owner_and_invalid_source ... ok
+test tests::session_index_status::session_index_status_missing_completed_receipt_cannot_restart ... ok
+test tests::session_index_status::session_index_status_serializes_active_source_and_retries_only_failed_original ... ok
+test tests::session_index_status::session_index_latest_uses_registration_order_even_when_clock_moves_backwards ... ok
+test tests::session_index_status::session_index_status_reads_exact_receipt_and_latest_without_touching_source ... ok
+test tests::session_index_status::session_index_status_keeps_parse_prefix_result_and_cancel_without_success_receipt ... ok
+test tests::claude_session::claude_native_invalid_version_uuid_role_and_duplicate_json_keep_valid_prefix ... ok
+test tests::session_index_status::session_index_status_reads_interrupted_original_after_reopen_without_resuming ... ok
+test tests::session_message_fts_tracks_insert_update_and_delete ... ok
+test tests::session_message_page_uses_sequence_cursor_and_redacts_metadata ... ok
+test tests::session_navigation::session_navigation_metadata_search_keeps_short_empty_literal_and_invalid_query_boundaries ... ok
+test tests::session_navigation::session_navigation_outline_pages_entire_index_with_bounded_unicode_summaries ... ok
+test tests::session_discovery::session_discovery_entry_failure_keeps_same_tool_candidates_and_index_state ... ok
+test tests::session_navigation::session_navigation_outline_rejects_invalid_boundaries_and_distinguishes_missing_session ... ok
+test tests::session_navigation::session_navigation_rejects_foreign_deleted_and_invalid_anchors ... ok
+test tests::session_navigation::session_navigation_searches_metadata_beyond_initial_window_without_duplicate_or_foreign_matches ... ok
+test tests::session_navigation::session_navigation_window_reads_sparse_context_and_redacts_metadata_without_writing ... ok
+test tests::session_output::session_detail_rejects_corrupt_project_identity_instead_of_dropping_attribution ... ok
+test tests::session_navigation::session_search_fts_deduplicates_matches_and_preserves_combined_filters_and_pages ... ok
+test tests::session_index_status::session_file_cursor_rejects_negative_size_and_offset_instead_of_silent_zero ... ok
+test tests::session_index_status::session_file_listing_rejects_negative_size_and_offset_instead_of_silent_zero ... ok
+test tests::sync_target::s3_secret_and_session_token_commit_as_one_change_and_duplicate_slot_is_rejected ... ok
+test tests::session_preview_is_bounded_but_message_search_and_export_use_complete_history ... ok
+test tests::session_search_and_usage_summary_preserve_unknown_values ... ok
+test tests::session_output::session_output_download_and_event_reject_current_credentials_and_auth_syntax_without_echo ... ok
+test tests::session_output::session_output_event_uses_current_scoped_message_and_preserves_empty_or_redacted_content ... ok
+test tests::session_output::session_detail_rejects_negative_token_counts_instead_of_dropping_metrics ... ok
+test tests::session_output::session_output_rechecks_credentials_before_return_and_releases_lock_after_rejection ... ok
+test tests::session_index_status::session_index_status_rejects_corrupt_cursor_mismatched_result_and_missing_receipt ... ok
+test tests::usage_request::usage_request_detail_rejects_tool_source_and_session_identity_collisions ... ok
+test tests::gemini_session::gemini_native_invalid_identity_control_tokens_and_duplicate_json_preserve_valid_prefix ... ok
+test tests::codex_session::codex_native_invalid_identity_version_role_ordinal_and_usage_keep_valid_prefix ... ok
+test tests::session_output::session_output_event_limit_and_credential_lock_do_not_create_partial_outputs ... ok
+
+test result: ok. 145 passed; 0 failed; 4 ignored; 0 measured; 1593 filtered out; finished in 34.04s
+
+

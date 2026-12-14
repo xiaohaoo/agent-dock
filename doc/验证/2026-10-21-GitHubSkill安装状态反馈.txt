@@ -1,0 +1,23 @@
+# GitHub Skill 安装状态反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/skill-github-installer.tsx`
+- 关联需求：M9、M10、M11、M16
+- 关联实现方案：§12.3、§20.2 I221
+
+## 实现证据
+
+1. 后台安装状态读取失败和安装失败通过 destructive `Alert` 分层展示，并保留操作 ID 与原错误文本。
+2. 仓库 URL、分支、仓库 ID、树 SHA、目录列表、操作归属和发布阶段校验未改变；取消、恢复和重新查询仍沿用原门禁。
+3. 错误状态不会显示安装成功，也不会自动重新发起 GitHub 下载或发布。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 GitHub 网络、Tauri/WebView、原生 Skills 目录、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善 GitHub Skill 安装状态反馈，不扩大远程来源、原生发布或跨平台兼容范围；M9/M10/M11/M16 仍按真实环境和既有契约逐项验收。

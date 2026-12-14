@@ -1,0 +1,16 @@
+# 模型聚合别名验证
+
+## 范围
+
+为聚合模式增加受控的模型别名映射。别名只能指向已启用、路由资格为 allowed、验证状态为 verified 且包含目标模型的 Provider，并且 Provider 必须是该工具启用的 aggregation 成员。保存、更新和删除均使用 revision CAS 与 operation ID 幂等。
+
+## 证据
+
+- `tests::routing_queue::routing_model_alias_is_cas_protected_and_resolves_to_actual_model`：创建聚合成员、保存别名、重放同一 operation ID、验证陈旧 revision 冲突、删除别名，并确认路由候选解析为实际模型。
+- `repository/routing_repository.rs`：请求模型命中别名时限制到别名 Provider，返回实际模型；上游请求准备阶段将 `model` 替换为实际模型，日志仍保留请求模型。
+- `components/routing-alias-editor.tsx`、`api.ts`：页面和类型化 API 已接通新增、编辑、删除和 Provider/模型选择。
+- `npm run build`：TypeScript 检查和 Vite 构建通过。
+
+## 边界
+
+本轮只完成 Agent Dock 数据库和路由内部映射。原生工具模型列表写入、真实工具版本契约、完整多 Provider 聚合响应和桌面端到端验证仍未完成，不将该夹具视为生产兼容性证据。

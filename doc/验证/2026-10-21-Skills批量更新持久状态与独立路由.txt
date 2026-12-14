@@ -1,0 +1,23 @@
+I171 Skills 批量更新持久状态与独立路由
+日期：2026-10-21（Asia/Shanghai；浏览器 UTC 日志可能为 2026-10-20）。
+关联需求：M11，整项未完成。唯一验收入口：需求开发第 9 章。设计合同与实施结果：实现方案 §12.3、§20.2 I171 及命令表。
+
+生产修改：src-tauri/src/domain/skill.rs、repository/skill_repository.rs、repository/skill_recovery_repository.rs、application/skill_recovery_service.rs、commands/skill.rs、lib.rs、tests.rs 与 tests/skill_update_status.rs；src/api.ts、src/routes.ts、src/components/skill-update-panel.tsx、skills-page.tsx、skill-recovery-panel.tsx、agent-dock-workspace.tsx。无新增依赖或迁移；数据库仍是固定 config/config.db。
+
+后端：新增主窗口 UUID v4 只读 skill_update_status，在同一数据库事务快照读操作与白名单游标，核对 skill_install/app/无 owner_id、合法动作、原请求哈希和目标/逐项结果唯一性、归属与数量。新完成游标额外保留原 action/targetList，重开时检查请求摘要；旧完成结果无目标仅只读展示，不构造修订或恢复参数。未完成 apply 仍按原检查点恢复；启动时未终态 check 分类 failed、不可恢复且不自动联网。状态查询不读取 Skill 文件、不执行网络或工具、不修改业务数据。
+
+前端：/skills/updates 为独立页面，列表与安装恢复区进入该页；删除恢复区原一击直接执行批量恢复的入口。目标选择为草稿，开始或恢复均确认目标 ID/修订/动作；首次提交原位登记 operationId，刷新或深链接仅查原任务。所有状态/取消/结果核对原 ID、动作、目标和代次；读取失败清旧结果及操作入口，动作未知只重读，不自动重发。取消与在途更新共用 busy 所有权，取消返回不会提前解锁更新，原子发布不可强制取消。结果不依赖当前分页、选择或后续 Skill 修订，旧版历史结果只读展示。错误提示和进度采用真实第三方 shadcn/ui 与主题令牌，沿用已读取的本地 TypeUI Fundamentals，未调用远程 TypeUI MCP。
+
+实际执行：
+1. CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0，cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -- -C debuginfo=0 最终通过。测试产物 tauri_app_lib-b56a22326e873c38.exe；保留既有 write_memory dead_code 警告。日志 .playwright-mcp/skill-update-status-compile.txt。
+2. 最终产物 tests::skill_update_status:: 7 passed、0 failed、1182 filtered：原 running/完成重开与重复只读；原 apply 恢复摘要与目标核对；旧终态不猜修订；缺失/非法 ID、错误 owner/kind/非批次游标拒绝；错误结果 ID/动作/状态/目标/空/重复/缺失拒绝；取消项不补造进度；重开后中断 check 分类 failed、不自动重发。日志 skill-update-status-tests.txt。
+3. skill_update_ 定向回归 13 passed、0 failed、1176 filtered（包含上一步 7 项，不重复计为新增）；tests::skill_update_cancel:: 3 passed、0 failed、1186 filtered；application::skill_install_service:: 28 passed、0 failed、3 ignored、1158 filtered；tests::skill_recovery:: 13 passed、0 failed、1 ignored、1175 filtered；batch_update_recovers_published_directory_after_database_restart 1 passed、0 failed、1188 filtered。恢复辅助子进程由父测试真实执行；三个生产公网条件项本轮未执行。日志 skill-update-regression.txt、skill-update-cancel-tests.txt、skill-update-service-tests.txt、skill-update-recovery-tests.txt、skill-update-directory-recovery-tests.txt。
+4. npm run build 最终通过，日志 skill-update-status-build.txt；单独 lazy 更新页 16.49 kB，主 chunk 583.49 kB 保留既有体积警告。早期 progressTotal 可选类型未收窄导致构建失败已修，最终通过。cargo check --manifest-path src-tauri/Cargo.toml --offline 通过（19 条既有 dead_code 警告），日志 skill-update-status-check.txt。cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check 通过，日志 skill-update-status-fmt.txt。
+5. 真实生产 Workspace/HashRouter/shadcn，IPC/原生关闭事件显式替身。16 组交互通过：选择后明确确认/Escape、单次 check/原目标/持久地址、刷新只读、结果独立分页、原 ID 二次确认恢复、读失败清旧与显式重读、错误 owner/id/item/plan/resume 拒绝、非法/重复 operationId 不发 IPC、写响应丢失不重发、重新进入原 ID 取消、原计划不能降级旧版收据。报告 .playwright-mcp/skill-update-ui.json，脚本 verify-skill-update.js，夹具 skill-update-workspace.html/.jsx、skill-update-fixture-body.txt、create-skill-update-fixture.cjs。最终报告直接从工具执行结果保存，避免 Vite 页面热重载清除 window 中临时报告。
+6. 10 组边界通过：返回与原生关闭替身保留目标草稿、关联复选框标签至少 44 px、列表入口独立导航、提交时 history busy 守卫、在途更新取消不提前解锁、旧终态深链接只读、换任务迟到失效、发布阶段不可取消、只读离页不自动取消。报告 skill-update-boundaries.json，脚本 verify-skill-update-boundaries.js。早期脚本误用“继续编辑”而正式全局确认实际按钮为“取消”，修正定位后完成通过；beforeunload 工具消息可能提前让出，后续 evaluate 确认报告完整，不把单条 modal 消息当作全部通过。
+7. selection/running/recovery_required/completed/status-error ×light/dark ×1100/390 px 共 20 组通过，无文档横向溢出；表格使用内部横向滚动，避免哈希在窄列逐字断开。操作按钮最低 44 px；复选框自身是 16 px，通过绑定标签提供至少 44 px 目标，不将其误当普通按钮。已检查启用文字浅色对比度最低 4.741667、深色最低 6.572115；逐祖先合成半透明背景，排除禁用文字，不代表完整 WCAG。原进度卡浅色说明约 4.27，已局部改用正文色并重跑通过。报告 skill-update-visual.json，脚本 verify-skill-update-visual.js；10 张 skill-update-{state}-{theme}-390.png。已目视浅色 completed 390 px 截图；真实桌面字体/缩放仍待验证。
+8. 两主题×1100/390 px 确认框 4 组通过，边界不越屏、按钮至少 44 px；报告 skill-update-dialog.json，截图 skill-update-confirm-{theme}-{width}.png。Enter/Escape/默认返回焦点包含第 5 项。
+9. git -c core.safecrlf=false diff --check 最终通过，日志 skill-update-status-diff-check.txt；大量既有未提交和未跟踪改动保留，无重置、清理或提交。
+
+未验证：真实 Tauri IPC/原生关闭、桌面 WebView、生产 GitHub DNS/TLS/限流与真实更新联合链路、完整键盘/屏幕阅读器、macOS/Linux；本轮未运行完整 Rust 库回归或公网请求。隔离 SQLite/文件测试与浏览器 IPC 替身分别证明各自边界，不能据此宣称完整外部业务已验收。
+未完成：M11 整项及其他来源、原生自动同步、完整备份/恢复/跨设备与跨平台验收继续保留原状态，项目总体目标仍进行中。

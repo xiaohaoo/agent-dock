@@ -1,0 +1,50 @@
+I385 会话真实桌面验证与全文搜索
+日期：2026-11-10；关联S2/S4～S7/S9/S10；合同：实现方案§13.2 I385及§20.2 I385发现与局部决议。
+
+一、范围与环境
+
+当前工作树npm run build后，cargo build --offline -j 1 --features tauri/custom-protocol重建嵌入前端资产的Windows debug程序，复制到全新dist-portable-smoke-I385-sessions-20261110目录。正式启动创建固定config/config.db和config/webview，无WEBVIEW2_USER_DATA_FOLDER覆盖。使用实际WebView2 142.0.3595.94、Tauri IPC、SQLite和页面，不替换API、不注入模拟成功。
+
+CLAUDE_CONFIG_DIR/CODEX_HOME/GEMINI_CLI_HOME/HERMES_HOME仅在本轮子进程环境中指向隔离native子目录，不变更用户全局环境、原生日志或已有程序数据。启动会执行现有只读工具版本探测，本轮不将其作为原生兼容验收。没有真实Provider、认证凭据或上游请求。
+
+正式窗口关闭且确认进程已结束后，Node内置SQLite仅向本轮隔离库植入确定性合成索引：主会话270条、同来源第二会话2条、大会话24000条（正文约94MiB）。消息包含文本、思考、工具调用/失败结果、内联图片引用、空正文及第270条搜索标记。两个合成原始文件保存在该目录config/sessions，仅用于核对索引删除不改文件；这些文件不冒充原生CLI兼容样本。来源哈希与固定消息身份见.playwright-mcp/session-desktop-I385-seed.json。
+
+二、中间失败与发现（保留，不计通过）
+
+前端构建b9a1c8dc-3ab9-42d4-95d3-2b6673add5d9完成exit0，Vite 12.11秒，保留既有主chunk大小告警；日志session-desktop-I385-frontend-build.log。首次原生构建97a07441-da8f-4d9f-a5f0-1cac103ed3ea完成exit0，3分41秒，28条既有告警；日志session-desktop-I385-native-build.log。
+
+首次启动脚本0623406d-2938-4f6a-b593-31c8d58a4666因Windows PowerShell将无BOM中文脚本按ANSI解析失败exit1，未执行文件创建/应用启动；改为UTF-8 BOM后bootstrap db15e56a-9d6f-4564-8745-4b6dca3478b4实际进程42268正常退出exit0。Playwright MCP transport closed，未连入应用；采用已有本机Playwright包和CDP连接回环61085，不安装或升级依赖。
+
+首次bootstrap检查误等Provider管理标题，实际首页为总览，超时失败；改等实际本地已连接状态，正式截图/IPC路径及正常窗口退出通过，9bd57ba1-53d7-482b-b864-a568c8fd5908 exit0，JSON与PNG见session-desktop-I385-bootstrap.*。seed b5a8754c-8813-43fe-aead-acc7c8d2f87b完成exit0，共24272条，未编辑活动库。
+
+第一轮页面审计标题搜索返回唯一会话；紧接消息搜索的旧结果尚在时断言按钮数量3!==1失败，证据session-desktop-I385-audit-first-failure.*。增加等待结果后仍超过30秒，后续真实IPC最终正确返回主会话，证据session-desktop-I385-audit-search-timeout.*。初始化/路由切换也曾观察等待连接，后续恢复；没有证据将所有等待归因于单一根因，不宣称已定位初始化问题。
+
+原Repository消息检索使用逐会话相关EXISTS。只读Node SQLite计划证据session-desktop-I385-query-plan.json确认相关子查询形态；IN命中会话集合为独立LIST SUBQUERY，同库完整参数样例约3ms。该计划和数字仅属于Node SQLite，不等价于Rust bundled或真实IPC性能。先登记§20.2决议，再将FTS分支改为参数化id IN集合，短词fallback、其他筛选、排序及分页保持。新增session_search_fts_deduplicates_matches_and_preserves_combined_filters_and_pages覆盖多会话多命中、超过详情窗口的命中、归属去重、工具/目录/时间/标题过滤、两页、无命中、中文短词和精确会话过滤。
+
+三、后续验证结果
+
+会话相关后端任务4110d0e1-c3b9-4540-929a-b1349ed15317已取得exit0：143通过/0失败/4忽略，39.18秒，1578项不在本次过滤范围。新增FTS去重/组合筛选/分页测试包含在通过集合，日志session-desktop-I385-session-tests.log。4项显式外部环境测试未运行，不算已验证；本轮未重跑完整后端套件，I383旧全量失败及I378待定位不因此关闭。
+
+最终重建先遇57870865-2096-4f94-89df-4aed75f3e295命令解释错误exit1，空构建日志，未计通过。改为显式PowerShell脚本后监控工具报告访问错误，遵循command-monitor规则改用原生命令跟踪，不再次调用该工具。原生命令session46247最终exit0，3分30秒；29条告警包括28条既有告警及linker stdout提示，日志session-desktop-I385-native-build-final.log。最终隔离程序SHA256=002b04c77b60ad6ad1ada0115e15818570cf515ceedf71b0b2818b4927791f84。复制前核对旧进程已关闭，未重植整库或清空现场。
+
+第一次最终程序审计消息搜索197.32ms正确返回；随后失败步骤断言超时。查明合成夹具使用isError而既定I85合同使用is_error，生产兼容范围不扩展；保留audit-fixture-failure.*，正常关闭PID84808并取得exit0后仅修改主会话sequence=3的一条metadata_json。变更前后与关闭进程见session-desktop-I385-amend-fixture.json。后续全部桌面结果来自修正后的同库。另一次全部折叠定位失败是脚本误判默认展开状态，实际默认折叠，改为展开再折叠，保留audit-fold-selector-failure.*；没有修改产品行为。
+
+真实Tauri/WebView2最终审计session8172之前一轮因折叠选择器失败exit1；后续saveAs调用失败也保留audit-saveAs-failure.*。WebView2实际已将文件写入指定下载目录，Playwright远程CDP的saveAs寻找自身临时路径失败。最终脚本为每次运行创建独立空下载子目录，通过实际download事件、最终文件内容和摘要核实，未用后端字符串自行写文件冒充下载。最终audit脚本exit0，JSON/日志session-desktop-I385-audit.*与audit-final.log：
+- 标题搜索唯一命中，消息FTS搜索第270条唯一命中；最终从点击到结果141.62ms（另两轮127.63/185.83ms）。这些是同库、当前调试程序的页面观测值，不是通用时延保证；没有给旧程序建立精确基准，不声称已证明所有等待根因。
+- 初次详情200/270；独立大纲翻到第6页，定位尚未加载的#269事件，出现上下文窗口后返回原列表；再加载至270/270。会话内搜索命中全部索引中的唯一尾部消息，全部展开/折叠切换成功，明确is_error工具结果显示含失败事件。
+- IPC完整产物包含270个有序事件，真实WebView下载14232字节，文件全文与后端artifact一致。SHA256=3065f55d72828a2f54b1c919578e10cdd1d82743d5dcfffda151c98b890888e6，路径见audit.json，不依赖Playwright saveAs。
+- UI报告复制完整会话成功后，PowerShell STA实际读取系统剪贴板，仅记录摘要/长度/比对结果，不输出正文。原始字节摘要不同：Windows UnicodeText将1119个LF转换为CRLF，11664对10545个UTF-16字符；只规范化CRLF为LF后与已下载产物全文完全一致。见clipboard.json与保留的clipboard-raw-mismatch.json；不能称系统剪贴板与下载原始字节一致。此轮未触发不可用剪贴板降级，也未验证单轮复制。
+
+真实在途取消与删除：session-desktop-I385-cancel-delete-navigation-failure.*保留首轮失败及已通过的取消证据。24000条大会话导出时实际页面请求取消，未注入延迟；原操作7026e6a8-b47b-460c-b84d-0aa37d4d7e13终态cancelled、cancelRequested=true、ownerId为大会话、不可再取消，已到545/24002工作单元。页面显示未生成下载。此轮随后脚本直接改hash但未等新会话标题，实际点击旧大会话按钮，二次确认后真实收据删除了大会话而非预期主会话，断言失败；不将其改写为主会话成功，也不重新植入被删数据。尚无证据认定生产删除跨越了确认范围。
+
+最终删除脚本等待目标会话标题、200/270正文、入口地址sessionId和来源预览，再交互。曾因h1/h2同名导致严格选择器失败，保留delete-heading-failure.*；限定h2后最终exit0，见delete-final.*：
+- 剩余两个会话按UTC日期分别显示2026-11-09/2026-11-08，按稳定目录合为C:\I385-fixture\project。未覆盖真实项目名称、未知日期、全部分组边界。
+- 主会话二次确认返回检查后真实IPC仍可读取；重新确认后原收据a481ac9a-c012-4ce4-a987-2b10ee47b98d核对实际删除1会话/270消息。同来源第二会话保留2消息，范围indexed_sessions。原文件与缓存保留提示有展示，未开放删除原文件。
+
+正式关闭PID41256（原生session89110 exit0）后重启PID57320，restart-check最终exit0：两个已删除会话通过真实IPC返回not_found；同来源第二会话2条完整保留；取消原操作仍cancelled且原归属不变；真实原删除收据页面显示已核对完成和实际删除1。两个config/sessions原始marker文件哈希均仍为b7aaedb42ea9d4faa30ecfd6e0aaa83cb023f246110ab809269b9899ed8eca3f。中间首次检查误在Playwright跨evaluate边界后读取领域错误对象，字段丢失失败，保留restart-error-boundary-failure.*；改为在真实页面捕获原IPC对象后核对，并未替换API或改变错误语义。最后正式窗口关闭，session64155 exit0，最终无本轮Agent Dock进程残留。真实页面截图为main.png、delete.png、restart.png。
+
+最终两个Rust变更文件rustfmt --check与git diff --check通过。session-export-I382-traceability.cjs最终核对77项编号无缺失/额外/重复，271处本地映射链接均存在。以上只提升本节明确覆盖的Windows合成索引真实桌面子范围，不改变77项整项状态。
+
+四、范围限制
+
+合成SQLite数据不证明原生日志格式/索引来源兼容、真实账号或恢复命令；没有植入历史用量，本轮不能证明删除保留非空历史用量。未逐项展开核验所有消息类型、内联图片解码、完整轮次/单轮复制及读屏。真实WebView测试也不能替代macOS/Linux、系统密钥链有秘密场景、正式release/便携包或全部77项验收。I378间歇失败仍待定位，其他业务及外部门禁保持。

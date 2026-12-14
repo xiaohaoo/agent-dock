@@ -1,0 +1,30 @@
+# 项目原生 Skill 执行权限续交
+
+日期：2026-10-28
+
+## 范围
+
+验证项目原生续交在目标正文已经达到 `after_hash` 时，仍会重新核对并恢复 Skill 执行权限计划；普通文件仍保持原有跳过正文重写行为。
+
+## 实现位置
+
+- `src-tauri/src/application/project_projection_service/publication.rs`
+- `src-tauri/src/application/project_projection_service/recovery.rs`
+
+续交的 after 正文分支先调用 `restore_skill_executable`，再跳过正文发布。首次发布和实际需要重写的续交也复用该函数。
+
+## 验证结果
+
+执行：
+
+```text
+cargo test --offline --lib project_projection_service::publication::tests -- --nocapture
+```
+
+结果：3 passed，0 failed，1470 filtered out。
+
+随后执行项目投影定向回归：42 passed，0 failed，1431 filtered out。
+
+## 边界
+
+本证据在 Windows 临时目录验证了执行权限计划查找和目标存在分支；Windows 没有等价的 Unix 模式位，因而不代表 Unix 实际权限读回。真实生产 Skill 目录、CLI、Tauri/WebView、系统密钥链、跨进程竞争和 macOS/Linux 联合仍未验证。项目 Skills 删除/禁用清理、目录形状转换、非 ASCII 文件名、默认路径和跨设备重关联继续按既有门禁处理。

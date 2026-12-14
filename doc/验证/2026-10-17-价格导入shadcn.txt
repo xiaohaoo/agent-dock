@@ -1,0 +1,9 @@
+验证对象：`src/components/pricing-importer.tsx`。
+
+models.dev 价格预览中的来源 URL、获取时间和 SHA-256 校验信息改用第三方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardContent`，保留真实下载、取消、来源选择、用户价格保护、复杂计价拒绝和幂等导入逻辑。
+
+验证结果：
+
+- `npm run build` 通过。
+- `git diff --check` 通过；仅有工作区既有换行符转换提示。
+- 未执行真实桌面文件交互、网络中断恢复和屏幕阅读器端到端验证。

@@ -1,0 +1,51 @@
+Agent Dock I301：项目配置正文组合
+日期：2026-10-27
+关联需求：P6/P7/P13/P14/M3/M4/M8/M15；唯一验收入口：doc/需求开发.md §9。
+设计：doc/实现方案.md §12.4 I301、§20.2 I301。
+
+实现位置与行为
+1. application/project_projection_service.rs 消费真实 ProjectApplyPlan 冻结来源，组合 Provider/MCP/Prompt 原生正文。ProjectService::compose_projection 仅供后端使用，无新增 IPC、依赖、迁移或前端行为。
+2. 原文件、目标正文和归属材料使用后端私有 SecretValue；来源集合与计划不增加 Debug/Serialize/IPC。凭据检查作用于注入前的非秘密来源，凭据库存和值、数据库计划在生成前后复核。
+3. Claude JSON、Codex TOML、Gemini dotenv/认证 JSON 沿用既有契约。Codex Provider/MCP 及 Gemini 认证/MCP 共用文件只输出一次，保留用户字段与注释；重复组合字节不变。
+4. MCP 按旧归属核对实际节点，未知、外改、跨工具或跨路径收据拒绝；禁用、省略及仅剩旧归属生成真实移除，已不存在节点不要求重新读取旧凭据。
+5. Prompt 按有效启停与 (sort_order, UUID) 排序，i64 到 i32 受检转换；旧 manifest 核对整区和逐段摘要，区外字节保留。单项非空/1 MiB，合计 8 MiB/200 项。
+6. 目标集合必须完整、规范路径唯一、CLI/契约身份一致；最多 8 文件，原/目标正文分别最多 64 MiB。原文预算在解析前检查。快照路径不属于完整输入集合、摘要损坏或原哈希漂移时停止。
+7. Provider 仅支持明确记录且启用的唯一 default 映射和 API Key 直连；未记录模型、多模型、非 default、无 Provider、路由/聚合均稳定拒绝。存在 Skill 元数据或旧目录归属时稳定不支持，不跳过目录宣称成功。
+8. compose_from_paths 只读实际文件并核对可选 expected hash，不承担实际工具路径授权或当前 CLI 探测。生成不写文件、不登记 pending、不改绑定；测试另调用 I300 登记验证非秘密文件计划兼容。
+
+实际验证
+- cargo test --offline --manifest-path src-tauri/Cargo.toml --lib project_snapshot:: -- --nocapture
+  118 passed；0 failed；0 ignored；1323 filtered out；50.13 秒。
+  新增 18 项包含于 118 项，不累计计数。原始输出：2026-10-27-项目配置组合-测试原始输出.txt。
+- cargo check --offline --manifest-path src-tauri/Cargo.toml
+  exit 0；11.73 秒；72 条未使用代码警告保留，包括未接生产编排的正文组合及计划接口。
+  原始输出：2026-10-27-项目配置组合-Rust检查.txt。
+- 对新增服务和 project_projection 测试运行定向 rustfmt；未重排其他源码。
+- git -c core.safecrlf=false diff --check 通过；核对 §9.2 仍为 77 个唯一稳定需求、8 项 I301 设计/证据映射、18 项新增测试及证据链接；新增服务、测试和本记录无行尾空白。
+- 本轮无前端变更，未运行前端构建或浏览器替身验证；未重复 Rust 全量测试。
+
+18 项新增行为测试（src-tauri/src/tests/project_snapshot/project_projection.rs）
+1. Prompt 空/禁用来源及单项、总量预算。
+2. Prompt 逐段收据摘要损坏拒绝，区外外部编辑保留。
+3. 真实双工具计划组合到 I300 非秘密意图登记，文件与绑定零发布。
+4. 文件快照哈希/跨路径/损坏及原生解析错误拒绝。
+5. 未记录/歧义模型、无 Provider、禁用绑定及路由/聚合拒绝。
+6. Skill 元数据及旧目录归属门禁。
+7. 完整唯一文件集、逻辑身份、规范路径和 CLI/契约身份。
+8. 同 revision 来源漂移及生成期间数据库变化拒绝。
+9. 非秘密来源检查、密钥链缺失与真实凭据注入不误报。
+10. 生成期间密钥链值轮换拒绝。
+11. 损坏、跨工具或跨路径的归属收据拒绝。
+12. 原文件预算在解析前拒绝。
+13. 只读路径入口读取真实文件并拒绝过期 expected hash。
+14. 三种工具原生格式、共享文件与用户字段保留。
+15. 复用旧收据重复组合字节不变。
+16. 资源禁用、快照外省略、孤立旧归属及节点已不存在。
+17. Prompt 顺序及窄化溢出拒绝。
+18. 未知或外改受管节点拒绝。
+
+验收边界
+- 已完成且已验证（局部）：上述后端生成、门禁和 Windows 隔离 SQLite/文件/内存凭据行为。I301 的 Prompt 需求引用核对 §9.2 后由误写的 M6 更正为 M8、M15；未新增或重编号需求。
+- 已完成但未验证：通用组合代码在真实 Tauri、系统密钥链、原生 CLI 和 macOS/Linux 环境的运行；隔离文件格式测试不能作为工具实际加载证据。
+- 未完成：当前 CLI 与实际工具路径授权、全部目标锁及原哈希重核、恢复点/原子发布、文件/ownership/绑定联合事务、生产恢复界面、Skills 目录清单与字节、历史正文恢复及跨设备重关联。
+- I301 纯生成和 I300 意图登记均不开放生产项目原生发布；ProjectService::apply 仍明确返回原生投影待处理。关联需求及全部 77 项整项状态不提升。

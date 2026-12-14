@@ -1,0 +1,98 @@
+I296 项目应用准备与延后提交（2026-10-26）
+
+关联需求：P13/P14；唯一验收入口为 doc/需求开发.md 第9.2节。
+设计位置：doc/实现方案.md 第12.4节 I296、第20.2节 I296 输入缺口、第9章、第22章。
+
+一、实际工程发现与约束
+
+项目既有 project_apply 在同一事务直接更新内部工具/三类资源绑定并保存原操作及回滚点，
+返回 committed_pending_native_projection，未执行工具原生文件发布。
+I295 已补齐同文件组合，但单资源 Provider/MCP/Prompt/Skill 服务各自管理 pending 和收据；
+不能直接顺序调用并冒充项目原子发布。
+
+ProjectToolSnapshot 当前没有 tool_provider_bindings 的默认模型、模型映射与工具专属配置。
+不能以 Provider 首个模型或当前模型映射代替保存项目时的选择；已在实现方案第20.2节登记输入缺口。
+本轮不扩大原生文件/网络/凭据能力，不添加项目发布 IPC，不报告原生成功。
+
+二、实现与调用关系
+
+Application：ProjectService::prepare_apply / apply_prepared。
+Repository：Database::prepare_project_apply_plan / apply_prepared_project_plan。
+计划定义和检查/提交核心均在原 repository/project_repository.rs。
+ProjectApplyPlan 为进程内类型，无 Deserialize/Serialize/Debug，字段私有。
+只读 accessor 提供有效快照、预检结果、最初来源观察摘要与实际项目 revision。
+
+计划冻结：
+- 自有请求副本与原 requestHash；调用者修改其原变量不能改变计划。
+- 读取时实际项目 revision 与完整原项目快照的规范化摘要。
+- I293 最初完整绑定观察摘要，包括处理后跳过的工具及快照外完整绑定。
+- I294 决议后的有效快照与摘要、原预检结果。
+
+准备只读取与校验，不登记 operations、pending 或回滚点，不改工具/资源绑定。
+原检查/决议逻辑提取为 read_project_apply_plan；原 project_apply 仍在原单事务复用此核心，
+原旧请求字段省略/摘要、预检收据、冲突决议、KeepLocal、回滚点及原ID重放保持。
+非预检准备与提交均检查已有原生路由接管门禁，避免先准备文件后才发现接管冲突。
+
+延后内部提交：
+1. 同一 SQLite IMMEDIATE 事务先核对原ID收据并重放；已提交后不再读取新来源覆盖原结果。
+2. 重新读取当前项目/冲突/完整绑定并生成有效计划。
+3. 比较实际项目版本、完整原快照摘要、完整原观察范围和有效快照摘要；任一变化整批拒绝。
+   即使旧请求没有 expectedProjectRevision / expectedCurrentStateHash，准备时的实际观察仍受保护。
+4. 复用原内部更新、回滚计划和成功收据；事务失败不返回成功。
+
+有原ID收据的请求不能再次成为准备意图；同ID改请求仍返回 operation_id_conflict。
+prepare 与 apply 共用原 Application 校验，不增加宽松入口。
+原生 pending 状态未被清除：非空内部提交仍返回 committed_pending_native_projection。
+该接口不能证明文件已经发布；后续联合原生提交必须核对实际 pending、归属与文件收据。
+计划不跨重启持久化；测试持有进程内计划重开同一 SQLite，只证明收据重放能力。
+
+三、13项新增真实SQLite测试
+
+文件：src-tauri/src/tests/project_snapshot/prepared_apply.rs。
+
+1. 准备准确返回有效快照/差异/摘要/项目版本；重复准备/丢弃均不创建操作，不改绑定或pending。
+2. 原请求变量修改后提交仍使用冻结原UUID/请求；提交后同计划重放，SQLite重开和来源变化后仍重放原结果。
+3. 无前置字段的旧请求准备后，项目revision或快照正文变化均拒绝；不盲用冻结正文覆盖现状。
+4. KeepLocal下快照外绑定新增/移除/修订、Provider版本变化均因完整观察变化拒绝。
+5. KeepLocal跳过工具后，仍核对原工具完整资源范围，不能缩小为有效空列表。
+6. MCP/Prompt/Skill混合保留/使用当前版本生成有效快照，准备零绑定变更，提交后值与计划一致。
+7. preview_only仍只持久化预检收据；全部跳过的空有效计划按原规则committed且无原生pending。
+8. 成功收据SQL语句故障和真实外层COMMIT失败均整批回滚，原计划/UUID重试成功，原回滚接口恢复绑定值。
+   外层COMMIT失败通过测试表的DEFERRABLE INITIALLY DEFERRED外键在原成功收据触发器插入悬空引用注入；
+   明确断言 database_commit_failed，不以普通语句失败冒充COMMIT失败。
+9. 已用操作ID不得重新准备；同ID变更策略拒绝，原应用入口也拒绝。
+10. 两个线程同计划并发提交，收据相同且工具绑定revision仅递增一次。
+11. 明确确认、UUID、项目ID、版本上限、哈希及哈希/版本配对校验沿用原入口。
+12. 准备后出现原生接管标记，延后提交和重新准备均拒绝且不改绑定。
+13. 准备后项目或其快照删除，返回not_found；不以进程内冻结副本伪造可提交来源。
+
+四、验证结果
+
+工作目录：C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri。
+
+cargo test --offline --lib project_ --quiet
+首次12项新增与原项目回归：72 passed，0 failed，0 ignored，1290 filtered out，12.52s。
+追加缺失来源测试及准备阶段接管复核后最终：
+73 passed，0 failed，0 ignored，1290 filtered out，16.74s，exit 0。
+库总数1363；该命令只覆盖项目相关子集，不是全量Rust库验证。
+保留既有Hermes write_memory dead_code警告；本轮没有新增失败测试。
+
+cargo check --offline --quiet
+exit 0。保留19项既有dead_code警告及4项新增通用准备/延后入口、计划accessor/字段未接生产编排警告；
+没有用allow隐藏尚未接入的状态。原project_apply生产调用已复用提取的检查与提交核心。
+
+项目根目录：
+rustfmt --edition 2024 --config skip_children=true --check src-tauri/src/application/project_service.rs src-tauri/src/tests/project_snapshot/prepared_apply.rs
+exit 0。
+project_repository.rs仅对新应用接口与提取核心做定向rustfmt；无关函数保持原格式。
+git -c core.safecrlf=false diff --check
+exit 0。未跟踪相关源码另核对行尾空白。
+本轮没有修改前端，不重复前端构建与浏览器替身验证；没有执行真实原生CLI或系统密钥链测试。
+
+五、交付状态
+
+已完成且已验证（局部）：通用只读准备、冻结来源、延后内部提交、实际SQLite失败与幂等恢复，以及原项目相关回归。
+已完成但未验证：本次通用模块在生产目录/真实用户SQLite数据及macOS/Linux上的运行；当前证据为Windows隔离SQLite测试。
+未完成：项目原生多资源发布、文件/归属/项目绑定联合终态、Skills目录联合、历史正文恢复和跨设备重关联；准备接口的Tauri/原生工具生产编排尚未接入。
+待补齐：项目快照的模型映射/工具专属配置输入与旧格式策略，已登记实现方案第20.2节。
+本增量不提升P13/P14和全部77项整体验收状态，目标继续推进。

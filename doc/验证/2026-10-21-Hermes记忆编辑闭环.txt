@@ -1,0 +1,37 @@
+I173 Hermes 记忆编辑闭环
+日期：2026-10-21，Asia/Shanghai
+关联需求：S13、T14；整项均保持未完成。全局开发目标保持 active。
+设计位置：实现方案 §12.2、§20.2 I173（接口/编辑/恢复点身份决议）、§22 命令表。
+
+实现
+1. 延续精确版本 Hermes Agent 0.22.2、当前绝对 HERMES_HOME（未设置时既有默认profile）下 memories/MEMORY.md 和 USER.md 的整文件合同。未初始化profile目录不创建。版本进程必须正常退出；版本/唯一候选未核实仍只读。
+2. 原独立 /prompts/hermes 路由，直接使用第三方 shadcn/ui Card/Textarea/Dialog/Button/Alert。缺失文件进入同一真实编辑器；保存准备/确认/提交/失败有明确反馈，默认聚焦“返回”，Escape不发布。遵循已读取的本地 TypeUI Fundamentals；未宣称调用远程 TypeUI MCP。
+3. 保存期间保留原编辑器和草稿；全局busy变化不触发隐式读取。明确确认后冻结operationId/kind/expectedHash/content及正文SHA-256。切文件、取消、重读、返回和恢复导航保留现有草稿保护；提交阶段禁用离页，不强行中断发布。
+4. 读取响应核对两文件身份、正文SHA-256和2MiB边界；失败清除旧正文，离页迟到响应不污染新页。保存响应核对原ID/类型/路径/内容摘要；published/committed须再读取持久原任务收据才报告成功，unchanged须原摘要等于目标摘要。
+5. 响应中断不自动重发。not_found仅表示当前数据库未登记：可以再次明确确认同一冻结请求，改正文换新ID；已登记的未知/恢复状态冻结编辑和保存，提供只读原ID核对和既有工具配置恢复入口。未承诺本轮编辑器草稿/ID在进程重启后恢复；后端pending仍可从工具恢复入口处理。
+6. Application共享ExportSafetyService对待写正文及原两文件执行已登记凭据/账号/编码及认证语法检查。凭据锁→备份锁→目标锁，库存和密钥值在创建pending前、备份后发布前、发布后及终态事务内复核。危险正文/缺少密钥/锁忙在pending前拒绝；发布后失败保留原pending和恢复依据。
+7. 新主窗口hermes_memory_status(UUIDv4)只读数据库元数据，不读目标文件/密钥链，不返回正文。一次事务核对原config_publish/tool/owner_id空、Hermes工具、固定版本、请求哈希、before/after摘要、pending文件计划及终态收据。旧缺少beforeHash任务拒绝专用核验，仍保留通用恢复入口。普通operation_status原行为不改变。
+8. 真实发现的旧缺陷：恢复点计划只允许tool.xxx，原Hermes传hermes/MEMORY.md导致已有文件保存实际失败。本轮改用hermes.memory.<规范化完整目标SHA-256>作为内部恢复点身份，区分profile和文件；不放宽共享校验或改变公开路径。ADBK密文包仍绑定原目标/原字节，首写和每操作回滚恢复点保留。
+
+验证与证据
+- 最终前端npm run build（tsc+Vite）通过，Hermes懒加载块12.40kB，既有主块584.28kB体积提示保留。
+- cargo check --manifest-path src-tauri/Cargo.toml --offline通过，19条既有dead_code提示。
+- 库测试以CARGO_BUILD_JOBS=1、CARGO_INCREMENTAL=0、cargo rustc --offline --lib --profile test -- -C debuginfo=0编译；1条既有write_memory dead_code。最终补充测试的结果在本文件末尾追加。
+- Hermes定向14通过、2项子进程辅助忽略；父测试实际运行读取15个隔离场景以及写入各场景，不把子场景另加到测试总数。新增安全拒写、原状态重启/恢复、错误归属/旧摘要拒绝、Service发布/失败回滚共4个普通测试。
+- Service发布测试使用真实SQLite、真实文件/临时文件/生产原子发布和ADBK备份代码；CLI --version为rustc编译的明确进程替身，CredentialStore为内存替身。覆盖已有文件、新建、外部变化、数据库提交失败、原文含凭据、密钥变化和失败版本进程；后续补充USER.md场景及只读状态不计算现存文件哈希的断言。
+- commit_failure通过SQLite触发器阻止committed，验证已发布文件、recovery_required、数据库重开、原ID ToolService回滚和原字节还原。密文测试遍历真正的encrypted_backup_dir、断言恰为两文件且ADBK前缀，不含原文；不在父目录做空循环通过。
+- 共享config_pending定向7通过；restore_point名称过滤31通过、1真实密钥链条件项忽略。本次没有执行该真实密钥链条件项。两组存在名称覆盖，不累计为互斥总数。
+- .playwright-mcp/hermes-editor-ui.json：正式Workspace/HashRouter/shadcn + IPC/关闭事件显式替身，9组编辑交互通过。包含新建/确认/Escape/null基线、草稿切换取消、在途不重读且只写一次、响应丢失核对、同ID重试/变内容新ID、恢复冻结/导航、不可信状态及坏正文拒绝。
+- .playwright-mcp/hermes-editor-read-regression.json：原只读8组通过，包括两文件、加载撤下正文/防重复、失败重试、缺失与空文件、迟到成功/失败、按需路由和不写入。
+- .playwright-mcp/hermes-editor-visual.json：editing/new/confirmation/saving/recovery/failure × light/dark × 1100/390，共24组通过；无页面/内容横向溢出，按钮至少44px，已检查启用文字最小对比度浅色4.741667、深色6.938930。已查看浅色390px确认框截图；脚本measure包含编辑器文字，不把此局部测量视为完整WCAG。
+- 最终Rust/构建原始输出：.playwright-mcp/hermes-editor-final-checks.txt。格式检查和git diff --check通过；未运行完整库回归。
+
+失败保留
+- 首次Service已有文件发布失败：.playwright-mcp/hermes-editor-backup-initial-failure.txt。未以平台单文件成功覆盖该失败。
+- 首次前端检查在弹窗退出动画期间以role查询背景编辑器误判，随后DOM核对显示textarea仍在、禁用且正文不变。改为等待dialog隐藏和textarea禁用，再核对草稿；生产逻辑未因此放宽。见hermes-editor-initial-failure.txt。
+
+未验证/未完成
+真实Hermes CLI、Tauri IPC与原生关闭、系统密钥链与本流程联合、真实进程强退、桌面WebView、完整键盘/屏幕阅读器及macOS/Linux未验证。版本兼容范围不扩大。未登记任意自由秘密和不参与锁协作的外部竞态仍遵循既有安全边界。S13/T14及77项整体验收状态不提升。
+
+最终追加核对
+补充USER.md真实Service发布与其他文件保留、状态仅读元数据而不计算现存目标hash的断言后，再次离线编译通过（2m17s，1条既有dead_code）。最终Hermes过滤14通过/2子进程辅助忽略/0失败；父测试实际执行写入8个隔离场景（existing/user/new/stale/commit_failure/unsafe_original/credential_rotation/failed_version），读取15场景。原始输出见.playwright-mcp/hermes-editor-final-user-and-metadata.txt。生产代码未再改变，之前最终前端构建、cargo check和共享配置/恢复点回归仍对应当前代码。最后目标rustfmt --check和git diff --check均exit0，保留既有CRLF提示。

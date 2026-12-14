@@ -1,0 +1,8 @@
+{
+  "format": "agent-dock-portable",
+  "version": "0.1.0",
+  "executable": "Agent Dock.exe",
+  "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+  "configDirectory": "config",
+  "containsCredentials": false
+}

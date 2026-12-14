@@ -1,0 +1,31 @@
+I172 Skills 批量任务历史
+日期：2026-10-21（Asia/Shanghai）
+关联：需求第 9 章 M11；实现方案 §12.3、§20.2 I171/I172、命令表。
+整项状态：未完成。本次只交付既有批量更新任务的历史发现与原任务重开，不代替全部 M11 验收。
+
+设计和实现
+1. Domain：SkillUpdateListQuery(cursor/limit/pendingOnly)、SkillUpdateHistoryView(task/createdAt/updatedAt)。
+2. Repository：skill_update_list 同一 SQLite 事务内按 created_at DESC、operation_id DESC keyset 分页；游标先验证原 app 批次，逐项共用 I171 read_skill_update_status。当前 pending 游标变成终态仍允许续页，不使用 updated_at 排序。
+3. 检查 skill_install/app、owner_id 为空，识别批次动作/目标/检查点/结果标识；排除单安装和清理。损坏摘要、未知动作、动作缺失但仍有批次目标、损坏结果均明确失败，不作为无历史。旧终态无 targetList 可展示只读收据。
+4. Application 校验 limit 1～50 和 UUID v4 游标；主窗口 skill_update_list → Service → Repository，前端仅调用类型化 api.skillUpdateList。无迁移，无网络、文件或操作状态写入。
+5. 正式 /skills/updates 路由新增独立懒加载 SkillUpdateHistory。每页20条、待处理/全部筛选、刷新、续页、原ID重开和新建入口；共用原草稿丢弃确认和 busy 导航保护。历史只读刷新不修改更新 busy。
+6. 前端校验页长度、原批次状态/归属、日期范围、稳定顺序、重复项和游标；初读失败不显示旧列表/伪空成功，续页失败保留已读项并重试原游标；筛选/刷新/卸载使旧响应失效。
+7. 直接复用第三方 shadcn/ui Card/Button/Badge/Alert，Tailwind 令牌；遵循本地 TypeUI Fundamentals，无远程 TypeUI MCP 调用。
+
+实际验证
+- npm run build 通过（tsc + Vite）；history 懒加载块5.75kB，shared validation 2.07kB，更新页14.48kB。既有主块584.19kB体积提示保留。
+- cargo check --manifest-path src-tauri/Cargo.toml --offline 通过，19条既有 dead_code 警告。
+- 首轮库测试编译成功：CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo rustc --manifest-path src-tauri/Cargo.toml --offline --lib --profile test -- -C debuginfo=0；1条既有write_memory dead_code。
+- 真实 SQLite 新增 history 4项通过；skill_update_status 模块11项包含新增4项；skill_update_ 定向17项包含前述11项，不相加重复计数。skill_recovery 模块13项通过、1项子进程辅助忽略（父测试实际运行子进程）。
+- 后续加严“缺少动作但保留批次目标”的拒绝检查，最终测试结果见本文件末尾追加记录。
+- browser history11组交互通过，证据 .playwright-mcp/skill-update-history-ui.json。包含20+3分页、筛选、续页失败重试、迟到响应、归属/顺序/游标/日期/IPC异常、重复页、草稿丢弃取消、重开/刷新只读、新建及在途更新期间导航禁用。
+- 原更新页16组交互回归通过；原离页/取消/发布边界10组回归通过（.playwright-mcp/skill-update-history-boundary-regression.json）。
+- history/empty/error/loading × light/dark × 1100/390 共16组视觉测量通过（.playwright-mcp/skill-update-history-visual.json）。已检查启用文字最小对比度4.741667，按钮高度最低44px，无页面横向溢出。窄屏截图 skill-update-history-{state}-{theme}-390.png；实际查看浅色历史截图。
+- rustfmt 目标文件 --check 与 git diff --check 通过。未运行完整 Rust 库回归。
+
+证据边界
+后端测试使用真实 SQLite 与隔离目录；浏览器用正式 Workspace/HashRouter/shadcn 组件，但 IPC/关闭事件采用显式替身，并非真实 Tauri 联调。未执行生产 GitHub 请求、真实账户/系统密钥链与更新联合链路、桌面 WebView、完整键盘/屏幕阅读器或 macOS/Linux 验证。视觉测量不等于完整 WCAG 合规。
+M11 全范围与其他兼容性/同步/备份恢复待决事项保持未完成；全局 goal 仍 active。
+
+最终追加核对
+2026-10-21：加严损坏批次标识后重新离线编译成功（2m23s，1条既有dead_code），最终测试产物的 skill_update_ 17通过（含history4项和status7项）、skill_recovery 13通过/1子进程辅助忽略；0失败。原始输出已归档 .playwright-mcp/skill-update-history-rust.txt。历史归属查询、原动作缺失、未知动作和错误摘要的拒绝均来自最终产物，不沿用修改前结果。

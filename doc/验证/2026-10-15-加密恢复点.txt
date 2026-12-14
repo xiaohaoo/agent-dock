@@ -1,0 +1,17 @@
+# 2026-10-15 加密恢复点验证
+
+范围：I16、实现方案 §22.9、23.15；Windows 本机，src-tauri。
+
+完整离线 Rust 回归：124 tests，121 passed，0 failed，3 ignored（原生密钥链、models.dev 外部数据、历史系统测试）。恢复点定向测试：15 tests，14 passed，0 failed，1 ignored。随后使用 `--include-ignored` 显式运行 Windows 原生密钥链恢复点测试，15 tests，15 passed，0 failed。
+
+覆盖：ADBK/1 固定头、Argon2id 65536 KiB/3/1、显式清零工作区、XChaCha20-Poly1305、固定字段和非规范 CBOR 拒绝、大小/路径/存在状态边界、每字节认证、三类恢复点、pending 计划先行、密文临时文件、索引与回滚引用同事务、并发幂等、数据库重开、残缺/篡改/密钥缺失/密钥回读不一致、真实子进程在准备刷新和发布后直接退出、原生密钥链清理。
+
+未覆盖：生产工具适配器和真实工具文件、完整 config 发布调用方、备份保留清理、跨设备 recovery_password 导入、macOS/Linux 密钥链、恢复 UI；这些仍按 D03/D07/D09 及逐项验收表标记未完成或未验证。未把隔离恢复点证据用于解除生产工具写入门禁。
+
+完整回归原始输出：
+
+`cargo fmt -- --check`：退出码 0。
+`git -c core.safecrlf=false diff --check`：退出码 0。
+`npm run build`：TypeScript 检查和 Vite 生产构建通过，1938 modules，CSS 19.38 kB，JS 345.35 kB。
+`cargo test --offline --lib`：124 tests，121 passed，0 failed，3 ignored，14.72s。
+`cargo test --offline --lib restore_point -- --include-ignored`：15 tests，15 passed，0 failed，0 ignored，0.89s（含 Windows 原生密钥链恢复点及子进程中断）。

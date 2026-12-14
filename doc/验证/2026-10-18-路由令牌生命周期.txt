@@ -1,0 +1,85 @@
+Agent Dock I79：路由令牌生命周期
+日期：2026-10-18
+结论：本轮子范围已实现并验证；全部77项整体仍未完成。
+对应需求：R3、R10、R11、T14，整项均保持未完成。
+
+范围与位置
+仅为Claude Code、Codex、Gemini CLI、Grok Build准备独立入口令牌；
+静态契约声明的header_token/api_key_token不等于已核实原生路由能力。
+Platform以OsRng生成256位随机数，64字节hex正文保存在清零内存和系统密钥链。
+账户为agent-dock / route/<tool_id>/<UUIDv4>，正文不经IPC、SQLite或导出。
+Domain请求/计划：domain/route_token.rs；Platform：platform/credential.rs。
+Application：application/route_token_service.rs。
+Repository：repository/route_token_repository.rs、repository/tool_repository.rs。
+正式主窗口命令：commands/routing.rs的routing_token_status/prepare/recover。
+lib.rs启动时先协调tool凭据pending，再进入既有路由恢复流程。
+前端：api.ts、components/routing-token-panel.tsx、独立/routing页面。
+使用真实第三方shadcn/ui Card/Badge/Button/Dialog及项目主题令牌；
+采用本地typeui-fundamentals技能。工具目录未暴露TypeUI远端MCP，未宣称调用。
+
+恢复协议
+request包含UUIDv4、工具、可空expectedRevision与confirm。
+null与已有第零版0有区别；路由/聚合活动或工具配置pending时禁止轮换。
+凭据写锁覆盖完整流程，事务先登记旧/新引用、请求摘要、目标秘密摘要和计划。
+只set一次新槽；set返回错误后只完整回读核实，不重复生成或覆盖旧槽。
+完整回读后CAS提交route_credentials和阶段，再删除旧槽并核实为空。
+清理失败返回cleanupRequired=true、新引用保持生效、pending保留，可原ID恢复。
+新槽缺失/损坏且旧槽可读时只清理未引用新槽并rolled_back；
+已提交新槽缺失、旧槽丢失或密钥链不可用时停止，不伪造恢复成功。
+已提交/清理阶段事实不会被recovery_required覆盖；历史完成收据不修改新修订。
+非法工具引用、计划归属/摘要不一致在凭据清理前拒绝；其他业务ID不改动。
+
+数据库
+0009_add_tool_credential_pending.sql仅扩展pending的owner_kind允许tool。
+旧Provider/MCP/sync全部列原样保留、唯一owner索引/外键保留。
+沿用迁移前SQLite Online Backup、校验/fsync和事务；当前user_version=9。
+数据库恢复候选和备份启动补交均支持v5～v9，旧备份重开后继续迁移。
+首轮完整回归发现backup_service.rs启动补交版本集合遗漏9，导致两项恢复失败。
+原始结果：873 passed / 2 failed / 20 ignored，166.43秒。
+已补齐版本集合；原始输出保留在.playwright-mcp/route-token-regression.txt。
+
+后端验证
+新增tests/route_token.rs：17项普通测试、1项显式系统密钥链测试。
+覆盖确认/UUID/工具/修订边界、四工具随机隔离、IPC/数据库/WAL不含正文、
+首次/零版区别、轮换/旧槽删除、历史收据/请求ID冲突、旧修订拒绝、
+活动路由/聚合/原生pending拒绝、set前失败/set落盘后错误/损坏回读、
+提交SQL ABORT后真实数据库drop/reopen恢复、清理失败与原ID重入、
+已提交新槽缺失时停止清理、密钥链锁定保留计划、元数据篡改/其他业务拒绝、
+待恢复阻止再次轮换和模式启用、并发首次只成功一方、v8迁移保留原pending。
+定向：17 passed / 0 failed / 1 ignored（2.82秒）。
+真实Windows系统密钥链显式执行生成/轮换、旧槽为空、新槽64字节、数据库重开、
+完成原ID恢复和最终测试引用清理读回；随机引用隔离，不输出正文。
+最终系统密钥链结果与全量回归耗时见本文件末尾。
+编译后直接执行测试exe；运行期间未重新链接同一exe。
+
+浏览器验证
+.playwright-mcp/route-token-ui.html/.jsx运行正式组件；API为明确回调夹具。
+route-token-ui-audit.js / route-token-ui-result.json / route-token-dark-390.png留证。
+缺失/已准备/不可读/待恢复 × 浅深色 × 1100/390px，共16种组合通过。
+无页面/卡片水平溢出；主要按钮均44px；最低文字对比度浅色4.7417、深色6.9389。
+键盘Enter打开/Escape取消与焦点返回、取消不提交、首次null与轮换原修订、
+失败不报成功/显示pending、completed/rolled_back/cleanup_required分别反馈、
+未知恢复状态拒绝报成功、原ID恢复均通过。
+正式Workspace的Hash路由/routing观察：提交期间导航保持原页，关闭提示等待，
+操作结束可正常到/providers；关闭回调为浏览器夹具，不是Tauri原生关闭实测。
+首轮脚本误用单数Provider查找导航，超时后改为实际Providers；
+观察中发现同级React key重复，已为令牌/表单/队列加职责前缀，再完整重验通过。
+
+未完成/未验证
+令牌准备不会修改工具原生配置。四工具生产路由契约、Provider资格保持门禁。
+原生认证槽位投影、多协议入站、请求归属、完整工具接管和退出直连恢复仍待开发。
+真实Tauri主窗口IPC/关闭/重启、真实远端账号、macOS/Linux尚未验证。
+本轮不提升R3/R10/R11/T14整项状态，也不作为完整路由或全量目标验收结论。
+
+最终验证结果
+完整895项：875 passed / 0 failed / 20 ignored，137.79秒，退出0。
+首轮两项备份恢复失败已修复，3项启动恢复定向重验通过（0.37秒）。
+真实Windows系统密钥链最终显式1 passed / 0 failed（0.18秒），
+包括旧槽删除、新槽读回、数据库重开、最终新槽删除与为空核实。
+cargo check --offline --tests、cargo fmt -- --check、npm run build、
+git diff --check通过；既有dead_code/unused和Vite包体提示未作为本轮功能修复。
+最终输出：.playwright-mcp/route-token-regression-final.txt、
+route-token-backup-recovery-fixed.txt、route-token-system-keychain-final.txt、
+route-token-test-build-v9-fix.txt、route-token-check-v9-fix.txt、
+route-token-build-final.txt、route-token-diff-check.txt。
+文档编号/证据链接检查：route-token-delivery-audit.mjs/.json。

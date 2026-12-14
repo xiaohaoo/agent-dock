@@ -1,0 +1,11 @@
+验证对象：ADSN/1 配置快照 manifest 一致性
+
+实现位置：
+- `src-tauri/src/domain/snapshot.rs`：新增固定字段 `format`、`snapshot_id`、`created_at`、`app_version`、`contains_device_paths`、`objects`、`manifest_sha256` 及对象字段 `kind`、`id`、`relative_path`、`size`、`sha256`、`deleted`、`revision`。
+- `src-tauri/src/application/snapshot_service.rs`：导出时生成数据库/资源对象清单，manifest 哈希按清空 `manifest_sha256` 后的规范化 JSON 计算；导入校验 UUID v4、时间、版本、设备路径标志、对象清单、manifest 自哈希和数据库对象哈希。
+
+验证：
+- `cargo test --offline --lib snapshot --quiet`：33 passed，0 failed。
+- 变更后全量回归：`cargo test --offline --lib --quiet` 283 项中 279 passed、4 ignored、0 failed。
+
+边界：快照仍只包含 Agent Dock 本地非敏感元数据；WebDAV/S3 传输、跨设备凭据重关联和逐对象替换策略继续保持未实现。

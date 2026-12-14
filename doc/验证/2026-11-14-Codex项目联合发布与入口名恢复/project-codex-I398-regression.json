@@ -1,0 +1,91 @@
+{
+  "phase": "regression",
+  "startedAt": "2026-11-14T03:39:14.5600866Z",
+  "finishedAt": "2026-11-14T03:48:11.1747682Z",
+  "exitCode": 0,
+  "sourceList": [
+    {
+      "path": "src-tauri/src/application/project_projection_service.rs",
+      "sha256": "b843562c239c04f0f5f6939191cc6c5e2e90495b40f66c24b311e042de18cc40"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/publication.rs",
+      "sha256": "091ebb9dd83ecdd17e5eaecd339b986a75ab835b6f326f9de82d104bbbd69f93"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/recovery.rs",
+      "sha256": "801ec3dae78312e0fc64ef4b157ecf0f99b73f07ca8e827c50c5c414a2813e69"
+    },
+    {
+      "path": "src-tauri/src/application/project_projection_service/authorization.rs",
+      "sha256": "8b7ce2693cfe13fa7d0fc7fc73a91cc990cca90b54a1bc4a5a9b78f2b782d48a"
+    },
+    {
+      "path": "src-tauri/src/application/tool_service.rs",
+      "sha256": "dddb3e7820cb9c8925a9cd5824e4d678c1fe7d337ef1e0bd49f71f980b171db4"
+    },
+    {
+      "path": "src-tauri/src/platform/filesystem.rs",
+      "sha256": "7cf6a5f30cdb39925c26545bb8e7722ddbfea818d88d6e5417cb17e6a3e14d0c"
+    },
+    {
+      "path": "src-tauri/src/platform/filesystem/name_case.rs",
+      "sha256": "da9e7bcb9e0a348fc96b84edfdd0b25e03ddefe412398758ddc0db0c12f9f694"
+    },
+    {
+      "path": "src-tauri/src/platform/lock.rs",
+      "sha256": "99a56964c730ba302486d63e62f76309c3e8dd1962a7f6bb1588c4d4abf32ef1"
+    },
+    {
+      "path": "src-tauri/src/platform/windows_path.rs",
+      "sha256": "b72a446087368feb16098f92001302926234d36ac982b12e964bc560032ce34b"
+    },
+    {
+      "path": "src-tauri/src/domain/project.rs",
+      "sha256": "d198c6baf46259105215d8f08d8d1d77357ddbbc22cf654b6abcaaf7e1e7b545"
+    },
+    {
+      "path": "src-tauri/src/repository/project_repository/publication.rs",
+      "sha256": "84a79d9858e29aa71ef67bef1cdcf6a9986351851dd1accb348245aa94acc155"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection.rs",
+      "sha256": "b42a04bd78a5938bd1e3addb9b10cfe5285ed5dd73c4d0ecfb1ec75a5cc05374"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/native_claude.rs",
+      "sha256": "311fc9fea656dd630ad113cead2d0af0ebef4b9669d5f6941fd5bf60332f7716"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/native_codex.rs",
+      "sha256": "a4ac6ce8b0f0fb148f5c4ae7f425677e6e3a7c14347a26f7440d41975776033c"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/native_support.rs",
+      "sha256": "f3a866123c5b721e73ce6d20a50e990c517f2d04dbd9640b604f4f328d8a0aef"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/skills.rs",
+      "sha256": "b6ac1c282c2c88e8b25d19dbc5d1c4faf655cee5f813863668a60c8a909a8141"
+    },
+    {
+      "path": "src-tauri/src/tests/project_snapshot/project_projection/skills/name_case.rs",
+      "sha256": "e7bbb53675c13f2084d117b71e4dbbc64facdfe0c82e6e95cb3d72c0bf760eec"
+    },
+    {
+      "path": "scripts/verify-native-codex-project.mjs",
+      "sha256": "b5132bba3128afed70ede08ec51a7ebe9c5e04d22946f2c80b931a11a9caeda2"
+    },
+    {
+      "path": "scripts/verify-native-project.mjs",
+      "sha256": "eab637954dbf4e79a1f45c9f65d59e42ba483f1bc9562b638421092222b2cd13"
+    },
+    {
+      "path": ".playwright-mcp/project-codex-I398-audit.py",
+      "sha256": "977ce87a3e76cecfd7b53d54cbdd82e1af9eb407c8fc923fee77fc4dde31064d"
+    }
+  ],
+  "sourceUnchangedDuringCheck": true,
+  "testCompilerOverrides": true,
+  "defaultTestConcurrency": true
+}

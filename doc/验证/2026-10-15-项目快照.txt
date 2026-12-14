@@ -1,0 +1,20 @@
+# 项目快照验证
+
+范围：P13，项目配置非敏感 JSON 快照导入/导出和应用预检。
+
+验证结果：
+
+- `project_snapshot_import_export_is_non_sensitive_deduplicated_and_idempotent` 通过。
+- 此处初始验证使用 `agent-dock-project-snapshot`/版本 1，保存项目名称、受控相对目录标识和工具资源引用快照。后续独立版本改动已将导出升级为版本 2，并继续接受版本 1；新证据见 `2026-10-15-项目快照采集与独立版本.txt`。
+- 导入在一个 SQLite 事务内完成；相同目录和相同快照跳过，目录已有不同快照时返回冲突，不覆盖现有项目。
+- 重复 operation ID 返回第一次导入结果。
+- `npm run build` 通过。
+
+- `project_apply_preflight_reports_missing_resource_and_replays` 通过：应用预览会检查工具绑定和 Provider/MCP/Prompt/Skill 资源引用，缺失资源以结构化冲突返回；相同 operation ID 重放返回相同预检结果。
+- `project_apply_commits_internal_state_until_native_projection_is_available` 通过：数据库预检无冲突后，在同一 SQLite 事务内更新工具模式、Provider 引用及资源绑定启用状态/顺序，返回 `committed_pending_native_projection`，并保留原生投影阻塞原因；绝不写入外部工具文件。
+- 资源绑定切换测试覆盖 MCP、Prompt、Skill 三种绑定；Skill 绑定切换后保持 `sync_status='pending'`，等待受控原生同步流程。
+- `project_apply` 请求固定包含 `operation_id`、`project_id`、`snapshot_id`、`conflict_policy` 和 `confirm`；预览结果记录在 `operations.cursor_json`，冲突详情不含绝对路径或凭据。
+- 项目应用窗口会在内部提交后查询 `operation_status`，显示 `waiting_user`、`recovery_state=pending`、错误码和操作 ID，并支持重新查询；这只展示待原生投影状态，不把内部提交描述为原生工具同步完成。前端 `npm run build` 通过。
+- 新增 `project_apply_rollback`：只对仍处于 `waiting_user` 且 revision 未被其他操作改变的内部绑定执行回滚，回滚前核对工具、MCP、Prompt、Skill 绑定的当前版本；成功后操作状态为 `rolled_back`，重复调用返回相同结果，冲突时不写入。回滚只恢复 Agent Dock 数据库状态，不触碰外部工具文件。
+
+未验证：项目快照应用到各工具的安全原子发布、原生投影 pending 恢复、跨设备资源重关联和真实桌面文件选择器。当前仅完成 Agent Dock 内部数据库切换；未核实 Claude Code、Codex、Gemini CLI 等工具契约前不宣称原生投影兼容。

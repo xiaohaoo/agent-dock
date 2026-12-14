@@ -1,0 +1,21 @@
+# 聚合模式与故障转移队列隔离验证
+
+日期：2026-10-16
+
+## 范围
+
+- 聚合模式从 `routing_members.member_type='aggregation'` 选择成员。
+- 聚合请求不读取 `failover` 成员，也不因为连接失败自动切换到下一个 Provider。
+- 聚合模式仍保留单次请求的最终失败日志和错误状态。
+
+## 结果
+
+执行 `cargo test --offline --lib routing_retry_never_disabled_aggregation_attempt_limit_and_exhaustion_are_enforced`：通过。
+
+测试夹具配置两个聚合成员，第一个成员失败、第二个成员可用；聚合模式只产生一次上游尝试并返回脱敏的 `upstream_unavailable`，没有复用故障转移队列。相同测试同时覆盖 `never`、禁用重试和最大尝试次数边界。
+
+`select_route_provider` 按工具模式选择成员类型：`aggregation` 只在无排除 Provider 时查询聚合成员，跨 Provider 重试路径不会把聚合请求转换为 `failover` 成员。
+
+## 未验证范围
+
+真实 Claude Code/Codex 生产工具契约和桌面端交互仍受 D03/D04 门禁影响；本记录只证明 Agent Dock 内部聚合与故障转移策略边界。

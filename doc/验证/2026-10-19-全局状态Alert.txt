@@ -1,0 +1,16 @@
+I160 全局工作区状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/agent-dock-workspace.tsx` 的全局提示、路由统计缺口、恢复意图、运行状态错误和项目待投影提示。
+- 使用第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`，保留关闭提示、项目页跳转、数据库恢复入口和运行状态语义。
+- 不改变路由恢复、日志采集、项目应用或数据库恢复 API。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+- `cargo test --offline --lib --quiet`：1099 通过、34 忽略、0 失败；保留既有 quota 枚举和 Hermes `write_memory` 未使用警告。
+
+边界与未验证
+- 未验证真实 Tauri IPC、路由进程退出恢复、桌面 WebView、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- R9/R10/P13 继续按逐项验收记录保持原状态。

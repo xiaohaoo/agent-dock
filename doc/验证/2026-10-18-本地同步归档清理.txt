@@ -1,0 +1,57 @@
+Agent Dock：本地 outgoing 同步归档保留与清理（I45）
+日期：2026-10-18
+唯一验收入口：doc/需求开发.md 第 9 章。关联 T3、T19、M16，整体仍未完成。
+
+实现位置
+- domain/sync_archive.rs：分页、精确归档授权、清理状态及 removed/already_absent 结果。
+- repository/sync_archive_repository.rs：只读 keyset 分页、终态/恢复依赖门禁、独立操作记录、删除意图和取消裁决、原发布 removed 与清理完成同事务、启动中断分类。
+- repository/webdav_publication_repository.rs：复用原发布身份/计划检查解析，列表一次 SQL 读取一页，保留既有内部发布行为。
+- domain/remote_index.rs：LocalArchiveState 新增 removed，仅终态发布允许；历史收据不再将 ready 误作本地文件存在证明。
+- platform/sync_archive.rs：固定程序目录路径、归档预算锁/目标锁覆盖、私有普通文件/单链接/大小/哈希检查、删除前再次核验与目录刷新。
+- application/sync_archive_service.rs：类型化输入解析、首次清理/历史重放、原授权恢复与失败收据。
+- commands/sync_archive.rs、lib.rs：五个主窗口命令、启动分类；不接收任意路径或归档字节。
+- src/api.ts、src/routes.ts、src/components/agent-dock-workspace.tsx、sync-archives-page.tsx：独立 /sync/archives、官方 shadcn/ui、分页/二次确认/状态/取消/恢复及失败提示。
+
+产品闭环与边界
+1. 默认保留，不自动驱逐。仅清理已登记 WebDAV 发布的固定 outgoing/<原操作 UUID>.adsn.zip；运行中、待恢复或已有待完成清理的归档禁止新清理。旧恢复计划、临时/未知文件、远端对象和 incoming 暂存保留。
+2. 授权绑定原发布 ID/revision、SHA-256、大小和新清理 ID；完整计划/强 ETag/正文/设备路径/凭据引用不复制进清理记录。相同 ID 不同授权拒绝。
+3. 核验期可请求取消；删除意图与最终取消判断同事务，进入删除后不强行取消。成功删除后刷新目录，再以同一 SQLite COMMIT 保存原归档 removed 和清理完成，远端孤立对象 cleanup_status 不变。
+4. 大小/哈希变化、链接、未知类型或私有权限无法确认时停止，保留现场；已缺失只保存 already_absent，不计释放空间。
+5. 删除意图后出错/收据提交失败/重启中断保留 recovery_required；用户明确恢复仅处理原文件身份。原文件仍匹配时继续删除，原文件已缺失时补交不存在结果，不重新生成归档。
+6. 删除意图前中断标失败/取消，不自动重试；同 ID 同授权只返回历史。完成后即使同名文件再次出现，历史重放和恢复也不再删除。
+7. 跨进程锁只协调 Agent Dock；不承诺消除不协作外部写入在最终哈希检查与 unlink 之间的竞态。保留已有 Windows 目录刷新和平台文件系统能力边界。
+8. 主窗口分页遵循 cursor: Option<String>、limit 1～200，界面默认 50；游标为不超过 256 字节的时间/UUID JSON 字符串，同时间戳按 UUID 排序，未知字段/无效游标拒绝。
+
+真实文件、SQLite 与 HTTP 隔离验证（8 项）
+src-tauri/src/tests/webdav_http/upload/cleanup.rs，复用完整 ADSN/1 上传夹具；真实本地 HTTP、私有文件和 SQLite，凭据为内存密钥链。
+- 已取消发布的真实归档核验删除；未知临时项保留，远端 cleanup_status 不变，历史重放不再次删除后来重现的相同文件，授权变化拒绝；操作游标无正文/凭据/绝对路径。
+- 真实 HTTP 完整上传 Completed 后清理本地副本，原上传 Completed 历史保留、localArchiveState=removed；原上传恢复只返回终态，无新增 HTTP 或 DELETE。
+- 原版本/哈希/大小变化、未确认、运行中和恢复依赖：拒绝清理，原文件保持。
+- 大小变化、等长哈希变化、硬链接、目录替换：不删除；预先缺失记 already_absent。
+- 预算锁阻止并发创建/清理；持久化取消在删除意图前胜出，原文件保留，历史重放保持 Cancelled。
+- 删除后注入 SQLite Completed 收据失败：原发布状态修改整批回滚，清理 RecoveryRequired；阻止另一新清理，显式恢复原 ID 时只补交缺失收据，无重建/网络请求。
+- 真正关闭并重开数据库：删除意图前分类 Failed，意图后分类 RecoveryRequired，启动分类幂等；仅显式恢复原删除意图才继续原文件删除。
+- 空库、limit 边界/无效游标和 53 个同时间戳发布的分页；50+3 无重复、无遗漏，字符串游标可经 Application 层往返。
+
+浏览器组件验证（使用 API 替身，不代表真实 Tauri IPC）
+- 实际 React、官方 shadcn/ui Card/Badge/Button/Dialog 与独立路由；无 Tauri 时加载按钮禁用。
+- 二次确认之前无清理调用；绑定原 ID/revision/哈希/大小及新清理 ID，返回对话框焦点恢复至实际触发按钮。
+- 成功按真实返回终态显示；失败无成功文案；already_absent 明示本次不计释放空间。
+- 恢复需二次确认，使用原清理 ID；取消显示 Cancelled 并清除 busy/dirty；迟到 Running 查询不覆盖 Completed。
+- 下一页/上一页传回原字符串游标，页数正确；375×812 页面和对话框无横向溢出，动画结束后主要按钮均为 44px。
+- 透明背景逐层合成、主题过渡结束后测量：页面最小文字对比度浅色 4.74、深色 6.94；确认按钮使用现有主题令牌组合，浅色默认/悬停 6.63/5.54，深色 5.88/4.91，均达到 AA。
+- 验证后 page.reload 清除替身/临时 DOM，实际 /sync/archives 标题为“同步归档 · Agent Dock”，浏览器错误/警告为 0。
+TypeUI：当前工具目录无可调用 TypeUI MCP；沿用已读取 typeui-fundamentals 原则，官方 shadcn/ui 与统一令牌，不宣称完成 MCP 生成流程。
+
+最终验证
+- cargo test --offline --lib sync_archive_cleanup -- --test-threads=1：8 passed、0 failed，4.20 秒。
+- cargo test --offline --lib：596 项中 592 passed、4 ignored、0 failed，62.34 秒；保留全部已有上传/下载/导入/配置回归，4 项 ignored 为既有专用入口。
+- cargo check --offline --lib：通过，9.91 秒；保留 12 条既有 dead-code warnings。
+- npm run build（tsc && vite build）：通过，Vite 2.75 秒；保留主 bundle 大于 500 kB 的既有提示。
+- rustfmt --edition 2024 --config skip_children=true --check：本增量八个 Rust 文件通过；git diff --check 通过，仅有既有 CRLF 提示。
+- 文档一致性：需求第 9 章与验收记录各 77 行/77 个唯一编号，集合一致；需求/方案/验收记录共 434 处验证链接均存在。
+
+尚未完成或未验证
+- incoming 暂存、加密恢复点以及远端孤立对象清理仍待各自合同/实现，未扩大本次删除授权。
+- S3、自动双向同步和其他整体需求仍未完成；本地清理不等于同步功能整体验收。
+- 真实 Tauri IPC、桌面退出/进程崩溃、系统密钥链和 macOS/Linux 实机未验证；本轮重启证据为真实数据库关闭重开，不冒充进程断电。

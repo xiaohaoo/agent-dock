@@ -1,0 +1,79 @@
+Agent Dock I116：Prompt 外部编辑审查与重新导入
+日期：2026-10-19；关联稳定需求：M8、T14；实现方案 §12.2 I116、§9、§22.13。
+结论：限定范围闭环已接通；完整 M8/T14 保持未完成，不代表全部 77 项验收。
+
+一、解决的问题与业务行为
+I115 对外改受管区停止写入，但缺少产品化重新导入入口；普通编辑还将 source_hash 当作正文哈希改写，无法保留来源文件证据。
+本轮新增独立 /prompts/source，显示已知受管段落本机/来源正文及顺序差异，明确替换本机未同步编辑后再确认。
+只接受最新成功收据中的完整已知 UUID 集合；允许正文/顺序变化，无收据、段落新增/删除、重复/未知/截断标记、空/超限/非法正文整批拒绝。
+区外原用户正文不认领、不导入，也不经 IPC 返回。来源内容先经受管凭据/认证语法检查；失败信息不回显原文。
+输入为固定 selection、双摘要、CLI 修订、UUID v4 与确认，不接受任意路径或正文。
+确认重新读取来源、核对全部目标本机版本/旧归属与文件哈希，并持有凭据锁和规范化目标锁。目标存在待恢复发布时不重新认领。
+同一 SQLite 事务更新已知资源正文/来源路径与文件 source_hash、变化资源 revision、绑定顺序/对应 revision、实际/期望文件快照、最新整区归属和非敏感幂等收据；提交前后复核文件，失败全部撤回。
+资源和绑定的启停状态保持；源文件逐字节保持。文件与导入后全部启用资源投影不一致时，tool_snapshots 保持 pending；不把导入当成文件已同步。
+操作 cursor 只有 UUID、摘要、manifest 与导入计数，无段落或区外正文。同 ID 重放返回原结果，不重复更新。
+随后可以继续编辑并使用 I115 安全同步，不再因已确认的外改正文误报无归属。
+普通编辑保持 source_hash；contentHash 始终从当前正文计算。旧无 source_path 的历史哈希不作为原生来源证据。
+完整快照导入替换 Prompt 正文时同时解除旧 source_path/source_hash；保留正文时保留本机来源。来源路径不跨设备导出。
+
+二、固定兼容范围与实现位置
+沿用 I115：Windows、Claude Code 精确 2.1.220、显式绝对 CLAUDE_CONFIG_DIR、已存在且曾由本应用成功同步的 CLAUDE.md。
+未开放初始原生文件发现/全文导入、区外全文接管、新增/删除段落的重新认领、默认/新建/项目路径、其他工具/平台/版本和 Hermes 写入。
+src-tauri/src/domain/prompt_sync.rs：来源预览、差异、结果 DTO。
+src-tauri/src/config/prompt_markdown.rs：严格读取完整已知受管段落与整区/块哈希。
+src-tauri/src/application/prompt_source_service.rs：正式来源审查/确认与来源、凭据、CLI、目标锁核对。
+src-tauri/src/application/prompt_sync_service.rs：复用精确生产契约，未放宽写入范围。
+src-tauri/src/repository/prompt_sync_repository.rs：原归属/全部本机来源同事务采集、重新导入联合事务和无正文幂等收据。
+src-tauri/src/repository/prompt_repository.rs：正文哈希与来源哈希语义分离。
+src-tauri/src/repository/portable_import_repository.rs：替换正文解除旧设备来源。
+src-tauri/src/commands/prompt.rs、lib.rs：主窗口 prompt_source_preview/prompt_source_reimport。
+src/api.ts、src/routes.ts、src/components/prompt-source-page.tsx：类型化 API、独立路由及第三方 shadcn/ui Card/Button/Badge/Dialog。
+src/components/prompts-page.tsx、agent-dock-workspace.tsx：来源审查入口与懒加载路由；原同步页面继续独立。
+src-tauri/src/tests/prompt_sync.rs、tests/portable_metadata.rs、scripts/verify-claude-prompt.mjs：关联验证。
+
+三、后端验证证据
+.playwright-mcp/prompt-source-closed.txt：cargo test --manifest-path src-tauri/Cargo.toml --lib prompt_ --no-fail-fast，23 passed / 0 failed / 1 ignored，3.66 秒，990 未匹配。
+.playwright-mcp/prompt-source-portable-closed.txt：cargo test --manifest-path src-tauri/Cargo.toml --lib portable_ --no-fail-fast，167 passed / 0 failed / 0 ignored，29.17 秒，847 未匹配。
+新增 6 个来源普通测试覆盖：外改导入→本机编辑→再次同步、源文件原字节不变、来源文件摘要保存/编辑不覆盖、正文摘要更新；SQL 收据故障全部事务回滚、原 ID 重放、来源/文件/本机 CAS；无归属/未知/删除/空/认证语法/保留标记拒绝；两个已知段落外部重排、保持禁用绑定、无变化不递增资源/绑定 revision、重复 UUID 拒绝、期望投影不同保持 pending；最终文件复核失败撤回整个数据库事务且保留外部文件。
+新增 1 个完整导入元数据测试：同正文保留本机来源，替换正文同时清除路径/摘要。
+普通集合条件原生测试忽略后按下节单独显式执行；不将忽略或通用单测视为真实桌面/账号验证。
+
+四、真实 Windows Claude Code / 系统密钥链 / 正式服务
+node scripts/verify-claude-prompt.mjs C:/Users/Yuwan/.local/bin/claude.exe
+最终输出 .playwright-mcp/prompt-source-native-final.txt
+随机隔离根 .playwright-mcp/claude-prompt-5a4a0d99-a256-47fa-a4c6-6d11827ed650
+证据 native-test.txt、native-observation.json、production-report.json、report.json、app/config/config.db 与既有加密恢复点。
+1 passed / 0 failed / 0 ignored，8.40 秒。
+CLI 2.1.220 (Claude Code)，SHA256 af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231。
+先正式安全同步并由真实 CLI 加载；隔离程序对受管段落追加外部正文，再正式 PromptSourceService::preview/execute 重新导入。
+重新导入前后工具文件逐字节相同；原 ID 重放不重复导入，数据库含已接受的新正文；第二次真实 messages 请求观察到外改正文和原用户指令。
+最后正式禁用/同步，第三次 messages 请求无受管正文但有原用户指令，最终工具文件等于最初区外原文、文件快照哈希一致、pending 0。
+3 个测试密钥链引用已显式删除并回读不存在；复制 exe 成功清理。未修改真实用户配置、原安装或系统 PATH。
+只使用随机隔离 settings.json 中的合成认证和回环 Anthropic mock，仅存观察布尔值，不保存请求正文/认证 Header。固定 mock 回答不证明模型遵循或真实账号效果。
+此前尚未补 pending 状态修正的一次成功保留在 prompt-source-native-first.txt / claude-prompt-afc46ce2-b630-48dd-b929-f7414c691322，不替代最终证据。
+
+五、前端验证
+npm run build：.playwright-mcp/prompt-source-build.txt 通过，16.53 秒；既有主包大于 500 kB 提示保留。
+正式 Workspace/Hash 路由/shadcn/ui，API 与窗口关闭事件显式替身，未执行真实 Tauri WebView 联合端到端。
+.playwright-mcp/prompt-source-ui.html、prompt-source-ui.jsx、prompt-source-ui-audit.js、prompt-source-ui-result.json：9 组通过。
+覆盖双栏差异、审查草稿离开确认、键盘确认取消/焦点返回、一次双摘要提交及原 ID 登记、提交导航/关闭保护、回执与持久状态核实、重复 ID/目标/摘要/正文变化标记四种坏预览、未知版本拒绝、原子失败不假成功、错误回执/数量/归属拒绝、列表/来源/同步三条独立路由。
+.playwright-mcp/prompt-source-accessibility-audit.js、prompt-source-accessibility-result.json：390/1280 宽 × 浅/深主题共 4 组通过，无页面或容器横向溢出；最低文本对比度浅 4.741667、深 6.938930，全部 5 个页面操作按钮高度 44 px。
+遵循已读本地 TypeUI Fundamentals 交互与可访问性原则、现有统一主题令牌，无新语义 CSS 类。
+
+六、保留失败与修正
+.playwright-mcp/prompt-source-first.txt：首批 20 普通通过，新增边界测试后继续扩大覆盖。
+.playwright-mcp/prompt-source-second.txt、prompt-source-metadata.txt：来源新测试均通过，新增完整导入测试使用 portable_snapshot 基础夹具，其中刻意伪造的凭据引用不满足元数据导入前置条件，导致 1 条失败。
+.playwright-mcp/prompt-source-final.txt、prompt-source-portable-final.txt：第一次只缩小所选资源仍失败，原因是全库凭据完整性也要核实，不能靠只选 Prompt 绕过；保留原门禁，改用项目现有 portable_export 有效凭据夹具。
+.playwright-mcp/prompt-source-metadata-corrected.txt：纠正后该用例单独 1 passed / 0 failed，随后执行 closed 定向集合。
+两次补丁定位不匹配未写入文件；改用真实代码锚点完成。未为测试放宽凭据检查或显示模拟成功。
+
+七、未完成与限制
+M8/T14 完整范围未交付；初始原生发现/全文导入、多工具/平台/版本、默认/新建/项目目标和 Hermes 写入继续推进。
+真实 Tauri 主窗口 IPC→WebView、真实账号与跨平台未验证；来源读取不代表 CLI 已服从正文。
+SQLite 事务期间不强制取消；取消预览不改任何资源。目标锁和文件复核不能消除非协作进程最后哈希之后的外部修改竞态。
+数据库异常后无持久收据不显示成功；页面保留原 ID 可刷新核实，再次审查/提交仍有全部来源与文件 CAS。
+
+八、交付审计
+node .playwright-mcp/prompt-source-delivery-audit.mjs
+.playwright-mcp/prompt-source-delivery-audit.json：77/77 稳定编号无重复，M8/T14/P8/T3/T4 保持未完成；三份文档 736 条证据链接均存在，本轮 22 个文件无行尾空白和冲突标记。
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check、git diff --check 通过；Git 既有 LF/CRLF 提示保留。

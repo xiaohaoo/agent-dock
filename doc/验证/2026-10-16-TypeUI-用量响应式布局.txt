@@ -1,0 +1,18 @@
+验证日期：2026-10-16
+
+范围：用量统计卡片和趋势指标选择器在窄屏、平板和桌面宽度下的布局与触达尺寸。
+
+TypeUI 状态：`typeui_check_access` 返回服务可用、账号已连接、access granted；MCP 仍提示项目级 fundamentals 安装指令，项目本地 guardrail 文件继续作为实现依据。
+
+实现位置：`src/App.tsx`、`src/components/usage-visualization.tsx`。
+
+变更：
+- 统计卡片从窄屏两列调整为窄屏单列、`sm` 两列、`lg` 四列，避免 320px 窗口挤压指标标题和数值。
+- 指标标题增加行高，数值允许换行；趋势指标下拉框支持换行布局并统一 44px 触达高度。
+- 未改变统计字段、后端查询或未知值语义。
+
+验证结果：
+- `npm run build`：通过；
+- `git diff --check`：通过。
+
+边界：未进行真实 Tauri 窗口、320px/200% 缩放、触控设备和屏幕阅读器实机验证。

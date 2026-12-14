@@ -1,0 +1,61 @@
+I230 会话列表查询与分页恢复
+日期：2026-10-25
+关联需求：S2；整项仍未完成。
+设计：实现方案 §13.2、§20.2 I230（编码前合同及实测补充）。
+
+实现范围
+1. agent-dock-workspace.tsx 独立管理会话读取状态、同步忙碌门禁和重试条件。
+   初始读取、搜索、分页、失败及成功空结果分开；其他后台任务结束不提前释放控件。
+   全局刷新按最近请求条件查询并使旧回调失效；单独会话读取错误不误报工作区离线。
+2. sessions-page.tsx 使用第三方 shadcn/ui Alert/Button 呈现错误和显式重试。
+   新条件成功前的旧列表标明上次成功结果，禁止选择、删除、详情和旧游标操作。
+   分页失败保留列表、选择及游标；追加按 sessionId 合并，更新重复项并保留顺序。
+3. session-filters.tsx 接收导航/重试条件并同步表单和 UTC 日期；拒绝无效日期数值。
+   重试不会使用尚未提交的新草稿；清除条件同步日期和候选选择。
+4. 工作区带左右外边距的 Alert 覆盖为 w-auto，可变提示文本可收缩断词。
+   主区域 aria-busy 包含当前会话读取，继续沿用 TypeUI 基础原则与现有主题令牌。
+   无新命令、依赖、迁移、原生文件访问或生产模拟成功结果。
+
+工程验证
+npx tsc --noEmit：退出码 0，无诊断输出。
+本轮没有 Rust 修改，未执行 Rust 编译/测试或全量前端构建。
+git diff --check：退出码 0；本轮 13 个定向源码、夹具、结果和文档文件
+额外检查行尾空白与冲突标记，问题数 0（含未跟踪文件）。
+
+浏览器主审计
+入口：.playwright-mcp/session-query-ui.html / session-query-ui.jsx
+脚本：.playwright-mcp/session-query-ui-audit.js
+结果：.playwright-mcp/session-query-ui-result.json，passed=true。
+挂载真实 AgentDockWorkspace、HashRouter 和 shadcn/ui；仅 API/IPC 是显式替身。
+- 首次加载与失败不显示空结果；单独查询失败后其他工作区连接保持。
+- 重试使用原标题、消息、原始 ID 和 UTC 时间参数；双击不增加第二次请求。
+- 新查询时旧结果标注、操作禁用；失败保持旧列表，成功清旧选择。
+- 分页错误保留结果、选择和 cursor，原条件重试；重复 ID 更新且仅一张卡片。
+- 成功空结果、清除条件与再次查询状态明确。
+- 独立文件发现任务结束不提前释放会话忙碌；刷新保留新条件并拒绝旧错误/finally。
+- 导航会话 ID 同步筛选；卸载后旧错误不污染新实例。
+- 320/768/1280 × light/dark 六组：长错误和全局提示无页面/Alert 横向溢出。
+
+相关回归
+.playwright-mcp/session-projects-ui-audit.js
+结果：.playwright-mcp/session-query-projects-regression.json，passed=true。
+独立项目候选、搜索/分页/重试、同名身份、选择保留、Enter 不提交会话、
+响应乱序、断开重连、卸载、三个宽度及清除筛选通过。
+.playwright-mcp/session-groups-ui-audit.js
+结果：.playwright-mcp/session-query-groups-regression.json，passed=true。
+稳定分组、UTC/epoch/无效时间、分页、确定代表路径、选择/详情、空结果通过；
+三个宽度无溢出，明暗主题新增分组文本静态对比度至少 4.5:1。
+
+发现及修正
+- 早期审计因夹具 holdFiles 未复位一直等待文件发现，修夹具后重跑通过；
+  此为测试控制问题，不将等待中的结果记为成功。
+- 768/light 实测页面 scrollWidth=785，视口宽 768；全局 Alert 的 w-full
+  叠加左右 margin 导致溢出。覆盖 w-auto 并允许文本收缩后六组全部通过。
+- Playwright 旧页 beforeunload 造成工具模态干扰，关闭旧页后重新执行；
+  移除重复 dialog 处理器，未把工具干扰作为产品故障或通过证据。
+
+限制
+- 浏览器 API 为显式替身，不代表真实 Tauri/WebView、用户本机原生日志或 SQLite 联合。
+- 未执行桌面屏幕阅读器、macOS/Linux 联合验证；本轮没有扩大来源格式兼容范围。
+- 保留原后端搜索、分页和 D03 门禁，不承诺并发变化下的分页快照或全量总数。
+- S2 整项仍未完成，不以局部交互检查替代六类检索全范围验收。

@@ -1,0 +1,7 @@
+# shadcn 数据表格迁移全量回归（2026-10-16）
+
+- `cargo test --offline --lib --quiet`：299 项测试，295 通过、4 忽略、0 失败。
+- `npm run build`：TypeScript 检查与 Vite 生产构建通过。
+- `git diff --check`：通过。
+- 本轮未修改 Rust 业务逻辑；完整回归用于确认前端表格组件迁移未破坏现有后端工作区。
+- Vite 保留既有单 chunk 超过 500 KB 的提示；真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放未验证。

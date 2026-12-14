@@ -1,0 +1,63 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I50
+关联验收编号：T3、T4、M16、T19，整项状态仍为未完成。
+
+实现范围
+1. 已结束完整导入关联的 config/sync/incoming/<stage UUID> 暂存，可经新操作 ID、父/暂存 ID、完整计划摘要及二次确认核验清理。
+2. 核对原父记录、真实发布收据、完整 stage 清单和其他父/发布引用，非终态或恢复依赖拒绝。与暂存写入共用预算锁，登记时事务预约 stage.cleanup_status=pending，原暂存重放和新发布不得复用。
+3. 私有普通单链接文件按固定清单、大小/哈希核验；未知文件/目录、硬链接、改写或残缺临时文件均保留。完整同操作临时文件可清理；不递归删除目录。
+4. 核验可取消，删除意图持久化后不可强制取消。每文件删除及目录刷新后记录 removed/already_absent，最终结果和源 stage 清理状态同一事务提交。中断保留原操作和进度，启动只分类，显式继续。
+5. 删除后检查点未提交的文件恢复时按缺失处理，不虚报本次确认删除量。已登记处理项重新出现则停止。已完成或已取消操作的同 ID 重放不再执行删除。
+6. 生效 Skills、业务元数据、凭据库存、ADBK 恢复点/密钥及历史导入收据保留；恢复点在清理后仍可按原密钥解密验证。
+
+实现位置
+src-tauri/src/domain/incoming_cleanup.rs
+src-tauri/src/application/incoming_cleanup_service.rs
+src-tauri/src/repository/incoming_cleanup_repository.rs
+src-tauri/src/platform/portable_resource_stage.rs
+src-tauri/src/repository/portable_resource_stage_repository.rs
+src-tauri/src/repository/portable_execution_repository.rs
+src-tauri/src/commands/incoming_cleanup.rs
+src-tauri/src/lib.rs
+src/api.ts
+src/routes.ts
+src/components/sync-incoming-page.tsx
+src/components/agent-dock-workspace.tsx
+src/components/app-sidebar.tsx
+
+Rust 验证
+测试位置：src-tauri/src/tests/portable_execution/incoming_cleanup.rs
+复用真实完整预览/审查/ADBK 准备/暂存/资源元数据联合导入夹具，使用隔离 Windows 临时目录、真实 SQLite 和内存密钥链。
+新增 11 项测试覆盖：
+- 成功清理两份实际文件，保留生效文件/元数据/凭据/加密恢复点，解密原恢复点并核验原文哈希，历史导入收据及重放仍有效。
+- 改写、未知文件/目录及真实硬链接拒绝，删除前不修改其余已核验项。
+- 文件缺失不计入确认删除量。
+- 未确认、过期摘要、父/子恢复依赖、缺失发布收据、已占用操作 ID 拒绝。
+- 共用预算锁排他、源预约保护、删除意图前通用取消及预约释放。
+- 部分删除后数据库重开、启动分类幂等、原意图显式恢复与删除阶段拒绝取消。
+- 文件检查点/最终收据的 SQLite 触发器 ABORT 保留原操作和预约，重开后补交缺失或剩余结果，不重复计量。
+- 无删除意图的启动中断按失败/取消分类，释放预约且不自动删除。
+- 已登记删除文件重新出现时停止恢复并保留剩余项。
+- 相同时间戳的父 ID 分页、多个父引用的保护、非法分页参数及无资源路径/正文的 View。
+- 真实准备阶段取消后，完整同操作临时文件可清理，零字节残缺临时文件继续保留，原生效 Skill 不变。
+
+执行结果：
+cargo check --manifest-path src-tauri/Cargo.toml：通过，12 条既有 dead-code 警告。
+首次定向 cargo test ... incoming_cleanup：10 通过、0 失败；补充临时文件及恢复点解密验证后纳入以下全量测试。
+cargo test --manifest-path src-tauri/Cargo.toml --lib：652 项，648 通过、4 忽略、0 失败，测试运行 71.48 秒。
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check：通过。
+npm run build：TypeScript 与 Vite 构建通过，保留既有主 chunk 超过 500 kB 提示。
+git diff --check：通过；仍有既有 LF/CRLF 提示。该命令仅覆盖 Git 跟踪文件，新增 Rust 文件同时经过 rustfmt/编译。
+
+界面与 TypeUI
+独立路由 /sync/incoming，沿用项目第三方 shadcn/ui Button、Card、Badge、Input、Label 和 Radix/shadcn Dialog，无新增语义化 CSS 类。
+当前工具清单没有可调用的 TypeUI MCP；已使用 .agents/skills/typeui-fundamentals/SKILL.md 及 accessibility.md、ux-principles.md，未声称调用 MCP 生成设计。
+浏览器真实渲染产品路由确认未连接状态禁用清理；隔离挂载页面并替换类型化 API，仅用于界面状态测试：可清理/受保护按钮、确认前零执行、Escape 返回触发器焦点、核验取消、按操作 ID 查询、恢复二次确认、删除阶段禁用取消、完成计数与缺失提示均通过。
+组件在 390x844 viewport 下 clientWidth=375、scrollWidth=375，无横向溢出。
+确认弹窗浅色文字对比度：最小 4.74:1，危险操作按钮 6.63:1；暗色最小 5.88:1，其余正文不低于 6.94:1。按浏览器实际计算色及背景合成、sRGB 相对亮度计算。
+1280x720 实际工作区侧栏 nav clientHeight=451、scrollHeight=930、overflow-y=auto，键盘聚焦/滚动末项“设置”后位于 y=499..543，完整可见；页面宽度 1280，无横向溢出。
+测试期间的组件 API 替身已卸载，不进入产品源代码或后端成功逻辑。
+
+验证边界
+未运行真实 Tauri IPC、系统密钥链、用户真实配置或远端请求；内存密钥链不代表系统后端验证。故障使用发布 Hook、SQL ABORT 及数据库重开，未模拟真实进程崩溃、磁盘断电或 fsync 失败。macOS/Linux 未验证。清理不能消除不参与锁协作的外部写入竞态。
+本轮不删除未关联完整导入的 stage、加密恢复点、outgoing 或远端残留，不实现通用双向同步/逐项同步执行，sync_execute 仍保持 unsupported_version。T3/T4/M16/T19 不因本轮增量提升为整项完成。

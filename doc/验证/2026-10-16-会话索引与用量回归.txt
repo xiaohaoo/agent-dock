@@ -1,0 +1,32 @@
+# 会话索引与用量回归验证
+
+日期：2026-10-16
+
+## 会话索引操作状态
+
+在 `src-tauri` 目录执行：
+
+```text
+cargo fmt --all
+cargo test --offline --lib session_index
+```
+
+结果：10 passed，0 failed。
+
+覆盖新增的操作 ID 文件／工具身份冲突校验，以及既有的原子提交、幂等重放、提交前取消、尾部恢复和不支持工具只读边界。
+
+## 完整 Rust 回归
+
+```text
+cargo test --offline --lib
+```
+
+结果：245 passed，0 failed，4 ignored。忽略项为既有系统密钥链、公开网络或子进程约定测试，不将忽略项计为业务验收通过。
+
+## 用量指标边界
+
+`usage_summary` 以 `request_id` 聚合逻辑请求，仅取已完成的最终尝试计算逻辑请求数；`request_latency_ms` 和 `request_first_byte_ms` 取最终尝试保存的完整逻辑请求耗时与首字节耗时。输出速率只纳入所有尝试均有输出 Token 且完整请求耗时大于零的逻辑请求，按输出 Token 合计除以完整耗时秒数；缺失用量保持未知。单次尝试的 `latency_ms`／`first_byte_ms` 与逻辑请求字段同时保留，路由重试不以最后一次尝试耗时冒充用户总耗时。`UsageQuery` 增加受限 `data_source` 枚举，可分别筛选 routing、Claude、Codex、Gemini 会话来源；未选择来源时保持跨来源汇总。
+
+新增回归测试 `usage_output_rate_excludes_logical_requests_with_missing_attempt_usage` 验证：同一逻辑请求任一尝试缺失输出 Token 时，输出 Token 合计仍可展示，但该请求不进入输出速率有效样本。
+
+新增 `UsageDataSource` 查询过滤回归：`codex_session` 仅返回会话来源记录，`routing` 在无路由记录时返回零请求；未指定来源时仍合并所有来源。该过滤同时作用于汇总、趋势和明细查询。

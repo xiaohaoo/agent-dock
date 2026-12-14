@@ -1,0 +1,86 @@
+tool_id = "claude_code"
+contract_version = 6
+verified_versions = ["2.1.220"]
+verification_date = "2026-10-19"
+verification_sources = [
+  "https://code.claude.com/docs/en/settings",
+  "https://code.claude.com/docs/en/env-vars",
+  "https://code.claude.com/docs/en/model-config",
+  "https://code.claude.com/docs/en/llm-gateway-rollout",
+  "doc/验证/2026-10-18-ClaudeCode原生直连契约.txt",
+  "doc/验证/2026-10-18-ClaudeCode原生会话.txt",
+  "https://code.claude.com/docs/en/mcp",
+  "doc/验证/2026-10-19-原生MCP导入.txt",
+  "doc/验证/2026-10-19-MCP原生同步.txt",
+  "https://code.claude.com/docs/en/memory",
+  "doc/验证/2026-10-19-Prompt原生同步.txt",
+  "doc/验证/2026-10-19-Prompt原生初始导入.txt",
+  "doc/验证/2026-10-19-Skills原生同步.txt",
+]
+config_format = "json"
+requires_restart = "yes"
+capabilities = { direct = "verified", routing = "unverified", aggregation = "unsupported", mcp = "verified", prompt = "verified", skills = "verified", sessions = "verified" }
+prompt_user_projection = { platform = "windows", path_template = "{claude_config_dir}/CLAUDE.md", target_path = "CLAUDE.md" }
+skills_user_projection = { platform = "windows", path_template = "{claude_config_dir}/skills", format = "claude_skill_markdown_v1" }
+mcp_user_projection = { platform = "windows", path_template = "{claude_config_dir}/.claude.json", path_id = "claude_code.mcp_user", format = "claude_user_mcp_v1" }
+session_source = { format = "claude_code_jsonl_v1", platform = "windows", path_template = "{claude_config_dir}/projects" }
+session_restore_executable = "claude"
+session_restore_arguments = ["--resume", "{session_id}"]
+route_path_strategy = "contract_defined"
+route_base_url_template = "http://127.0.0.1:{port}/agent-dock/claude_code"
+route_suffix_strategy = "tool_declared"
+route_suffix_template = ""
+route_auth = "header_token"
+route_auth_header = "X-Agent-Dock-Token"
+route_api_key_path = []
+route_token_slot = "route-token"
+replay_policy = "never"
+idempotency_header = ""
+redirect_policy = "reject"
+
+[[paths]]
+platform = "windows"
+kind = "user"
+path_template = "{claude_config_dir}/settings.json"
+priority = 1
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["env", "ANTHROPIC_BASE_URL"]
+value_type = "url"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["env", "ANTHROPIC_MODEL"]
+value_type = "model"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["env", "ANTHROPIC_API_KEY"]
+value_type = "secret"
+secret_slot = "api_key"
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["env", "ANTHROPIC_AUTH_TOKEN"]
+value_type = "secret"
+secret_slot = "api_key"
+
+[[direct_provider_profiles]]
+protocol = "anthropic_messages"
+auth_type = "api_key"
+base_url_path = ["env", "ANTHROPIC_BASE_URL"]
+model_path = ["env", "ANTHROPIC_MODEL"]
+credential_path = ["env", "ANTHROPIC_API_KEY"]
+empty_secret_path_list = [["env", "ANTHROPIC_AUTH_TOKEN"]]
+blocked_field_path_list = [
+  ["apiKeyHelper"],
+  ["modelOverrides"],
+  ["env", "ANTHROPIC_CUSTOM_HEADERS"],
+  ["env", "CLAUDE_CODE_USE_BEDROCK"],
+  ["env", "CLAUDE_CODE_USE_VERTEX"],
+  ["env", "CLAUDE_CODE_USE_FOUNDRY"],
+  ["env", "CLAUDE_CONFIG_DIR"],
+]

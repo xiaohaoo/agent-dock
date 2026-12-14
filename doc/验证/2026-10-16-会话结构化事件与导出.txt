@@ -1,0 +1,26 @@
+# 会话结构化事件与导出验证
+
+日期：2026-10-16
+
+## 范围
+
+- 会话查看器增加事件类型筛选、匹配数量播报和结构化事件摘要。
+- 工具调用、工具结果、错误和图片只在存在明确元数据字段时显示摘要；未知字段继续保留原始元数据，不推断工具语义。
+- Markdown 导出保留无正文事件、图片引用说明和脱敏后的结构化元数据。
+- 会话查看器提供用户主动触发的 Markdown 下载，同时保留完整内容复制入口。
+- `session_export_markdown` 使用类型化 `SessionExportRequest` 和 `SessionExportArtifact`，返回固定文件名、UTF-8 内容、SHA-256 和字节数。
+- 导出元数据中的 token、API key、authorization、password、secret 等字段统一替换为 `<redacted>`。
+- 会话查询读取边界再次执行同样的递归脱敏，覆盖历史索引中可能已经存在的未脱敏元数据。
+
+## 验证结果
+
+- `cargo test --offline --lib session_`：13 项通过，0 失败。
+- 新增 `session_export_preserves_structured_metadata_without_credentials`，验证会话读取和导出均保留工具调用元数据、认证字段脱敏、图片引用说明和无正文事件导出，并校验导出元数据。
+- `npm run build`：TypeScript 类型检查和 Vite 生产构建通过。
+- `cargo fmt --all -- --check`：通过。
+
+## 未验证范围
+
+Claude Code、Codex、Gemini CLI 原生日志版本和字段契约仍未核实；本次只验证通用已索引事件。真实桌面剪贴板、屏幕阅读器和图片受限读取尚未验证，不能据此解除 D03/D04 门禁。
+
+- 后续图片展示增量：查看器仅接受明确的 image/png、image/jpeg、image/gif、image/webp 内联 Base64 或完整 data URL，限制编码长度并懒加载展示；远程 URL、本地路径、未知 MIME 和超限内容继续显示脱敏引用说明。

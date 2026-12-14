@@ -1,0 +1,7 @@
+{
+  "eventList": [
+    {"sequence": 0, "type": "queue-operation", "operation": "enqueue"},
+    {"sequence": 1, "type": "queue-operation", "operation": "dequeue"},
+    {"sequence": 8, "type": "last-prompt", "lastPrompt": "configuration fixture"}
+  ]
+}

@@ -1,0 +1,260 @@
+[
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "activate_skill"
+  },
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+  },
+  {
+    "phase": "enabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": true,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": true,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": null
+  },
+  {
+    "phase": "updated",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "activate_skill"
+  },
+  {
+    "phase": "updated",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+  },
+  {
+    "phase": "updated",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": true,
+    "mcpResultObserved": true,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": null
+  },
+  {
+    "phase": "rolled_back",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "activate_skill"
+  },
+  {
+    "phase": "rolled_back",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+  },
+  {
+    "phase": "rolled_back",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": true,
+    "mcpResultObserved": true,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": null
+  },
+  {
+    "phase": "disabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": false,
+    "descriptionObserved": false,
+    "bodyObserved": false,
+    "mcpDeclared": false,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "activate_skill"
+    ],
+    "requestedTool": null
+  },
+  {
+    "phase": "reenabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": false,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "activate_skill"
+  },
+  {
+    "phase": "reenabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": false,
+    "mcpResultObserved": false,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ],
+    "requestedTool": "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe"
+  },
+  {
+    "phase": "reenabled",
+    "path": "/v1beta/models/gemini-2.5-flash:streamGenerateContent",
+    "keyMatches": true,
+    "modelMatches": true,
+    "originalPromptObserved": true,
+    "promptObserved": true,
+    "descriptionObserved": true,
+    "bodyObserved": true,
+    "mcpDeclared": true,
+    "activationOffered": true,
+    "resourceOriginalObserved": false,
+    "resourceUpdatedObserved": true,
+    "mcpResultObserved": true,
+    "toolNameList": [
+      "mcp_agent-dock-1be5ee3e-055e-47ff-ab50-9ef575636b73_probe",
+      "activate_skill"
+    ]
+  }
+]

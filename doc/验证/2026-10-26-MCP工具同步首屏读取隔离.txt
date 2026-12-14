@@ -1,0 +1,23 @@
+# MCP 工具同步首屏读取隔离验证
+
+日期：2026-10-26
+
+## 范围
+
+- 单条同步路由校验 MCP ID；批量同步路由要求 MCP 列表成功读取。
+- MCP 详情、待恢复操作和批量列表独立处理；部分失败保留成功数据并显示现有 destructive Alert。
+- `readReady` 未就绪时禁止预览、发布和恢复；刷新入口仍可重新读取，全部必要读取成功后恢复操作。
+
+## 验证命令
+
+```text
+npx tsc --noEmit
+npm run build
+git diff --check
+```
+
+结果：三项通过。构建保留既有 Vite 主 chunk 超过 500 kB 警告。
+
+## 边界
+
+本证据覆盖 TypeScript 类型和生产构建；未覆盖真实 Tauri/WebView IPC、工具原生配置外部并发、SQLite 持久操作恢复、桌面屏幕阅读器及 macOS/Linux 联合环境。

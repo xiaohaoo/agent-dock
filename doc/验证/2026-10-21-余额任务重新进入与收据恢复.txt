@@ -1,0 +1,25 @@
+I166 余额任务重新进入与收据失败恢复
+实现与验证：2026-10-20；核对归档：2026-10-21。关联需求：U7，整项未完成。
+
+设计：doc/实现方案.md §20.2 I166。
+生产实现：repository/quota_repository.rs、application/quota_service.rs、commands/quota.rs、lib.rs、src/api.ts、src/components/provider-quota-page.tsx。
+
+已执行结果（本次归档读取原始证据确认，未重复执行）：
+1. 余额 Rust 定向 21 passed / 0 failed / 0 ignored / 1144 filtered，耗时 3.94 秒。
+   .playwright-mcp/quota-reentry-rust-tests.txt、quota-reentry-test-compile.txt。
+   覆盖活动任务重入/取消/重开、时钟回拨、归属污染、HTTP 成功收据失败单次请求、终态不覆盖、双收据失败保留启动恢复。
+2. cargo check --offline 通过，19 条既有 dead_code 警告。
+   .playwright-mcp/quota-reentry-check.txt。
+3. npm run build 通过，保留既有主 chunk 超过 500 kB 警告。
+   .playwright-mcp/quota-reentry-build.txt。
+4. cargo fmt --all -- --check 与 git -c core.safecrlf=false diff --check 通过。
+5. 浏览器组件测试使用 .playwright-mcp/quota-harness.tsx 的 API 替身：
+   quota-reentry-active.json：原 ID 保持，running 可见，取消成功，refreshCount=0、cancelCount=1。
+   quota-reentry-recentDone.json：可查看最近终态，refreshCount=0。
+   quota-reentry-latestError.json：最近任务读取失败禁止新提交。
+   quota-reentry-wrongLatest.json：归属错误拒绝展示与提交。
+   quota-reentry-fresh.json：正常新查询 completed，准备新查询后不重复提交，refreshCount=1。
+   quota-reentry-contrast.json：已检查文字浅色最低 4.74、深色最低 6.94，未发现低于 4.5。
+   quota-reentry-dark-390.png：390 px 窄屏截图。
+
+限制：浏览器 API 替身不等于真实 Tauri/账号验收；未运行完整 Rust 回归。真实 DeepSeek 账号、生产 TLS/DNS、系统密钥链、真实 IPC/进程强退、屏幕阅读器、macOS/Linux 未验证。其他余额和订阅数据来源继续待决，不推定 U7/U8 整项完成。

@@ -1,0 +1,21 @@
+# 会话索引数值完整性门禁
+
+- 编号：I321
+- 日期：2026-10-28
+- 关联需求：U1、U2
+- 设计位置：`src-tauri/src/repository/session_repository.rs`；《实现方案》§13.1、§20.2 I321。
+
+## 实现
+
+会话文件列表读取对 `file_size`、`byte_offset` 执行严格 `u64` 转换，会话消息读取对 `sequence` 执行同一转换。数据库中的负值返回 SQLite 转换错误，不再静默变成 0。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_index_status::session_file_listing_rejects_negative_size_and_offset_instead_of_silent_zero -- --nocapture`：通过。
+- 回归夹具覆盖 `session_files.file_size` 和 `session_files.byte_offset` 的负值，列表读取均失败关闭。
+- `git diff --check`：通过。
+
+## 边界
+
+真实生产 SQLite 损坏恢复、原生会话日志并发变化、Tauri/WebView、桌面无障碍及 macOS/Linux 联合未验证。本增量不改变日志解析、会话搜索、消息分页或恢复命令策略；U1/U2 与全部 77 项整体状态不提升。

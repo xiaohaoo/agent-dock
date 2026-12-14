@@ -1,0 +1,15 @@
+验证对象：CommandError IPC 错误详情白名单
+
+实现位置：`src-tauri/src/domain/mod.rs`
+
+本轮改动：
+- 在 `CommandError` 序列化边界仅保留 `current_revision`、`expected_revision`、`retry_after_seconds`、`path_id`、`field_errors` 和 `operation_status`。
+- `path_id` 拒绝绝对路径、反斜杠、冒号、控制字符和 `..`；错误详情中的 `filePath`、`conflictList`、`skillId` 等任意字段不会通过 IPC 返回。
+- `operation_status` 只保留发布状态、阶段、恢复状态、清理状态、错误码、哈希、进度和取消标记等固定标量字段。
+
+验证：
+- `cargo test --offline --lib domain::tests`：1 passed，0 failed。
+- 测试确认逻辑 `path_id` 和 `operation_status.publication_state` 保留，Windows 绝对路径和冲突列表被裁剪。
+- 变更后全量回归 `cargo test --offline --lib --quiet`：283 项测试，279 passed、0 failed、4 ignored；`npm run build`、`cargo fmt --all -- --check` 通过。
+
+内部恢复代码仍可在进程内读取原始错误对象；对外序列化始终执行白名单裁剪。

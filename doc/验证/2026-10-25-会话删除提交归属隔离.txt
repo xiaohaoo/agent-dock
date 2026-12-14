@@ -1,0 +1,28 @@
+I233 会话删除提交归属隔离（2026-10-25）
+关联：S9；实现方案 §13.2、§20.2 I233；需求 §9.2 为唯一验收入口。
+
+问题与变更
+1. 删除提交原仅依赖 mountedRef；同组件切换选择、范围或操作地址、断连后，旧响应和 finally 可能覆盖新预览/收据或提前释放新任务忙碌状态。
+2. session-delete-page.tsx 增加请求代次、内部登记地址识别；上下文改变使旧回调失效，内部登记原 operationId/摘要保留原提交。提交期间不并行读取入口状态。
+3. 正式回归发现快速调用失败早于 React Router 地址登记时，结果提示被后续 effect 清除，并可能在旧地址重复预览；修复提示生命周期和 finally 重读门禁，新增直接覆盖该时序的检查。
+4. 沿用 api.sessionDelete/sessionDeleteStatus/sessionDeletePreview → Tauri命令 → SessionService → Database，不新增命令/依赖/迁移，不修改 Rust。D14 的索引删除范围、原请求 UUID、范围摘要与二次确认边界不变。
+
+检查与证据
+- npx tsc --noEmit：退出0。
+- .playwright-mcp/session-delete-isolation-ui.html/.jsx：真实 SessionDeletePage、createHashRouter、第三方 shadcn/ui；仅IPC和父连接/挂载状态为显式可控替身。
+- .playwright-mcp/session-delete-isolation-audit.js：passed=true，12组；结果为 session-delete-isolation-result.json。
+  快速提交后响应丢失、快速提交前失败：提示保留、只读核对、无重复写入/旧地址预览；内部地址登记不并行查询；旧成功/失败/finally在切换选择后失效；已返回写入而收据迟到的隔离；同选择更换原操作；断连重连原ID确认重试；卸载重挂；切换范围；摘要变化停止重试；键盘与布局。
+- .playwright-mcp/verify-session-delete.js：passed=true，21组；结果为 session-delete-isolation-workspace-regression.json。
+  正式工作区多选导航、两种真实影响预览、勾选/二次确认/草稿守卫、先登记原ID和摘要、刷新深链接只读、返回列表刷新、丢失响应核对不重发、无收据原ID重试、范围改变新预览/新ID、错owner/request/count/hash拒绝、旧收据只读、状态错误、无效地址拒绝、仅ID无收据拒绝授权、重读清除旧提示、提交期离页/关闭保护、迟到预览/收据失效。
+- 320/768/1280 × light/dark 六组页面无横向溢出，提交按钮高44px，键盘Space勾选通过。沿用现有组件和主题，没有新增颜色组合或语义CSS类。
+- git -c core.safecrlf=false diff --check：退出0；本轮源码/夹具/结果/文档定向行尾空白和冲突标记检查通过。
+
+运行中如实记录
+- 首次浏览器因既有 session-query 标签的 beforeunload 弹窗未执行，解除两次遗留弹窗后重跑；未计为通过。
+- 首次正式路由回归暴露快速响应提示被清除，修复后扩充定向场景并完整重跑21组通过；未把第一次失败算通过。
+- 回归脚本按场景新开标签，避免上一场景草稿/关闭守卫阻塞下一个场景；未移除或绕过产品中的守卫。
+
+范围限制
+- 浏览器IPC替身只验证页面状态机，不证明真实Tauri、SQLite事务、原生日志或CLI端到端。
+- Windows真实WebView/SQLite失败收据联合、系统读屏、macOS/Linux未验证；未执行Rust检查或全量构建。
+- 不删原始日志、config/sessions缓存、request_logs和去重记录；D14剩余删除产品范围及部分失败策略待决。S9整项及项目整体仍未完成。

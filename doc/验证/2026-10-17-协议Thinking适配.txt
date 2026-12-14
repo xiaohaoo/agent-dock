@@ -1,0 +1,18 @@
+# 协议 Thinking 适配验证（2026-10-17）
+
+## 实现
+
+- 非流式 Anthropic `thinking` 内容块、Gemini `parts[].thought=true` 和 OpenAI Responses `reasoning.summary` 均转换为统一 Chat `message.reasoning_content`。
+- Anthropic `thinking_delta`、Responses `response.reasoning_summary_text.delta`、Gemini `thought=true` 流式文本转换为 Chat SSE 的 `delta.reasoning_content`。
+- Responses reasoning output item、Anthropic signature delta 等已知控制事件安全忽略；未知 Thinking 事件仍返回 `unsupported_format`。
+- 请求侧 `reasoning_effort` 仍拒绝映射，避免在未核实上游预算语义时伪造请求成功。
+
+## 验证
+
+- `cargo fmt --all -- --check` 通过。
+- `cargo test --offline --lib adapters`：18 项通过、0 项失败。
+- 覆盖三协议非流式 Thinking、Responses 流式 reasoning 事件，以及既有文本、工具调用、用量终态。
+
+## 边界
+
+真实 Provider 版本、Thinking 预算参数和完整上游事件顺序仍需外部契约核实；生产接管门禁保持不变。

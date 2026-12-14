@@ -1,0 +1,14 @@
+验证标题：会话重扫历史用量完整性门禁
+验证日期：2026-10-28
+关联需求：U1/U2/U3
+关联实现：实现方案 §13.1、§13.3、I328；`src-tauri/src/repository/session_repository.rs`；`src-tauri/src/tests/session_index.rs`
+
+固定夹具：隔离 SQLite/JSONL 先索引一条带 `semantic_id` 和完整用量的会话事件，再将对应历史 `request_logs.input_tokens` 改为 -1；随后追加同一语义但 `usage` 为空的事件，触发重扫历史用量继承路径。
+
+预期断言：重扫必须返回内部错误，不能将负历史 Token 转成 `None` 并继续更新为未知计费。
+
+执行：`cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_index --quiet`
+
+结果：36 项通过，0 项失败；新增回归 `session_rescan_rejects_negative_previous_usage_instead_of_dropping_it` 通过。`git diff --check` 通过。
+
+边界：该证据覆盖 JSONL 重扫继承历史用量的负值边界和隔离 SQLite；真实原生会话并发、生产数据库恢复、真实价格快照、Tauri/WebView、桌面无障碍及 macOS/Linux 联合仍未验证。U1/U2/U3 整项及全部 77 项验收状态不提升。

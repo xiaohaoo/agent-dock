@@ -1,0 +1,57 @@
+平台：Windows；范围为 models.dev 固定四类价格导入，不解除外部工具写入或生产路由门禁。
+
+外部证据（2026-10-15 实际获取）：
+https://models.dev/api.json
+https://raw.githubusercontent.com/anomalyco/models.dev/dev/README.md
+README 的 Model Data 段说明 cost.input/output/cache_read/cache_write 单位为美元/百万 Token。
+公开响应：5,623,731 字节；229 个来源 Provider；8,815 条来源/模型；4,031 个唯一模型 ID。
+SHA-256：849888f099231c54a13d5a478fa3f50e3246599d15db584ce721ac9d6bd0a23c
+963 个模型 ID 在不同来源存在价格差异，不能按任意来源自动覆盖。
+运行时每次计算实际下载哈希，不把本次哈希、价格或数量当作常量。
+
+固定夹具：src-tauri/contracts/fixtures/models_dev_fixed_prices.json 及对应 metadata.json。
+deepinfra / tencent/Hy3：input=0.13、output=0.53、cache_read=0.033。
+siliconflow / tencent/Hy3：input=0.132、output=0.528、cache_read=0.033。
+未提供 cache_write，保持未知。
+公开名称中有 ByteDance: UI-TARS 7B、UI-TARS 7B、GPT 5.2 的尾随空格；仅修剪显示名称，不修剪 ID。
+
+实施结果：
+- Rust 后端实际 HTTPS 下载，拒绝重定向；10 秒连接/30 秒总超时、32 MiB、20,000 模型上限，可取消下载。
+- 持久化规范化预览与哈希，用户显式选择来源；每个模型每批仅允许一个来源。
+- 价格原文十进制换算，IPC/operations 使用十进制字符串，缺价与免费区分。
+- 用户自定义价格保护，同价跳过；提交使用预览版本 CAS，整批事务提交价格、来源和幂等结果。
+- 预览后变化、未知选择和结果写入失败不会留下部分价格。Provider 覆盖价和历史费用不改写。
+- 来源查询只关联当前 imported 版本，编辑页面显示 URL、来源 Provider、哈希和时间。
+
+首次真实下载测试失败：价格模型名称尾随空格触发校验。
+修正：仅修剪显示名称首尾空白，增加对应边界回归测试；ID 保持严格校验。
+修正后显式执行：
+cargo test --offline --lib models_dev_live_download_preview_and_import_use_real_public_catalog -- --ignored --nocapture
+catalog_models=8815 compatible=7424 source_hash=849888f099231c54a13d5a478fa3f50e3246599d15db584ce721ac9d6bd0a23c
+1 passed; 0 failed; 0 ignored; finished in 6.13s
+链路：真实 reqwest 下载 → 真实解析 → 隔离临时数据库预览 → 显式选择兼容项 → 导入 → 当前版本来源查询。
+该测试默认忽略，未触碰应用主数据库、现有账号或系统密钥链。
+
+cargo test --offline --lib
+running 54 tests
+52 passed; 0 failed; 2 ignored; finished in 8.59s
+新增四项自动测试：
+models_dev_import_is_exact_persistent_idempotent_and_has_queryable_source ... ok
+models_dev_duplicate_sources_and_changed_user_price_cannot_partially_import ... ok
+models_dev_stale_preview_and_invalid_selections_cannot_publish_a_partial_batch ... ok
+models_dev_decimal_precision_and_unsupported_rules_are_not_silently_flattened ... ok
+两项默认忽略：公开网络目录测试、Windows 原生密钥链专属条目测试；后者未在本轮重复执行。
+
+npm run build
+TypeScript 与 Vite 生产构建通过，1937 modules transformed。
+dist/assets/index-B4mbPIDh.css 19.30 kB
+dist/assets/index-_9kKT0Lp.js 335.61 kB
+
+cargo fmt -- --check 与 git diff --check 通过。
+需求与交付编号核对：78 项需求、78 行记录、78 个唯一编号，缺漏/额外编号为 0。
+
+未完成/未验证：
+- I08：已观察到 tiers、context_over_200k、reasoning、input_audio/output_audio，现有四单价表无法完整表达。
+  对应条目明确 unsupported，复杂计价领域模型、迁移与协议用量归一化仍待决；U10 保持未完成。
+- 真实桌面下载、筛选、选择、取消及来源显示尚未交互验证；macOS/Linux 未验证。
+- 完整路由/会话用量采集与费用结算仍未完成，不能把以上导入结果作为完整账单验收。

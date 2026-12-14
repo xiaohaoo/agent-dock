@@ -1,0 +1,40 @@
+{
+  "scenario": "final",
+  "realTauri": true,
+  "apiReplacement": false,
+  "databaseCorruptedOnlyInNewFixture": true,
+  "cases": [
+    {
+      "name": "真实损坏主库初始化失败，独立恢复点状态明确",
+      "initializationError": {
+        "log": [],
+        "name": "Error"
+      },
+      "candidates": [
+        {
+          "backupId": "39300000-0000-4000-8000-000000000001",
+          "relativePath": "backups/database/39300000-0000-4000-8000-000000000001.db",
+          "contentHash": "3684ce702b90b1fb02f0f6bfa26de3fb0f39f4dccf5fd3df16e4f123d19f6f42",
+          "fileSize": 671744,
+          "createdAt": 1794542278590,
+          "status": "valid",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "name": "真实恢复操作发布候选并提示完整退出重启，当前失败上下文不被伪装为已连接"
+    },
+    {
+      "name": "修正后正常关闭，未进入恢复失败对话框",
+      "closeResponses": [
+        {
+          "status": 200,
+          "body": "null"
+        }
+      ],
+      "closeElapsedMs": 89
+    }
+  ],
+  "errors": []
+}

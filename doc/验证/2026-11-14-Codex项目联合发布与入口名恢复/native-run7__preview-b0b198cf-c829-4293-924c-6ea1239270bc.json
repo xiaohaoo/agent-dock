@@ -1,0 +1,161 @@
+{
+  "intentHash": "68dc5ae389c1deca09db1dea89ca79031770ef1d92e4f9180faa94689d81ed13",
+  "review": {
+    "operationId": "b0b198cf-c829-4293-924c-6ea1239270bc",
+    "projectId": "c4b2c549-e3aa-40d0-b999-c04f42fedd2f",
+    "snapshotId": "c4b2c549-e3aa-40d0-b999-c04f42fedd2f",
+    "status": "preview",
+    "nativeProjectionPending": false,
+    "nativeProjectionBlockReason": null,
+    "configurationDiff": {
+      "currentStateHash": "a107b69e638d18eaccb1b3d57a5deb4904a5dc5e009eba56f21f3c8f2f1f20db",
+      "toolList": [
+        {
+          "toolId": "claude_code",
+          "current": {
+            "mode": "direct",
+            "providerId": "f5c971e1-b414-4e49-8fbe-bc8dfe8bfb64"
+          },
+          "desired": {
+            "mode": "direct",
+            "providerId": "f5c971e1-b414-4e49-8fbe-bc8dfe8bfb64"
+          },
+          "providerBindingChange": {
+            "providerId": "f5c971e1-b414-4e49-8fbe-bc8dfe8bfb64",
+            "current": {
+              "enabled": true,
+              "sortOrder": 0,
+              "modelMapping": {
+                "default": "fixture-project-model"
+              }
+            },
+            "desired": {
+              "enabled": true,
+              "sortOrder": 0,
+              "modelMapping": {
+                "default": "fixture-project-model"
+              }
+            }
+          },
+          "resourceChangeList": [
+            {
+              "resourceId": "3108d5db-1bae-4ba1-8157-b3ea997c5411",
+              "resourceKind": "mcp",
+              "targetPath": null,
+              "current": {
+                "enabled": false,
+                "sortOrder": null
+              },
+              "desired": {
+                "enabled": true,
+                "sortOrder": null
+              },
+              "isInSnapshot": true
+            },
+            {
+              "resourceId": "8b080ff5-6a2f-4aeb-8dc1-3db5cde17fcc",
+              "resourceKind": "prompt",
+              "targetPath": "CLAUDE.md",
+              "current": {
+                "enabled": false,
+                "sortOrder": 1
+              },
+              "desired": {
+                "enabled": true,
+                "sortOrder": 1
+              },
+              "isInSnapshot": true
+            },
+            {
+              "resourceId": "9b765348-ba8f-4b66-9551-ced82b3d88ef",
+              "resourceKind": "skill",
+              "targetPath": "skills/agent-dock-9b765348-ba8f-4b66-9551-ced82b3d88ef",
+              "current": {
+                "enabled": false,
+                "sortOrder": null
+              },
+              "desired": {
+                "enabled": true,
+                "sortOrder": null
+              },
+              "isInSnapshot": true
+            }
+          ]
+        }
+      ]
+    },
+    "conflictList": [],
+    "toolConflictList": [],
+    "validatedToolList": [
+      "claude_code"
+    ]
+  },
+  "fileList": [
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.mcp_user",
+      "beforeHash": "497189d415a9ecba2c03711036a1dec7deecf930ae40a3a1ce5bcb6533c8818d",
+      "afterExists": true,
+      "afterHash": "47c73dccee8e884290e08de13a278a57a1e82d634be365d733227643be9b61d9",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": true
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.prompt_user",
+      "beforeHash": "ccf58941ba7307279067965898fee9391fdcbce95f4586b44ffd06a5039e6e28",
+      "afterExists": true,
+      "afterHash": "1177c6533f36cc61b9c3e564ceece26793c18fe33594b5350b1714635f3a8e35",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": true
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.config",
+      "beforeHash": "16c90683af3a92f627577b4692d790f0c598471af528ebe2b0632195ad51dd89",
+      "afterExists": true,
+      "afterHash": "16c90683af3a92f627577b4692d790f0c598471af528ebe2b0632195ad51dd89",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": false
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.skill.9b765348-ba8f-4b66-9551-ced82b3d88ef.skill.md",
+      "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "afterExists": true,
+      "afterHash": "dfa582bb8a5015c9ba6b6666e886be05a55abc29980c84359d1343be53248e92",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": true
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.skill.9b765348-ba8f-4b66-9551-ced82b3d88ef.参考资料/空白.txt",
+      "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "afterExists": true,
+      "afterHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": true
+    },
+    {
+      "toolId": "claude_code",
+      "pathId": "claude_code.skill.9b765348-ba8f-4b66-9551-ced82b3d88ef.参考资料/说明.md",
+      "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "afterExists": true,
+      "afterHash": "7181e4e4d0b8bf5f41895d11998d8ccfef2f08c92a16104c737bdf20f26f2158",
+      "contractVersion": 6,
+      "observedVersion": "2.1.220",
+      "cliRevision": null,
+      "hasChange": true
+    }
+  ]
+}

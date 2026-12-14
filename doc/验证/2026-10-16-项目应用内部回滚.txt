@@ -1,0 +1,9 @@
+# 项目应用内部回滚验证
+
+范围：P13 pending 操作的恢复与安全回滚边界。
+
+- `project_apply_pending_can_rollback_internal_bindings_and_replay`：项目内部切换后记录工具、MCP、Prompt、Skill 的非敏感前状态；回滚恢复启用状态、顺序、Skill 同步状态和 Provider 引用，并让 revision 单调递增。
+- 回滚前逐项检查应用后 revision；外部修改会返回冲突且不执行部分回滚。
+- 同一回滚操作 ID 重复调用返回原结果，不重复修改绑定。
+- `cargo test --offline --lib project_apply_pending_can_rollback_internal_bindings_and_replay`：1 passed，0 failed。
+- 原生工具文件投影仍保持契约门禁，回滚不会伪造原生同步结果。

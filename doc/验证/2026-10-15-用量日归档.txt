@@ -1,0 +1,26 @@
+# 用量日归档与趋势合并验证
+
+日期：2026-10-15
+
+## 范围
+
+- 使用 UTC 日边界，将已结束日期的 `request_logs` 汇总到 `usage_daily_rollups`。
+- 归档前先删除旧日期汇总并在同一事务重建，避免重复累计。
+- 趋势查询合并归档日与当前 UTC 日明细；Provider 或模型筛选继续读取原始明细，保留维度语义。
+- 缺失输入/输出用量保持未知，全部未计价时费用保持未知。
+
+## 结果
+
+执行 `cargo test --offline --lib usage_`：9 项通过，0 项失败。
+
+其中 `usage_metrics_count_final_outcomes_and_preserve_unknown_and_empty_samples` 验证历史日期被归档、趋势仍按最终尝试统计，且归档表只产生一个日期汇总行；`session_search_and_usage_summary_preserve_unknown_values` 验证未知 Token 在趋势查询中不会被当作零值。
+
+`cargo fmt --all -- --check` 通过（工作目录为 `src-tauri`）。
+
+`npm run build` 通过；趋势图新增可见的当前指标状态和 `aria-live` 说明，明确历史 UTC 日来自归档、当天来自明细。
+
+2026-10-16 补充：TypeUI MCP 账号连接正常，但当前 `creativeAccess=false`，因此本轮沿用项目内 `typeui-fundamentals` 规则完成可访问性状态文案优化，未宣称获得 TypeUI 专属页面生成结果。
+
+## 未验证范围
+
+真实桌面图表交互和大规模历史数据库性能尚未验证；归档默认维度为工具与来源，带 Provider/模型筛选时按原始明细计算。

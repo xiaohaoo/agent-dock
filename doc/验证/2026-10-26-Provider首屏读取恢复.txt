@@ -1,0 +1,20 @@
+# Provider 首屏读取恢复
+
+日期：2026-10-26
+关联：Provider 首屏列表、分页和额度读取边界 / I259
+
+## 变更
+
+- 全局刷新将 Provider 首屏列表读取作为独立结果。
+- 读取失败时保留旧列表、分页游标和排序状态，Provider 页面沿用既有 Alert 和重试入口。
+- 额度刷新仅基于成功读取的 Provider，不伪造或清空新列表；其他工作区结果继续提交。
+
+## 验证
+
+- npx tsc --noEmit：通过。
+- npm run build：通过；Vite 仍提示既有主 chunk 超过 500 kB。
+- git diff --check：通过。
+
+## 范围
+
+真实 Tauri/WebView IPC、SQLite 并发变化、系统密钥链、Provider 外部网络、桌面屏幕阅读器及 macOS/Linux 尚未验证；Provider 完整需求保持未完成。

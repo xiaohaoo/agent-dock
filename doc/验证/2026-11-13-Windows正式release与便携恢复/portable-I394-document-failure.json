@@ -1,0 +1,5 @@
+{
+  "exitCode": 1,
+  "cause": "文档生成脚本模板字面量中的Markdown反引号未转义，解析期失败，未写文档",
+  "productChange": false
+}

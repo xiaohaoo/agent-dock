@@ -1,0 +1,153 @@
+{
+  "increment": "I403",
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I403-e1157294-c128-43c6-a758-b4ba586a8cca",
+  "startedAt": "2026-11-16T03:13:55.109Z",
+  "artifactList": [
+    {
+      "name": "codex.exe",
+      "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+      "bytes": 333479728,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-command-runner.exe",
+      "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+      "bytes": 8209704,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-windows-sandbox-setup.exe",
+      "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+      "bytes": 17723696,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+    }
+  ],
+  "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+  "testSha256": "e4fa403defb1787418b6488ec9d856f2f9c3748e2f76b8a1f59ef5297e99b276",
+  "loopbackPort": 62101,
+  "remoteAccountUsed": false,
+  "testProcessId": 55356,
+  "exitCode": 0,
+  "requestList": [
+    {
+      "phase": "routed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "routed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_before_stop",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_before_stop",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "resumed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "resumed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_after_reopen",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_after_reopen",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    }
+  ],
+  "authUnchanged": true,
+  "cleanedReferenceCount": 9,
+  "legacyTokenPreserved": true,
+  "originalConfigDecrypted": true,
+  "pendingCount": 0,
+  "phaseList": [
+    "routed",
+    "restored_before_stop",
+    "resumed",
+    "restored_after_reopen"
+  ],
+  "port": 54612,
+  "productionPreviewAndPublish": true,
+  "productionStartupAndExit": true,
+  "providerEligibilityIsFixture": true,
+  "providerId": "5dd01f36-bc84-4fe2-8519-1fe520687ab0",
+  "realTauri": false,
+  "reopenResume": true,
+  "restoreBeforeStop": true,
+  "routeTokenAbsentFromApp": true,
+  "routingContractIsTestOverride": false,
+  "staleReviewRejected": true,
+  "takeoverConfigDecrypted": true,
+  "tokenProjected": true,
+  "unmanagedConfigPreserved": true,
+  "wrongPathRejected": true,
+  "wrongTokenRejected": true,
+  "scannedFileCount": 20,
+  "syntheticProviderSecretFound": false,
+  "mcpCallCount": 4,
+  "passed": true,
+  "finishedAt": "2026-11-16T03:15:13.670Z"
+}

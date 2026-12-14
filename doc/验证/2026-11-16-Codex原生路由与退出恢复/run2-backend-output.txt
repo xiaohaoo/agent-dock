@@ -1,0 +1,15 @@
+
+running 1 test
+test tests::routing_takeover::native_codex::routing_native_codex_takeover_auth_stream_tools_restore_and_reopen ... 
+thread 'tests::routing_takeover::native_codex::routing_native_codex_takeover_auth_stream_tools_restore_and_reopen' (87192) panicked at src\tests\routing_takeover\native_codex.rs:396:56:
+called `Result::unwrap()` on an `Err` value: Os { code: 32, kind: Uncategorized, message: "另一个程序正在使用此文件，进程无法访问。" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    tests::routing_takeover::native_codex::routing_native_codex_takeover_auth_stream_tools_restore_and_reopen
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1770 filtered out; finished in 43.41s
+

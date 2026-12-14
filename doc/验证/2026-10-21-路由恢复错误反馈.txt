@@ -1,0 +1,19 @@
+# 路由恢复错误反馈
+
+日期：2026-10-21  
+增量：I206  
+关联需求：R3、R4
+
+## 实现
+
+`src/components/routing-recovery-page.tsx` 将无效操作地址、待完成记录读取、监听状态、回滚进度和原操作查询失败统一为第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`，使用 destructive 变体并按来源显示标题。原操作 ID、回滚确认、结果未知和恢复门禁保持不变。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- Rust 全量离线回归：1241 项通过、0 失败、39 项忽略。
+
+## 边界
+
+本增量只改变错误反馈呈现，不改变路由恢复状态机、工具配置恢复、监听服务或取消边界。真实 Tauri/WebView、路由进程退出、桌面屏幕阅读器、macOS/Linux 和 R3/R4 完整验收仍未验证。

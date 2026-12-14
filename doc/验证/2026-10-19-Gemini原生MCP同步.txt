@@ -1,0 +1,74 @@
+Agent Dock I122：Gemini 原生 MCP 导入与按工具同步
+日期：2026-10-19
+关联稳定需求：M1、M2、M3、M4、T14。设计：实现方案 §12.1 I122、§9、§20.2。
+结论：Windows Gemini CLI 0.64.0、显式绝对 GEMINI_CLI_HOME 下既有 .gemini/settings.json 的限定同步范围已实现。五项整体需求仍未完成。
+
+一、实现与兼容边界
+复用现有 NativeMcpImporter、McpToolSyncService、McpToolProjection 和 Repository，不建立平行 Gemini 导入器或发布器。
+共同原生 JSON 子集：mcpServers，stdio 的 command/args/env（允许 type=stdio），HTTP/SSE 的 type=http|sse、url/headers。
+非空 env/Header 和已知认证参数由正式导入器提取到系统密钥链，SQLite/收据只保存非敏感配置、槽位和引用。
+旧 httpUrl、trust、timeout、工具过滤、动态展开及其他未建模服务字段整批拒绝，不忽略后宣称兼容。
+导入是用户明确选择的 JSON；本次没有实现自动扫描各工具目录。发布保留认证、其他设置和用户非受管节点。
+Gemini 契约版本 6 只开放上述 Windows/精确版本/显式目录范围，不扩大路由、聚合或 Skills 能力。
+认证和 MCP 共用 settings.json 的路径标识 gemini_cli.auth_settings 以及同一个原始加密恢复点；不存在的原文件/恢复基线仍拒绝。
+实施中验证发现：当前认证预览同样要求已有双文件，不能假设认证流程曾初始化缺失 settings.json。已同步收紧设计假设与测试，没有开放新建文件。
+规范路径串行锁、pending 冲突、最多三次安全重算、fsync/原子发布、发布后绑定/快照/收据同事务和原 ID 回滚沿用既有实现。
+新 mcp_tool_operation_status 经 Command → Application Service → Repository 查询，校验工具及单条 MCP/批量类型的持久归属；相同资源跨工具和 ownerId=null 的批次不能冒领成功。
+独立 /mcp/sync 用真实第三方 shadcn/ui Select 选择目标；预览核对路径、精确版本、来源修订和完整配置摘要。草稿、执行中、未恢复操作、旧回调和路由重建保持工具归属。
+
+二、代码位置
+src-tauri/contracts/tools/gemini_cli.toml
+src-tauri/src/config/contract.rs
+src-tauri/src/domain/mcp/tool_sync.rs
+src-tauri/src/application/mcp_tool_sync_service.rs
+src-tauri/src/repository/mcp_tool_sync_repository.rs
+src-tauri/src/commands/mcp.rs、src-tauri/src/lib.rs
+src/api.ts、src/components/mcp-tool-sync-page.tsx、src/components/mcp-native-import-page.tsx
+src-tauri/src/tests/gemini_mcp.rs、tests.rs、gemini_direct.rs、gemini_config.rs
+scripts/verify-gemini-mcp.mjs
+没有新增数据库迁移或依赖。
+
+三、后端定向验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib mcp --no-fail-fast
+.playwright-mcp/gemini-mcp-target-final.txt：44 项匹配，41 passed / 0 failed / 3 ignored，5.86 秒。
+新增 4 项普通测试：单/批交替与幂等、认证与用户节点保留/安全收据、跨工具/错资源/错类型状态拒绝、认证首写恢复点唯一复用与 Claude 隔离、终态 SQL 失败绑定撤回及数据库重开原 ID 回滚、外改/版本/路径/旧字段拒绝。
+三个条件入口（原生导入、Claude MCP、Gemini MCP）不会由普通测试隐式执行；Gemini 正式联合测试另行显式运行。
+默认并发全库回归 gemini-mcp-full-verified.txt：1054 项，1023 passed / 2 failed / 29 ignored，161.84 秒。失败分别为 routing_retry_shutdown_in_backoff_and_total_deadline_preserve_physical_attempt_results 的取消正文断言、routing_resume_reprojects_after_database_reopen_and_repeated_start_does_not_publish_again 的端口监听失败；不将该次运行记录为通过。
+两项按完整名称 --exact 单独复核均实际运行 1 项并通过：gemini-mcp-routing-retry-check.txt（2.09 秒）、gemini-mcp-routing-resume-check.txt（0.48 秒）。源码有短时回退轮询以及释放探测端口后再监听的时序窗口，但本次证据尚不足以认定唯一根因，未改动无关路由代码或放宽断言。
+gemini-mcp-routing-retry-check-first.txt 是短名称配 --exact 导致 0 tests 的记录，不计入任何通过数量。
+最终有限并发全库复核：cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast -- --test-threads=8。
+gemini-mcp-full-bounded.txt：1054 项，1025 passed / 0 failed / 29 ignored，149.00 秒。包含 Gemini 直连/配置/Prompt、Claude MCP、共享安全/备份/恢复及 Hermes 普通回归；条件原生入口仍需显式环境，不将 29 条跳过算作通过。
+有限并发通过不证明默认并发的两项不稳定问题已修复，仍保留上述失败及单独复核证据。
+开发失败记录保留：gemini-mcp-rust-first.txt（状态枚举断言编译错误）、gemini-mcp-rust.txt/gemini-mcp-rust-new.txt（夹具未登记 pending）、gemini-mcp-full.txt（恢复点计数误含独立 .env）、gemini-mcp-full-final.txt/gemini-mcp-first-restore-check.txt（错误的缺失文件假设）。这些不算通过证据。
+
+四、真实原生会话、正式服务与 Windows 系统密钥链
+精确 npm 包 @google/gemini-cli@0.64.0，实际 JS 入口：
+.playwright-mcp/gemini-cli-0.64.0/node_modules/@google/gemini-cli/bundle/gemini.js
+仅入口 SHA256：ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f；不声称整个 npm 包摘要。
+正式验证命令：node scripts/verify-gemini-mcp.mjs <上述入口绝对路径>
+使用本次随机根、白名单子进程环境、真实 npm wrapper、合成认证、受控 stdio 脚本和回环 HTTP/SSE/模型服务器，不读取或改写真实用户工具配置/系统环境，不使用远程账号。
+脚本显式运行 ignored 测试 gemini_mcp_real_production_and_keychain；测试先经 CredentialService 入系统密钥链、ProviderSwitchService 认证发布，再经正式 MCP 导入/批量预览/发布、同 ID 重放、单条禁用和批量禁用。
+正常原生会话三个阶段均 exit 0。enabled：三种传输均实际 initialize/tools/list；http-disabled：HTTP 无握手，stdio/SSE 继续发现；all-disabled：三个受管服务均不再加载。
+受控服务验证 Header、stdio 环境及认证参数正确；模型 API Key 匹配。固定模型文本只是正常会话完成夹具，不作为模型遵从或工具调用证据。
+与认证共享同一首写备份 ID，解密原文字节精确相等；结束时 settings.json 等于认证发布后基线，绑定全部禁用、快照完整摘要一致、pending=0。
+本次 10 个系统密钥链引用最终逐项删除并回读不存在，测试 Drop 仅对本次引用提供清理兜底。
+最终生产验证：.playwright-mcp/gemini-mcp-production-verified.txt；根 .playwright-mcp/gemini-mcp-db3da640-f42f-46e0-a570-4cf73b9cc8a2，native-test.json 显式 1 passed / 0 failed，63.72 秒。report.json、production-report.json、两个 stdio 阶段观测和 observation.json 保留非敏感证据。
+先前同一生产链也通过，见 gemini-mcp-production.txt，根 gemini-mcp-1c48eca6-2a61-4f61-be91-42360adfd819；最终结果以 verified 记录为准。
+
+五、必须保留的原生限制与失败
+先行预探测成功：.playwright-mcp/gemini-mcp-preflight.txt；根 gemini-mcp-5833d489-78b2-47e6-8c37-cebce9c21443。正常会话三传输发现已核实。
+最初 mcp list 打印三条 Connected 后在本机 Node 24.19.0 触发 libuv UV_HANDLE_CLOSING 断言，exit 3221226505；该命令未通过。
+现场：.playwright-mcp/gemini-mcp-7e30c6ba-2616-4bcb-a548-95981ccd472a/native-list.json、gemini-mcp-preflight-first.txt。
+preflight-second/third/fourth.txt 保留最初要求模型请求包含 MCP 声明的失败。精确版本 getFunctionDeclarations 按主 agent 工具集合筛选，本次默认主 agent 未暴露三服务工具。最终报告明确 modelToolExposureVerified=false。
+没有扩大用户允许名单/工具权限、修补第三方 CLI、调整用户 ACL 或把正常会话发现冒充 mcp list 成功。原生系统配置 ACL warning 仍保留在本次原生 stderr。
+源码依据为精确 npm bundle 中 mcp add/list、discoverTools、startConfiguredMcpServers、getFunctionDeclarations；本轮未获取新的官方 MCP 网页，不宣称读取该网页。
+
+六、前端验证与剩余验收
+npm run build 已通过，.playwright-mcp/gemini-mcp-build.txt，8.79 秒。
+浏览器使用正式页面/Hash 路由/shadcn 组件与显式 API/关闭事件替身，不能替代真实 Tauri IPC 或系统文件选择。
+gemini-mcp-ui-result.json：12 组通过，覆盖切工具草稿提示/取消保留、目标重建、单条忙碌/成功及状态参数、旧成功撤下、错预览路径/错工具状态拒绝、待恢复限制和原 ID 回滚、批量提交/禁用/草稿/目标隔离。
+gemini-mcp-claude-single-regression-result.json、gemini-mcp-claude-batch-regression-result.json：各 10 组通过；最终脚本给每场景唯一 query，确保新文档加载，避免 Hash 同文档复用。
+gemini-mcp-sync-accessibility-result.json、gemini-mcp-batch-accessibility-result.json：各 4 组通过（390/1280 宽、深/浅主题）。无页面/容器横向溢出，最低文字对比度 4.74/6.94，操作目标高度至少 44px。
+构建保留既有 500kB 主包警告；本次没有为此调整无关打包策略。
+开发中的浏览器超时/断言留在 gemini-mcp-browser-first.json、gemini-mcp-ui-first-result.json、gemini-mcp-ui-second-result.json；先修正回环主机地址、等待 React 路由提交以及每场景强制新文档，避免 Hash 同文档导航复用夹具状态。
+其他版本/平台、默认/新建/项目路径、自动发现、真实账号/Tauri、模型实际 MCP 调用、强杀恢复及跨设备凭据重新关联仍未完成或未验证。不能以本次证据宣布 M1/M2/M3/M4/T14 或阶段 0 完成。

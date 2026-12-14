@@ -1,0 +1,42 @@
+# 活动接管启动审查与恢复意图保留（I105）
+
+日期：2026-10-18
+需求：R10，维持“未完成”；关联 R3/R11 不提升状态。
+
+后续 I106 已补充本记录当时未实现的原生重新投影：直连恢复事务冻结新计划，重开数据库后执行真实原子接管及联合提交。本文保留 I105 当时结果；当前范围与证据见[原生重接管](2026-10-18-原生重接管.txt)，生产门禁及 R10 未完成状态不变。
+
+实现与边界：
+- AppService::resume_routing 在 control_gate 内异步安排阻塞审查，Tauri setup 不直接执行 CLI、文件和密钥链审查。
+- 完整活动接管只读审查：正式契约、CLI 版本/选用、规范化路径；credential→backup→target 锁；同目标 pending 拒绝；当前端口、已提交文件 SHA-256、六字段、当前工具令牌、加密恢复点解密/路径/原始哈希、绑定/快照来源和最终文件/令牌复核。
+- 不写工具文件、不续做 pending；失败保持不监听并持久化恢复错误。
+- 通用内部恢复识别 original_revision 与 original_revision+2 的相同模式及 Provider，保留两次修订空间；重复调用不再错误冲突。
+- I104 删除原生恢复意图违背 R10。现移除删除逻辑，在恢复意图中保留 nativeTakeoverOperationId；它引用已提交接管 UUID，不包含凭据。
+- 混合工具退出、重复关闭和监听启动失败保留原生意图；明确成功停止路由仍可清除。没有匹配活动接管时返回 RecoveryRequired，整个内部绑定恢复事务回滚，不启动监听，不把数据库模式恢复冒充原生重新投影。
+
+测试范围：
+- routing_startup_audit_accepts_only_intact_committed_takeover_without_writing_files：完整文件重复审查通过；外部文件改动、令牌变化、密文损坏、契约门禁、端口和路径错误拒绝；不新增 pending、不改原文件或活动记录。
+- routing_startup_audit_rejects_restore_pending_and_keeps_recovery_evidence：登记真实恢复 pending 后拒绝启动审查，并保留依据。
+- app_routing_startup_restores_intent_and_exposes_port_or_intent_errors：无意图、内部恢复及重复调用、端口占用、损坏意图。
+- routing_restore_intent_rejects_changed_provider_and_exhausted_revision：原修订和恢复后修订下的 Provider 变化、修订越界。
+- routing_takeover_application_publishes_then_restores_native_fields：扩展真实隔离文件发布/恢复测试；同时保存 Claude 内部意图，Codex 恢复后保留原生标记，另一工具退出和重复退出不覆盖；释放原实例锁后重开 SQLite，两次启动拒绝虚假接管，文件/直连模式/意图保留；监听启动失败与再次保存意图仍保留原生标记。
+
+实际执行记录（按顺序，失败未隐藏）：
+1. cargo test --offline --lib startup_：14 项中 13 通过、1 失败，暴露恢复后 revision 的幂等问题；已修复。
+2. cargo test --offline --lib routing_：93 项中 91 通过、1 失败、1 忽略；新增夹具引用了不存在的 Provider，触发外键；已改为真实创建隔离 Provider。
+3. cargo test --offline --lib：945 项，924 通过、0 失败、21 忽略，139.73 秒。这是原生意图保留修正之前的全量结果，不代表后续修改已通过全量。
+4. 原生意图修正后首次 routing_ 编译失败：新增测试使用错误的 RoutingControlRequest/RoutingAction 模块路径，且 ErrorCode 未实现 PartialEq；已修正测试引用和断言。
+5. 修正编译后 routing_：91 通过、1 失败、1 忽略，15.66 秒；重开 SQLite 时原测试实例未释放，正确触发 LockBusy。夹具已先释放 runtime 和旧 Database，再重开。
+6. 修正后 cargo test --offline --lib routing_：93 项，92 通过、0 失败、1 忽略、852 filtered out，16.27 秒；编译 35.13 秒。此前 3 项已有 warning（unused CliInstallRuntime、QuotaStatus 未构造变体、platform::cli::check_update 未使用）仍保留。
+7. cargo fmt --all -- --check：通过。
+8. git diff --check：通过，仅 Git 的 LF/CRLF 提示；此命令不覆盖未跟踪文件，新增 Rust 文件由 rustfmt 检查。
+
+最终定向终态原文：
+test result: ok. 92 passed; 0 failed; 1 ignored; 0 measured; 852 filtered out; finished in 16.27s
+
+本轮未改前端，未重复执行前端构建。最终意图修正后仅重跑相关路由套件，未再次声称完整 945 项通过。
+
+未验证/未完成：
+- 本次使用 Windows 隔离目录、SQLite、MemoryCredentialStore 和临时回环监听；隔离测试的契约及 Provider 资格不代表生产授权。
+- 正式 routing 契约仍未核实，生产接管门禁不解除；启动审查的 CLI/正式路径租约分支没有真实安装联合验证。
+- 正常退出后重新投影原生配置仍未实现；当前明确保留意图、直连和恢复错误。历史已被删除的意图不能凭空重建。
+- 未执行真实系统密钥链、Tauri 窗口关闭/重启、真实 Provider 账号及 macOS/Linux 验证；pending 续做/回滚产品交互仍待完成。

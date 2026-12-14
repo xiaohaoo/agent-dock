@@ -1,0 +1,66 @@
+tool_id = "gemini_cli"
+contract_version = 7
+verified_versions = ["0.64.0"]
+verification_date = "2026-10-19"
+verification_sources = ["doc/验证/2026-10-19-Gemini原生Skills同步.txt", "scripts/verify-gemini-skills.mjs", "https://geminicli.com/docs/cli/skills/", "doc/验证/2026-10-19-Gemini原生MCP同步.txt", "scripts/verify-gemini-mcp.mjs", "https://geminicli.com/docs/cli/gemini-md/", "doc/验证/2026-10-19-Gemini原生Prompt管理.txt", "scripts/verify-gemini-prompt.mjs", "https://geminicli.com/docs/get-started/authentication/", "https://geminicli.com/docs/reference/configuration/", "npm:@google/gemini-cli@0.64.0", "doc/验证/2026-10-18-Gemini环境文件与原生优先级.txt", "doc/验证/2026-10-18-Gemini原生会话.txt", "doc/实现方案.md#20.2 I64", "doc/实现方案.md#20.2 I68"]
+config_format = "dotenv"
+requires_restart = "yes"
+capabilities = { direct = "verified", routing = "unverified", aggregation = "unsupported", mcp = "verified", prompt = "verified", skills = "verified", sessions = "verified" }
+skills_user_projection = { platform = "windows", path_template = "{gemini_home}/.gemini/skills", format = "gemini_skill_markdown_v1" }
+mcp_user_projection = { platform = "windows", path_template = "{gemini_home}/.gemini/settings.json", path_id = "gemini_cli.auth_settings", format = "gemini_user_mcp_v1" }
+prompt_user_projection = { platform = "windows", path_template = "{gemini_home}/.gemini/GEMINI.md", target_path = "GEMINI.md" }
+session_restore_executable = "gemini"
+session_restore_arguments = ["--resume", "{session_id}"]
+route_path_strategy = "unverified"
+route_base_url_template = "http://127.0.0.1:{port}/agent-dock/gemini_cli"
+route_suffix_strategy = "tool_declared"
+route_suffix_template = ""
+route_auth = "header_token"
+route_auth_header = "X-Agent-Dock-Token"
+route_api_key_path = []
+route_token_slot = "route-token"
+replay_policy = "never"
+idempotency_header = ""
+redirect_policy = "reject"
+
+[session_source]
+platform = "windows"
+format = "gemini_chat_jsonl_v1"
+path_template = "{gemini_home}/.gemini/tmp"
+
+[[paths]]
+platform = "windows"
+kind = "user"
+path_template = "{gemini_home}/.gemini/.env"
+priority = 1
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["GOOGLE_GEMINI_BASE_URL"]
+value_type = "url"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["GEMINI_MODEL"]
+value_type = "model"
+secret_slot = ""
+
+[[managed_fields]]
+mode = "direct"
+key_path = ["GEMINI_API_KEY"]
+value_type = "secret"
+secret_slot = "api_key"
+
+[[direct_provider_profiles]]
+protocol = "gemini_native"
+auth_type = "api_key"
+base_url_path = ["GOOGLE_GEMINI_BASE_URL"]
+model_path = ["GEMINI_MODEL"]
+credential_path = ["GEMINI_API_KEY"]
+blocked_field_path_list = [["GEMINI_API_KEY_AUTH_MECHANISM"], ["GEMINI_CLI_CUSTOM_HEADERS"], ["GOOGLE_GENAI_API_VERSION"], ["GOOGLE_GENAI_USE_GCA"], ["GOOGLE_GENAI_USE_VERTEXAI"]]
+
+[direct_companion]
+kind = "gemini_api_key"
+path_id = "gemini_cli.auth_settings"
+path_template = "{gemini_home}/.gemini/settings.json"

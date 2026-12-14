@@ -1,0 +1,8 @@
+# MCP 同步请求边界验证（2026-10-16）
+
+变更位置：`src-tauri/src/domain/mcp.rs`、`src-tauri/src/commands/mcp.rs`、`src/api.ts`。
+
+- `mcp_sync` 从裸的 `mcp_id/tool_id/confirm` 参数改为 `McpSyncRequest`，固定 UUID v4 operation ID、MCP ID、工具 ID、expected revision 和显式确认字段。
+- 原生工具配置契约尚未核实，命令继续返回稳定 `unsupported_version`，没有伪造同步成功；新增 TypeScript API 只用于保持前后端类型一致。
+- `cargo test --offline --lib mcp --quiet`：4 passed，0 failed。
+- `cargo fmt --all -- --check` 与 `npm run build`：通过。

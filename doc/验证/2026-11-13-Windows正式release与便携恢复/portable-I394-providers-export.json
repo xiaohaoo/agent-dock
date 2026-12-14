@@ -1,0 +1,30 @@
+{
+  "format": "agent-dock-provider-snapshot",
+  "version": 1,
+  "providers": [
+    {
+      "name": "I394 保留连接已编辑",
+      "nameZh": "",
+      "category": "custom",
+      "protocol": "openai_chat",
+      "baseUrl": "https://keep-i394.invalid/v1",
+      "authType": "none",
+      "models": [
+        "model-i394"
+      ],
+      "enabled": true
+    },
+    {
+      "name": "I394 可删除连接",
+      "nameZh": "",
+      "category": "custom",
+      "protocol": "openai_chat",
+      "baseUrl": "https://remove-i394.invalid/v1",
+      "authType": "none",
+      "models": [
+        "model-i394"
+      ],
+      "enabled": true
+    }
+  ]
+}

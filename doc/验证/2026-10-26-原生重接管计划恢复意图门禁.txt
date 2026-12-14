@@ -1,0 +1,23 @@
+# 原生重接管计划恢复意图门禁
+
+## 范围
+
+本证据覆盖 I272：原生重接管计划读取不能静默跳过不支持路由的恢复意图条目。
+
+## 实现位置
+
+- `src-tauri/src/repository/routing_resume_repository.rs` 的 `read_intent_list` 解析全部 `routing.restore_modes` 条目，并调用统一恢复意图工具/模式校验。
+- `src-tauri/src/repository/routing_repository.rs` 暴露统一的 `validate_restore_intent_tool`。
+- `src-tauri/src/tests/routing_queue.rs` 的 `routing_resume_plan_rejects_non_routing_tool_intent_before_native_resume`。
+
+## 验证命令与结果
+
+```text
+cargo test --offline --lib routing_resume_plan_rejects_non_routing_tool_intent_before_native_resume -- --nocapture
+```
+
+结果：1 项通过，0 失败。Hermes Routing 条目在读取重接管计划前返回 `unsupported_format`。
+
+## 边界
+
+真实原生重接管、Tauri 生命周期、生产 SQLite、系统密钥链、桌面 WebView、macOS/Linux 和外部工具文件并发尚未验证；本证据不代表 R10 整项完成。

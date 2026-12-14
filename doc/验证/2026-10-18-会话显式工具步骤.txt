@@ -1,0 +1,24 @@
+# 会话显式工具步骤验证
+
+日期：2026-10-18
+
+## 行为
+
+- 会话事件列表仍以原始序号渲染，不重排、不合并事件正文。
+- Claude `tool_use.id` 与 `tool_result.tool_use_id`、Codex `function_call.call_id` 与 `function_call_output.call_id`、Gemini `toolCallId` 有唯一调用时形成步骤摘要；可被事件穿插，摘要仍按调用首个序号排序。Gemini 带调用 ID 的 `error` 事件配对为失败结果。
+- 同一明确 `turnId` 的事件可按 ID 分组。调用 ID 重复时不作为调用/结果配对依据。
+- 唯一调用尚无后续结果时保留为显式步骤并显示“等待工具结果”；不把结果先到的事件倒序配对，也不显示为成功。
+- 失败从 `messageType=error`、`is_error=true`、`status=error|failed|cancelled|canceled` 读取。取消标签只表达日志中存在失败/取消标记，不能判断实时任务是否仍在运行。
+- 摘要提供原事件跳转及工具名提示，原生事件卡片仍可独立查看。
+- I92：明确 `turnId` 优先聚合同轮内容，混合文本、多个工具调用及结果落入同一步骤；工具调用仍使用唯一调用 ID 配对。同轮待完成调用会将轮次摘要标记为等待工具结果。未声明轮次 ID 的事件仍沿用调用关联或逐事件显示。
+- 本轮修正调用配对键只使用唯一调用 ID，轮次 ID 仅用于步骤归组：调用或结果单侧缺少 `turnId` 时仍可关联并继承已知轮次；两侧都声明但轮次冲突时拒绝配对，避免跨轮误并。
+
+## 验证
+
+- `node scripts/verify-session-steps.mjs`：通过，覆盖穿插事件的 Claude 配对、Codex call/turn ID、Gemini 成功结果及带调用 ID 的失败 error、重复 ID 歧义、单个未完成调用、结果先到时不倒序配对及 cancelled 失败状态。脚本使用项目 TypeScript 编译器临时转译被测逻辑。
+- I92 新增同轮多工具调用、混合文本、失败结果及待完成调用边界断言，`node scripts/verify-session-steps.mjs` 通过。
+- 新增单侧缺少 `turnId` 仍配对、显式 `turnId` 冲突不配对两项边界断言；`node scripts/verify-session-steps.mjs` 通过。
+- `npm run build`：TypeScript 检查与 Vite 构建通过；保留既有约 598 kB 主 chunk 警告。
+- `git diff --check`：通过。
+
+未覆盖完整轮次/并发工具契约、运行中部分结果/取消语义、真实 Tauri 交互与跨平台呈现。步骤摘要是从已索引事件生成的只读视图，不能判断无结果调用究竟仍在运行、原日志截断还是已取消；S4继续标记为未完成。

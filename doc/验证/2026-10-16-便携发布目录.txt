@@ -1,0 +1,23 @@
+# 便携发布目录验证
+
+日期：2026-10-16
+
+## 实现
+
+- 新增 scripts/prepare-portable.ps1，从 Tauri release 产物生成可直接启动的 Windows 便携目录。
+- 新增 scripts/prepare-portable.sh，提供 macOS/Linux 对应目录组装流程。
+- 便携目录固定包含可执行文件、config/、README.txt 和 release-manifest.json；清单记录 SHA-256、配置目录位置，并明确不携带凭据。
+- 增加 package:portable:windows 脚本，dist-portable/ 加入忽略列表，避免发布产物进入源码提交。
+
+## 验证结果
+
+- Windows PowerShell 脚本使用临时 Cargo.toml 夹具执行成功，生成目录、清单、哈希和 README 均存在；测试目录已清理。
+- 使用 Git Bash 执行 `bash -n scripts/prepare-portable.sh` 通过，并用同一夹具生成 Unix 目录后清理测试目录。
+- npm run build：通过。
+- cargo fmt --all -- --check（工作目录 src-tauri）：通过。
+- git diff --check：通过。
+
+## 未验证范围
+
+- 当前环境仅能用 Git Bash 校验脚本，macOS/Linux 原生 shell、跨平台 Tauri 打包和真实启动仍需对应平台验证。
+- 真实 release 二进制、签名、安装包和便携目录升级保留策略仍未验证。

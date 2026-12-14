@@ -1,0 +1,39 @@
+完整快照导出与内容检查（I32）
+日期：2026-10-17
+需求：T3、T4、T19，均保持未完成。
+
+实现位置
+- domain/portable_export.rs、domain/export_safety.rs：两阶段请求/安全收据及正文检查。
+- repository/portable_export_repository.rs：全部受管凭据清单、操作状态、到期和启动中断恢复。
+- application/portable_export_service.rs：真实采集、检查、重核、ZIP 编码及取消。
+- commands/snapshot.rs、lib.rs：主窗口 review/download 命令；下载返回 Raw Response。
+- src/components/portable-export-page.tsx、src/api.ts、src/routes.ts：独立 /sync/export 路由、官方 shadcn/ui 清单/确认/进度/取消。
+- 技术实现方案 §20.2 I32、§22.12、§22.13；tests/portable_export.rs。
+
+合同与边界
+1. 清单与下载使用独立 UUIDv4；清单有效期 600000ms，下载必须提交当前内容哈希及两项明确确认。重新采集内容发生变化、清单过期或确认不足都拒绝。
+2. Provider、MCP、路由、同步目标的全部受管凭据只读入内存用于检查；缺项、不可用、pending、变化及检查预算不足都停止。应用内 credential_write_lock 从入口保持到终态提交；外部密钥链前后复核不能锁住外部修改竞态。
+3. 检查 JSON 键/字符串、资源路径及原始字节。覆盖已登记秘密原文、标准/URL-safe Base64 有/无填充、serde 规范 JSON 转义、UTF16 LE/BE、规范百分号编码；另拒绝认证 Header、非空凭据赋值、私钥、已知 Token 语法、相邻 MCP 认证参数。
+4. 模式累计 4MiB、单凭据 64KiB、最多 4096 引用，NFA 自身报告内存超过 64MiB 拒绝。NFA 限制不等于进程峰值内存保证。自有源/派生缓冲使用 Zeroizing；第三方自动机内部副本只保证任务作用域，不宣称全部副本能清零。
+5. 检查存在保守误报，无法识别任意拆分、加密、混合编码或未登记且无格式的秘密；用户勾选是检查声明，不是无秘密证明。
+6. 一个完整导出任务并发，通用状态/取消；终态数据库提交失败不返回字节，重启将未完成操作标为中断。operations 只保存摘要、计数、时间、归档哈希，不保存正文、文件名、凭据引用及秘密值哈希。
+7. 归档仅在内存生成，不落盘到 config；浏览器接收后用户自行保存。取消/卸载后迟到结果被丢弃并清零，不触发下载；原子终态提交不强行中断。本地放弃已提交结果仍不触发下载。
+
+实际验证
+- cargo test --offline --lib portable_export --quiet：14 passed、0 failed。
+- cargo test --offline --lib --quiet：435 项，431 passed、4 ignored、0 failed；30.29s。
+- cargo check --offline --lib：通过；47 条既有/未接入口 dead-code 警告保留。
+- npm run build：通过；主 bundle 约 536.57kB，既有超过 500kB 提示保留。
+- 定向测试覆盖真实完整归档导出→严格解码→真实只读预览往返、十类对象和两份资源、无凭据/引用、无 config 明文归档、正文/二进制编码秘密拒绝、缺失/pending/变化凭据、内容变更/过期、并发/取消/重复 ID、SQLite 终态提交真实 trigger 故障、启动中断幂等、route/sync 凭据、空库三固定条目、预算耗尽。
+- 浏览器隔离页 http://127.0.0.1:1420/#/sync/export：正式 React 组件以 StrictMode 挂载并替换 API 为明确交互夹具；确认前禁用下载、请求携带独立 ID/哈希/双确认、Blob 下载文件名、字节归零、延迟响应取消不新增下载、过期清单禁用、凭据冲突移除清单均通过。
+- 浏览器交互夹具的 4 字节 PK 标记只验证组件流程，不作为真实 ZIP 证据；真实归档往返由 Rust 测试验证。夹具已通过页面重载清除。
+- 390×844 无横向溢出，主按钮 44px 高；Checkbox 通过完整 label 提供大于 44px 的点击区域和可访问名称。浅色最低文字对比度 4.74:1，暗色 6.94:1；控制台无 error/warn。
+- 沿用项目 TypeUI fundamentals 技能原则与官方 shadcn/ui 组件/主题令牌；本轮无可调用 TypeUI MCP，不声称调用过。
+
+未验证和未完成
+- 未验证真实 Tauri Raw Response 下载、系统密钥链、桌面实际文件保存、macOS/Linux 和屏幕阅读器端到端。
+- 此轮只覆盖新完整 profile 导出。旧四类子集和其他资源导出统一检查仍待完成。
+- 确认导入、资源发布、凭据/目录重关联、删除传播、生产 WebDAV 编排及 S3 仍未完成；sync_preview/sync_execute 门禁保留。
+- I31 历史证据中的“无产品完整导出入口”是当时状态；本 I32 记录更新该能力，不能据此提升 T3/T4/T19 整项状态。
+
+最终收尾：cargo fmt --all -- --check、git diff --check 通过；需求及验收均为 77 个稳定编号，无缺项或多项。页面已恢复真实 /sync/export，隔离夹具已清除。

@@ -1,0 +1,71 @@
+日期：2026-10-19
+需求：M1/M2/M5；实施方案12.1 I112。整体77项开发仍未完成。
+
+交付内容
+- 新增独立 /mcp/import 路由；复用真实第三方shadcn/ui Card/Button/Checkbox/Progress/Dialog组件、Tailwind主题令牌，无新增语义CSS类。
+- 类型化API → 主窗口Tauri命令 → Application解析/预览/导入 → Domain映射校验、Repository和Platform密钥链。
+- 用户选择JSON二进制，保留stdio/http/sse、command/args、env/header名称和空值。所有非空env/header以及已知认证参数值提取到系统密钥链；数据库/回执/导出不保存这些值。
+- 原生映射可选字段缺省不输出，旧配置序列化不变。编辑时保留参数空占位与槽位索引，原生参数/传输/槽位结构变更需重新导入；名称/描述、同传输命令或URL、绑定仍可维护。
+- 预览最多4份、源输入累计8MiB，每份2MiB/200节点；后端TTL600秒并有弱引用后台清理，不依赖前端请求。预算不是总堆内存承诺。
+- 每节点最多16槽、单凭据64KiB、编码匹配模式累计4MiB及匹配器64MiB上限；超限整批拒绝。短值撞上非敏感字段时同样保守拒绝。
+- 根其他设置忽略；服务未知字段、重复JSON键、动态展开、歧义传输、带认证URL、非法映射拒绝整批。不运行MCP服务器，不自动扫描原生目录。
+- 确认导入每次新建，不覆盖、合并或去重。同名亦新建，页面明确提示。非敏感Agent Dock快照仍沿用原有去重规则。
+- 先同事务登记全计划/全部随机新引用，再逐项写密钥链及回读，最终同事务提交所有对象、引用、收据。取消与最终提交同事务仲裁。
+- 凭据/回读/收据失败不提交部分对象；清理失败保留原ID待完成，重开数据库和启动入口按原ID清理。已完成仅回执，未知/其他模块ID拒绝，不重新导入。
+- 新增刷新恢复记录入口、确认清理、进度/安全取消、异步归属检查、离页预览销毁、草稿及忙碌导航/关闭保护。
+
+真实原生格式来源（不是模拟成功）
+- scripts/verify-claude-mcp-format.mjs
+- 首次指定IDE内Claude实际为2.1.296，精确版本门禁拒绝；没有放宽合同。
+- 正确执行：node scripts/verify-claude-mcp-format.mjs C:/Users/Yuwan/.local/bin/claude.exe
+- 版本：2.1.220 (Claude Code)
+- 可执行文件SHA256：af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231
+- 隔离目录：.playwright-mcp/claude-mcp-j5nYv3
+- 真实CLI在随机CLAUDE_CONFIG_DIR执行3次 mcp add-json --scope user；stdio/http/sse保存字段与输入逐项一致。
+- format-report.json、native-mcp.json及隔离claude/.claude.json保留；仅合成凭据，无真实账号；未执行get/list或启动服务器。
+- 此证据只证明该保存格式，不赋予其他版本/工具或原生MCP写入契约。
+
+Rust验证
+- cargo check --offline：通过（早期基础版本；最终代码由下列test编译覆盖）。
+- 新模块13普通测试覆盖：三传输、子集/同名新建、旧序列化、空值/认证参数、映射破坏拒绝、未知/重复/动态/带凭据URL/跨节点原值及Base64泄漏拒绝、句柄清除/容量、操作ID冲突、部分密钥链失败、回读失败、最终收据失败、持久重开/清理失败/原ID恢复/幂等、提交后不删除已生效凭据、受控取消。
+- 最终MCP相关：20通过、1条件忽略、0失败，2.47秒。
+  原始输出：.playwright-mcp/mcp-native-regression-closed.txt
+- 共享出口安全：11通过、0失败，2.95秒。
+  .playwright-mcp/mcp-native-export-safety.txt
+- 快照相关：115通过、1条件忽略、0失败，18.54秒；包含现有本机HTTP夹具，未连接真实云账号。
+  .playwright-mcp/mcp-native-snapshot-regression.txt
+- 格式：cargo fmt --all通过；不将编译、格式或单元测试等同整项验收。
+
+真实Windows系统密钥链联合验证
+- 显式设置AGENT_DOCK_NATIVE_MCP_FIXTURE指向上述真实CLI产物；执行条件测试 native_mcp_real_format_system_keychain_import_and_cleanup。
+- 新建随机隔离SQLite；从真实原生文件预览/导入3个对象，逐项读回3个系统密钥链新引用；删除测试引用并核实均不存在。测试夹具另有Drop清理兜底。
+- 1通过、0失败、0忽略，0.22秒；输出：.playwright-mcp/mcp-native-system-keychain.txt。
+- 真实系统密钥链验证与MemoryCredentialStore故障注入分开记录；没有把内存替身称作系统验证。
+
+浏览器验证（正式组件/Hash路由；API、关闭事件为明确替身，非真实Tauri IPC）
+- mcp-native-ui-audit.js：子集提交、清除、取消不报成功/同步防重复、原ID恢复、错回执/错状态拒绝、卸载迟到预览清除通过。
+  最终结果：.playwright-mcp/mcp-native-ui-closed-result.json。
+- mcp-native-workspace-audit.js：真实Hash /mcp/import 草稿导航确认、提交中侧栏导航及关闭保护、返回 /mcp 后编辑保留空参数和原生索引通过。
+  最终结果：.playwright-mcp/mcp-native-workspace-closed-result.json。
+- mcp-native-accessibility-audit.js：390/1280px与深浅主题4组合，无页面横向溢出；浅色最低文字对比度4.7417:1，深色6.9389:1；普通按钮44px，复选框关联整卡可点击目标高度102px。Enter打开、Escape取消后焦点恢复且不提交通过。
+  .playwright-mcp/mcp-native-accessibility-result.json；截图 .playwright-mcp/mcp-native-import-light.png。
+- npm run build通过；最终输出 .playwright-mcp/mcp-native-build-closed.txt。既有主包超过500kB警告保留，不借本次任务进行无关打包重构。
+
+失败记录与修正
+- 首轮测试编译8处断言误把现有ErrorCode/OperationStatus当可直接比较类型，改用matches，不改变领域枚举来迎合测试。
+- 首轮可运行测试5通过/8失败/1忽略：发现计划json!对象键顺序与结构体序列化不同，导致提交/恢复误判；统一规范化JSON比较后通过。另一个操作冲突夹具缺少必填phase，补齐夹具。
+- 解析器移层时Windows python别名不可运行，改Node迁移；中间缺模块构建失败，最终Application/Domain依赖及编译已修复。未保留平台秘密类型在Domain。
+- 工作区浏览器首轮因精确文字标签选择器超时，改用既有mcp-args/mcp-name ID；失败结果保留 mcp-native-workspace-before-result.json。
+- 可访问性首轮把16px复选框图标当完整目标，改测可点击关联label；另一轮暴露取消焦点未恢复，使用shadcn DialogContent明确恢复触发按钮，并等待异步关闭焦点事件。前置结果保留 accessibility-before/focus-before-result.json。
+
+实际限制与未验收
+- M1/M2仍未完成；M5不提升整项状态。这里只交付Claude Code 2.1.220保存的JSON子范围，不开放MCP原生同步、其他版本/工具、自动路径发现。
+- 未验证真实Tauri二进制IPC/文件选择器/系统关闭、真实MCP服务连接、macOS/Linux、真实进程强杀后启动恢复；恢复证据为持久SQLite重开+实际服务，不伪称进程崩溃验证。
+- 600秒实际到期时序未等待验证；容量/清除和消费验证不代替十分钟计时。
+- 便携快照沿用设备路径、名称唯一性门禁；同名新建后须先改名再导出完整便携快照。跨设备只有字段映射，无密钥链值；重新关联原生凭据完整流程仍待交付。
+- 原库存与新凭据最终复核不能消除系统外部非协作写入在复核后的竞态；本应用内凭据锁保持到终态。预览输入/结构匹配预算和保守拒绝不保证识别任意自由内容秘密。
+
+交付核对
+- .playwright-mcp/mcp-native-delivery-audit.mjs：77个稳定编号与77条交付记录集合一致，无重号；三文档711处证据链接均存在，M1/M2/M5整项状态未提升。
+- 本次26个相关文件（包括未跟踪的新文件）独立空白/冲突标记检查通过；cargo fmt --all --check、git diff --check通过。Git的既有LF/CRLF提示保留。
+- 最终前端构建2105模块，4.18秒；主包仍有超过500kB提示。正式组件/Hash路由与可访问性脚本在最终确认框修改后重新通过。

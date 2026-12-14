@@ -1,0 +1,164 @@
+{
+  "sourceFiles": 654,
+  "sourceFingerprint": "306a619624fbd6ea959dced25b625877af50d843d78d8baa46d86d972688266e",
+  "sourceHashesAndFileSetUnchanged": true,
+  "scopeExcludesUnlistedStaticAssets": true,
+  "releaseRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-windows-0.1.0-20261113-I394",
+  "releaseSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+  "manifestSha256": "20d291c4595d376727507c0f01591347a22de25c0c32eb7c962b7e8e55cf41b3",
+  "cleanReleaseConfigEmpty": true,
+  "caseList": [
+    {
+      "phase": "desktop",
+      "count": 16,
+      "names": [
+        "正式release使用嵌入页面和全新程序旁config/config.db，无植入Provider或会话索引",
+        "真实表单保存端口与手动备份策略，后端revision增加一次",
+        "两份无需认证Provider经真实表单创建并由后端列表确认，未发送上游请求",
+        "编辑差异实际显示，保存保留原Provider ID并递增revision",
+        "真实搜索按域名筛选且清空后恢复两条连接",
+        "真实WebView下载Provider JSON与后端导出逐字段相同，固定无凭据样例无认证字段",
+        "真实文件选择器导入刚下载的快照，跳过两重复对象而不新增",
+        "真实项目快照经正常IPC引用Provider；删除取消保留，确认后被后端引用规则拒绝",
+        "正常IPC解除项目快照引用后，经UI再次二次确认才删除成功；不涉及原生工具投影",
+        "正式release明确确认索引claude_code原生日志，完成收据及9事件一致",
+        "正式release明确确认索引codex原生日志，完成收据及30事件一致",
+        "正式release明确确认索引gemini_cli原生日志，完成收据及21事件一致",
+        "三来源独立原生日志的6请求用量由真实后端聚合，来源为I392回环合成模型环境",
+        "正式release真实创建数据库恢复点并由独立完整性校验列为有效候选",
+        "正式release关闭草稿取消保留输入，持久端口仍为此前已保存值",
+        "正式release经草稿明确确认、真实退出准备后关闭，无脚本异常"
+      ]
+    },
+    {
+      "phase": "restart",
+      "count": 3,
+      "names": [
+        "正式release重启后设置/单Provider/项目/三会话60事件/原收据与6请求用量均保持，固定WebView缓存标记复用",
+        "真实设置页面展示已保存端口23795，未保存草稿23796被明确丢弃",
+        "正式release无草稿关闭先一次真实退出准备后结束"
+      ]
+    },
+    {
+      "phase": "recovery",
+      "count": 3,
+      "names": [
+        "真实坏主库启动后，正式release创建的原数据库恢复点独立校验为有效候选",
+        "真实UI明确确认后发布恢复点，保留损坏原库并要求完整重启",
+        "正常关闭先一次真实退出准备，按是否存在运行时返回明确结果"
+      ]
+    },
+    {
+      "phase": "recovery-restart",
+      "count": 2,
+      "names": [
+        "正式release从真实恢复点重启，设置/Provider/项目/三会话60事件/6请求用量逐字段保持",
+        "正常关闭先一次真实退出准备，按是否存在运行时返回明确结果"
+      ]
+    }
+  ],
+  "profileList": [
+    {
+      "scenario": "first",
+      "processId": 85060,
+      "expectedCache": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\webview",
+      "actualCachePathVerified": true,
+      "browserProcessIdList": [
+        50904
+      ],
+      "productVersion": "0.1.0",
+      "signatureStatus": "NotSigned",
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    },
+    {
+      "scenario": "restart",
+      "processId": 9988,
+      "expectedCache": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113\\config\\webview",
+      "actualCachePathVerified": true,
+      "browserProcessIdList": [
+        24568
+      ],
+      "productVersion": "0.1.0",
+      "signatureStatus": "NotSigned",
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    },
+    {
+      "scenario": "recovery-restart",
+      "processId": 48288,
+      "expectedCache": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-recovery-20261113\\config\\webview",
+      "actualCachePathVerified": true,
+      "browserProcessIdList": [
+        51764
+      ],
+      "productVersion": "0.1.0",
+      "signatureStatus": "NotSigned",
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+    }
+  ],
+  "recoveryReadOnlyVerified": true,
+  "finalAudit": {
+    "checkedAt": "2026-11-13T06:18:44.6165326Z",
+    "nodeScriptList": [
+      "portable-I394-archive.cjs",
+      "portable-I394-artifact.cjs",
+      "portable-I394-desktop.cjs",
+      "portable-I394-document.cjs",
+      "portable-I394-gemini-inspect.cjs",
+      "portable-I394-offline-before.cjs",
+      "portable-I394-offline.cjs",
+      "portable-I394-recovery-setup.mjs",
+      "portable-I394-recovery.cjs",
+      "portable-I394-restart.cjs",
+      "portable-I394-source.cjs",
+      "portable-I394-verify.cjs"
+    ],
+    "powerShellScriptList": [
+      "portable-I394-build.ps1",
+      "portable-I394-final.ps1",
+      "portable-I394-launch.ps1",
+      "portable-I394-package.ps1",
+      "portable-I394-profile.ps1"
+    ],
+    "processRecordList": [
+      {
+        "scenario": "first",
+        "processId": 85060,
+        "exitCode": 0,
+        "noProcessRemaining": true,
+        "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+      },
+      {
+        "scenario": "restart",
+        "processId": 9988,
+        "exitCode": 0,
+        "noProcessRemaining": true,
+        "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+      },
+      {
+        "scenario": "recovery",
+        "processId": 64552,
+        "exitCode": 0,
+        "noProcessRemaining": true,
+        "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+      },
+      {
+        "scenario": "recovery-restart",
+        "processId": 48288,
+        "exitCode": 0,
+        "noProcessRemaining": true,
+        "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+      }
+    ],
+    "listeningPorts": [],
+    "gitDiffCheck": "passed"
+  },
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 315,
+    "missingLinks": []
+  }
+}

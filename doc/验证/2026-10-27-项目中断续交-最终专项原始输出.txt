@@ -1,0 +1,27 @@
+   Compiling tauri-app v0.1.0 (C:\Users\Yuwan\Documents\Codespace\agent-dock\src-tauri)
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 15s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 10 tests
+test tests::project_snapshot::project_projection::recovery::project_resume_rejects_missing_confirmation_even_when_result_is_already_committed ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_cannot_reverse_an_interrupted_rollback_after_restart ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_keeps_publish_direction_when_rollback_authorization_transaction_fails ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_keeps_first_restore_point_from_an_earlier_operation ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_completes_a_real_two_tool_partial_publication_with_one_joint_receipt ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_restarts_after_atomic_publish_failure_and_ignores_cancel_after_publish_begins ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_cancel_before_publish_keeps_original_files_and_can_resume_or_rollback ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_preserves_pending_on_sql_and_outer_commit_failure_then_retries_after_restart ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_reopens_zero_partial_and_all_published_files_and_replays_original_result ... ok
+test tests::project_snapshot::project_projection::recovery::project_resume_rejects_drift_and_missing_evidence_before_any_publication ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1445 filtered out; finished in 16.00s
+

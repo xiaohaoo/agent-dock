@@ -1,0 +1,25 @@
+Agent Dock I186 聚合成员管理与独立路由
+日期：2026-10-21
+关联需求：A3/A4；唯一验收入口：需求开发.md第9章。
+
+实现
+- 新增 Rust 聚合成员读写命令 `routing_get_aggregation` / `routing_save_aggregation`，经 Application Service 进入 SQLite Repository。
+- 新增 `/routing/aggregation` Hash 路由及 `RoutingAggregationEditor`，直接使用第三方 shadcn/ui 组件：Card、Badge、Select、Checkbox、Input、Button、Dialog。
+- 编辑页按 TypeUI 原则保持一个主要保存动作；成员、默认项、添加 Provider分别分组，所有输入有可访问标签，删除有二次确认，未保存修改有放弃提示。
+- 聚合候选只允许 Claude Code/Codex。原生工具目录和文件投影仍由版本契约门禁控制。
+
+事务合同
+- 输入 operationId、工具、路由配置版本、可选绑定版本、最多200个唯一成员及Provider版本/启用值、默认Provider和confirm。
+- 同事务检查工具凭据恢复、原生接管、Provider启用/资格/核验/pending、默认唯一性和别名引用；失败不改成员、默认、绑定或收据。
+- 绑定处于Aggregation时，保存聚合配置会同步 current_provider_id/route_provider_id，并增加绑定版本；Direct/Routing模式下仅更新聚合成员，不覆盖当前模式选择。
+- 同ID原请求优先重放；旧版本返回Conflict；被别名引用的成员移除/禁用返回Conflict，要求先删除别名。
+- 切入Aggregation模式时重新读取有效默认成员；没有默认、资格失效、凭据pending或别名冲突均拒绝，不沿用Routing默认项。
+
+验证
+- `tests::routing_aggregation_management::`：2 passed，覆盖默认保存与模式激活、完成收据重放、别名引用保护、CAS冲突，日志 `.playwright-mcp/i186-management-tests-final-2.txt`。
+- `tests::tool_mode::`：2 passed，模式切换既有回归。
+- `tests::routing_aggregation::`：4 passed，I185默认归属、别名固定、故障不转移回归。
+- 测试编译：`cargo rustc --offline --manifest-path src-tauri/Cargo.toml --lib --profile test -- -C debuginfo=0`，最终成功2分33秒，日志 `.playwright-mcp/i186-test-compile-final-2.txt`。
+- 前端：`npm run build` 通过，日志 `.playwright-mcp/i186-frontend-build-final-3.txt`；最后一次构建包含路由页草稿锁定修正。Rust `cargo check --offline` 通过，日志 `.playwright-mcp/i186-check-final.txt`。
+- 相关回归：`tests::routing_queue::` 6 passed、`tests::routing_retry::` 12 passed，日志 `.playwright-mcp/i186-testsroutingqueue-regression.txt` 与 `.playwright-mcp/i186-testsroutingretry-regression.txt`。
+- 本轮未执行真实Tauri/WebView点击、真实Provider/CLI、系统密钥链、原生工具重启或macOS/Linux联合；前端构建不能替代这些验收。

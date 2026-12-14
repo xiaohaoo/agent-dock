@@ -1,0 +1,7 @@
+﻿{
+    "startedAt":  "2026-11-13T02:43:08.8601204Z",
+    "finishedAt":  "2026-11-13T02:53:13.0505032Z",
+    "exitCode":  0,
+    "defaultTestConcurrency":  true,
+    "scope":  "all library tests, not ignored native tests"
+}

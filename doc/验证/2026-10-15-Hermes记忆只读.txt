@@ -1,0 +1,24 @@
+# Hermes 记忆文件只读验证
+
+日期：2026-10-15
+
+## 范围
+
+- 固定读取用户目录下 `.hermes/MEMORY.md` 和 `.hermes/USER.md`。
+- 前端通过 `hermes_memory_read` 展示存在状态、正文、SHA-256 和只读原因。
+- 读取边界包括普通文件、非 UTF-8、符号链接和 2 MiB 大小限制。
+
+## 安全约束
+
+- 目录和文件必须是普通路径，拒绝符号链接、目录和其他文件类型。
+- 读取前后核对文件大小，检测读取期间的外部变更。
+- 当前只返回内存中的 UTF-8 文本，不写入 Hermes 文件；不存在文件返回 `exists=false`。
+- 写入保持关闭，原因是 Hermes 目标版本与 `MEMORY.md`/`USER.md` 整文件归属契约尚未取得证据。
+
+## 结果
+
+执行 `cargo test --offline hermes --lib`：4 项通过，0 项失败；`npm run build`、`cargo check --offline --lib` 和 `cargo fmt --all -- --check` 通过。
+
+## 未验证范围
+
+尚未在真实 Hermes 版本和桌面环境中核对目录发现、文件归属标记、并发编辑冲突及写入流程，因此本证据不解除 S13 的原生写入交付门禁。

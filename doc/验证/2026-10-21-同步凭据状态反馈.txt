@@ -1,0 +1,25 @@
+# 同步凭据状态反馈
+
+日期：2026-10-21
+
+## 范围
+
+- `src/components/sync-target-form.tsx`
+- `src/components/sync-credential-editor.tsx`
+- 关联需求：T3、T4、M16
+- 关联实现方案：§6、§16、§20.2 I208
+
+## 实现证据
+
+1. 同步目标保存失败使用第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`，错误正文保留换行显示，未改变原操作 ID 和待重试请求。
+2. 同步凭据初始状态读取失败、重新加载/恢复失败、凭据保存失败及未保存离开提示使用 destructive `Alert`，成功保存和重新读取使用普通状态 `Alert`。
+3. 凭据编辑仍在 finally 中清空输入框并取消临时句柄；失败只保留原操作 ID 以便查询或恢复，不把凭据正文写入提示或组件状态。
+4. `Alert` 使用 `role=alert` 或 `role=status` 与 `aria-live="polite"`，标题和描述分层，失败状态不依赖颜色单独表达。
+
+## 验证结果
+
+- `npm run build`：通过（TypeScript、Vite 构建成功；保留既有 Vite 主 chunk 超过 500 kB 警告）。
+- `git diff --check`：通过。
+- 未验证：真实 Tauri/WebView IPC、WebDAV/S3 目标、系统密钥链、真实凭据句柄生命周期、桌面屏幕阅读器、macOS/Linux 联合链路。
+
+本增量只改善前端状态反馈，不扩大同步、凭据或跨设备恢复的兼容范围；相关需求仍按真实环境和既有契约逐项验收。

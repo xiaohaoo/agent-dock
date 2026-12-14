@@ -1,0 +1,19 @@
+# I195 凭据与 Skill 绑定编辑反馈组件统一
+
+日期：2026-10-21
+
+## 变更
+
+- `src/components/credential-editor.tsx`：Provider 凭据状态读取、恢复、保存成功/失败使用第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`；失败为 destructive，成功为普通反馈。
+- `src/components/mcp-credential-editor.tsx`：MCP 凭据状态读取、恢复、保存成功/失败使用同一 Alert 语义。
+- `src/components/skill-binding-editor-page.tsx`：绑定精确读取失败和保存未确认改用 destructive Alert，保留草稿与原操作 ID。
+
+## 证据
+
+- `npm run build`：通过；TypeScript 编译和 Vite 生产构建完成。
+- `git diff --check`：通过。
+- 构建保留既有主 chunk 超过 500 kB 警告和 Tailwind 生成耗时提示。
+
+## 边界
+
+本轮只验证前端组件编译和静态差异，不代表真实 Tauri/WebView、系统密钥链、外部并发、屏幕阅读器或跨平台联合验收通过；凭据正文、原操作 ID、草稿、CAS 和原生同步边界保持原实现。

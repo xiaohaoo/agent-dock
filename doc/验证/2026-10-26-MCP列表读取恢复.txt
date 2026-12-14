@@ -1,0 +1,20 @@
+# MCP 列表读取恢复
+
+日期：2026-10-26
+关联：M1/M2/M3/M4/M16 / I245
+
+## 变更
+
+- MCP 搜索和分页失败在资源列表区域显示第三方 shadcn/ui destructive `Alert`。
+- 原列表、搜索条件和分页游标保持不变；搜索失败重试当前关键词，分页失败重试当前游标。
+- 成功读取后清除错误，分页追加按 MCP ID（忽略大小写）去重。
+
+## 验证
+
+- `npx tsc --noEmit`：通过。
+- `npm run build`：通过；Vite 仍提示既有主 chunk 超过 500 kB。
+- `git diff --check`：通过。
+
+## 范围
+
+本轮验证限于前端类型、构建和差异检查。真实 Tauri/WebView IPC、SQLite 并发分页、桌面屏幕阅读器及 macOS/Linux 尚未验证；MCP 整体需求保持未完成。

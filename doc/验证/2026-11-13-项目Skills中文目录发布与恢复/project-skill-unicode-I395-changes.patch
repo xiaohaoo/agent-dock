@@ -1,0 +1,379 @@
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__application__project_projection_service.rs" b/src-tauri/src/application/project_projection_service.rs
+index 1f11c53..a680f28 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__application__project_projection_service.rs"
++++ b/src-tauri/src/application/project_projection_service.rs
+@@ -19,7 +19,6 @@ use crate::{
+         credential::CredentialKind,
+         export_safety::ExportContentGuard,
+         mcp::tool_sync::{McpToolOwnership, McpToolSyncSource},
+-        portable_snapshot,
+         project::{ProjectResourceKind, ProjectToolSnapshot},
+         prompt_sync::{PromptSyncItem, PromptSyncManifest, PromptSyncSelection},
+         skill_sync::SkillSyncPlan,
+@@ -894,9 +893,7 @@ fn build_skill_projections(
+         let mut skill_result = Vec::new();
+         for desired in &desired_file_list {
+             preparation.check()?;
+-            if !desired.relative_path.is_ascii() {
+-                return Err(unsupported("项目 Skill 非 ASCII 文件名暂不支持"));
+-            }
++            crate::domain::project::validate_skill_publication_path(&desired.relative_path)?;
+             let input = input_map
+                 .remove(&(item.desired.resource_id, path_key(&desired.relative_path)))
+                 .ok_or_else(|| {
+@@ -951,9 +948,7 @@ fn build_skill_projections(
+         }
+         for old in deleted_file_list {
+             preparation.check()?;
+-            if !old.relative_path.is_ascii() {
+-                return Err(unsupported("项目 Skill 非 ASCII 文件名暂不支持"));
+-            }
++            crate::domain::project::validate_skill_publication_path(&old.relative_path)?;
+             let input = input_map
+                 .remove(&(item.desired.resource_id, path_key(&old.relative_path)))
+                 .ok_or_else(|| conflict("项目 Skill 删除目标文件清单不完整"))?;
+@@ -1079,10 +1074,7 @@ fn parse_skill_path_id(
+     if skill_id.is_nil() {
+         return Err(invalid("项目 Skill ID 无效"));
+     }
+-    portable_snapshot::validate_relative_path(relative_path)?;
+-    if !relative_path.is_ascii() {
+-        return Err(unsupported("项目 Skill 非 ASCII 文件名暂不支持"));
+-    }
++    crate::domain::project::validate_skill_publication_path(relative_path)?;
+     Ok(Some((tool_id.clone(), skill_id, relative_path.into())))
+ }
+ 
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__application__project_projection_service__authorization.rs" b/src-tauri/src/application/project_projection_service/authorization.rs
+index 19c459d..21327ce 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__application__project_projection_service__authorization.rs"
++++ b/src-tauri/src/application/project_projection_service/authorization.rs
+@@ -220,6 +220,9 @@ impl ProjectPublicationAuthorization {
+                     };
+                     for file in target_file_list {
+                         preparation.check()?;
++                        crate::domain::project::validate_skill_publication_path(
++                            &file.relative_path,
++                        )?;
+                         let file_path =
+                             lock::normalize_target_path(&root.join(&file.relative_path))?;
+                         let relative_path = if cfg!(windows) {
+@@ -494,10 +497,7 @@ fn skill_target(
+     if skill_id.is_nil() {
+         return Err(unsupported("项目 Skill 文件逻辑路径无效"));
+     }
+-    crate::domain::portable_snapshot::validate_relative_path(relative_path)?;
+-    if !relative_path.is_ascii() {
+-        return Err(unsupported("项目 Skill 非 ASCII 文件名暂不支持"));
+-    }
++    crate::domain::project::validate_skill_publication_path(relative_path)?;
+     if contract.capabilities.skills != CapabilityState::Verified {
+         return Err(unsupported("项目 Skills 原生能力尚未核实"));
+     }
+@@ -552,6 +552,31 @@ mod tests {
+         assert!(!existing.contains("new.md"));
+     }
+ 
++    #[test]
++    fn merge_skill_file_list_preserves_uncased_unicode_directories_and_existing_hashes() {
++        let mut original = file("参考资料/run.sh");
++        original.sha256 = "1".repeat(64);
++        let (merged, existing) = merge_skill_file_list(
++            vec![original.clone()],
++            vec![file("参考资料/run.sh"), file("新目录/empty.txt")],
++        )
++        .unwrap();
++        assert_eq!(merged.len(), 2);
++        assert_eq!(
++            merged
++                .iter()
++                .find(|file| file.relative_path == original.relative_path),
++            Some(&original)
++        );
++        assert!(existing.contains("参考资料/run.sh"));
++        let error = merge_skill_file_list(
++            vec![],
++            vec![file("参考资料/Run.sh"), file("参考资料/run.sh")],
++        )
++        .unwrap_err();
++        assert!(matches!(error.code, ErrorCode::PathConflict));
++    }
++
+     #[test]
+     #[cfg(not(windows))]
+     fn merge_skill_file_list_rejects_case_collisions_between_target_and_source() {
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__domain__backup.rs" b/src-tauri/src/domain/backup.rs
+index 858b615..d975516 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__domain__backup.rs"
++++ b/src-tauri/src/domain/backup.rs
+@@ -210,8 +210,7 @@ impl ToolRestorePointPlan {
+                 .is_some_and(|(skill_id, relative_path)| {
+                     Uuid::parse_str(skill_id)
+                         .is_ok_and(|id| !id.is_nil() && id.to_string() == skill_id)
+-                        && relative_path.is_ascii()
+-                        && super::portable_snapshot::validate_relative_path(relative_path).is_ok()
++                        && super::project::validate_skill_publication_path(relative_path).is_ok()
+                 }),
+             None => {
+                 self.path_id.len() <= 160
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__domain__project.rs" b/src-tauri/src/domain/project.rs
+index 855f6c8..9780c98 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__domain__project.rs"
++++ b/src-tauri/src/domain/project.rs
+@@ -2,6 +2,21 @@ use super::{CommandError, Page, ToolId, ToolMode};
+ use serde::{Deserialize, Serialize};
+ use uuid::Uuid;
+ 
++pub(crate) fn validate_skill_publication_path(path: &str) -> Result<(), CommandError> {
++    super::portable_snapshot::validate_relative_path(path)?;
++    // 父目录可保留中文等Unicode字节；文件名和大小写身份仍受目标锁的既有门禁约束。
++    if !path.rsplit('/').next().is_some_and(str::is_ascii)
++        || path.to_lowercase() != path.to_ascii_lowercase()
++        || path.to_uppercase() != path.to_ascii_uppercase()
++    {
++        return Err(CommandError::new(
++            super::ErrorCode::UnsupportedVersion,
++            "项目 Skill 文件名须为 ASCII，父目录不能含未经核实的 Unicode 大小写映射",
++        ));
++    }
++    Ok(())
++}
++
+ #[derive(Debug, Clone, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub struct ProjectToolSnapshot {
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__platform__filesystem.rs" b/src-tauri/src/platform/filesystem.rs
+index d6dd6ba..fb048c9 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__platform__filesystem.rs"
++++ b/src-tauri/src/platform/filesystem.rs
+@@ -136,12 +136,16 @@ pub fn normalized_existing_file_path(path: &Path) -> Result<String, CommandError
+                     CommandError::new(ErrorCode::PermissionDenied, "无法核实目标的真实祖先目录")
+                 })?;
+                 #[cfg(windows)]
+-                if !name.as_encoded_bytes().is_ascii() {
++                if !name.to_str().is_some_and(|text| {
++                    text.to_lowercase() == text.to_ascii_lowercase()
++                        && text.to_uppercase() == text.to_ascii_uppercase()
++                }) {
+                     return Err(CommandError::new(
+                         ErrorCode::UnsupportedVersion,
+-                        "尚未核实缺失非 ASCII 父目录的规范化身份",
++                        "尚未核实缺失父目录的 Unicode 大小写身份",
+                     ));
+                 }
++                // 中文等无大小写映射分量可从真实祖先延伸；不猜测有大小写别名的Unicode目录。
+                 missing_name_list.push(name);
+                 parent = parent.parent().ok_or_else(|| {
+                     CommandError::new(ErrorCode::PermissionDenied, "目标没有可核实的真实祖先目录")
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__repository__project_repository__publication.rs" b/src-tauri/src/repository/project_repository/publication.rs
+index a885a04..63542df 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__repository__project_repository__publication.rs"
++++ b/src-tauri/src/repository/project_repository/publication.rs
+@@ -3,7 +3,7 @@ use crate::{
+     config::contract,
+     domain::{
+         CapabilityState, CommandError, ErrorCode, ToolId, operation::OperationStatusResponse,
+-        portable_snapshot, project::*, validate_operation_id,
++        project::*, validate_operation_id,
+     },
+     platform::{filesystem::FilePublishPlan, lock},
+     repository::{
+@@ -280,8 +280,7 @@ fn is_declared_skill_path(
+         return false;
+     };
+     uuid::Uuid::parse_str(skill_id).is_ok_and(|skill_id| !skill_id.is_nil())
+-        && portable_snapshot::validate_relative_path(relative_path).is_ok()
+-        && relative_path.is_ascii()
++        && crate::domain::project::validate_skill_publication_path(relative_path).is_ok()
+ }
+ 
+ impl Database {
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__file_publish__missing_parent.rs" b/src-tauri/src/tests/file_publish/missing_parent.rs
+index 441ef26..11cd89b 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__file_publish__missing_parent.rs"
++++ b/src-tauri/src/tests/file_publish/missing_parent.rs
+@@ -126,13 +126,52 @@ fn windows_missing_parent_aliases_and_unverified_unicode_names_still_fail_closed
+         assert!(lock::normalize_target_path(&path).is_err(), "{name}");
+         assert!(!root.paths.config_dir.join(name).exists());
+     }
+-    let unicode_parent = root.paths.config_dir.join("新目录");
+-    let target = unicode_parent.join("config.json");
++    for name in ["Ä", "é", "İ", "Σ"] {
++        let unicode_parent = root.paths.config_dir.join(name);
++        let target = unicode_parent.join("config.json");
++        assert!(matches!(
++            lock::normalize_target_path(&target).unwrap_err().code,
++            ErrorCode::UnsupportedVersion
++        ));
++        assert!(!unicode_parent.exists());
++    }
++}
++
++#[test]
++fn uncased_unicode_missing_parents_keep_lock_identity_through_creation_and_atomic_publication() {
++    let root = TestRoot::new();
++    let missing_root = root.paths.config_dir.join("新目录");
++    let target = missing_root.join("参考资料/config.json");
++    let normalized = lock::normalize_target_path(&target).unwrap();
++    let guard = TargetLock::acquire_for_path(&root.paths.lock_dir, &target).unwrap();
++    let publish = plan(&target, None, b"managed", Uuid::new_v4());
++    assert_eq!(publish.inspect_target().unwrap().0, None);
++    assert!(!missing_root.exists());
++    let other = TestRoot::new();
++    #[cfg(windows)]
+     assert!(matches!(
+-        lock::normalize_target_path(&target).unwrap_err().code,
+-        ErrorCode::UnsupportedVersion
++        TargetLock::acquire_for_path(&other.paths.lock_dir, &target)
++            .err()
++            .unwrap()
++            .code,
++        ErrorCode::LockBusy
++    ));
++    native_skills::directory(target.parent().unwrap(), true).unwrap();
++    assert_eq!(normalized, lock::normalize_target_path(&target).unwrap());
++    guard.verify_target(&target).unwrap();
++    publish.prepare(b"managed").unwrap();
++    publish.publish().unwrap();
++    assert_eq!(fs::read(&target).unwrap(), b"managed");
++    assert_eq!(normalized, lock::normalize_target_path(&target).unwrap());
++    guard.verify_target(&target).unwrap();
++    #[cfg(windows)]
++    assert!(matches!(
++        TargetLock::acquire_for_path(&other.paths.lock_dir, &target)
++            .err()
++            .unwrap()
++            .code,
++        ErrorCode::LockBusy
+     ));
+-    assert!(!unicode_parent.exists());
+-    fs::create_dir(&unicode_parent).unwrap();
+-    assert!(lock::normalize_target_path(&target).is_ok());
++    drop(guard);
++    TargetLock::acquire_for_path(&other.paths.lock_dir, &target).unwrap();
+ }
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__project_snapshot__project_projection__skills.rs" b/src-tauri/src/tests/project_snapshot/project_projection/skills.rs
+index 3eed104..b7b0c09 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__project_snapshot__project_projection__skills.rs"
++++ b/src-tauri/src/tests/project_snapshot/project_projection/skills.rs
+@@ -16,6 +16,7 @@ mod long_paths;
+ mod missing_directories;
+ mod rollback;
+ mod staging_budget;
++mod unicode_directories;
+ 
+ // 通过独立测试进程设置显式工具目录，避免修改并发测试或真实用户进程的环境。
+ fn isolated(test_name: &str, scenario: impl FnOnce()) {
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__restore_point.rs" b/src-tauri/src/tests/restore_point.rs
+index 06a7733..9376d66 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__restore_point.rs"
++++ b/src-tauri/src/tests/restore_point.rs
+@@ -72,6 +72,8 @@ fn restore_point_skill_nested_identity_accepts_safe_paths_and_rejects_unsafe_or_
+         "scripts/run.sh",
+         "references/nested/file.txt",
+         "scripts/a file.sh",
++        "参考资料/嵌套/run.sh",
++        "手册/示例/data.txt",
+     ] {
+         point.path_id = format!("codex.skill.{skill_id}.{relative_path}");
+         point.validate().unwrap();
+@@ -89,6 +91,8 @@ fn restore_point_skill_nested_identity_accepts_safe_paths_and_rejects_unsafe_or_
+         "scripts/trailing.",
+         "scripts/trailing ",
+         "scripts/中文.sh",
++        "Ä/scripts/run.sh",
++        "İ/run.sh",
+         "scripts/\nrun.sh",
+     ] {
+         point.path_id = format!("codex.skill.{skill_id}.{relative_path}");
+diff --git "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__target_lock.rs" b/src-tauri/src/tests/target_lock.rs
+index 9b99092..d6dc375 100644
+--- "a/.playwright-mcp\\project-skill-unicode-I395-before\\src-tauri__src__tests__target_lock.rs"
++++ b/src-tauri/src/tests/target_lock.rs
+@@ -167,9 +167,15 @@ fn target_lock_child_contention_and_process_exit_release_real_os_handles() {
+                 .starts_with("agent-dock-test-")
+         );
+         let mode = std::env::var(CHILD_MODE).unwrap();
++        let relative_target = std::env::var("AGENT_DOCK_TARGET_LOCK_CHILD_TARGET")
++            .unwrap_or_else(|_| "process.json".into());
++        assert!(matches!(
++            relative_target.as_str(),
++            "process.json" | "新目录/参考资料/process.json"
++        ));
+         let acquired = TargetLock::acquire_for_path(
+             &root.join("copy-b/config/locks"),
+-            &root.join("process.json"),
++            &root.join(relative_target),
+         );
+         if mode == "contend" {
+             assert!(matches!(acquired.err().unwrap().code, ErrorCode::LockBusy));
+@@ -182,30 +188,43 @@ fn target_lock_child_contention_and_process_exit_release_real_os_handles() {
+     let root = TestRoot::new();
+     let first_directory = lock_directory(&root, "copy-a");
+     lock_directory(&root, "copy-b");
+-    let path = root.root.join("process.json");
+-    let guard = TargetLock::acquire_for_path(&first_directory, &path).unwrap();
+-    let run_child = |mode: &str| {
+-        std::process::Command::new(std::env::current_exe().unwrap())
+-            .args(["--exact", TEST_NAME, "--nocapture"])
+-            .env(CHILD_ROOT, &root.root)
+-            .env(CHILD_MODE, mode)
+-            .output()
+-            .unwrap()
+-    };
+-    let blocked = run_child("contend");
+-    assert_eq!(
+-        blocked.status.code(),
+-        Some(77),
+-        "{}",
+-        String::from_utf8_lossy(&blocked.stderr)
+-    );
+-    drop(guard);
+-    let crashed = run_child("exit-without-drop");
+-    assert_eq!(
+-        crashed.status.code(),
+-        Some(83),
+-        "{}",
+-        String::from_utf8_lossy(&crashed.stderr)
+-    );
+-    assert!(TargetLock::acquire_for_path(&first_directory, &path).is_ok());
++    for relative_target in ["process.json", "新目录/参考资料/process.json"] {
++        let path = root.root.join(relative_target);
++        let guard = TargetLock::acquire_for_path(&first_directory, &path).unwrap();
++        let run_child = |mode: &str| {
++            std::process::Command::new(std::env::current_exe().unwrap())
++                .args(["--exact", TEST_NAME, "--nocapture"])
++                .env(CHILD_ROOT, &root.root)
++                .env(CHILD_MODE, mode)
++                .env("AGENT_DOCK_TARGET_LOCK_CHILD_TARGET", relative_target)
++                .output()
++                .unwrap()
++        };
++        let blocked = run_child("contend");
++        assert_eq!(
++            blocked.status.code(),
++            Some(77),
++            "{}",
++            String::from_utf8_lossy(&blocked.stderr)
++        );
++        crate::platform::native_skills::directory(path.parent().unwrap(), true).unwrap();
++        fs::write(&path, b"created while child contends").unwrap();
++        guard.verify_target(&path).unwrap();
++        let blocked_after_creation = run_child("contend");
++        assert_eq!(
++            blocked_after_creation.status.code(),
++            Some(77),
++            "{}",
++            String::from_utf8_lossy(&blocked_after_creation.stderr)
++        );
++        drop(guard);
++        let crashed = run_child("exit-without-drop");
++        assert_eq!(
++            crashed.status.code(),
++            Some(83),
++            "{}",
++            String::from_utf8_lossy(&crashed.stderr)
++        );
++        assert!(TargetLock::acquire_for_path(&first_directory, &path).is_ok());
++    }
+ }

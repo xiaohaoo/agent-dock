@@ -1,0 +1,49 @@
+I107 路由配置恢复产品入口，2026-10-18
+
+关联需求：R10、T14；整项均保持“未完成”。
+
+实现范围
+- 独立 /routing/recovery 路由和 lazy 页面；主导航、本地路由页、工具配置 pending 卡片均可进入。工具 pending 入口携带原操作 UUID。
+- 正式页面使用既有第三方 shadcn/ui Card、Badge、Button、Dialog 和主题令牌，按本地 TypeUI Fundamentals 处理层次、键盘焦点、反馈、缩减动画与交互尺寸；当前没有可调用的 TypeUI MCP，不声称使用远端设计生成。
+- 读取真实 tool_pending_operations、runtime、operation_status；只对 routing_takeover/routing_restore 记录提供明确确认后的原 ID 回滚。
+- 回滚路由接管返回接管前状态；回滚直连恢复返回此前路由状态，仍可能依赖回环监听。确认和完成文案分别说明方向，不将两者一律显示为直连恢复。
+- 仅匹配原 ID 且为 rolled_back/not_published 的完成收据报告成功。失败、错 ID、未知状态、进度/列表/监听读取错误分别反馈，不伪造空列表成功或自动创建新操作。
+- 回滚提交到后续列表/监听刷新完成期间保持全局 busy，禁止导航/关闭，不强行中断原子阶段；状态核对与再次确认重试均复用原 ID。登记收据查询保留原有 URL 参数及页面实例。
+- 主窗口 tool_recover_pending 取得 owned 路由控制锁并移交阻塞任务；ToolService 按 credential→backup→全部规范化目标顺序协调，防止原子恢复与凭据变化、启停/退出并发。未自动停止监听或消费重启意图。
+
+后端定向验证（真实临时文件、SQLite、加密恢复点；凭据存储为隔离替身）
+1. cargo test --offline --lib routing_takeover
+   18 passed; 0 failed; 0 ignored; 932 filtered out；编译 56.45s，测试 7.85s。
+   覆盖原子接管/直连恢复、数据库提交失败保留监听和原 pending、原 ID 回滚、启动审查、重开库后重新投影/计划消费，以及拒绝来源变化。
+2. cargo test --offline --lib config_operation
+   19 passed; 0 failed; 0 ignored; 931 filtered out；编译 0.73s，测试 2.66s。
+   覆盖加密原文回滚、新文件撤回、全部目标先取锁、重算/发布中断与原 pending 恢复。
+本轮复用既有测试，没有新增后端测试；未重跑完整 950 项，I106 的完整回归结果不得写成本轮全量验证。
+仍有既有 unused CliInstallRuntime、QuotaStatus 与 check_update 警告。
+
+前端构建与格式
+- 最终 npm run build（tsc + Vite）通过，2104 modules；恢复页独立分块。既有主包约 601.12 kB 的 >500 kB 提示保留。
+- cargo fmt --all -- --check 与 git diff --check 通过。后者仅覆盖 Git 已跟踪内容；另对本轮 14 个新增/修改源文件、夹具和文档检查冲突标记/行尾空白，issueList=[]。
+- 逐项表集合核对：requirementCount=77、acceptanceCount=77、duplicateCount=0、missingList=[]、extraList=[]；此检查仅证明编号完整，不证明功能验收通过。
+
+浏览器验证（正式组件与真实 Hash 路由，全部 API 为明确替身，不作为真实 IPC/文件/密钥链证据）
+夹具：.playwright-mcp/routing-recovery-ui.html、routing-recovery-ui.jsx。
+主脚本：.playwright-mcp/routing-recovery-ui-audit.js。
+补充脚本：.playwright-mcp/routing-recovery-ui-supplement.js；同内容已在 browser_run_code 执行通过。
+- 深浅主题 × 1100/390px 四组合：无横向溢出；可见文字最小对比度浅色 4.7417、深色 6.0541；按钮均为 44px。
+- 最终文件折叠控件补到 44px 后再次检查四组合，summaryHeight 均为 44，仍无横向溢出。最终截图：.playwright-mcp/routing-recovery-dark-390.png。
+- Enter 打开确认、Escape 取消并返回触发焦点；取消无写入；确认框明确接管回滚/直连恢复回滚方向。
+- 原 ID 回滚、错误/错 ID/未知收据不成功、再次确认仍用原 ID；无效查询 ID、状态核对错 ID 拒绝、明确核对终态均通过。
+- 列表失败不显示“没有待完成记录”；监听失败独立呈现未知；轮询读取失败可见，仍等待真实收据。
+- 保持回滚/刷新 Promise 由脚本显式放行：操作中导航与关闭均拦截；登记 operationId 保留 source 查询与页面任务；回执后的列表/监听刷新期间 busy 持续；放行后导航恢复。
+- 工具配置页进入独立恢复页时保留原 ID；同步连续触发两次确认仅调用一次；直连恢复回滚完成明确仍是路由状态；完成后的列表/监听刷新失败同时可见，原已确认成功不丢失且旧卡片禁用。
+主脚本最终（文案细化前）passed=true，全部交互标记为 true；文案细化与工具入口接通后补充脚本 passed=true，最终尺寸复核四组合均通过。
+
+失败历史
+- 首次主脚本 passed=false，断言“提交期间离开恢复页面”。当时夹具使用固定 1100ms/2200ms 延时；浏览器动作可能在等待结束后才执行，不能以此判定 busy 实现失败。
+- 将夹具改为由脚本明确放行回滚与后续刷新，未修改生产 busy/导航逻辑，重跑同一检查全部通过。固定延时的失败记录保留，后续验证不依赖时间窗口。
+
+验证边界
+- 新 UI 未在真实 Tauri 窗口、真实 tool_recover_pending IPC 与系统密钥链联合链上验证；命令等待方取消后持锁的本次入口未有独立真实 Tauri 回归。
+- 未改真实用户工具文件，未运行真实 Provider 账号、正式 Codex 接管入口或 macOS/Linux。
+- 生产原生路由契约仍未核实，不开放接管；向前续做、跨平台和完整退出/启动产品验收仍未完成。此局部结果不提升 R3/R10/R11/T14 或全部 77 项状态。

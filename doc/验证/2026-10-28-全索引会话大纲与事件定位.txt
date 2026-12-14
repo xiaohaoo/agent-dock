@@ -1,0 +1,58 @@
+I350 全索引会话大纲与事件定位
+日期：2026-10-28
+关联需求：S4/S5；唯一验收入口为 doc/需求开发.md 第 9 章。
+设计：doc/实现方案.md §13.2 I350 合同、§22 命令表。
+
+一、实现位置与边界
+- domain/session.rs：SessionOutlineQuery/Entry、SessionMessageWindowRequest/Window，严格 UUID、十进制非负 i64 cursor、1～200 limit。
+- repository/session_navigation_repository.rs：整个已索引会话按 sequence 键集分页；只查询摘要与身份，不查询 metadata 或外部文件。
+- 定位在同一 deferred 只读事务核对锚点归属，读取最多 24 个前序及含锚点的 26 个后序，sequence 稀疏时按真实事件计数。跨会话、删除或缺失锚点返回 not_found。
+- application/session_service.rs、commands/session.rs、lib.rs：沿用 Service 与主窗口 Command 边界，两命令均通过 require_snapshot_window 和 state.execute。
+- session_repository.rs：复用既有消息读取与 metadata 脱敏，不复制另一套映射。
+- src/api.ts、session-outline.tsx、session-viewer.tsx：独立 50 项大纲分页、原游标重试、定位窗口/前后移动/返回原页；筛选、会话、重读、卸载后旧结果失效。
+- 无新增迁移或依赖，不扩大来源版本、轮次、失败步骤、图片或外部文件兼容能力。
+
+二、Rust 定向验证
+命令：cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_navigation -- --test-threads=4
+结果：4 passed；0 failed；1511 filtered；0.54 秒。
+新增用例：
+1. 205 条稀疏 sequence、初次正文 200 条以外的大纲分页，sequence=0、Unicode 120 字符上限、无 metadata/secret、前页删除后 cursor 续读、i64::MAX cursor。
+2. 中间/首/末上下文、至多 50 条、前后标记、metadata 脱敏，total_changes 不变。
+3. 跨会话、缺失/已删除事件和 nil 锚点拒绝。
+4. 空会话成功空页、会话不存在 not_found，非法 limit、空/负/带加号/非数/超范围 cursor 拒绝。
+首次测试编译因测试直接比较未实现 PartialEq 的 ErrorCode 失败；已仅改测试使用 matches! 后通过，未扩大生产枚举契约。
+
+命令：cargo test --manifest-path src-tauri/Cargo.toml --offline --lib session_ -- --test-threads=4
+结果：90 passed；0 failed；1 ignored；1424 filtered；11.55 秒。
+覆盖现有会话解析、索引、分页、搜索、输出/复制/恢复及新增大纲定位回归。
+忽略项：tests::cli_session_native::cli_session_managed_native_version_indexes_and_renders_absolute_restore_without_path_fallback，需要官方摘要核实的 0.162.1 缓存和隔离 CODEX_HOME/PATH；未将忽略项计为通过。
+保留既有 write_memory dead-code 警告。
+
+三、前端与生产代码检查
+- npx tsc --noEmit：通过。
+- npm run build（tsc && vite build）：通过，Vite 9.36 秒；保留大于 500kB 的既有 chunk 告警。
+- cargo check --manifest-path src-tauri/Cargo.toml --offline --lib：通过，33.79 秒；23 项既有 dead-code 警告。
+- cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+- git diff --check：通过。该命令仅覆盖 Git 已跟踪 diff，未跟踪源码另由上述编译、测试和浏览器执行覆盖，不把 diff-check 当作全工作区检查。
+
+四、浏览器验证（显式替身，不是真实 Tauri）
+夹具：.playwright-mcp/session-outline-ui.html、session-outline-ui.jsx。
+脚本：.playwright-mcp/session-outline-ui-audit.js。
+结果：.playwright-mcp/session-outline-ui-result.json，passed=true，fixtureOnly=true，realTauriVerified=false。
+使用真实 SessionViewer、SessionOutline、虚拟列表和 shadcn 组件，替换 api.session/sessionOutline/sessionMessageWindow/sessionMessages。
+410 个事件、sequence=index*3、初次正文仅 5 个事件：
+- 大纲每页 50 项，独立翻到第 5 页；Enter 定位正文未加载的第 205 个事件，目标展开、获得焦点且实际可见。
+- 更早/更晚窗口移动，返回原 5 条结果；正文加载 205 条后第 2 页进入/退出窗口恢复原页码和数据。
+- 定位失败保留正文，按原锚点重试；修改筛选后旧成功失效，切会话/卸载丢弃旧成功与错误。
+- 大纲下一页失败保留上页，按 cursor=147 重试；上一页恢复原游标。
+- 首次大纲失败显示尚未取得大纲，不冒充成功空结果；空页成功后不保留旧错误。
+- 会话 ID 不符、锚点 ID 不符或窗口缺少锚点均拒绝显示。
+- 320、768、1280 宽度的明暗主题共 6 组：对话框/文档均无横向溢出，大纲目标高度至少 44px；最小正文对比度 4.74（浅色）和 6.23（暗色）。
+首次对比度采样在暗色 CSS transition 未结束时失败；已修正审计等待动画完成并按祖先半透明背景叠加后重跑通过，未修改产品颜色令牌。
+浏览器有既有 Dialog description 警告及首次 favicon 404；未出现产品崩溃。
+沿用已读取的 .agents/skills/typeui-fundamentals/SKILL.md 及 UX/无障碍规则；本环境无 TypeUI MCP，未执行远端设计生成。
+
+五、未验证与验收状态
+真实 Tauri/WebView IPC、真实用户日志联合、桌面屏幕阅读器、macOS/Linux 未验证；浏览器替身与隔离 SQLite 不覆盖这些环境。
+不访问真实工具原生配置、凭据或外部 Provider，不放宽 D03 或原生来源门禁。
+局部状态：全索引会话大纲与有界事件定位已完成且在上述范围内验证；S4/S5 整项及全部 77 项仍未完成。

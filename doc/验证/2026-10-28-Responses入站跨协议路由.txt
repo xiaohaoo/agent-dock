@@ -1,0 +1,72 @@
+Agent Dock I361 Responses 入站跨协议路由
+日期：2026-10-28
+关联需求：P4、R2、R7、R8；唯一验收入口：需求开发.md 第 9 章。
+设计：实现方案.md §11.3 I361、§20.2 D04。编码前已登记输入、输出、失败与验收合同。
+
+实施位置
+- src-tauri/src/router/protocols/responses_bridge.rs 及 responses_bridge/request.rs、output.rs：无状态请求规范化及 Responses JSON/SSE 编码。
+- src-tauri/src/application/routing_runtime.rs：接入真实请求准备、JSON 与流式分支，补齐 unsupported_format 稳定错误映射。
+- src-tauri/src/router/protocols/adapters.rs：Anthropic/Gemini JSON 结束原因与既有流式语义对齐，缺失终态和 Gemini 多候选拒绝，Gemini JSON 保留 modelVersion。
+- src-tauri/src/router/protocols/responses_bridge/tests.rs：7 项固定编解码/边界测试。
+- src-tauri/src/tests/routing_chat_stream/responses_bridge.rs：6 项真实回环 HTTP 联合测试；复用原 StreamHarness，只扩展隔离入口与合成响应。
+- src-tauri/src/tests/routing_responses.rs：旧“不支持全部跨协议”的断言更新为缺失显式 store=false 仍拒绝；凭据 pending 仍在发送前拒绝。
+- src-tauri/tests/fixtures/protocols/openai_responses/1/inbound-conversion/metadata.json：来源、固定输入/预期投影、样例代码位置、预算与拒绝边界。
+- 无新依赖、迁移、IPC、前端页面或生产工具资格变更；原生 Responses 路径继续原观察器与原文转发规则。
+
+已完成且已验证：本机受测范围
+1. Responses→Chat/Anthropic/Gemini：显式 store=false；instructions、消息文本、用户内联图片、函数历史及字符串结果；工具定义必须显式 strict，保留稳定调用关联。
+2. Chat 目标支持图片 URL/detail、parallel_tool_calls、reasoning.effort 及结构化输出的已声明转换。非 Chat 缺少等价映射的 strict=true、并行控制、reasoning、图片 low/high 等明确拒绝；URL 图片与结构化输出还受原适配器边界约束。Gemini top_p 暂拒绝，不静默发送错误字段。
+3. 函数历史参数必须完整 JSON 对象；重复 call_id、孤立或重复结果拒绝。未知输入字段（包括未知 null）、内建工具、文件 ID、服务端会话、加密推理及其他未核实语义拒绝。
+4. JSON/SSE 文本、拒绝、函数调用及交错参数；稳定 resp/item/call 身份、索引和递增 sequence_number。stop/tool_calls 完成，length/content_filter 转 incomplete 原因；未知输出语义或不完整的已完成函数参数失败。
+5. JSON/累计转换输入限 10 MiB、SSE 单事件限 1 MiB、输出项最多 1024；JSON 不误用单事件上限。最终快照超出事件限制时失败，不能提前发送 completed。
+6. SSE 只有上游 EOF、上游适配器、用量观察器与输出编码器通过后才发布最终事件，无 Chat [DONE]。终态后的坏事件、截断、上游错误、超时和取消不会伪造 completed，不在已响应后重试。
+7. 原用量观察器保持唯一计量来源；独立 usage 帧计量，缺失用量/缓存保持未知。普通 choice 携带非空 usage 按原 Chat 合同拒绝，不另建宽松解析器。原生 I80 将 incomplete 判为 upstream_rejected 的计量口径不变。
+8. 普通 Anthropic end_turn/stop_sequence/max_tokens 与 Gemini STOP/MAX_TOKENS 映射 stop/length；工具调用不覆盖长度截断。缺失终态与 Gemini 多候选拒绝。Gemini JSON 的 modelVersion 可作为实际模型，缺失时的既有回退不构成实际模型已核实的证据。
+
+真实回环 HTTP 联合（合成上游，不是真实 Provider）
+- 正式 RoutingRuntime /agent-dock/codex/v1/responses，通过实际 TCP HTTP 访问三种 Axum 合成上游；非前端 API 替身。
+- 三上游各正常/缺失用量 × JSON/SSE：12 次调用，检查完整正文、模型、终态、usage、目标 URL 和请求字段。
+- 三上游各 JSON/SSE 图片/函数历史/结果/函数输出：6 次调用；检查实际收到的系统提示、内联图片、调用结果及返回参数。图片为合成字节，仅验证字段投影，不宣称实际图像推理成功。
+- 未支持输入 5 类 × 三上游：15 次入站、零上游调用。
+- 三上游各错误/截断/终态后错误：9 次调用；失败脱敏，无 completed、无 [DONE]，每次仅一次上游请求。
+- 三上游各心跳空闲超时/客户端断开/路由停服：9 次调用；检查 unknown/cancelled 日志及 Drop 计数，上游流全部释放。
+- Chat 普通 choice 用量拒绝：1 次；三上游各长度截断 × JSON/SSE：6 次，最终为 incomplete/max_output_tokens。
+- 本增量 6 项 HTTP 测试共 58 次入站、43 次上游调用。两个合格候选、max_attempts=3 和幂等键的隔离合同下，已响应后不重试。
+- SQLite 核对请求/实际模型、输出用量、成功/失败、unknown/cancelled、attempt_number/is_final_attempt、缺失费用及错误脱敏。私有客户端 Header、路由 Token 不转发。
+- 使用隔离 SQLite、MemoryCredentialStore 与合成上游；不读取真实凭据、不修改用户原生工具文件或生产契约。
+
+最终验证
+- src-tauri 中执行：
+  cargo test --offline --lib -- responses_bridge routing_chat_stream routing_responses protocols::adapters chat_usage chat_stream_forwarding --test-threads=4
+- 最终 69 passed、0 failed、1 ignored；测试编译 48.86 秒、执行 22.14 秒；库共 1549 项，本轮未全库执行。
+- 新增 13 项（7 编解码/边界、6 HTTP）全部通过。覆盖既有原生 Responses、Chat JSON/SSE、适配器与用量回归。
+- 忽略项为既有真实 Codex CLI/系统密钥链联合测试，需要显式提供精确版本原生可执行文件，不计本轮通过。
+- 最终测试原始日志：.playwright-mcp/responses-I361-regression-verified.log。
+- 生产 cargo check --offline --lib 通过，15.61 秒，保留既有 28 条 dead_code 告警；日志 .playwright-mcp/responses-I361-production-check.log。测试构建保留既有 write_memory 1 条告警。
+- 本轮相关 Rust 文件定向 rustfmt --check 通过；git diff --check 通过，保留既有 LF/CRLF 提示。77 个验收编号无缺失/重复，元数据 JSON 解析通过。
+- 没有前端修改，不重复前端构建、UI 或真实桌面测试；没有重建 I356 release/便携包。
+
+失败与修正留证
+- 原始 5 项编解码测试通过，日志 responses-I361-codec-tests.log。
+- 首轮 HTTP 8 通过/3 失败：旧原生 Chat JSON 成功夹具含未知消息字段，已为新的跨协议夹具明确移除该测试扩展；普通 choice 用量按原观察器本就拒绝，撤回不必要的解析模式扩展并保留拒绝测试。
+- 随后 9 通过/2 失败：JSON 原生结束原因未规范化为 Chat 语义，以及新 Chat 函数流夹具缺失 object。修正真实适配映射与夹具字段，没有放宽未知语义检查。
+- 首次综合回归 67 通过/2 失败/1 忽略：incomplete 被原生观察器正确拒为未完成，测试预期纠正；旧全跨协议拒绝断言失效，并暴露 UnsupportedFormat 缺少稳定错误映射，已修正。
+- 下一轮 68 通过/1 失败/1 忽略：测试在观察器已拒绝 incomplete 后仍调用成功结束检查，移除该不适用断言，保留原生未完成错误及最终状态/原因检查。最终全组通过。
+- 以上失败日志分别保留于 responses-I361-bridge-tests.log、responses-I361-bridge-tests-final.log、responses-I361-regression.log、responses-I361-regression-final.log，不算通过证据。
+- PowerShell 的 python 应用别名不可执行，77 项文档核对改用项目现有 Node 完成；未安装新依赖。
+
+OpenAI Docs 来源与访问限制
+- https://developers.openai.com/api/docs/guides/responses-vs-chat-completions
+- https://developers.openai.com/api/docs/guides/function-calling
+- https://developers.openai.com/api/reference/resources/responses/streaming-events
+- 官方文档索引返回 flattened Responses function、Chat nested function、strict 默认差异、函数输出字符串以及正式流事件字段片段。
+- 当日官方站点直接访问返回 403，不能算官方页面已成功打开，也没有调用真实 OpenAI API。
+- 原始索引响应：.playwright-mcp/responses-I361-official-events.json、responses-I361-official-input.json、responses-I361-official-migration.json。
+
+已完成但未验证
+- 本增量在真实 SDK/Provider 账号、原生 CLI、Tauri/WebView、系统密钥链及 macOS/Linux 上的联合运行。当前只提供 Windows 本机回环 HTTP 和隔离数据库证据。
+
+未完成与受待决事项约束
+- 全部协议入站方向、全部参数/Thinking/文件/内建工具/有状态 Responses 组合、真实多模态推理及所有外部兼容样例仍未完成或未验证。
+- D04 及工具版本/Provider 核验/网络许可/凭据门禁没有整体解除；未支持能力保持稳定错误，生产工具契约不变。
+- P4/R2/R7/R8 整项与全部 77 项交付状态均不因本增量提升为完成；全局 goal 保持 active。

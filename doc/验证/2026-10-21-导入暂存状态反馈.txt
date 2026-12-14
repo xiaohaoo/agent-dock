@@ -1,0 +1,18 @@
+# 导入暂存状态反馈
+
+日期：2026-10-21  
+增量：I202  
+关联需求：M16
+
+## 实现
+
+`src/components/sync-incoming-page.tsx` 将导入暂存列表读取、操作状态查询、清理/恢复执行、刷新和待完成列表读取失败统一为第三方 shadcn/ui `Alert`、`AlertTitle`、`AlertDescription`。取消登记成功保留普通状态提示，错误使用 destructive 变体并通过 `role=alert` 暴露；保留操作 ID、结果未知、取消和恢复门禁。
+
+## 验证
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+
+## 边界
+
+本增量只改变反馈呈现，不改变暂存清理状态机、文件哈希核验、恢复、取消或原子提交边界。真实 Tauri/WebView、桌面屏幕阅读器、macOS/Linux 和 M16 完整验收仍未验证。

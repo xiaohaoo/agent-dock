@@ -1,0 +1,24 @@
+# Skill 更新旧版本备份清理验证
+
+日期：2026-10-16
+
+## 实现
+
+- 批量 Skill 更新在数据库整体提交成功后，按操作 ID、Skill ID 和更新前内容哈希核验旧版本目录。
+- 只有固定 `config/skills/.agent-dock-backup-{operationId}-{skillId}` 目录、非符号链接、内容哈希匹配时才删除。
+- 每个已提交更新项的旧哈希在同一 SQLite 事务中写入操作游标；批量更新中断并重启后，已提交项仍能纳入最终清理。
+- 缺失目录视为已清理；内容变化、类型异常或删除失败会保留现场，并将操作 `cleanupStatus` 标记为 `failed`、`recoveryState` 标记为 `pending`。
+- Skills 页面读取操作状态，清理失败时明确提示旧备份仍被保留。
+
+## 验证
+
+- `update_directory_swap_keeps_previous_version_until_cleanup`：通过；覆盖正常清理和篡改后拒绝清理。
+- `cargo test --offline --lib skill_update`：2 项通过。
+- `cargo fmt --all -- --check`：通过。
+- `git diff --check`：通过。
+
+## 边界
+
+- 清理仅在批量更新数据库提交成功后执行；中断或恢复中的更新继续保留旧版本目录。
+- 新增 `skill_cleanup_list` 与 `skill_cleanup_backups`，应用重启后仍可列出清理失败的已完成更新，并用独立操作 ID 重试；同一清理操作可重放已保存结果。
+- 真实 GitHub 更新、跨平台目录并发修改和 macOS/Linux 实机权限尚未验证。

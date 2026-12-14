@@ -1,0 +1,7 @@
+# Skill ZIP Unicode 路径冲突验证（2026-10-18）
+
+- 对应需求：M10；实现方案 §12.3、I21、I93。
+- `platform/skill_archive.rs` 对 ZIP 每个文件及目录生成 NFC 规范化后的小写冲突键；发现规范等价或大小写别名时，在创建 Skill 暂存目录前以 `path_conflict` 失败。发布路径仍保留原始 UTF-8 相对路径。
+- 新增文件名（预组 `é` / `e` 加组合重音）和目录名规范等价两类真实 ZIP 用例；文件名别名另经完整安装服务验证，返回 `path_conflict` 且没有创建 Skills 暂存或目标目录。既有 UTF-8 文件路径、大小写别名和文件/目录冲突用例同时回归。
+- 验证：`cargo test --offline --lib skill_zip_ --quiet` 通过（13 项）；`cargo fmt --all -- --check` 通过；`git diff --check` 通过。
+- 未验证：macOS/Linux 实际文件系统归一化与发布权限、其他 Unicode 名称折叠规则、真实桌面文件选择与 GitHub 网络。M10 整项保持未完成。

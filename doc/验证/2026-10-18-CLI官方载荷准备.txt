@@ -1,0 +1,46 @@
+日期：2026-10-18；实施记录：I70；需求：T7（未完成）。
+
+本记录针对完整CLI生命周期所需的官方载荷准备，不把下载/暂存称为安装成功。
+完整安装、升级、批量升级、已安装渠道身份、原生运行/辅助程序布局、激活和旧版本回滚仍须继续实现。
+新管线仅内部调用，未注册安装IPC，没有安装按钮；原cli_install/cli_update继续明确拒绝未核实业务。
+
+一、实际来源依据
+已实际GET https://api.github.com/repos/openai/codex/releases/latest。
+2026-10-18响应：name=0.163.0、tag_name=rust-v0.163.0、draft=false、prerelease=false。
+固定原始exe资产（GitHub官方HTTPS及发布摘要，不等同独立发布者签名证明）：
+codex-x86_64-pc-windows-msvc.exe：341270320字节，sha256 2692c8c7bb2cf8b0aefe638741fc90236f4b824c59578ce84994f9de58200993。
+codex-command-runner-x86_64-pc-windows-msvc.exe：8217904字节，sha256 fc89dc66c806f25675b9be1e7dafb226807d22761e9741a3bb24b667b803d46c。
+codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe：17700144字节，sha256 2efc67f77de2658667c1481e00a1c4c964d3e8f6d4f39b638620d80b9d0f6d8a。
+三个下载地址均严格为 https://github.com/openai/codex/releases/download/rust-v0.163.0/<精确资产名>。
+总计367188368字节，不套用原64MiB Skill/快照预算。
+
+二、实现位置与行为
+domain/cli_artifact.rs：严格JSON无重复键；稳定SemVer、不带预发布/构建标识；name/tag一致；三项唯一且完整、精确官方路径、SHA256小写格式、单项384MiB/合计512MiB。
+application/cli_artifact_service.rs：官方元数据2MiB；无认证/系统代理/重试；手动最多三跳，HTTPS固定release-assets.githubusercontent.com路径；每跳验证公共DNS并固定解析。响应200/完整二进制/未压缩/声明大小一致；流式大小与SHA256验证，不执行载荷。签名查询串不保存或回显。
+platform/cli_artifact.rs：固定config/cli/staging/<operation UUID>/；私有同目录临时文件，流式写入/fsync/磁盘哈希复核/复用原FilePublishPlan不覆盖发布。未登记残留计入2GiB/256条目预算，目录/链接/硬链接/权限异常拒绝；容量锁持有到数据库结果，异步发布任务持有锁引用以防等待方释放。
+repository/cli_artifact_repository.rs：复用operations(cli/app)，文件创建前登记版本/固定资产/大小/摘要，正文不入库；进度按字节，发布段cancellable=false；取消与完成在同事务判定，取消不假报ready。
+lib.rs：启动只把中断准备标记recovery_required，不自动重新下载或激活。
+恢复沿原ID、原清单复核完整最终文件；半文件或异物保留，不能截断重写。最终文件存在但DB结果提交失败，可在重新核验后补交。
+下载预算十分钟，在可取消的网络阶段检查；原子发布不会被预算强行丢弃。该限制不改变CLI进程30秒合同。
+只增加既有tokio的fs/io-util能力，未增加第二套HTTP/存储/加密依赖，数据库无新迁移。
+不修改PATH、现有CLI或工具认证文件；无凭据读取、Keychain写入或原生工具执行。
+
+三、验证记录
+首轮cli_artifact定向：6通过、1失败、1忽略。失败证明目标已存在时begin仍创建无用临时文件；补上创建前完整目标检查。原文件未被替换，但不将这一失败隐藏为通过。
+第二轮定向9通过、1失败、1忽略：构造HTTP响应的正文size_hint覆盖了错误Content-Length，暴露只检查reqwest.content_length不足；已独立逐值验证声明Header，不通过修改夹具隐藏问题。
+最终 cargo test --offline --lib cli_artifact --quiet：10 passed、1 ignored、0 failed，0.44秒。
+普通验证覆盖完整/缺失/重复三件套、draft/prerelease/错误版本/摘要/来源/超限、私有流式分块、已发布复用/外部篡改/再次创建拒绝、截断/超长/错摘要保留临时文件、2GiB及条目预算含未知残留、取消与完成互斥、发布段不可取消、进程关闭后恢复、结果SQL失败后复核补交、受控跳转与私网拒绝、HTTP完整响应/声明大小/压缩/错误类型/状态码、无认证/一次请求/不自动跳转。
+四字节MZok仅测试不可执行载荷，不执行合成文件，不作为真实原生运行证据。
+最终同一测试二进制完整回归：826 tests，812 passed、14 ignored、0 failed，115.64秒。
+真实官方载荷显式验证：node scripts/verify-cli-artifact.mjs C:/Users/Yuwan/Documents/Codespace/agent-dock/src-tauri/target/debug/deps/tauri_app_lib-046d79c820adf076.exe。
+目录 .playwright-mcp/cli-artifact-cpHahZ，operationId=a9f44b80-d6a7-4e9e-bd0d-b6f3563f907d。
+此显式公网测试失败，不能记录为通过：182.92秒后返回upstream_timeout，三件套尚未完整下载。单次HTTP固定180秒、连接5秒，批次可取消阶段最多600秒；本机当前传输速率不足以在请求期限内取得341MB主二进制，没有延长时限或用较小替身冒充完整成功。
+正式服务已完成真实公共DNS/TLS、官方release清单解析、受控GitHub资产跳转及私有流式暂存；后续只读检查SQLite与目录得到：status/phase=recovery_required、progress_current=4518912、progress_total=367188368、error_code=upstream_timeout、recovery_state=required、artifacts_ready=0。
+partial临时文件保留，config/cli/current不存在；没有执行二进制、没有安装成功记录，没有修改已安装CLI或PATH。该负向证据仅证明本次超时没有伪报ready/安装；完整三件套哈希/发布成功及原生运行仍未验证。
+本机只读诊断保存在cli-artifact-state-report.json，脚本 .playwright-mcp/read-cli-artifact-state.mjs 仅读取上述固定非敏感字段，不打印响应正文、签名URL或认证值。
+最终格式检查、脚本语法与差异检查通过，77个需求/验收编号无缺失或新增，证据链接存在；本轮未修改前端，因此未重复前端构建。后端检查产生内部未接IPC路径的dead_code告警，保留未隐藏。
+
+四、验收限制
+本轮没有修改前端。独立路由/第三方shadcn/ui约定保持有效，未来安装页面仍需正式类型化API和真实任务状态，不能用本轮内部测试代替。
+真实跨平台、Tauri安装交互、渠道识别、执行后的原生功能、激活/回滚、批量升级和清理生命周期尚未完成或验证。
+T7及77项需求整项状态不提升。

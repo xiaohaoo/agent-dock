@@ -1,0 +1,4 @@
+{"phase":"enabled","resourceOriginalObserved":true,"resourceUpdatedObserved":false}
+{"phase":"updated","resourceOriginalObserved":false,"resourceUpdatedObserved":true}
+{"phase":"rolled_back","resourceOriginalObserved":false,"resourceUpdatedObserved":true}
+{"phase":"reenabled","resourceOriginalObserved":false,"resourceUpdatedObserved":true}

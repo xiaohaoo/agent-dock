@@ -1,0 +1,48 @@
+Agent Dock：WebDAV 完整快照拉取与导入衔接（I43）
+日期：2026-10-18
+验收入口：doc/需求开发.md 第 9 章；本增量关联 T3、T19、M16，整体保持未完成。
+
+实现与合同
+1. domain/webdav_snapshot.rs 定义只读请求、下载绑定、十分钟审查收据及下载验证收据。
+2. application/webdav_snapshot_service.rs 复用 I27 安全 WebDAV 传输和凭据连接准备；同一目标执行期间由 operations(sync/sync) 排他保护。
+3. repository/webdav_snapshot_repository.rs 保存只含参数/索引/摘要的有界游标。审查成功才允许下载；目标/revision/ID/摘要/TTL 不一致均拒绝。相同 ID 不再次联网或释放字节；终态事务再次复核取消。
+4. 下载前后均 GET 索引并发送强 ETag If-Match，核对完整 ADIX/1 索引和 ETag；固定 snapshot UUID 的归档必须匹配大小、SHA-256、ADSN/1 manifest 哈希和 snapshot ID。
+5. 完整解码校验所有引用和资源，再检查原始 ZIP、manifest、白名单元数据、资源路径/正文及受管凭据；终态成功提交前保持凭据锁并复核库存。ZIP 注释不能绕过原始字节检查。匹配失败/密钥链不可读/取消/数据库保存失败均不返回字节。
+6. 仅新增主窗口 webdav_snapshot_review/webdav_snapshot_download IPC，下载返回二进制。复用四个 WebDAV 任务槽、DNS 固定、禁代理/重定向、有界正文和超时。未增加表或主存储，不写原 ZIP/秘密/设备路径。
+7. 启动将未结束的只读操作标为失败并释放目标，使用新 ID 重新审查；不自动进行远端写入或文件恢复。
+8. 独立 /sync/import 的 WebDAV 来源使用官方 shadcn/ui Card/Select/Checkbox/Button/Badge；下载后待 busy 释放，进入既有完整预览、选择、关联授权和 I42 联合导入。未加载/未处理恢复任务时禁用新来源。本机提交只以 I42 真实收据为准。
+9. /sync 设置页新增路由入口，保留草稿离页确认。ZIP 仅在页面内存中短暂传递；离页取消只读任务、忽略迟到响应，无 localStorage 或明文缓存。
+
+隔离后端测试
+src-tauri/src/tests/webdav_http/snapshot.rs；实际启动本地 Axum HTTP 服务，操作真实 SQLite/文件与完整 ADSN/1 归档；密钥链为 MemoryCredentialStore，非真实系统密钥链。
+- 成功：四次 GET，下载前后均 If-Match，固定归档 UUID；下载后元数据保持原样，进入真实预览/关联审查/I42 联合提交后 Prompt 正文才变化。同 ID 不额外联网，游标不含正文/设备路径。
+- 空远端和弱 ETag：明确无快照或失败，不允许下载。
+- 拒绝下载前/后索引冲突、返回 ETag 与审查不符、archive SHA-256/大小错误、manifest 摘要错误、snapshot ID 错误、认证正文和 ZIP 注释中的认证材料；失败后释放目标锁。
+- 绑定：目标、revision、审查 ID、摘要、确认标志、不同操作 ID、TTL 和持久收据损坏均拒绝，不新增网络读取。
+- 取消：预先取消与 HTTP 等待期间取消均持久化 cancelled，不返回字节。
+- 进行中操作阻止目标编辑，启动分类幂等释放读取占用。
+- 结果提交故障注入：SQLite 拒绝 completed 更新时不返回字节，保留 running；恢复后标 failed，同 ID 不重读。
+- ETag 含已登记凭据值时拒绝审查，不写入收据。
+
+浏览器组件交互（有明确的 API 替身，仅验证前端）
+1. 实际 React + 官方 shadcn/ui 组件；读取目标、选择、读取版本；未勾选确认时下载禁用。
+2. 成功只发一个新下载 ID，绑定审查 ID/摘要；收到一份 File，清空远端草稿和 busy，提示仍需导入授权。
+3. 下载失败显示失败；取消后即使响应迟到，也不新增 File，busy/draft 清理，记录取消请求。
+4. 实际 PortableImportPage 组合接入：下载 File 后只启动一次 previewPortableSnapshot，进入原对象选择步骤，整体 dirty=true。
+5. 375×812 下无横向溢出；主要操作高度 44px；浅色文本对比度测得 19.80、4.74、9.33（AA）。沿用已验证主题令牌，无新增语义 CSS 类。
+6. 验证后 page.reload 清除全部替身和临时 DOM；实际无 Tauri 的 /sync/import 远端读取禁用。
+TypeUI：沿用 .agents/skills/typeui-fundamentals 的交互/可访问性原则；当前工具目录无可调用 TypeUI MCP，不声称完成 MCP 设计调用。
+
+最终验证结果
+- cargo test --offline --lib webdav_snapshot -- --test-threads=1：8 passed，0 failed；最终 3.71 秒，含 ZIP 注释回归场景。
+- cargo test --offline --lib：579 项中 575 passed、4 ignored、0 failed；最终 48.84 秒。4 项 ignored 为既有专用子进程入口，不作为全部业务通过依据。
+- cargo check --offline --lib：通过，10.38 秒；37 条既有 dead-code warnings 保留。
+- npm run build（tsc && vite build）：通过，Vite 3.07 秒；既有主 bundle 超 500 kB 和 Tailwind 回调耗时提示保留。
+- rustfmt --edition 2024 --config skip_children=true --check：本增量六个 Rust 文件通过；git diff --check 通过（仅有既有 CRLF 提示）。
+- 当前需求文档与逐项记录均为 77 个唯一稳定编号，无缺失/额外编号；两份方案/记录的 424 处验证证据链接均存在。
+
+未验证与未完成
+- 无真实 WebDAV 账号/公网 TLS 与外部 DNS/服务器兼容性测试；HTTP 测试连接是仅 cfg(test) 的受控地址，不放宽生产 HTTPS/SSRF 限制。
+- 无真实 Tauri IPC、系统密钥链、窗口关闭、macOS/Linux 或跨设备实机验证。
+- 内容检查识别受管凭据和已知认证语法；保守误报及未登记/自定义编码秘密边界仍存在，不宣称识别任意秘密。
+- 远端上传、S3 官方 SDK 传输、双向冲突策略、残留清理、物理项目目录/新凭据关联仍待实现或验证。只读拉取和本机导入通过不能计为 T3/T4/T19 全项完成。

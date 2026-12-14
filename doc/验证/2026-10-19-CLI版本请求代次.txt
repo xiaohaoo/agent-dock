@@ -1,0 +1,24 @@
+# CLI 版本检查请求代次
+
+日期：2026-10-19
+
+## 范围
+
+本轮只处理前端 CLI 发现页的异步结果归属。全局刷新、手动检查当前版本/候选版本和页面卸载共享 `cliRequestIDRef` 代次；旧请求返回时不再覆盖较新的 `cliPage`、错误提示或忙碌状态。
+
+## 实现位置
+
+- `src/components/agent-dock-workspace.tsx`
+  - `cliRequestIDRef` 在刷新开始和组件卸载时递增。
+  - 全局刷新保存 CLI 请求代次，只有代次仍有效时才写入 `cliPage`。
+  - `checkCliVersions` 为手动 CLI 检查分配新代次，成功、失败和 `finally` 均核对代次。
+
+## 验证结果
+
+- `npm run build`：通过。
+- `git diff --check`：通过。
+- 未运行 Rust 测试；本轮未修改 Rust、SQLite 或 Tauri 命令。
+
+## 边界
+
+该保护只约束前端状态归属，不代表真实 Tauri IPC、CLI 外部进程、npm latest 网络查询或安装/升级/批量升级能力已完成验收。T6/T7/T8 整项状态不因本轮变化。

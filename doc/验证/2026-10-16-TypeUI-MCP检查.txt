@@ -1,0 +1,9 @@
+# TypeUI MCP 检查
+
+日期：2026-10-16
+
+通过 TypeUI MCP 执行 `typeui_check_access`，结果为服务可用、账号已连接、请求允许；随后执行 `typeui_get_section_prompt`，确认 Agent Dock 的应用壳层优化应覆盖侧栏导航、顶部运行状态、数据密集主内容、键盘可访问性和窄屏布局。重新启动工作流时 MCP 仍要求项目级 fundamentals 安装；按其指定命令尝试同步，但 GitHub 克隆因网络不可达失败，继续使用已存在并读取的本地 fundamentals 文件。
+
+项目本地已存在并读取 `.agents/skills/typeui-fundamentals`，本轮实际修改沿用现有 Tailwind 令牌和 shadcn/ui 组件，补充会话删除操作的请求竞态保护、重复提交保护和 `role=status` 忙碌播报。未改变 Tauri API 或业务数据模型。
+
+验证：`npm run build`、`git diff --check` 通过。真实桌面尺寸、屏幕阅读器和系统主题仍需在桌面环境验证。

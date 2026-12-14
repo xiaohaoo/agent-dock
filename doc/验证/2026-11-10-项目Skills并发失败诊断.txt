@@ -1,0 +1,32 @@
+I379 项目 Skills 并发失败诊断
+日期：2026-11-10；关联需求：P13/P14/M12/T14；设计：实现方案§20.2 D09 I379。
+
+一、范围与原因状态
+
+I378第二轮默认并发下三项失败尚未定位：发布准备中断后回滚意外成功、恢复点计划恢复返回不可用1、第20001业务条目扫描意外成功。独立复现和4线程通过不能证明根因解决。本轮依据实际代码补充诊断，保留失败断言、预算、默认并发和外部门禁，不修改生产行为，不凭重跑通过宣称修复。
+
+二、修改位置与诊断输出
+
+src-tauri/src/tests/project_snapshot/project_projection/publication.rs：固定发布边界注入前记录AtomicBool，先断言确实命中，避免其他准备失败被当作目标中断。空暂存回滚断言失败时输出固定path_id、暂存存在性和大小，不输出物理路径或正文。意外成功使用含同样状态的显式失败，仍要求ExternalModified。
+
+src-tauri/src/tests/restore_point.rs：恢复点计划SQL触发失败后，恢复运行使用既有线程局部FILE_PUBLISH_HOOK观察到达边界，HookGuard在调用后移除；原不可用0断言失败时同时输出稳定ErrorCode和边界列表，仍要求真实恢复点索引唯一完成。观察器不注入错误、不拦截生产调用。
+
+src-tauri/src/tests/skill_capture.rs：20001业务条目负例扫描前用真实read_dir核对20002项（含1自有暂存），扫描后再次记录计数；意外成功时输出两次实际计数、返回文件/正文集合数量，错误分支仍要求BodyTooLarge。未缩小10000文件、20000条目、64MiB边界，未自动重试、忽略失败或限为4线程。
+
+全部修改只在测试；无新IPC、迁移、依赖、生产API、目标路径或外部兼容资格。代码诊断不包含认证Header、密钥、恢复原文或真实用户目录。
+
+三、实际执行
+
+按command-monitor技能执行长命令。诊断版首次回归任务a98fac94-03c1-4f9f-a082-6ac531168783已取得completed/exit_code=0；日志.playwright-mcp/project-skills-concurrency-I379-diagnostics.log。cwd=src-tauri，RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+命令：cargo test --offline -j 1 --lib -- project_snapshot application::project_projection_service tests::skill_capture tests::skill_native_sync tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point --nocapture --skip tests::project_snapshot::project_projection::skills::staging_budget::project_skills_resume_large_business_directory_without_counting_original_staging_twice
+结果285通过、0失败、4忽略、1412过滤，119.41秒，未设置test-threads，使用默认并发；仅跳过大目录专项，不能用于排除其联合影响。三项原失败本轮全部通过，没有触发新增失败诊断。
+
+随后使用同一编译程序target/debug/deps/tauri_app_lib-93539bb6d483a727.exe执行原全部过滤器、--nocapture，移除skip、不指定test-threads，纳入大目录完整组合；任务496da566-9f57-4a93-b2b4-ad0ca946f7d2，日志.playwright-mcp/project-skills-concurrency-I379-full.log，286通过、0失败、4忽略、1411过滤，430.55秒。三项原失败和大目录生命周期全部通过，未触发新增失败诊断；这仅证明本次未复现，不证明原因已解决。不将观测超时当作终态，不因无新增输出重复启动。
+
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check已取得exit_code=0；日志.playwright-mcp/project-skills-concurrency-I379-fmt.log，原生session38891已终态。git diff --check取得exit_code=0，日志.playwright-mcp/project-skills-concurrency-I379-diff.log，既有CRLF提示保留。诊断编译2分56秒、1条既有write_memory未使用告警。无生产修改，未重复cargo check或前端/release构建；生产基线沿I378成功检查。
+
+完整组合任务496da566-9f57-4a93-b2b4-ad0ca946f7d2最终取得completed/exit_code=0，所有长任务终态已确认，无遗留任务。需求§9.2定义/映射均77项，无缺失/额外/重复；247处本地证据链接全部存在，日志.playwright-mcp/project-skills-concurrency-I379-traceability.log。已同步需求四项映射、实现方案§12.4/§20.2及交付记录I379，未提升全部整项状态。
+
+四、未完成与未验证
+
+三项原失败原因仍未定位；即使完整组合通过，也仅说明本次运行未复现，不能删除I378失败或关闭待定位事项。真实CLI/账号、系统密钥链、Tauri/WebView、跨进程非协作竞争、macOS/Linux及其他业务未完成范围保持，不提升全部77项整项状态。4项忽略为显式真实CLI/系统密钥链测试，不能计作本轮验收。

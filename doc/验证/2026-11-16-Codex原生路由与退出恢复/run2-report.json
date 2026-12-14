@@ -1,0 +1,124 @@
+{
+  "increment": "I402",
+  "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd",
+  "startedAt": "2026-11-16T02:00:36.446Z",
+  "artifactList": [
+    {
+      "name": "codex.exe",
+      "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+      "bytes": 333479728,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-command-runner.exe",
+      "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+      "bytes": 8209704,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+    },
+    {
+      "name": "codex-windows-sandbox-setup.exe",
+      "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+      "bytes": 17723696,
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+    }
+  ],
+  "testBinary": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\src-tauri\\target\\debug\\deps\\tauri_app_lib-8141715cfc240107.exe",
+  "testSha256": "8eff60f99658c03dbce3399456757c50ea05642f6b28f3c9d2a6b8f85cf7ed5a",
+  "loopbackPort": 53410,
+  "remoteAccountUsed": false,
+  "testProcessId": 81392,
+  "exitCode": 101,
+  "requestList": [
+    {
+      "phase": "routed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "routed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_before_stop",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_before_stop",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "resumed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "resumed",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "route-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_after_reopen",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": false,
+      "userPromptObserved": true
+    },
+    {
+      "phase": "restored_after_reopen",
+      "path": "/v1/responses",
+      "providerKeyMatches": true,
+      "noRouteHeader": true,
+      "model": "original-model",
+      "stream": true,
+      "mcpDeclared": true,
+      "mcpResultObserved": true,
+      "userPromptObserved": true
+    }
+  ],
+  "passed": false,
+  "failure": "原生路由联合测试失败：C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\routing-codex-I402-5b9f9289-6c74-4df8-b484-15beab73dcfd/backend-output.txt\n\n101 !== 0\n",
+  "finishedAt": "2026-11-16T02:01:20.499Z"
+}

@@ -1,0 +1,46 @@
+{
+  "scenario": "before",
+  "realTauri": true,
+  "apiReplacement": false,
+  "databaseCorruptedOnlyInNewFixture": true,
+  "cases": [
+    {
+      "name": "真实损坏主库初始化失败，独立恢复点状态明确",
+      "initializationError": {
+        "log": [],
+        "name": "Error"
+      },
+      "candidates": [
+        {
+          "backupId": "39300000-0000-4000-8000-000000000001",
+          "relativePath": "backups/database/39300000-0000-4000-8000-000000000001.db",
+          "contentHash": null,
+          "fileSize": 4096,
+          "createdAt": 1794538745724,
+          "status": "invalid",
+          "reason": "数据库恢复点版本或结构校验失败"
+        }
+      ]
+    },
+    {
+      "name": "修正前复现：无运行时仍返回主库错误，正常关闭误入30秒强制退出等待",
+      "closeResponses": [
+        {
+          "status": 200,
+          "body": "{\"code\":\"internal\",\"details\":{},\"message\":\"数据库操作失败，请重新加载或检查恢复状态\",\"operationId\":null,\"retryable\":false}"
+        }
+      ]
+    },
+    {
+      "name": "修正前隔离进程经明确强制退出结束",
+      "closeResponses": [
+        {
+          "status": 200,
+          "body": "{\"code\":\"internal\",\"details\":{},\"message\":\"数据库操作失败，请重新加载或检查恢复状态\",\"operationId\":null,\"retryable\":false}"
+        }
+      ],
+      "closeElapsedMs": 31541
+    }
+  ],
+  "errors": []
+}

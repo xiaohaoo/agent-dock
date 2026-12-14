@@ -1,0 +1,19 @@
+# 工具绑定版本递增前置门禁（I348）
+
+日期：2026-10-28
+
+## 实现
+
+- `src-tauri/src/repository/tool_repository.rs` 为工具模式切换和路由 Provider 切换统一增加下一版本计算与 SQLite 范围核对。
+- 版本达到 `i64::MAX` 时在事务和 SQL 更新前返回 `conflict`，不执行绑定递增、不改变 Provider 归属、不写入成功操作收据。
+- `src-tauri/src/tests/tool_mode.rs` 新增隔离 SQLite 回归，使用 `i64::MAX` 绑定版本验证拒绝结果和原版本保持不变。
+
+## 验证
+
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib tool_mode -- --test-threads=4`：4 项通过，0 失败。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `git diff --check`：通过。
+
+## 结论与边界
+
+本轮确认工具绑定版本递增在数据库写入前完成溢出门禁，达到 SQLite 上限时不会推进绑定或收据终态，属于已完成且已验证的局部门禁。真实 Tauri/路由监听、Provider、系统密钥链、生产 SQLite 损坏恢复、外部并发写入、macOS/Linux 联合及完整 77 项需求仍未验证；路由策略、原生投影和退出恢复整项状态不因本增量提升。

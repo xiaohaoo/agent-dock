@@ -1,0 +1,12 @@
+{
+  "messageCount": 21,
+  "title": "configuration fixture",
+  "requestCount": 2,
+  "inputTokens": 12,
+  "outputTokens": 10,
+  "cacheReadTokens": 8,
+  "textCount": 4,
+  "thinkingCount": 2,
+  "requestedModel": "gemini-2.5-flash",
+  "actualModel": null
+}

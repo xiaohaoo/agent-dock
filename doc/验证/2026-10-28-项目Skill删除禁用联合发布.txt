@@ -1,0 +1,20 @@
+日期：2026-10-28
+主题：项目 Skill 删除/禁用联合发布
+
+实现范围：
+- `ProjectPublicationFile` 增加 `afterExists`，发布意图、预览、pending 和恢复校验均保留目标删除状态。
+- 项目 Skill 组合阶段允许已提交归属中的源文件删除；删除前按原文件哈希校验，使用既有加密恢复点和目标锁，删除后读回缺失状态并登记发布收据。
+- 禁用 Skill 绑定生成归属文件清理计划，保留未知或未归属文件的冲突保护；完成收据写入空归属墓碑，避免下次发布复活旧文件。
+- 续交和回滚方向识别删除后的缺失终态；tool_snapshots 在删除后清理对应快照。
+- 预览界面显示“将删除”，保留 afterExists 字段。
+
+验证结果：
+- `cargo check --manifest-path src-tauri/Cargo.toml --lib`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib application::project_projection_service::publication::tests -- --test-threads=1`：4 通过、0 失败。
+- `cargo test --manifest-path src-tauri/Cargo.toml --lib project_snapshot::project_projection -- --test-threads=4`：42 通过、0 失败。
+- `cargo fmt --manifest-path src-tauri/Cargo.toml`：已执行。
+- `npm run build`：通过，Vite 转换 2150 modules。
+
+边界：
+- 本次未在真实 Claude/Codex/Gemini CLI 目录、系统密钥链、Tauri/WebView、跨进程非协作竞争或 macOS/Linux 环境验证；非 ASCII Skill 文件名仍按既有契约返回 unsupported_version。
+- 该验证证明 Windows 隔离临时目录、SQLite 和已有发布/恢复状态机的局部闭环，不代表 77 项需求整体完成。

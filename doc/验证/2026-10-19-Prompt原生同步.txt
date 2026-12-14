@@ -1,0 +1,88 @@
+Agent Dock I115：Prompt 原生同步
+日期：2026-10-19
+关联稳定需求：M8、T14；技术合同：实现方案 §12.2 I115、§9、§20.2、§22.13。
+结论：限定范围业务闭环已实现并验证；M8/T14 整项仍未完成。
+
+一、实现与边界
+Windows / Claude Code 精确 2.1.220 / 显式绝对 CLAUDE_CONFIG_DIR / 已存在用户 CLAUDE.md。
+其他工具、版本、平台、默认/新建/项目路径和 Hermes 可写契约未开放。
+一次采集目标全部 Prompt 与绑定（最多 200 项、总正文 8 MiB），全局与绑定同时启用才发布；按绑定 sort_order、Prompt UUID 排序。
+固定工具/相对目标、预览来源/文件双摘要、CLI 修订、UUID v4 和明确确认；前端不能传任意文件路径或正文。
+完整外层受管区与资源 UUID 标记保证重复发布不累积；区外 UTF-8 原字节（含 BOM、CRLF）保留，全部禁用时只移除受管区。
+凭最新 committed prompt_sync/tool/规范化目标 manifest 的整区哈希证明归属。未知、重复、截断标记与外改受管区拒写；相同内容没有收据也不认领。
+来源 CAS、当前凭据与认证语法检查、CLI 来源/修订核对贯穿发布；正文含保留标记拒绝。
+凭据锁→备份锁→规范化路径锁持有到终态；先持久化 pending，再准备加密首写/操作恢复点，复用临时文件、fsync、原子发布和读回。
+区外修改最多三次尝试安全重算，受管修改停止；非协作进程最终替换竞态边界不扩大。
+完整文件 tool_snapshots（prompt-markdown-v1）、非敏感归属、操作终态同 SQLite 事务提交，不改 Prompt.source_hash。
+无变化不重写目标或重复准备文件备份；文件已发布/数据库失败保留原 ID、加密依据与 recovery_required，重开启动分类，显式确认回滚。
+原恢复点属于其他目录时拒绝，不自动重关联。
+
+二、代码位置
+src-tauri/src/domain/prompt_sync.rs：选择、预览、请求与非敏感 manifest。
+src-tauri/src/config/prompt_markdown.rs、config/reader.rs：受管区归属、合并和字段指纹。
+src-tauri/src/application/prompt_sync_service.rs：正式预览/执行与安全发布编排。
+src-tauri/src/repository/prompt_sync_repository.rs：全部来源事务、归属查询、快照/终态联合提交。
+src-tauri/src/repository/config_operation_repository.rs：pending/重算/启动分类/原 ID 回滚配对。
+src-tauri/src/config/contract.rs、contracts/tools/claude_code.toml（v5）、platform/tool_paths.rs：固定可写范围。
+src-tauri/src/commands/prompt.rs、lib.rs：主窗口 prompt_tool_sync_preview / prompt_tool_sync_execute。
+src/api.ts、src/routes.ts、src/components/prompt-tool-sync-page.tsx：类型化 API 与独立 /prompts/sync。
+src/components/prompts-page.tsx、agent-dock-workspace.tsx、tools-page.tsx：列表入口、懒加载路由和待恢复入口。
+src-tauri/src/tests/prompt_sync.rs、scripts/verify-claude-prompt.mjs：内部与原生联合验证。
+
+三、后端定向验证
+cargo test --manifest-path src-tauri/Cargo.toml --lib prompt_ --no-fail-fast
+.playwright-mcp/prompt-sync-final.txt：16 passed / 0 failed / 1 ignored，2.64 秒；990 未匹配。
+其中本模块 9 项普通测试覆盖：增改/排序/绑定禁用/删除、全局禁用但绑定仍启用、BOM/CRLF 区外保留、来源哈希不变、同 ID 重放和无变化不改写/不重复备份；来源/文件过期、错误版本、确认/UUID/摘要/CLI 修订/相对目标/工具输入边界；未知/外改/截断标记及 UTF-8/NUL；SQL 终态故障事务回滚、密文解密核对、持久库重开/启动分类、外改阻止回滚和原 ID 恢复；发布后源变化拒交；认证语法/保留正文拒交；发布准备期间区外修改第 2 次重算成功、受管变化停止。
+一个条件原生测试在普通集合中忽略，以下单独显式执行，不将忽略记为成功。
+
+cargo test --manifest-path src-tauri/Cargo.toml --lib config_ --no-fail-fast
+.playwright-mcp/prompt-config-regression.txt：61 passed / 0 failed / 2 ignored，8.91 秒。
+cargo test --manifest-path src-tauri/Cargo.toml --lib mcp_ --no-fail-fast
+.playwright-mcp/prompt-mcp-regression.txt：37 passed / 0 failed / 2 ignored，5.94 秒。
+为共用指纹/pending/契约的定向回归，不是全库验收。既有 unused import/dead code 警告保留。
+
+四、真实 Claude Code / 系统密钥链 / 正式服务联合验证
+格式预检：node scripts/verify-claude-prompt.mjs C:/Users/Yuwan/.local/bin/claude.exe --format-only
+.playwright-mcp/prompt-native-format-final.txt，随机根 claude-prompt-cd9f709c-7294-4700-8e2a-e6f6c5e48f62。
+完整外层和逐资源 HTML 标记格式下，真实 CLI 请求包含受管正文及原用户正文。CLI 去除 HTML 注释，不要求请求含标记本身。
+
+正式入口：node scripts/verify-claude-prompt.mjs C:/Users/Yuwan/.local/bin/claude.exe
+.playwright-mcp/prompt-native-production.txt
+隔离根：.playwright-mcp/claude-prompt-01bd65b2-0a1f-49d4-a93e-ec76bbac876e
+证据：native-test.txt、native-observation.json、production-report.json、report.json、app/config/config.db 与加密恢复点。
+1 passed / 0 failed / 0 ignored，7.51 秒。
+实际 CLI 2.1.220 (Claude Code)，SHA256 af5bf1f1b2aadffc768eccd787084c6fdf9ba81624cbe96c1c6d9ac1a1550231。
+正式 PromptSyncService::preview/execute 创建受管区；真实 CLI --print --setting-sources user --no-session-persistence --tools 空 --disable-slash-commands 发往隔离回环 Anthropic mock。
+首个 messages 请求同时观察到受管指令与原用户指令；同 ID 重放文件不变；禁用后再次正式发布，第二次 messages 请求没有受管指令且仍有原用户指令。
+最终文件与最初原文逐字节相同、tool_snapshots 哈希一致、pending 0。
+3 个测试系统密钥链引用全部显式删除并回读不存在；成功后复制 exe 已移除。
+未改真实用户配置、原安装或系统 PATH；合成认证仅写入随机隔离工具原生 settings.json，不保存请求原文或认证 Header，仅保存布尔观察。
+回环 mock 固定回答用于完成 CLI 请求，不证明模型服从指令，也不作为真实账号/API 供应商验证。
+
+五、前端与路由验证
+npm run build：.playwright-mcp/prompt-sync-build.txt 通过，既有主包大于 500 kB 提示保留。
+正式 Workspace/Hash 路由、现有第三方 shadcn/ui Button/Card/Badge/Dialog；API 与关闭事件为显式替身，不作为真实 Tauri/WebView 联合端到端证据。
+.playwright-mcp/prompt-sync-ui.html、prompt-sync-ui.jsx、prompt-sync-ui-audit.js、prompt-sync-ui-result.json：11 组通过。
+覆盖预览增删/集合顺序、离开草稿提示、确认取消/键盘焦点返回、单次提交/双摘要/URL 原 ID、提交期间导航/关闭保护、回执与持久归属核对、失败原 ID 回滚、重复 UUID/错误摘要/目标/动作四种坏预览拒绝、未知版本拒绝、错误回执/归属不假成功与禁止重交、待恢复深链/取消恢复、无变化收据、独立路由入口。
+.playwright-mcp/prompt-sync-accessibility-audit.js、prompt-sync-accessibility-result.json：390/1280 宽 × 浅/深主题共 4 组通过。
+无页面或容器横向溢出；最低正文对比度浅 4.741667、深 6.938930；全部 5 个操作按钮高度 44 px。
+复用 TypeUI Fundamentals 交互/可访问性原则和统一主题令牌；未新增语义 CSS 类。
+
+六、保留失败与修正
+.playwright-mcp/prompt-native-format.txt：首次使用 --safe-mode，CLI 成功但未加载用户 Prompt，断言失败；移除 safe-mode 后验证通过，不声称 safe-mode 支持。失败随机根 claude-prompt-c8c2ae54-72cb-43b6-a5ae-4b6add493730；核对 UUID 标记/副本哈希后仅删除其复制 exe，cleanup-report.json 留证。
+.playwright-mcp/prompt-native-format-second.txt：原逐资源格式预检成功，最终带完整外层标记的格式证据为 format-final。
+.playwright-mcp/prompt-sync-second.txt：12 passed / 2 failed。备份断言误将数据库迁移备份计入文件恢复点总数；改为按 source_path_id 核对恰好两个文件恢复点。另一个在 Database::open 已自动分类后错误断言重复分类数量为 1；改为核对持久 recovery_required 及再次分类为 0。
+.playwright-mcp/prompt-sync-third.txt：上述状态断言误将枚举与字符串比较造成编译失败，改用 matches，不修改公共类型。
+.playwright-mcp/prompt-sync-fourth.txt：15 普通通过后补全全局开关/输入边界，第 final 轮 16 普通通过。
+.playwright-mcp/prompt-sync-ui-first-result.json：浏览器最后一组的 heading 定位器未区分正式工作区 h1 与页面 h2，strict mode 失败；收窄 level:2 后全部 11 组通过，未修改产品来迁就检查。
+
+七、剩余范围
+多工具/平台/版本、默认/新建/项目文件、Prompt 文件发现与重新导入、Hermes 写入仍待开发/核实。
+真实 Tauri 主窗口 IPC→WebView 完整闭环、强杀重启和跨平台未验证；启动中断为持久状态模拟。
+执行阶段不提供强制取消；预览取消不写文件。路径锁/哈希检查无法消除不参与锁协作的外部进程最终替换竞态。
+本轮不提高 M8/T14 整项完成状态，不代表全部 77 项交付。
+
+八、交付审计
+node .playwright-mcp/prompt-sync-delivery-audit.mjs
+.playwright-mcp/prompt-sync-delivery-audit.json：77/77 稳定编号、无重复，M8/T14 保持未完成；三份文档 728 条证据链接全部存在，本轮 29 个文件无行尾空白或冲突标记。
+cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check、git diff --check 通过；既有 Git LF/CRLF 提示保留。

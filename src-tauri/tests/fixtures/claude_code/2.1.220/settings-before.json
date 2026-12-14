@@ -1,0 +1,12 @@
+{
+  "model": "old-top-level-model",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://previous.invalid",
+    "ANTHROPIC_API_KEY": "public-fixture-previous-key",
+    "ANTHROPIC_AUTH_TOKEN": "public-fixture-previous-bearer",
+    "USER_KEEP": "retained"
+  },
+  "permissions": { "allow": ["Read"] },
+  "spinnerTipsEnabled": false,
+  "unknownUserSetting": { "retained": true }
+}

@@ -1,0 +1,1198 @@
+{
+  "increment": "I399",
+  "requirements": [
+    "P6",
+    "P7",
+    "P8",
+    "P13",
+    "P14",
+    "M4",
+    "M8",
+    "M12",
+    "T1",
+    "T14"
+  ],
+  "description": "修复直连切换保留Windows原生路径拼写、项目输入使用规范化身份造成的完整目标集误拒绝。组合通过既有Platform规则核对路径身份，仍检查全部摘要并拒绝重复身份；联合提交在冻结来源中定位原快照键，原行递增与更新哈希，避免陈旧别名记录。新目标仍用规范化键；预览不写库，不迁移旧pending、不改变IPC、依赖或工具资格。",
+  "validation": "两项新增回归覆盖旧路径预览/发布/再次预检、原行递增和幂等重放、SQL完成失败事务回滚、重开原ID续交，以及摘要外改/重复身份/额外目标拒绝。相关默认并发回归279通过/0失败/4忽略（非全库，忽略不算通过）。正式release前端与Rust构建通过，676份生产/测试/资源构建前后摘要一致。真实嵌入Tauri页面经正常IPC创建起点并安全上传随机凭据，完成项目采集保存、离开草稿取消、应用/原生预检、确认后外改拒绝、重新预检确认联合发布、SQL完成故障后正常退出/重启页面原ID续交、删除故障后页面二次确认回滚并重建中文目录/空文件、干净禁用及再启用。固定官方Codex0.162.1在五阶段实际加载Provider认证/模型、用户与受管AGENTS.md、Skill正文及MCP调用，MCP从真实中文资源读取结果回到后续模型请求。含认证首写点通过系统密钥链实际解密核对；导出/应用树凭据扫描、独立SQLite与WinCred审计通过，22个本轮随机凭据引用已清理，pending为0。",
+  "limits": "已完成但未验证：真实Provider账号/公网与自然系统故障、macOS/Linux、默认路径和其他工具的桌面项目联合流程未验；真实CLI使用本机合成模型，不代表远端兼容。未完成/受待决事项阻塞：其余77项全范围交付、I378历史并发失败根因和Messages跨协议流式初始用量待决保持。名称校正和设备断电持久性、非协作外写竞态不新增保证。",
+  "failures": "前五轮保留原报告和日志：早期脚本定位/忙碌等待问题与草稿采集等待已修正；第五轮真实预检暴露路径身份缺陷，未将超时当成功。新增测试首轮编译因续交参数不匹配失败，已按现有签名修正，定向重跑通过；合成模型缺失assert导入在调用前补齐。",
+  "desktopRoot": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656",
+  "desktop": {
+    "increment": "I399",
+    "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656",
+    "startedAt": "2026-11-14T04:44:12.510Z",
+    "executableSha256": "182c309c9ca97bc4a0c199bac5b5d5dccb7609dd5b9cc41cd0d0fe808eb081f8",
+    "artifactList": [
+      {
+        "name": "codex.exe",
+        "sha256": "dd13bdb162a184fa04039488b234a8258ef9b76f84e926c505d5742b19249a6a",
+        "bytes": 333479728,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "name": "codex-command-runner.exe",
+        "sha256": "4b1f3369cf4f9a1fd6ecebb8c7caef0d6a33a4a3af77650c277525d3b4e34c76",
+        "bytes": 8209704,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-command-runner-x86_64-pc-windows-msvc.exe"
+      },
+      {
+        "name": "codex-windows-sandbox-setup.exe",
+        "sha256": "b30ec190ac0b43c6e4a7c26fbc533f5321674b57fe85bb7306872641bc0bd40b",
+        "bytes": 17723696,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-windows-sandbox-setup-x86_64-pc-windows-msvc.exe"
+      }
+    ],
+    "debugPort": 54087,
+    "modelPort": 54086,
+    "realTauri": true,
+    "embeddedFrontend": true,
+    "apiReplacement": false,
+    "businessRowsSeeded": false,
+    "remoteAccountUsed": false,
+    "cases": [
+      {
+        "name": "真实release窗口就绪，SQLite位于该程序旁config",
+        "processId": 56216
+      },
+      {
+        "name": "起点对象经真实IPC创建，凭据安全上传至系统密钥链，无业务表植入"
+      },
+      {
+        "name": "真实项目编辑离开提示可取消，草稿保留"
+      },
+      {
+        "name": "真实项目页面采集并保存Provider/MCP/Prompt/Skill快照",
+        "projectId": "a52bf669-a577-4760-b3e4-35297ada320c",
+        "snapshotId": "a52bf669-a577-4760-b3e4-35297ada320c",
+        "projectName": "I399 启用项目"
+      },
+      {
+        "name": "真实页面展示原生CLI资格/文件摘要，尚未提交",
+        "operationId": "29c3cab7-3274-41c6-9c46-388026c79178",
+        "projectId": "a52bf669-a577-4760-b3e4-35297ada320c"
+      },
+      {
+        "name": "真实页面确认后外改被拒绝，文件保持外改字节且资源未发布",
+        "operationId": "29c3cab7-3274-41c6-9c46-388026c79178"
+      },
+      {
+        "name": "真实页面展示原生CLI资格/文件摘要，尚未提交",
+        "operationId": "804dd277-dd45-406a-be16-ae4a67ff0fdb",
+        "projectId": "a52bf669-a577-4760-b3e4-35297ada320c"
+      },
+      {
+        "name": "真实页面明确确认后文件与内部绑定联合提交",
+        "operationId": "804dd277-dd45-406a-be16-ae4a67ff0fdb"
+      },
+      {
+        "name": "真实Codex读取页面发布的Provider/Prompt/Skill，MCP实际读取中文资源",
+        "phase": "enabled",
+        "modelRequests": 2,
+        "processId": 47300,
+        "exitCode": 0
+      },
+      {
+        "name": "真实项目页面采集并保存Provider/MCP/Prompt/Skill快照",
+        "projectId": "db36b1e4-08ea-4cf5-9f62-e96eb64ef9b2",
+        "snapshotId": "db36b1e4-08ea-4cf5-9f62-e96eb64ef9b2",
+        "projectName": "I399 更新项目"
+      },
+      {
+        "name": "真实页面展示原生CLI资格/文件摘要，尚未提交",
+        "operationId": "8ee20bfa-b5dd-4cf1-b7c4-eb966bc2f183",
+        "projectId": "db36b1e4-08ea-4cf5-9f62-e96eb64ef9b2"
+      },
+      {
+        "name": "真实页面报告提交未确认并保留原ID恢复依据",
+        "operationId": "8ee20bfa-b5dd-4cf1-b7c4-eb966bc2f183"
+      },
+      {
+        "name": "正常关闭真实窗口并确认应用进程退出"
+      },
+      {
+        "name": "真实release窗口就绪，SQLite位于该程序旁config",
+        "processId": 89076
+      },
+      {
+        "name": "重启后真实页面恢复原操作并核对重复调用幂等",
+        "operationId": "8ee20bfa-b5dd-4cf1-b7c4-eb966bc2f183",
+        "action": "resume"
+      },
+      {
+        "name": "真实Codex读取页面发布的Provider/Prompt/Skill，MCP实际读取中文资源",
+        "phase": "updated",
+        "modelRequests": 2,
+        "processId": 84956,
+        "exitCode": 0
+      },
+      {
+        "name": "真实项目页面采集并保存Provider/MCP/Prompt/Skill快照",
+        "projectId": "633c8dfb-71b2-4bc3-8b9e-796d17315a8f",
+        "snapshotId": "633c8dfb-71b2-4bc3-8b9e-796d17315a8f",
+        "projectName": "I399 禁用项目"
+      },
+      {
+        "name": "真实页面展示原生CLI资格/文件摘要，尚未提交",
+        "operationId": "ccb148c4-3a14-4cbe-9653-763e377e4827",
+        "projectId": "633c8dfb-71b2-4bc3-8b9e-796d17315a8f"
+      },
+      {
+        "name": "真实页面报告提交未确认并保留原ID恢复依据",
+        "operationId": "ccb148c4-3a14-4cbe-9653-763e377e4827"
+      },
+      {
+        "name": "正常关闭真实窗口并确认应用进程退出"
+      },
+      {
+        "name": "真实release窗口就绪，SQLite位于该程序旁config",
+        "processId": 69804
+      },
+      {
+        "name": "重启后真实页面恢复原操作并核对重复调用幂等",
+        "operationId": "ccb148c4-3a14-4cbe-9653-763e377e4827",
+        "action": "rollback"
+      },
+      {
+        "name": "真实Codex读取页面发布的Provider/Prompt/Skill，MCP实际读取中文资源",
+        "phase": "rolled_back",
+        "modelRequests": 2,
+        "processId": 53104,
+        "exitCode": 0
+      },
+      {
+        "name": "真实页面展示原生CLI资格/文件摘要，尚未提交",
+        "operationId": "1495a0f1-9a50-4197-8355-74e1eb56d31d",
+        "projectId": "633c8dfb-71b2-4bc3-8b9e-796d17315a8f"
+      },
+      {
+        "name": "真实页面明确确认后文件与内部绑定联合提交",
+        "operationId": "1495a0f1-9a50-4197-8355-74e1eb56d31d"
+      },
+      {
+        "name": "真实Codex读取页面发布的Provider/Prompt/Skill，MCP实际读取中文资源",
+        "phase": "disabled",
+        "modelRequests": 1,
+        "processId": 27060,
+        "exitCode": 0
+      },
+      {
+        "name": "真实页面逐项确认当前版本与快照设置并复核差异",
+        "choiceCount": 5
+      },
+      {
+        "name": "真实页面展示原生CLI资格/文件摘要，尚未提交",
+        "operationId": "647de64e-2c42-4b24-9fd8-e53265b23432",
+        "projectId": "db36b1e4-08ea-4cf5-9f62-e96eb64ef9b2"
+      },
+      {
+        "name": "真实页面明确确认后文件与内部绑定联合提交",
+        "operationId": "647de64e-2c42-4b24-9fd8-e53265b23432"
+      },
+      {
+        "name": "真实Codex读取页面发布的Provider/Prompt/Skill，MCP实际读取中文资源",
+        "phase": "reenabled",
+        "modelRequests": 2,
+        "processId": 63612,
+        "exitCode": 0
+      },
+      {
+        "name": "正常关闭真实窗口并确认应用进程退出"
+      },
+      {
+        "name": "真实release项目联合、重启续交/回滚、禁用再启用及凭据独立审计全部通过"
+      }
+    ],
+    "launches": [
+      {
+        "processId": 56216,
+        "startedAt": "2026-11-14T04:44:14.430Z",
+        "exitCode": 0,
+        "finishedAt": "2026-11-14T04:44:37.945Z"
+      },
+      {
+        "processId": 89076,
+        "startedAt": "2026-11-14T04:44:38.598Z",
+        "exitCode": 0,
+        "finishedAt": "2026-11-14T04:45:05.143Z"
+      },
+      {
+        "processId": 69804,
+        "startedAt": "2026-11-14T04:45:05.783Z",
+        "exitCode": 0,
+        "finishedAt": "2026-11-14T04:45:49.194Z"
+      }
+    ],
+    "ipcEvents": [
+      {
+        "command": "project_capture",
+        "status": 200
+      },
+      {
+        "command": "project_save",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_native_preview",
+        "status": 200
+      },
+      {
+        "command": "project_native_apply",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_native_preview",
+        "status": 200
+      },
+      {
+        "command": "project_native_apply",
+        "status": 200
+      },
+      {
+        "command": "project_capture",
+        "status": 200
+      },
+      {
+        "command": "project_save",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_native_preview",
+        "status": 200
+      },
+      {
+        "command": "project_native_apply",
+        "status": 200
+      },
+      {
+        "command": "app_prepare_close",
+        "status": 200
+      },
+      {
+        "command": "project_native_resume",
+        "status": 200
+      },
+      {
+        "command": "project_native_resume",
+        "status": 200
+      },
+      {
+        "command": "project_capture",
+        "status": 200
+      },
+      {
+        "command": "project_save",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_native_preview",
+        "status": 200
+      },
+      {
+        "command": "project_native_apply",
+        "status": 200
+      },
+      {
+        "command": "app_prepare_close",
+        "status": 200
+      },
+      {
+        "command": "tool_recover_pending",
+        "status": 200
+      },
+      {
+        "command": "tool_recover_pending",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_native_preview",
+        "status": 200
+      },
+      {
+        "command": "project_native_apply",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_apply",
+        "status": 200
+      },
+      {
+        "command": "project_native_preview",
+        "status": 200
+      },
+      {
+        "command": "project_native_apply",
+        "status": 200
+      },
+      {
+        "command": "app_prepare_close",
+        "status": 200
+      }
+    ],
+    "errors": [],
+    "nativeSharedRootAbsent": true,
+    "audit": {
+      "integrity": "ok",
+      "pendingCount": 0,
+      "referenceCount": 22,
+      "encryptedBackupCount": 21,
+      "databaseUnchanged": true,
+      "allReferencesAbsent": true,
+      "originalConfigDecryptedMatch": true
+    },
+    "scannedFileCount": 268,
+    "syntheticSecretFound": false,
+    "originalConfigSha256": "2ca4414c5e55a45def9e693925f7931607f5b755a0eca6927b93c70e8e22a035",
+    "authUnchanged": true,
+    "passed": true,
+    "requestList": [
+      {
+        "phase": "enabled",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": {
+          "name": "project_probe",
+          "namespace": "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30"
+        }
+      },
+      {
+        "phase": "enabled",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": true,
+        "resourceUpdatedObserved": false,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "updated",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": {
+          "name": "project_probe",
+          "namespace": "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30"
+        }
+      },
+      {
+        "phase": "updated",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "rolled_back",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": {
+          "name": "project_probe",
+          "namespace": "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30"
+        }
+      },
+      {
+        "phase": "rolled_back",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": null
+      },
+      {
+        "phase": "disabled",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": false,
+        "descriptionObserved": false,
+        "bodyObserved": false,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpDeclared": false,
+        "mcpResultObserved": false,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [],
+        "requestedTool": null
+      },
+      {
+        "phase": "reenabled",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": false,
+        "mcpDeclared": true,
+        "mcpResultObserved": false,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": {
+          "name": "project_probe",
+          "namespace": "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30"
+        }
+      },
+      {
+        "phase": "reenabled",
+        "keyMatches": true,
+        "model": "fixture-project-model",
+        "originalPromptObserved": true,
+        "promptObserved": true,
+        "descriptionObserved": true,
+        "bodyObserved": true,
+        "resourceOriginalObserved": false,
+        "resourceUpdatedObserved": true,
+        "mcpDeclared": true,
+        "mcpResultObserved": true,
+        "declaredToolNameList": [
+          "exec_command",
+          "write_stdin",
+          "list_mcp_resources",
+          "list_mcp_resource_templates",
+          "read_mcp_resource",
+          "request_user_input",
+          "view_image",
+          "multi_agent_v1",
+          "mcp__agent_dock_eca43207_4831_4176_96aa_cc476938ba30",
+          "get_goal",
+          "create_goal",
+          "update_goal"
+        ],
+        "mcpShapeList": [
+          {
+            "type": "namespace",
+            "keys": [
+              "type",
+              "name",
+              "description",
+              "tools"
+            ],
+            "members": [
+              {
+                "type": "function",
+                "name": "project_probe"
+              }
+            ]
+          }
+        ],
+        "requestedTool": null
+      }
+    ],
+    "finishedAt": "2026-11-14T04:45:50.177Z"
+  },
+  "build": {
+    "startedAt": "2026-11-14T04:27:14.6485595Z",
+    "finishedAt": "2026-11-14T04:43:40.2380551Z",
+    "buildExitCode": 0,
+    "sourceCheckExitCode": 0,
+    "profile": "repository release,codegen-units=1,lto=true,opt-level=3,panic=abort,strip=true",
+    "command": "npm run tauri build -- --no-bundle",
+    "cargoOffline": true,
+    "cargoBuildJobs": 1,
+    "executableSha256": "182c309c9ca97bc4a0c199bac5b5d5dccb7609dd5b9cc41cd0d0fe808eb081f8"
+  },
+  "portable": "dist-portable-windows-0.1.0-20261114-I399r2",
+  "regression": {
+    "startedAt": "2026-11-14T04:30:27.6073819Z",
+    "finishedAt": "2026-11-14T04:37:25.1899826Z",
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "testExecutable": "src-tauri/target/debug/deps/tauri_app_lib-dfb06fa5759292fc.exe",
+    "testExecutableSha256": "a5f09ad15b08d3d9e58d5410153938a5b13956dbbd5c363e18735e7278efe640",
+    "sourceFingerprint": "dfe627ae753d4b98fd70486da15bb612cca8a841c7963bf662b6886f5f817723",
+    "defaultConcurrency": true,
+    "compilerOverrides": false
+  },
+  "tests": {
+    "passed": 279,
+    "failed": 0,
+    "ignored": 4,
+    "summary": "test result: ok. 279 passed; 0 failed; 4 ignored; 0 measured; 1481 filtered out; finished in 417.40s"
+  },
+  "runList": [
+    {
+      "root": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656",
+      "passed": true,
+      "cases": 32
+    },
+    {
+      "root": ".playwright-mcp/project-desktop-I399-53a9b0ae-07aa-41c3-9541-e2a4b28418fa",
+      "passed": false,
+      "failure": "TimeoutError: locator.fill: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('目录标识', { exact: true })\u001b[22m\n",
+      "cases": 2
+    },
+    {
+      "root": ".playwright-mcp/project-desktop-I399-5dd1985a-56ec-418c-8b96-67a3333919b0",
+      "passed": false,
+      "failure": "AssertionError [ERR_ASSERTION]: 必须使用真实Tauri嵌入页面",
+      "cases": 0
+    },
+    {
+      "root": ".playwright-mcp/project-desktop-I399-84d97209-d43e-4754-bd0f-a645a338f6cc",
+      "passed": false,
+      "failure": "TimeoutError: page.waitForFunction: Timeout 60000ms exceeded.",
+      "cases": 3
+    },
+    {
+      "root": ".playwright-mcp/project-desktop-I399-b7992792-7374-4a3e-a36c-bf60d44d70cb",
+      "passed": false,
+      "failure": "TimeoutError: locator.click: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: '离开当前页面', exact: true }).getByRole('button', { name: '继续编辑', exact: true })\u001b[22m\n",
+      "cases": 2
+    },
+    {
+      "root": ".playwright-mcp/project-desktop-I399-e333ad4e-c5a6-4bc8-bb23-275ec03babc5",
+      "passed": false,
+      "failure": "TimeoutError: locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog', { name: 'I399 启用项目 · 原生配置', exact: true }).getByText('原生文件预检完成，尚未写入。', { exact: true }) to be visible\u001b[22m\n",
+      "cases": 5
+    }
+  ],
+  "archiveList": [
+    {
+      "sourcePath": "src-tauri/src/application/project_projection_service.rs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__src-tauri__src__application__project_projection_service.rs",
+      "sha256": "d437cf87c3da531e68fe78aa56ab3bba6cdc5f33cd69a6a4e9da909a75c3cbf8",
+      "bytes": 68297
+    },
+    {
+      "sourcePath": "src-tauri/src/repository/project_repository/publication/completion.rs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__src-tauri__src__repository__project_repository__publication__completion.rs",
+      "sha256": "67c25a29e5feaa3d628970ad5fd0c1baaea384f2482cf94ccc4575ddae8c5c7f",
+      "bytes": 22557
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/publication.rs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__src-tauri__src__tests__project_snapshot__project_projection__publication.rs",
+      "sha256": "360c52ea107b6c3b13fdd0e4e85b5dfc4bc0da701974a462d97256227565bbed",
+      "bytes": 29055
+    },
+    {
+      "sourcePath": "src-tauri/src/tests/project_snapshot/project_projection/publication/snapshot_identity.rs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__src-tauri__src__tests__project_snapshot__project_projection__publication__snapshot_identity.rs",
+      "sha256": "8531deafbbc963ad748a61e66f47f5acdc0a41768ae05a28a05ed7a3d89edcd1",
+      "bytes": 6609
+    },
+    {
+      "sourcePath": "scripts/verify-desktop-project.mjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__scripts__verify-desktop-project.mjs",
+      "sha256": "b8fd24395336dab1b0c1112156e17c968d983c794d73115acfec984461dfcfe5",
+      "bytes": 28203
+    },
+    {
+      "sourcePath": "scripts/verify-desktop-project-model.mjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__scripts__verify-desktop-project-model.mjs",
+      "sha256": "49753e0b232a0edfb50681b75a75f8e5ae5f3129ed8d05118c1ca5cf9854d795",
+      "bytes": 7591
+    },
+    {
+      "sourcePath": "scripts/verify-desktop-project-audit.py",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/source__scripts__verify-desktop-project-audit.py",
+      "sha256": "15086f3785abf1affa6554b530e8d515efc6386d193475112db496c5768d6606",
+      "bytes": 9786
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-before-completion.rs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-before-completion.rs",
+      "sha256": "4dedbfc63d38f6ce2413474c7082479c816ad8f104c2fc434d3977913aa4b266",
+      "bytes": 21303
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-before-design.md",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-before-design.md",
+      "sha256": "f503f910a1ab89b6006a03e0df0dbc2915235013c299ccc39a639dc7cd0a6192",
+      "bytes": 981546
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-before-projection.rs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-before-projection.rs",
+      "sha256": "b843562c239c04f0f5f6939191cc6c5e2e90495b40f66c24b311e042de18cc40",
+      "bytes": 67875
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-build.ps1",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-build.ps1",
+      "sha256": "dda6f8e94cb9e7aee718aafb873d14e6da522126b2085ae4a739a8014b41d7c9",
+      "bytes": 1579
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-changes.patch",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-changes.patch",
+      "sha256": "79030b378f412231622fadcbfcff2b66a19afe4cca509692b7feb68a8d93fcfc",
+      "bytes": 12320
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-contract.py",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-contract.py",
+      "sha256": "7735771c300179c0de436537756e44357d2af8afd58477b8d87370c29d9a4d96",
+      "bytes": 1853
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-delivery.cjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-delivery.cjs",
+      "sha256": "fa33d2fcaf7382e3887603682202f46cc88629499f487647e652a3d5b0dee6a5",
+      "bytes": 10769
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-empty-evidence.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-empty-evidence.json",
+      "sha256": "382ab9f3702ec81695915e383dee53e2fd5be26552169a9719f8249bddcae8f9",
+      "bytes": 60
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-final-check.cjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-final-check.cjs",
+      "sha256": "aa02ea2f9f152a3ed77335a723c016436904d01750f5817ca5f4e2c93a68c8f2",
+      "bytes": 4099
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-identity-tests.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-identity-tests.log",
+      "sha256": "5c23e36a91c0dfb6a057c9919a7376ae30b5a5cda7a0cc770dc4407baf6e719c",
+      "bytes": 1018
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-inspect.cjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-inspect.cjs",
+      "sha256": "ddc6aad543114a3fc97495df5f60b93f0b9cfa6079cd0a89fe65ffc7f8c679c7",
+      "bytes": 981
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-model-prepare.py",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-model-prepare.py",
+      "sha256": "d4c4d2a08ad9e644941abacb7133e162deee83d4e7f44e77c3574c0d48e66249",
+      "bytes": 1279
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-package.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-package.log",
+      "sha256": "76c580d4d792862bf3526cb07c402d2dc1526029ffd78096e108272d34e19f17",
+      "bytes": 113
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-regression.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-regression.json",
+      "sha256": "17ce35402897acd95cdca4fb44f0624f5b71eaab96f879361727d541b4d3a304",
+      "bytes": 484
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-regression.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-regression.log",
+      "sha256": "aa86724cba57e150b90eef4c08b3e3a0ee234d280f6816a912954b81d148dde5",
+      "bytes": 39533
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-regression.ps1",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-regression.ps1",
+      "sha256": "b392f63880b2c439557e2818d20f788bc817df4e9c2ee03247631bace1b7ab3c",
+      "bytes": 1663
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-release-build-before-fix.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-release-build-before-fix.json",
+      "sha256": "0ec29a58a853a50cd394475c53dadc17dc0c3008dfccf3374af6da6870568bcc",
+      "bytes": 442
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-release-build-before-fix.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-release-build-before-fix.log",
+      "sha256": "20555b13566e11187af6a1171de6ba7135b96393d247357fc24a2966e3492468",
+      "bytes": 16943
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-release-build.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-release-build.json",
+      "sha256": "748f072ff6e2419aa4a9d3f7776903a19d1b6bb9557c99698aaf46ae1fe1697b",
+      "bytes": 442
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-release-build.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-release-build.log",
+      "sha256": "0bdbb1fbacbde4b89c1bb6f358984b5a007069be553a5940a6d3bf431815affd",
+      "bytes": 16943
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run1-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run1-script.mjs",
+      "sha256": "7f2d15433135482de6f9b2330e62ad0ab178dbaa6dceab594f2110c9ecd77e80",
+      "bytes": 27977
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run1.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run1.log",
+      "sha256": "0bc77c2df7aeb1b7bc3d99a4cce02bb3c2bfd0d65c1ea2f6b9c90ee9a7f5063e",
+      "bytes": 414
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run2-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run2-script.mjs",
+      "sha256": "3d642030949a43715df5301f8fcb9da6c1092151c9c506e1330a4c771d45a204",
+      "bytes": 28078
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run2.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run2.log",
+      "sha256": "20613ac16ce4779d9991e0e4e90fe2b6f5591669b30853d573d2a8c2da2c950e",
+      "bytes": 689
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run3-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run3-script.mjs",
+      "sha256": "59975083ea3a59f83f9727fab1a8d762aca38346ed520c2d3afdb2d2d4e13fd5",
+      "bytes": 28071
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run3.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run3.log",
+      "sha256": "6e678b0bdc23d0835cba1b43e606c4861048dc81d6f737f007a2e132224d162f",
+      "bytes": 770
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run4-script.mjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run4-script.mjs",
+      "sha256": "3fb6ca02d6d4eaa280a1d8040e06de6b7138731f7cb1bd5c70db31c7ee738b51",
+      "bytes": 28080
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run4.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run4.log",
+      "sha256": "35f206ffd46b5aaf8be0e461f0d33b16a00af781aa4cff293a9cfb0c410f3989",
+      "bytes": 660
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run5.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run5.log",
+      "sha256": "b721c979661be349e32cca97e7608bdfa391179cefcc1b9bc751af5b71a4af2a",
+      "bytes": 990
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-run6.log",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-run6.log",
+      "sha256": "05bd345fe94ffb2fe5dc2c297d4c815c759efef7aa93fb7b16f65cfbae4278c0",
+      "bytes": 2522
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-source-after-before-fix.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-source-after-before-fix.json",
+      "sha256": "5a5df7dc70307e04c66861852345566dcb4ad9738ceab91661a7d434991fb482",
+      "bytes": 105381
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-source-after.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-source-after.json",
+      "sha256": "42a4645dd3c22e5fc705f92d6c979c105aed7811aa06766feadadbbafb8b5171",
+      "bytes": 105583
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-source-before-fix.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-source-before-fix.json",
+      "sha256": "857bace49fb0494581637f8758b392128376285dd2c5391649e975757e6261e5",
+      "bytes": 105382
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-source-before.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-source-before.json",
+      "sha256": "1938502b492ff334a2f9f7bd42be62b9f060404f7fb7c40955bc3140f2d7ed59",
+      "bytes": 105584
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-source.cjs",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-source.cjs",
+      "sha256": "510419ab6fc9217f3bac627f3333408498cc602960715d9f6cf4295ecff654bd",
+      "bytes": 1455
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656/report.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656__report.json",
+      "sha256": "148c8bd6d53d3b5aa31eb2083c6300bec0897af86f9f9b3a39d46a26f216a518",
+      "bytes": 20360
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656__independent-audit.json",
+      "sha256": "77bcddfa53632d009def53fc4c09b16bc0e345037a609dc3d4d9257e9b2f0ae7",
+      "bytes": 4005
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656/mcp-calls.jsonl",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656__mcp-calls.jsonl",
+      "sha256": "5b8d59472f60f8466614b3836ea828524b772b03785df356eb4b870d2956c2ab",
+      "bytes": 522
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656/desktop-final.png",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656__desktop-final.png",
+      "sha256": "6ac5ea85f5dae81a14f26450bd622a2bfd34a82cced3f0379a716d47a617948c",
+      "bytes": 243257
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656/desktop-resume.png",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656__desktop-resume.png",
+      "sha256": "346275c5ae68d0ebb987df54408202e1f3cbbddd9d68c4f1f75da5832b1a7110",
+      "bytes": 271421
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656/desktop-rollback.png",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-4638e3c4-3d28-43ba-9cd2-d624d47c2656__desktop-rollback.png",
+      "sha256": "de2d79b3f06e91d202e6c00eff2ec7732f54767b24b6a39177eda2261b78353c",
+      "bytes": 288634
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-53a9b0ae-07aa-41c3-9541-e2a4b28418fa/report.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-53a9b0ae-07aa-41c3-9541-e2a4b28418fa__report.json",
+      "sha256": "0cb0e979eab77115fba8948718b64d8ffc90d55b77676e938b7f9768c708745b",
+      "bytes": 3453
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-53a9b0ae-07aa-41c3-9541-e2a4b28418fa/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-53a9b0ae-07aa-41c3-9541-e2a4b28418fa__independent-audit.json",
+      "sha256": "164571327dd782cddbebb3a635f46b3d3e570eeead7a00a573a15d4ba03a2a98",
+      "bytes": 754
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-5dd1985a-56ec-418c-8b96-67a3333919b0/report.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-5dd1985a-56ec-418c-8b96-67a3333919b0__report.json",
+      "sha256": "9f40e6aea0f0e7d755b694047978f5e09434180d865df34f23a5da4189c59890",
+      "bytes": 1818
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-5dd1985a-56ec-418c-8b96-67a3333919b0/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-5dd1985a-56ec-418c-8b96-67a3333919b0__independent-audit.json",
+      "sha256": "afbdff458042e5cef67c1364ff0c49b40298667933a36c34a641b451194a9202",
+      "bytes": 229
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-84d97209-d43e-4754-bd0f-a645a338f6cc/report.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-84d97209-d43e-4754-bd0f-a645a338f6cc__report.json",
+      "sha256": "a05abc8c59b9babf146c218471a3a57dd7f6811e082b05f1e59022963cee4207",
+      "bytes": 3752
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-84d97209-d43e-4754-bd0f-a645a338f6cc/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-84d97209-d43e-4754-bd0f-a645a338f6cc__independent-audit.json",
+      "sha256": "f6d71a64e910876f68e8b25eac235ded1cb2bfddae62785f38ce44e7f32d674f",
+      "bytes": 754
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-b7992792-7374-4a3e-a36c-bf60d44d70cb/report.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-b7992792-7374-4a3e-a36c-bf60d44d70cb__report.json",
+      "sha256": "e1ddb2baba4aaf3cbf2896a85f08a466347f6f79fe1c7c004054df110fe54761",
+      "bytes": 3638
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-b7992792-7374-4a3e-a36c-bf60d44d70cb/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-b7992792-7374-4a3e-a36c-bf60d44d70cb__independent-audit.json",
+      "sha256": "18e98bebb90d0a27ac9217be41b6b3e6c8f58e098aac1aaca8267c71ff236e5a",
+      "bytes": 754
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-e333ad4e-c5a6-4bc8-bb23-275ec03babc5/report.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-e333ad4e-c5a6-4bc8-bb23-275ec03babc5__report.json",
+      "sha256": "f39da393fd3d7cffb77196b967a6ac854b2d354c3fb208a0603c8de8baa2eb7d",
+      "bytes": 4375
+    },
+    {
+      "sourcePath": ".playwright-mcp/project-desktop-I399-e333ad4e-c5a6-4bc8-bb23-275ec03babc5/independent-audit.json",
+      "archivePath": "doc/验证/2026-11-14-项目真实桌面联合发布与路径身份/project-desktop-I399-e333ad4e-c5a6-4bc8-bb23-275ec03babc5__independent-audit.json",
+      "sha256": "4728401758f5dd750324d1177ba2b35b4c31434574aae2a7ec8fda614affbc6f",
+      "bytes": 754
+    }
+  ],
+  "goalComplete": false,
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 352,
+    "missingLinks": []
+  }
+}

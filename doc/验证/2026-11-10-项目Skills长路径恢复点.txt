@@ -1,0 +1,38 @@
+I377 项目 Skills 长路径恢复点
+日期：2026-11-10；关联需求：P13/P14/M12/T14。全部77项整项状态保持，本轮Windows隔离子范围已验证。
+
+一、问题、合同与修改
+
+项目/原生Skills清单允许最长512字节的安全相对路径，ToolRestorePointPlan旧校验却将包含工具前缀及UUID的完整逻辑ID限制为160字节。首次写入新文件不创建不存在状态恢复点，因此长路径可以首次发布，后续更新、禁用或删除则无法建立恢复点。这是生命周期不一致，不能通过跳过备份或缩小项目路径范围掩盖。
+
+按实现方案§12.4、§20.2 D09 I377：仅精确tool.skill.<规范非空UUID>.<ASCII安全相对路径>命名空间复用portable_snapshot既有512字节/32段/单段240字符预算；普通配置ID仍限160字节及原字符白名单。Skill命名空间即使很短也必须满足完整语法，不允许非法UUID/空路径/设备名借普通分支绕过校验。相对跳转、绝对路径、反斜线、ADS、设备名、尾点/空格、控制字符、非ASCII及错误工具前缀继续拒绝。完整逻辑ID原文保持，未哈希改名、迁移索引或更换密钥引用；密文仍为固定UUID文件名，ADBK/1、原路径/正文摘要绑定与预算不变。
+
+生产修改仅src-tauri/src/domain/backup.rs的既有validate函数；无新增API/IPC、依赖、迁移、前端或并行实现。原有Platform长路径/路径核验、密钥链引用、备份登记、私有暂存/fsync/原子发布、项目归属/绑定事务及原ID恢复继续复用。
+
+二、验收设计与输入/输出/失败样例
+
+新增Domain测试位于src-tauri/src/tests/restore_point.rs：Claude Code、Codex、Gemini CLI分别核验512字节相对路径与序列化往返，单段240字符/32段允许；513字节、单段241字符/33段拒绝。非法/空/非规范UUID、设备名和尾点短Skill ID不可退回普通分支；普通配置ID总长160通过、161拒绝。原嵌套身份负例改为真正超过组件预算，不能保留旧160总长误判。
+
+新增3项生命周期位于src-tauri/src/tests/project_snapshot/project_projection/skills/long_paths.rs，由既有skills.rs注册。固定ASCII相对路径由180/180/150字符三段组成，共512字节，实际Windows目标及临时路径超过260字符。仅CODEX_HOME隔离子进程、真实文件/SQLite/ADBK与内存凭据；外部CLI/路径授权替身不视为真实用户工具或系统密钥链验证。
+
+1. 首次发布长路径文件，确认原先不存在且无伪造首写点；改源并更新后，实际ADBK解密得到最初原文及规范路径，索引完整保留长path_id且列表可查。禁用安全删除，再启用恢复更新后正文，历史首写点ID/密钥/密文指纹保持相同且索引唯一，完整归属清单4文件含空文件。
+2. 更新准备完成后，在publishing SQL边界注入失败；目标仍为原字节，本操作长路径暂存为更新字节，冻结回滚点保留。重开SQLite、原ID确认续交后发布更新字节、清暂存/pending，原备份仍能实际解密，不重新分配身份。
+3. 禁用文件已删除后注入SQL完成失败。删除回滚密钥或损坏实际密文均失败并保留目标缺失；恢复原密钥/原密文后，在回滚TemporarySynced边界中断，仍不发布长目标。重开原ID回滚完成，恢复原字节及空文件，长逻辑ID保持原文。
+
+三、执行记录（仅实际结果可计完成）
+
+原command-monitor任务c3c73d98-802a-41f3-9166-ce426d5f3c27的首轮编译失败：日志明确memory allocation of 2097152 bytes failed，rustc退出0xc0000409/STATUS_STACK_BUFFER_OVERRUN，未执行测试。原日志.playwright-mcp/project-skills-long-path-I377-regression-first.log保留。2026-11-10恢复时工具目录无monitor方法，检查无Cargo/rustc/测试遗留进程，并以该终态日志确认任务已停止后才启动下一轮，没有因等待超时重复启动。
+
+按command-monitor技能的工具缺失回退使用原生命令。cwd为项目src-tauri，测试环境RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1。
+命令：cargo test --offline -j 1 --lib -- project_snapshot application::project_projection_service tests::file_publish platform::lock tests::config_operation tests::config_group tests::restore_point --nocapture
+第二轮日志.playwright-mcp/project-skills-long-path-I377-regression-second.log；原生session 75327取得exit_code=0终态。编译3分34秒，执行83.77秒，266通过、0失败、1忽略、0 measured、1429过滤，包含3项新增长路径生命周期及1项新增Domain边界测试。编译仅1条既有write_memory未使用告警。唯一忽略windows_native_keychain_encrypted_file_and_database_reopen_restore_original_bytes需要显式运行，不计本轮真实系统密钥链验收；本轮未执行该忽略项。
+
+生产命令cargo check --offline -j 1 --lib使用默认生产环境，无上述测试RUSTFLAGS等覆盖。当前交付收尾时工具目录已重新提供monitor，按技能改用该工具。首次任务f5131e0a-ead6-4cec-aeb9-cb4344450467因默认cmd不识别Tee-Object退出255，未取得编译验证结果；确认无cargo/rustc遗留进程后，显式powershell.exe -NoProfile -Command重启。任务140f00e8-f364-4650-98a4-702b95cf33e6取得completed/exit_code=0终态，16.34秒、28条既有未使用告警，日志.playwright-mcp/project-skills-long-path-I377-production-check.log。Windows PowerShell把cargo首条stderr包裹为NativeCommandError展示，Cargo本身最终Finished且退出0，不将该包装视为Rust编译失败。所有长任务均已取得终态。
+
+格式检查cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check已通过，exit_code=0，日志.playwright-mcp/project-skills-long-path-I377-fmt.log。git diff --check已通过，既有CRLF提示保留，日志.playwright-mcp/project-skills-long-path-I377-diff.log。
+
+需求§9.2逐项映射核对：定义77项、映射77项，编号无缺失/额外/重复；239处本地证据链接全部存在，日志.playwright-mcp/project-skills-long-path-I377-traceability.log。已同步需求§9.2 P13/P14/M12/T14、实现方案§12.4/§20.2/§20.3及验收记录I377，未提升整项状态。
+
+四、交付边界
+
+只替代I375/I376中超过160字节Skill逻辑ID备份的限定未完成范围；真实CLI/账号、系统密钥链、Tauri/WebView、非协作跨进程竞争与macOS/Linux联合未验证，缺对应外部证据。沿I124～I126 Windows显式工具根及I37长路径原语，不扩大默认目录、未知工具、非ASCII/大小写敏感目录、目录形状转换或跨设备资格。旧索引迁移、超预算含暂存目录恢复、Unix执行位、历史正文及跨设备原生恢复仍未完成或保持门禁。未重建I356 release/便携包，无前端变化。

@@ -1,0 +1,39 @@
+I386 Messages上游独立计量
+日期：2026-11-10；关联P4/R2/R7/R8/U2/U4；唯一验收入口：需求开发.md §9。
+设计合同：实现方案.md §11.3 I386。沿用I362固定Anthropic SDK及I372已保存字段依据，不新增外部协议字段、网络资格、依赖、迁移或IPC。
+
+一、问题与实现
+
+Chat/Responses入站到Messages上游的旧JSON/SSE转换把原生普通input_tokens直接作为Chat总prompt，未保留缓存读写分类。内部计量随后从转换后的Chat观察器取值，无法正确表达Messages分类，且不能沿原生TTL/额外计费限制计价。
+
+Application RoutingRuntime现复用MessagesObserver，在转换前核对原生JSON或逐个完整SSE帧的身份、块生命周期、累计整数与用量；内部记账直接取原生ResponseMeasurement。messages_chat_usage只负责客户端投影：普通输入、缓存读、缓存写都已知时求总prompt，details使用既有cached_tokens/cache_write_tokens；缺类别、输出或总数保持独立未知，零与缺失不同，checked_add和SQLite整数边界溢出失败。Responses沿既有编码器投影标准字段，不新增缓存写字段。内部费用不从客户端可表示的字段反算，原生TTL、server_tool_use等额外计费继续unsupported_pricing。
+
+SSE由原生观察器先校验，再交给原有逐帧转换器和Chat/Responses观察器，终态仍须真实EOF与全部校验通过。取消/超时/停服保留已知输入分类，EOF前最终输出未知，起始输出下界不能当完成数；格式错误清空用量。上游已响应后不重试。原生/Gemini入站的既有计量路径保持，Messages入站跨协议流式初始用量和签名无损门禁不变。
+
+新增测试复用StreamHarness、真实本机TCP、正式RoutingRuntime和隔离SQLite；凭据为MemoryCredentialStore，上游是显式合成Axum，不能等价为真实Provider/密钥链/CLI证据。旧宽松Messages SSE夹具补齐type/role/content、block start/index/stop；正常无缓存成功样例显式零，missing_usage仍缺失。工具样例补齐原生身份，不放宽生产校验。
+
+二、已取得结果
+
+首轮定向任务d9cce526-b3c3-46c2-a182-fa03da2d58b5终态exit0，编译4分22秒，3通过/0失败/0忽略，执行4.94秒，1725项未选。日志.playwright-mcp/messages-usage-I386-tests.log。
+- 两入站×JSON/SSE共4次成功调用：普通12/读2/写3/输出4，客户端总输入17/总数21，内部实际模型model-a-actual、请求模型model-a、费用55纳美元，单次上游和最终归属。
+- 缺缓存写/最终输出、TTL及额外计费，共16次调用：缺类别不补零，费用未知，TTL等原生定价资格不会被Chat重建洗掉。
+- 负数/溢出、累计倒退、坏尾和非法原生身份，共14次调用：没有成功终态/私有错误泄露，不发生已响应重试，错误日志不记录完整用量或费用。
+
+随后补零/缺失/合计溢出纯逻辑，以及空闲超时/断开/终态后停服两个新增用例。第一轮相关回归2858f145-3de8-48be-b442-4145768d892e终态exit101：125通过/1失败/1忽略，编译4分47秒、执行46.63秒。五个新增用例均通过；唯一失败为既有chat_stream_four_upstreams_honor_usage_options_and_keep_internal_measurement，完全缺失用量时新路径发送全空usage帧，违背既有无用量帧合同。没有调整断言；生产投影在全部类别均缺失时返回null，SSE不新增占位帧，部分已知仍独立投影。失败日志完整保留messages-usage-I386-regression.log，不计全组通过。
+
+第二轮bec59e7d-9d35-43fd-8e1e-d130afc40b63终态exit101：125通过/1失败/1忽略，编译4分35秒、执行44.84秒。全空用量帧断言已通过；同一测试随后在缓存读取断言失败，实际Some(0)、旧预期None。本轮成功夹具显式提供cache_read_input_tokens=0，原生独立计量应保留该值；仅将Anthropic分支精确预期改为Some(0)，Chat预期Some(2)、其他上游预期None保持，不改生产行为或放宽断言。第二轮日志另存messages-usage-I386-second-regression-failure.log。
+
+最终任务ad9178a1-1d79-48da-b150-84415806ed78取得exit0，相同相关回归126通过/0失败/1忽略，编译3分23秒、执行57.12秒；1603项未选，未执行无关完整后端套件。全部五项新增测试通过，新增HTTP用例共40次实际入站和40次上游调用，另有零/缺失/溢出纯逻辑用例。忽略的是既有responses_native_codex_uses_axum_and_real_keychain_without_exposing_credentials，缺少显式指定Codex 0.162.1原生可执行文件/真实CLI与系统密钥链环境，不计通过。日志messages-usage-I386-final-regression.log。
+
+最终命令（src-tauri目录，RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0，CARGO_INCREMENTAL=0，CARGO_BUILD_JOBS=1）：
+cargo test --offline -j 1 --lib -- routing_chat_stream routing_responses protocols::adapters protocols::anthropic_messages chat_usage billing --test-threads=4
+
+生产cargo check --offline -j 1 --lib任务0b165065-6cd0-4137-9734-d871849dc33f取得exit0，40.06秒、28条既有告警；日志messages-usage-I386-production-check.log。测试构建保留1条既有write_memory告警。五个Rust变更文件定向rustfmt --check、git diff --check通过；全部最终测试/检查任务已取得终态。前两轮失败如实保留，未将其改记成功。
+
+最终需求追踪脚本session-export-I382-traceability.cjs核对77项编号无缺失/额外/重复，277处验收映射本地链接可达；本轮仅补六项需求的限定子范围证据，整项状态保持。
+
+新增生命周期验收为两入站各心跳空闲超时、客户端断开、完整帧组含message_stop但HTTP未EOF时停服：真实文本先输出，没有客户端成功终态，SQLite保留已知普通输入8或累计更正12/缓存读2/缓存写3，最终输出与费用未知；实际上游流Drop释放，无重试。包括上一轮起，五个新增用例均已真实执行；最终状态以最后同范围绿组为准。
+
+三、限制
+
+本增量不授予真实Provider/SDK/CLI、系统密钥链、秘密投影和macOS/Linux联合资格；没有改前端，不代替真实桌面或release/便携包验收。原生Thinking签名到Chat的无损表示、全部额外字段等旧转换边界不是本增量已完成内容；Messages入站跨协议SSE初始计量仍待决。全部77项整项状态、I378待定位及I383旧全量失败保留。

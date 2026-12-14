@@ -1,0 +1,9 @@
+验证对象：`src/components/credential-editor.tsx`、`src/components/pricing-editor.tsx`。
+
+凭据编辑器的密钥链状态区、价格编辑器的价格来源和生效价格区改用第三方 shadcn/ui `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardContent`，保留凭据一次性输入、CAS/恢复、价格精确解析、来源哈希和历史价格快照语义。
+
+验证结果：
+
+- `npm run build` 通过。
+- `git diff --check` 通过；仅有工作区既有换行符转换提示。
+- 未执行真实系统密钥链、Provider 账号、models.dev 桌面下载交互和屏幕阅读器端到端验证。

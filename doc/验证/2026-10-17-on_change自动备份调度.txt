@@ -1,0 +1,8 @@
+# on_change 自动备份调度边界（2026-10-17）
+
+- `backup_schedule_state` 现在只读取 `operation_kind <> 'backup'` 且状态为 `committed` 或 `completed` 的业务操作作为最近变更。
+- 备份创建、清理和恢复操作不会再次触发 on_change 自动备份，避免后台备份自身更新 operations 后重复创建恢复点。
+- 回归夹具将备份 operation 的 `updated_at` 人为推进到备份创建时间之后，确认第二次调度仍不重复创建；Provider 已提交变更仍会触发一次自动备份。
+- 验证：`cargo test --offline --lib automatic_backup_follows_on_change_policy_without_repeating_itself --quiet` 通过；完整 Rust 回归 336 项（332 通过、4 忽略、0 失败）；`cargo fmt --all -- --check` 和 `git diff --check` 通过。
+- 未验证：真实桌面长时间调度、文件修改细粒度触发和跨平台后台生命周期。
+

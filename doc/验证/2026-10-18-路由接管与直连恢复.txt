@@ -1,0 +1,22 @@
+Agent Dock I83 路由接管与直连恢复，2026-10-18
+
+I83接通Codex隔离Application接管及直连字段恢复。接管与恢复使用routing/control及server串行门、凭据锁、备份锁、规范化目标锁、独立工具令牌和上游API Key密钥链回读、首次/接管/操作级加密恢复点、最多三轮原子发布、来源复核、文件读回及I82数据库事务提交。恢复只修改Codex六个受管字段，保留外部项目编辑和基线原有认证值；恢复提交后将工具绑定恢复为direct，保留工具令牌引用但删除本次路由投影，活动接管记录与恢复完成收据同事务提交。
+
+若文件发布或数据库提交失败，活动记录/pending与加密依据保留。恢复数据库事务失败时，绑定、快照和活动记录随事务回滚，运行时仍监听；明确回滚原恢复操作会恢复原路由文件，随后可用新操作ID再次恢复。操作成功重放不重复写文件。
+
+实现位置：`src-tauri/src/application/routing_takeover_service.rs`、`src-tauri/src/repository/routing_restore_repository.rs`、`src-tauri/src/repository/routing_takeover_repository.rs`、`src-tauri/src/application/routing_runtime.rs`、`src-tauri/src/tests/routing_takeover.rs`。
+
+12项定向测试通过（3.76秒），完整931项回归910通过/21忽略/0失败（132.20秒）。定向测试使用真实临时SQLite、原子文件发布器、加密备份格式、MemoryCredentialStore和本机临时监听，未使用真实系统密钥链、Codex安装、Provider账号、Tauri桌面或其他平台。cargo test --lib --no-run与cargo fmt --all --check通过。
+
+两个修正前断言失败均保留：整文件哈希断言与“外部编辑必须保留”冲突；另一断言把基线已有`experimental_bearer_token`误当成Agent Dock新令牌。修正后分别检查受管字段、外部编辑及新生成令牌字节。
+
+Application入口目前为crate-private内部适配器，没有IPC、UI或生产CLI路径租约调用方。Codex生产路由契约仍未核实。正常退出尚未调用恢复Application，因此活动接管时会安全拒绝退出，而不会停止监听；跨重启自动恢复及启动接管仍未实现。R3/R10/R11继续未完成，不能将隔离实现当作生产路由开放或完整退出闭环。
+
+原始证据：
+
+- `.playwright-mcp/routing-takeover-application-build-final.txt`
+- `.playwright-mcp/routing-takeover-application-targeted-first.txt`
+- `.playwright-mcp/routing-takeover-application-targeted-final.txt`
+- `.playwright-mcp/routing-takeover-application-regression-final.txt`
+- `.playwright-mcp/routing-takeover-application-diff-check.txt`
+- `.playwright-mcp/routing-takeover-application-delivery-audit.json`

@@ -1,0 +1,17 @@
+验证日期：2026-10-26
+需求：S6（I237 局部：会话 Markdown 下载触发）
+
+验证范围
+- 使用正式 `SessionViewer` 组件和项目第三方 shadcn/ui 组件。
+- 使用 `.playwright-mcp/session-copy-ui.jsx` 浏览器夹具；API 与下载行为为显式替身，不代表真实 Tauri/WebView 或原生工具环境。
+
+验证结果
+- 下载文件名：`agent-dock-session.md`
+- 下载正文：`SERVER-CHECKED-FULL-MARKDOWN`
+- 成功提示：`Markdown 文件已生成。`
+- `a[download]` 下载锚点残留数：`0`
+- 仅触发一次下载，且导出操作归属与请求 ID 校验通过。
+
+结论
+- Blob URL 锚点已挂载到 `document.body` 后触发下载，触发后移除锚点，并延迟撤销 Blob URL；本地浏览器夹具验证通过。
+- 真实 Tauri/WebView 下载管理器、桌面打包环境和跨平台行为尚未验证，因此不据此提升 S6 整项状态。

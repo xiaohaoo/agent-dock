@@ -1,0 +1,25 @@
+Agent Dock 路由日志与用量全量回归（2026-10-28）
+
+验证范围：路由运行时、故障转移、路由日志队列、请求用量统计，以及全 Rust 库测试和前端生产构建。
+
+1. 首轮完整回归
+命令：cargo test --lib
+结果：1499 项执行，1458 通过、2 失败、39 忽略。
+失败项：
+- tests::routing_runtime_forwards_openai_chat_and_records_attempt：高并发下测试轮询窗口结束时日志队列尚有 1 条未落库（7/8）。
+- tests::routing_retry::routing_retry_shutdown_in_backoff_and_total_deadline_preserve_physical_attempt_results：高并发下第二条物理尝试日志尚在排空，测试轮询窗口提前结束。
+
+2. 失败复核
+两项失败测试分别独立重复 5 次，均通过。
+
+3. 降低测试并发后的完整回归
+命令：cargo test --lib -- --test-threads=4
+结果：1460 项通过、0 项失败、39 项忽略，耗时 367.64 秒。
+路由日志、路由重试、路由运行时、Responses/Chat 转换及用量明细/趋势测试均通过。
+
+4. 其他检查
+- npm run build：通过，TypeScript 检查通过，Vite 转换 2150 modules 并生成生产 dist。
+- cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+- git diff --check：通过。
+
+证据边界：回归使用 Windows 隔离 SQLite、临时目录和内存凭据；39 项需要真实 CLI、系统密钥链或公网环境的测试按测试标记忽略。首轮高并发时序失败不视为业务失败，但保留原始失败事实；降并发完整复核通过。

@@ -1,0 +1,49 @@
+{
+  "increment": "I394",
+  "traceability": {
+    "expected": 77,
+    "actual": 77,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "localLinkCount": 315,
+    "missingLinks": []
+  },
+  "sourceFilesVerified": 654,
+  "sourceFingerprint": "306a619624fbd6ea959dced25b625877af50d843d78d8baa46d86d972688266e",
+  "sourceScopeExcludesUnlistedAssets": true,
+  "archiveFilesVerified": 91,
+  "archiveBytes": 2449485,
+  "officialReleaseSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+  "releaseCleanConfigEmpty": true,
+  "desktopChecks": [
+    {
+      "phase": "desktop",
+      "count": 16
+    },
+    {
+      "phase": "restart",
+      "count": 3
+    },
+    {
+      "phase": "recovery",
+      "count": 3
+    },
+    {
+      "phase": "recovery-restart",
+      "count": 2
+    }
+  ],
+  "packagingTests": 9,
+  "actualCacheAuditsPassed": 3,
+  "firstRecoveryCacheAuditRemainsFailed": true,
+  "nodeScriptSyntaxChecked": 12,
+  "powerShellScriptSyntaxChecked": 5,
+  "ownAppProcessesRemaining": 0,
+  "ownListeningPortsRemaining": 0,
+  "gitDiffCheck": true,
+  "readOnlyRecoveryVerified": true,
+  "originalBadDatabaseHashKept": true,
+  "all77WholeRequirementStatusesUnchanged": true,
+  "goalStillIncomplete": true
+}

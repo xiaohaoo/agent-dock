@@ -1,0 +1,43 @@
+{
+  "fixture": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\.playwright-mcp\\project-codex-I398-a12cd9ce-25e8-41e6-bbfc-c133f6d0e09e",
+  "integrity": "ok",
+  "pendingCount": 0,
+  "encryptedBackupCount": 4,
+  "referenceCount": 5,
+  "allReferencesAbsent": true,
+  "databaseUnchanged": true,
+  "databaseSha256": "345036e289aa27e41a95fa86683a13ed2d43f990d26e47ac9f9224c5505d48c2",
+  "referenceList": [
+    {
+      "service": "agent-dock",
+      "account": "backup/005e916c-0663-4daa-86ff-3cb38a7f1759/bab90092-94bf-47ab-a835-6b2464ba29bf",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/5c681517-3257-4d99-94cf-99f4c5ad28d9/ec6d0dcb-a096-47f8-a45b-096d0a159e7a",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/eabaf25d-cb89-4b10-8df1-ad741f12a9b9/c3f43ab2-8d12-4492-9265-1202e63bf751",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "backup/f5db89d0-9cda-4af4-8e7e-c58e2da82244/3703e768-3779-4c49-b460-44dd6f39e43b",
+      "absent": true,
+      "errorCode": 1168
+    },
+    {
+      "service": "agent-dock",
+      "account": "provider/cfd59118-e319-4d35-a236-212a8f1d1e8f/api_key/3370edff-598f-40ac-8c74-d00242059c86",
+      "absent": true,
+      "errorCode": 1168
+    }
+  ],
+  "exactNativeMetadataName": false
+}

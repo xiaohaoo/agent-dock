@@ -1,0 +1,15 @@
+I309 可移植 Skill 路径大小写冲突门禁
+日期：2026-10-28
+
+实现：src-tauri/src/platform/snapshot_resources.rs
+
+固定 Skills 源目录采集在排序后按小写相对路径建立集合。重复路径返回 path_conflict，不进入正文摘要校验或快照生成；不同路径保持可采集。项目 Skills 源正文重建和可移植快照采集共用该门禁。
+
+验证命令：
+cargo test --manifest-path src-tauri/Cargo.toml --offline --lib snapshot_resources::tests --quiet
+
+结果：2 passed / 0 failed / 1465 filtered out。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+git diff --check：通过。
+
+边界：本证据为 Rust 单元测试，不证明真实用户目录、Tauri/WebView、非协作跨进程竞争、系统密钥链或 macOS/Linux 联合兼容性；项目 Skills 新增/删除/禁用清理和非 ASCII 文件名仍保持原有门禁。

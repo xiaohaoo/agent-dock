@@ -1,0 +1,19 @@
+I170 CLI 版本任务独立路由
+日期：2026-10-21（Asia/Shanghai；浏览器 UTC 日志可能为 2026-10-20）。
+关联需求：T7/T8，整项仍未完成；唯一验收入口为需求开发第 9 章。设计合同与实施结果：doc/实现方案.md §20.2 I170。
+生产代码：src/lib/cli-task.ts、src/routes.ts、src/components/cli-page.tsx、cli-task-page.tsx、agent-dock-workspace.tsx。
+
+实施：/cli 保留真实来源审查、任务分页与版本发现；任务详情迁至 /cli/tasks/:operationID，刷新、深链接、列表重开仅调用原状态 API，不自动开始或恢复。共用校验核对 UUID v4、CLI/app 归属、已知状态/意图、修订/进度/有效期、安全稳定版本、三个固定载荷大小/SHA256及完成收据；同 ID 冻结计划不可改变。轮询/刷新/动作绑定原地址和代次；读取失败清除旧可执行详情，显式重读成功才恢复。审查实时到期使主按钮和已打开的确认框失效；正常轮询返回新对象不使确认失效。开始/恢复/取消继续原 API、操作 ID、修订和二次确认，结果未知先重读状态，不重发写入。离页不取消后台任务，登记动作期间沿用全局 busy 导航/关闭守卫。
+
+界面：直接复用第三方 shadcn/ui Card/Button/Badge/Alert/Progress/Dialog 与主题令牌，遵循已读取的本地 TypeUI Fundamentals；未调用远程 TypeUI MCP。详情错误 Alert 按 destructive/foreground 令牌混色调整标题，说明使用正文色。没有新增依赖、Tauri 命令、数据库迁移或后端行为。
+
+实际执行：
+1. npm run build 最终通过（tsc + Vite），日志 .playwright-mcp/cli-task-build-final.txt；新任务页单独 lazy chunk 12.67 kB，CLI 列表 15.36 kB，主 chunk 582.26 kB，保留既有体积警告。早期接线时 onOpenTask 类型错误已修复，最终源码构建通过；不计失败尝试为通过。
+2. 正式 AgentDockWorkspace/HashRouter 与真实生产组件，IPC/原生关闭事件为显式替身。15 组通过：原地址与刷新只读、正常轮询后二次确认单次 start、离页不取消与列表重开、原 ID cancel、审查后进入原地址但不自动安装、审查失败原 ID 重试、错误 owner/id/kind/SHA/revision/receipt/status 拒绝、非法 ID 不发 IPC、刷新失败清旧详情并允许重读。报告 .playwright-mcp/cli-task-ui.json；脚本 verify-cli-task.js；夹具 cli-task-workspace.html/.jsx、create-cli-task-fixture.cjs、cli-task-fixture-body.txt。
+3. 10 组边界通过：审查与打开确认框实时到期、本地前次恢复不显示下载、动作响应丢失只读且不重发、同 ID 冻结摘要变化拒绝、切换任务后旧响应迟到失效、登记期间 history 导航被拦、列表失败区别于空成功、审查错 ID/intent 不进入错误地址、历史 completed 仅展示收据。报告 .playwright-mcp/cli-task-boundaries.json；脚本 verify-cli-task-boundaries.js。夹具导航先建立同文档 history，等待登记结束后跨文档重载；早期 beforeunload/重复处理 dialog 的测试时序失败未计通过，不据此修改生产守卫。
+4. 6 组确认检查通过：Enter 打开、默认聚焦返回、Escape 退出且不执行；浅深主题×1100/390 px 的确认框无越界，按钮最低 44 px；动作响应 SHA 变化拒绝，重读原状态且 start 只有一次。报告 .playwright-mcp/cli-task-dialog.json；脚本 verify-cli-task-dialog.js；截图 cli-task-confirm-{light|dark}-{1100|390}.png。早期测量碰到 Radix 进入/退出动画；检查补等待关闭和禁动画后重跑通过，生产动画未改。已目视深色 390 px 确认截图。
+5. accepted/running/recovery_required/completed/status-error × light/dark ×1100/390 px 共 20 组通过，无横向溢出、按钮最低 44 px，已检查启用文字浅色对比度最低 4.741667、深色最低 6.207065。对比度逐层合成实际半透明背景并排除禁用文字，不代表完整 WCAG 验收。报告 .playwright-mcp/cli-task-visual.json；脚本 verify-cli-task-visual.js、create-cli-task-visual.cjs；十张 cli-task-{state}-{theme}-390.png。已目视深色 recovery_required 窄屏截图。
+6. git -c core.safecrlf=false diff --check 通过，日志 .playwright-mcp/cli-task-diff-check.txt。保留大量既有未提交/未跟踪修改，无重置、清理或提交。未改 Rust，本轮没有重编译或执行 Rust 测试；I74～I78 等历史后台证据仍是历史，不计作本轮新验证。
+
+未验证：新页面与真实 Tauri IPC/原生关闭、桌面 WebView、官方网络与 Windows 原生下载/执行/安装联合链路、完整键盘/屏幕阅读器和 macOS/Linux。浏览器替身只证明生产前端交互和边界，不代表真实后台成功。
+未完成：CLI 批量升级、其他工具/平台/渠道安装及 D13 其他待核实范围未因独立路由开放；T7/T8 整项不提升，项目总体目标保持进行中。

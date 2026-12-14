@@ -1,0 +1,14 @@
+I337 用量趋势延迟聚合上限完整性门禁
+日期：2026-10-28
+
+实现：src-tauri/src/repository/usage_repository.rs
+
+历史日汇总的延迟和首字节延迟平均值以 REAL 返回。读取时先拒绝 NaN、无穷和负值，再拒绝达到 u64 上界的舍入值；只有可表示的非负值才转换为 u64，避免 Rust 浮点转换的饱和行为伪造最大延迟。
+
+验证命令：
+cargo test --manifest-path src-tauri/Cargo.toml --lib usage_request -- --nocapture
+
+结果：13 项通过、0 项失败，包含 `usage_trend_rejects_overflowing_rollup_latency_instead_of_saturating_to_u64_max`；该夹具向隔离 SQLite 日汇总写入超范围 REAL 延迟并确认趋势读取返回内部错误。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+
+边界：本证据覆盖历史汇总趋势读取的数值边界；真实生产归档损坏、真实路由数据、Tauri/WebView、系统密钥链及 macOS/Linux 联合环境仍未验证，不提升 77 项整体验收状态。

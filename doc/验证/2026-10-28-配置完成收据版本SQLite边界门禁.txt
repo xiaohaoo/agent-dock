@@ -1,0 +1,14 @@
+I339 配置完成收据版本 SQLite 边界门禁
+日期：2026-10-28
+
+实现：src-tauri/src/repository/config_operation_repository.rs
+
+配置 pending 完成时的可选资源 revision 会写入 SQLite INTEGER。入口先拒绝大于 i64::MAX 的 u64，随后才读取历史收据、写入结果并删除 pending；超范围请求返回 InvalidInput，保留 accepted 操作和 pending 行，避免让 SQLite 约束错误承担业务边界。
+
+验证命令：
+cargo test --manifest-path src-tauri/Cargo.toml --lib config_operation -- --nocapture
+
+结果：33 项通过、0 项失败，包含 `config_pending_completion_rejects_revision_outside_sqlite_range_before_mutation`，确认异常输入不会产生结果收据或修改操作状态。
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check：通过。
+
+边界：本证据覆盖隔离数据库中的版本入口和事务无副作用边界，真实生产数据库恢复、Tauri/WebView、系统密钥链及 macOS/Linux 联合环境仍未验证，不提升 77 项整体验收状态。

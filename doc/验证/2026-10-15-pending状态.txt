@@ -1,0 +1,15 @@
+# Pending 文件状态验证
+
+## 范围
+
+补齐操作状态查询对 `pending_operation_files` 的读取，使配置发布或恢复现场能够显示每个文件的前哈希、实际哈希、目标哈希和阶段状态。绝对文件路径不通过 IPC 返回；绝对路径被转换为稳定的 `path-<SHA-256>` 标识，相对契约路径保留原标识。
+
+## 证据
+
+- `tests::operation_status_reports_pending_file_hash_state_without_exposing_absolute_path`：创建隔离 pending 操作和目标文件，读取状态得到 `before`，实际哈希与目标哈希分别返回，且返回的 `path_id` 不包含绝对路径。
+- `tests::operation_status_is_persistent_and_missing_operation_is_not_success`：已有操作状态持久化及缺失操作错误回归通过。
+- `cargo fmt --all`：通过。
+
+## 边界
+
+本轮只完善状态读取，不执行配置发布、恢复、回滚或原生工具写入；这些能力仍受完整 pending 事务、恢复点、目标锁和工具契约核实门禁约束。

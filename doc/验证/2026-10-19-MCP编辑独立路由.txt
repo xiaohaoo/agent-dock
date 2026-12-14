@@ -1,0 +1,81 @@
+I132：MCP 新增与编辑独立路由
+日期：2026-10-19
+状态：本轮独立页面子范围已实现且已验证；M1/M16 整项仍未完成。
+
+实施合同先登记于实现方案 §12.1。列表 /mcp；新增 /mcp/new；
+编辑 /mcp/:mcpID/edit。使用正式 Hash 路由，表单按需挂载；侧栏归属 MCP，
+名称及 document.title 区分列表/新增/编辑，不再在工作区中打开 MCP 表单弹窗。
+保存成功清除同步草稿/忙碌守卫，replace 回列表并查询实际保存的数据库状态。
+
+实现位置：
+- src/routes.ts：新增路径及 encodeURIComponent 编码的编辑 ID。
+- src/components/agent-dock-workspace.tsx：注册路由、参数、标题及列表导航；移除
+  原 editingMcp 状态、McpForm 弹窗及每次重试生成新 ID 的平行保存回调。
+- src/components/mcp-editor-page.tsx：复用现有 api.mcp/mcp_get 精确读取，不依赖
+  分页列表；非法/nil/缺失/错误归属/读取失败明确显示，离页忽略迟到读取。
+  保存继续用 api.saveMcp/mcp_save、完整配置及服务/绑定独立 revision；同一请求
+  原 operationId 重试，改变请求才换 ID。失败保留草稿及读取版本，重载须确认。
+  保存结果归属无效不离页、不丢草稿；重复提交及提交时离页/关闭受原全局守卫保护。
+- src/components/mcp-form.tsx：迁出原表单，保留完整原生 nativeOptions、参数和
+  槽位结构边界，不收集凭据正文；现有绑定工具身份固定，新行可选择工具。
+  重复绑定使用 Set.size 检查（旧 Set.add 返回对象，原重复判断无效）；新增行
+  默认选择未绑定工具，最多10项。提交时全部槽位/绑定及新增按钮锁定。
+  槽位与绑定使用稳定 key，连续输入和工具选择后保留焦点；参数 label 与 textarea
+  分开，避免参数正文进入精确标签名称。槽位布局在窄屏纵向排列。
+  直接使用第三方 shadcn/ui Card/Button/Badge/Input/Textarea/Select/Checkbox，
+  统一 Tailwind 主题令牌，不新增语义 CSS、依赖或迁移。
+- src-tauri/src/tests/mcp_editor.rs、tests.rs：新增真实 SQLite 重开/原收据重试、
+  精确读取、服务与绑定版本冲突和事务回滚回归。后端产品接口/逻辑未变更。
+
+验证：
+1. npm run build 成功，日志 .playwright-mcp/mcp-editor-build-final.txt，
+   既有大 chunk 提示保留；首次迁出后的构建 mcp-editor-build.txt 同样通过。
+
+2. cargo test --manifest-path src-tauri/Cargo.toml --lib -- mcp_editor mcp_crud mcp_batch_enable native_mcp_ --test-threads=4
+   16 passed / 0 failed / 1 ignored，运行1.16秒。
+   .playwright-mcp/mcp-editor-backend.txt。
+   新增回归确认创建、编辑后重开 SQLite，原请求重试不重复创建、不追加服务/绑定
+   revision；精确 get 读取最新配置，改变请求复用 ID 拒绝、过期服务版本拒绝、
+   独立绑定冲突回滚服务更新，缺失 ID 返回 NotFound。既有 CRUD/批量事务、
+   原生映射/凭据提取/快照/失败清理/恢复回归通过。
+   ignored 为 native_mcp_real_format_system_keychain_import_and_cleanup，需显式
+   AGENT_DOCK_NATIVE_MCP_FIXTURE；未执行系统密钥链或真实原生 CLI 联合链。
+   初次新增测试直接 assert_eq 未实现 PartialEq 的类型编译失败，改为匹配错误枚举
+   及配置序列化比较，未为测试改动产品类型；失败保留 mcp-editor-backend-first.txt。
+   新增测试文件单独 rustfmt。没有执行本轮全库回归。
+
+3. 正式组件/工作区/Hash 路由，IPC 与关闭事件明确使用浏览器替身：
+   .playwright-mcp/mcp-editor-ui.html / mcp-editor-ui.jsx
+   .playwright-mcp/mcp-editor-interactions.js / mcp-editor-interactions-final.json
+   26项全部通过：列表新增/编辑、分页独立及字母UUID大小写、stdio/HTTP保存及列表
+   重读/刷新、完整原生映射与独立绑定版本、已有服务新增工具与选择后焦点保持、
+   重复绑定/槽位/非法槽位校验、连续输入焦点、创建/编辑响应丢失原ID重试、改变
+   补丁换ID、服务及绑定版本冲突与重载确认、全部控件忙碌锁定、取消/返回/历史/
+   Hash/关闭草稿守卫、非法/nil/缺失ID、读取错误/归属/重试/迟到隔离、保存归属
+   错误、缺传输及离线。sessionStorage仅模拟夹具持久化，产品使用Rust/SQLite。
+   首轮24通过/2失败，保留 mcp-editor-interactions-first.json；卡片标题实为
+   shadcn div，修正定位；已填参数影响精确标签的问题修复后26通过。
+   后续实际焦点检查发现绑定选择后 BODY 获得焦点（mcp-editor-binding-focus-before.json），
+   修复稳定 key 并加入焦点断言后，最终26项再次全部通过。
+   表单迁出脚本第一次因混合换行锚点停止，尚未写入产品文件；调整锚点后完成迁出。
+
+4. 共享路由和原有操作定向回归：
+   .playwright-mcp/codex-mcp-sync-ui-audit.js / mcp-editor-sync-regression.json：
+   Codex MCP 单条/批量同步、目标隔离、草稿、原ID恢复、状态归属12项全部通过。
+   .playwright-mcp/provider-routes-interaction-check.js / mcp-editor-provider-regression.json：
+   Provider 独立页面22项全部通过。均为浏览器IPC替身，不能替代真实原生发布验收。
+
+5. .playwright-mcp/mcp-editor-layout-check.js / mcp-editor-layout.json：
+   新增（含槽位/两绑定）、原生映射编辑、普通HTTP编辑 ×390/768/1280×深浅主题，
+   共18组通过；无页面横向溢出，操作按钮和Checkbox可点击标签最小44px，
+   普通文字最低对比度浅4.74167/暗6.20706。截图已目视检查：
+    doc/验证/2026-10-19-MCP编辑独立路由-浅色.png
+    doc/验证/2026-10-19-MCP编辑独立路由-暗色窄屏.png
+   仅代表这些固定样例；不宣称所有极端长度、辅助技术或原生平台已经验证。
+
+6. 交付审计：.playwright-mcp/mcp-editor-delivery-audit.mjs/json。
+   核对77项稳定编号、原整项状态、三文档链接、实现文件、检查终态及证据。
+
+未完成/未验证：真实 Tauri IPC、原生窗口关闭、真实账号/密钥链与其他平台，
+MCP 全部目标工具兼容及完整资源同步仍依既有逐项验收状态。本轮未操作用户工具
+文件或执行任何 MCP 服务；数据库保存不冒充原生同步成功，M1/M16 整项状态不提升。

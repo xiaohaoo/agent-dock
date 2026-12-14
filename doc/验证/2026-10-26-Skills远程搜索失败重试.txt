@@ -1,0 +1,20 @@
+# Skills 远程搜索失败重试
+
+日期：2026-10-26
+关联：M9/M10 / I250
+
+## 变更
+
+- GitHub/skills.sh 搜索失败使用第三方 shadcn/ui destructive `Alert` 显示错误和重试按钮。
+- 上一次成功候选结果保留；首次搜索失败重试第 1 页，分页失败按原页码重试。
+- 新搜索成功、来源切换和清除操作清理失败状态；请求代次隔离迟到响应。
+
+## 验证
+
+- `npx tsc --noEmit`：通过。
+- `npm run build`：通过；Vite 仍提示既有主 chunk 超过 500 kB。
+- `git diff --check`：通过。
+
+## 范围
+
+本轮验证限于前端类型、构建和差异检查。真实 GitHub/skills.sh 网络、限流、Tauri/WebView、桌面屏幕阅读器及 macOS/Linux 尚未验证；Skills 搜索、来源审查和安装整体需求保持未完成。

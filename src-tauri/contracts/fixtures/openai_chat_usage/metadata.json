@@ -1,0 +1,15 @@
+{
+  "protocol": "openai_chat",
+  "fixtureVersion": 1,
+  "verifiedAt": "2026-10-15",
+  "sources": [
+    "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+    "https://developers.openai.com/api/reference/resources/chat/subresources/completions/streaming-events",
+    "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/retrieve"
+  ],
+  "evidenceLevel": "官方页面直接请求返回 403；Context7 官方文档索引参考片段",
+  "scope": "依据参考片段构造的固定回归夹具；包含显式缓存写入零值与不完整工具参数片段，验证同协议原字节保留、用量观察与终态，不证明真实账号、模型价格、完整工具调用转换或外部工具兼容性。",
+  "expectedUsage": { "inputTokens": 7, "outputTokens": 5, "cacheReadTokens": 3, "cacheWriteTokens": 0 },
+  "expectedTerminal": "[DONE]",
+  "productionGate": "unverified"
+}

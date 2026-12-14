@@ -1,0 +1,7 @@
+# 工具内部模式切换验证
+
+- 后端：`tool_set_mode` 接收带 operation ID、工具绑定 revision、明确确认和 `SetMode` 的类型化请求；在同一 SQLite 事务内执行 revision CAS、模式更新和操作状态登记。
+- 结果：内部绑定提交返回 `committed_pending_native_projection`，`operations` 状态为 `committed` 且 `recovery_state=none`；游标保留 `nativeProjectionPending=true`，明确表示原生工具文件尚未投影，但不制造没有恢复入口的 pending 操作。重复 operation ID 返回同一结果，过期 revision 和原生文件哈希输入稳定拒绝。
+- 状态展示：`tool_get_binding` 根据持久化操作游标返回 `nativeProjectionPending`，工具配置页用状态文本播报原生投影待处理；增加带显式标签的 44px 模式选择器，切换后重新读取绑定。
+- 验证：`cargo test --offline --lib tool_mode --quiet` 2 项通过；完整 `cargo test --offline --lib --quiet` 为 298 项测试，294 项通过、4 项忽略；`npm run build`、`cargo fmt --all -- --check` 通过。
+- 未验证：真实 Tauri 窗口、工具原生配置投影、工具重启后加载和生产工具版本契约仍未核实。

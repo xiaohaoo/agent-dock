@@ -1,0 +1,15 @@
+# MCP 快照验证
+
+范围：M5，MCP 非敏感 JSON 快照导入/导出。
+
+验证结果：
+
+- `mcp_snapshot_import_export_preserves_bindings_without_secret_values` 通过。
+- 快照固定 `agent-dock-mcp-snapshot`/版本 1，包含 MCP 名称、描述、stdio/HTTP 配置、凭据槽位引用和工具启用状态。
+- 快照不包含槽位对应的凭据值；导入执行名称、描述、配置、URL、参数、槽位和工具绑定校验。
+- 导入在一个 SQLite 事务内完成，完全相同的配置与绑定跳过，新增项写入数据库；重复 operation ID 返回第一次结果。
+- `npm run build` 通过。
+
+M4 补充：MCP 页面提供全部启用/全部禁用入口，按每个工具绑定的 revision CAS 顺序提交；现有 MCP CRUD 测试覆盖单项启停和版本校验。
+
+未验证：工具原生配置导入/同步、跨设备密钥链引用重关联和真实桌面文件选择器；本证据不解除生产工具契约门禁。

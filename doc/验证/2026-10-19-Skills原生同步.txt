@@ -1,0 +1,99 @@
+I124：Claude Code 原生 Skills 同步
+日期：2026-10-19
+状态：固定子范围已实现且已验证；M12/P8/T14 整项仍未完成。
+
+实施合同先登记于实现方案 §12.3，待决范围在 §20.2。
+范围：Windows、Claude Code 2.1.220、显式绝对 CLAUDE_CONFIG_DIR。
+契约 v6；目录固定为 skills/agent-dock-<Skill UUID>。只支持 name/description
+两个必填单行 frontmatter 标量；未知字段、多行 YAML、引用、标签、非 ASCII
+文件名、同名 Skill、路径链接、文件/目录形状冲突均停止，不静默删除字段。
+每边最多 10000 文件，单文件 8 MiB、总量 64 MiB。其他原生 Skill 格式尚未开放。
+
+实现位置：
+- domain/skill_sync.rs：工具/资源/目标/双修订审查、版本化逐文件 journal。
+- application/skill_sync_service.rs：真实预览、启用、更新、禁用、原 ID 继续/回滚。
+- platform/native_skills.rs：安全目录采集、frontmatter 门禁、受管正文 bundle。
+- repository/skill_sync_repository.rs：操作状态、固化 manifest、绑定 CAS 与提交。
+- repository/backup_repository.rs：Skills 同步恢复点清理保护。
+- commands/skill.rs、src/api.ts：主窗口发布/恢复入口及类型化 API。
+- src/routes.ts、src/components/skill-tool-sync-page.tsx：独立 /skills/sync；直接
+  复用第三方 shadcn/ui Select/Card/Button/Dialog/Badge/Progress 和统一主题令牌。
+- Skills 列表启用与禁用状态均可进入同步，新增绑定默认采用稳定 UUID 目标。
+无新增迁移、依赖或其他工具能力扩张。旧 skill_sync 兼容命令仍拒绝不完整请求。
+
+安全与恢复：
+首次不接管任何同名既有文件。后续仅处理上一已提交 manifest 的文件；未知文件
+保留，外部编辑停止。源内容通过现有 ExportSafetyService，禁止将凭据作为 Skill
+正文发布。before/after 分别形成密文 bundle；系统密钥链引用先持久化，set 后
+回读，密文原子发布及解密核实后登记 backup_records，恢复点固定保护。
+操作在多文件发布前固化 publication_started，后续失败保留恢复依据；正向/回滚
+从加密正文继续，不依赖已经变化的源目录。恢复期间新增或修改的非受管文件继续保留，终态只核实本次有归属的路径。
+恢复记录按工具、Skill、目标和原修订
+核对。回滚意图不可转回正向。准备期支持取消，原子发布及提交阶段不强行中断。
+仅承诺单文件原子性；协作进程使用规范化根 anchor 与逐文件锁，非协作外写仍有
+哈希复核后的竞态。目录不会整体原子切换，禁用保留空目录及未知内容。
+恢复点容量达到既有 2 GiB 上限后拒绝新写；本期固定保留这些同步恢复点，尚未
+提供用户选择删除 Skills 历史恢复点的流程。密钥链不可用时保留计划，不能恢复
+为模拟成功；本机原生恢复点不参与跨设备同步。
+
+验证：
+1. 前置原生探测：
+   .playwright-mcp/probe-claude-skills.mjs --invoke
+   .playwright-mcp/claude-skills-probe.txt
+   Claude 实际 Skill 工具调用后，第二次模型请求包含 Skill 正文。
+
+2. 完整 Rust 回归：
+   cargo test --manifest-path src-tauri/Cargo.toml --lib --no-fail-fast -- --test-threads=8
+   .playwright-mcp/skills-native-full-final.txt
+   1070 项：1039 passed、0 failed、31 ignored；179.53 秒。
+   新增 9 项普通测试通过、1 项原生联合测试按条件忽略：新增/更新/移除/禁用、
+   未知文件保留、无变化不改写、源变化、凭据、路径形状、SQL 提交失败后重开、
+   部分发布回滚、恢复外部编辑冲突、旧字节恢复、准备取消和 frontmatter 边界。
+
+3. 正式服务 + 真实 CLI + Windows 系统密钥链：
+   node scripts/verify-native-skills.mjs
+   .playwright-mcp/skills-native-production-final.txt
+   随机现场：.playwright-mcp/native-skills-1d2ef401-1801-4697-9402-1c29628da1cf
+   cargo-output.txt：native_skill_production_and_system_keychain 1 passed，22.21 秒。
+   backend-report.json/request-report.json：启用、更新、禁用三阶段正式入口均提交；
+   同请求原 ID 重放通过。前两阶段模型均请求 Skill 工具且实际读到对应版本正文；
+   禁用阶段不再发现 description 或正文。5 次模型请求全部合成认证匹配。
+   settings.json 哈希不变，pending=0；6 个测试密钥链引用清理且回读均不存在。
+   原生二进制执行前 SHA-256 固定校验，只用随机子进程配置和回环模型，不读取
+   用户实际 Skills，不使用真实模型账号，不执行 Skill 内脚本。
+
+4. 前端：
+   npm run build：通过，.playwright-mcp/skills-native-build-verified.txt；
+   Vite 7.2 秒，既有大于 500 kB chunk 提示保留。
+   真实组件/Hash 路由、API 替身交互 13 项全部通过：
+   .playwright-mcp/skills-native-interactions.json；覆盖离页草稿、禁用差异、二次
+   删除确认、取消不提交、单次发布、URL 操作收据、修订刷新、原 ID 回滚/继续、
+   预览错误、忙碌导航、安全取消入口及状态归属拒绝。
+   .playwright-mcp/skills-native-layout-final.json：390/1280 × 深浅主题 4 组通过；
+   无水平溢出，页面按钮最小 44 px，普通文本最低对比度浅色 4.62097、暗色 6.67188。
+   布局检查等待主题过渡结束；初轮立即切换导致瞬时颜色混用的失败报告保留在
+   skills-native-layout.json，不据此修改主题令牌。两个浏览器脚本在结果落盘阶段
+   遇到 VM 的 import/window 限制，已改由工具返回结果并保存；不算产品验证失败。
+
+最终补强：恢复期其他用户文件新增/修改不会阻塞受管文件继续或回滚，
+对应前向恢复与回滚测试已随最终完整回归通过。操作 journal 读取预算调整为
+64 MiB，以覆盖三份 10000 文件清单和差异列表的合法组合，避免长路径清单已
+登记却无法重读；该预算调整后 cargo check --lib 通过，25.31 秒；
+日志为 .playwright-mcp/skills-native-check-final.txt。此前 164.85 秒的
+完整回归与首次原生联合现场/失败日志均保留。
+
+实施中失败记录：
+- 首轮普通测试夹具误用了没有 Default 的 MemoryCredentialStore，改为现有构造。
+- 第二轮 2 通过/4 失败：after bundle 错用 before 的 existed 标记，被加密层拒绝，
+  原生目标未发布；现已按每个 manifest 分别计算。后续定向 6 通过/1 忽略。
+- 第三轮增加契约字段后测试 ToolContract 初始化缺字段，已补 None；不改变旧契约。
+- 含后补 3 项边界测试的最终完整回归及原生联合全部通过，旧失败日志不删除。
+
+未验证/未完成：其他工具/版本/平台，默认/项目目录，更多原生 frontmatter 字段、
+真实 Tauri IPC/桌面与文件选择、真实账号、强杀/掉电、其他文件系统/WSL、跨设备
+原生恢复、同名 Skill 复杂优先级及脚本实际执行。本次不提升 M12/P8/T14 整项状态，
+不将有限并发全绿解释为已修复 I122 中默认并发的路由测试不稳定。
+
+交付审计：.playwright-mcp/skills-native-delivery-audit.mjs/json；77 个稳定编号一致，
+814 个文档证据链接均存在，29 个本次文本文件无冲突标记或行尾空白；最终原生
+现场的 22 个应用自有文件未发现合成认证值明文。此审计不替代整项业务验收。

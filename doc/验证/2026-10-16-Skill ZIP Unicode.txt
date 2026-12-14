@@ -1,0 +1,21 @@
+# Skill ZIP Unicode 路径验证
+
+日期：2026-10-16
+
+## 实现
+
+- `platform/skill_archive.rs` 使用 ZIP 解码后的文件名，允许有效 UTF-8 相对路径。
+- 仍拒绝绝对路径、盘符、反斜杠、控制字符、点段、Windows 保留名、大小写冲突、符号链接和特殊文件。
+- 路径冲突比较改为 Unicode 小写折叠，避免同一目录下的大小写别名绕过检查。
+- ZIP/GitHub 文件的可执行位传入发布阶段；Unix 将私有文件权限设置为 `0700`，Windows 保留安全私有写入权限并忽略无等价的 Unix 模式位。
+
+## 证据
+
+- `cargo test --offline --lib skill_archive`：13 项通过，0 项失败。
+- 新增 `skill_zip_accepts_utf8_paths_and_keeps_case_conflict_checks`，覆盖中文 Skill 根目录和文件名、内容读取及冲突校验。
+- 新增 `skill_zip_records_executable_file_metadata_for_publish`，覆盖 ZIP Unix 执行位读取；`staging_validates_skill_manifest_before_publish` 在 Unix 构建下覆盖发布权限断言。
+- `cargo fmt --all`：通过。
+
+## 未完成
+
+- Windows 和 macOS/Linux 实机发布权限仍未验证；旧版本备份清理仍待独立操作和恢复策略。

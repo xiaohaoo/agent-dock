@@ -1,0 +1,112 @@
+diff --git a/.playwright-mcp/workspace-navigation-I393-workspace-before.tsx b/src/components/agent-dock-workspace.tsx
+index 509eac7..e84301e 100644
+--- a/.playwright-mcp/workspace-navigation-I393-workspace-before.tsx
++++ b/src/components/agent-dock-workspace.tsx
+@@ -303,7 +303,9 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+   const [routingDraftVersion, setRoutingDraftVersion] = useState(0);
+   const [snapshotResolutionList, setSnapshotResolutionList] = useState<SnapshotResolution[]>([]);
+   const dirty = formDirty || routingQueueDirty || routingAliasDirty || toolConfigDirty || projectResolutionDirty || snapshotResolutionList.length > 0;
+-  const [busy, setBusy] = useState(false);
++  const [isOperationBusy, setBusy] = useState(false);
++  const [isRefreshing, setIsRefreshing] = useState(false);
++  const busy = isOperationBusy || isRefreshing;
+   const [connected, setConnected] = useState(false);
+   const [notice, setNotice] = useState("");
+   useEffect(() => {
+@@ -348,7 +350,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+   const closeGuardRef = useRef({ dirty: false, busy: false, routingListening: false, connected: false, allowClose: false });
+   closeGuardRef.current.connected = connected;
+   closeGuardRef.current.dirty = dirty;
+-  closeGuardRef.current.busy = busy;
++  closeGuardRef.current.busy = isOperationBusy;
+   closeGuardRef.current.routingListening = runtime?.listening ?? false;
+   const navigationBlocker = useBlocker(({ currentLocation, nextLocation, historyAction }) => {
+     if (isOperationReceiptNavigation(currentLocation, nextLocation, historyAction)) return false;
+@@ -356,11 +358,11 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+     return !isSameURL && (closeGuardRef.current.dirty || closeGuardRef.current.busy);
+   });
+   useEffect(() => {
+-    if (navigationBlocker.state === "blocked" && busy) {
++    if (navigationBlocker.state === "blocked" && isOperationBusy) {
+       setNotice("操作正在执行，请等待结果后离开；当前操作不会被中断。");
+       navigationBlocker.reset();
+     }
+-  }, [navigationBlocker, busy]);
++  }, [navigationBlocker, isOperationBusy]);
+   useEffect(() => {
+     if (!closePreparationFailure) {
+       setCloseWaitSeconds(30);
+@@ -419,7 +421,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+     const usageQueryRequestID = usageQueryRequestIDRef.current;
+     const routingConfigRequestID = routingConfigRequestIDRef.current;
+     const cliRequestID = cliRequestIDRef.current;
+-    setBusy(true);
++    setIsRefreshing(true);
+     try {
+       const actualPaths = await api.initialize();
+       if (requestID !== refreshRequestIDRef.current) return;
+@@ -617,7 +619,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+     finally {
+       if (!hasPendingRouteSessionQuery && sessionQueryRequestID === sessionQueryRequestIDRef.current) sessionReadBusyRef.current = false;
+       if (sessionFileRequestID === sessionFileRequestIDRef.current) sessionFileBusyRef.current = false;
+-      if (requestID === refreshRequestIDRef.current) setBusy(false);
++      if (requestID === refreshRequestIDRef.current) setIsRefreshing(false);
+     }
+   };
+   useEffect(() => { void refresh(); }, []);
+@@ -692,7 +694,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+     let disposed = false;
+     let unlisten: (() => void) | undefined;
+     void api.guardWindowClose(
+-      () => !closeGuardRef.current.allowClose && (closeGuardRef.current.connected || closeGuardRef.current.dirty || closeGuardRef.current.busy || closeGuardRef.current.routingListening),
++      () => !closeGuardRef.current.allowClose && (api.isDesktop() || closeGuardRef.current.dirty || closeGuardRef.current.busy || closeGuardRef.current.routingListening),
+       () => {
+         if (closeGuardRef.current.busy) { setNotice("操作正在提交，请等待结果后关闭。"); return; }
+         const closeAfterPrepare = () => {
+@@ -700,7 +702,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+           setClosePreparationFailure(undefined);
+           setBusy(true);
+           void api.prepareClose().then((status) => {
+-            setRuntime(status);
++            if (status) setRuntime(status);
+             closeGuardRef.current.allowClose = true;
+             return api.closeWindow();
+           }).catch((error: unknown) => {
+@@ -839,7 +841,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+     setRoutingDraftVersion((version) => version + 1); setSnapshotResolutionList([]);
+   };
+   const leave = (action: () => void) => {
+-    if (busy) { setNotice("请等待当前操作完成。"); return; }
++    if (isOperationBusy) { setNotice("请等待当前操作完成。"); return; }
+     if (!dirty) { action(); return; }
+     setConfirm({ title: "丢弃未保存修改", description: "当前修改尚未保存，继续会丢弃草稿。", action: () => { if (closeGuardRef.current.busy) return; setConfirm(undefined); discardDraft(); action(); } });
+   };
+@@ -1863,8 +1865,8 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+     <a href="#main-content" onClick={(event) => { event.preventDefault(); mainContentRef.current?.focus(); }} className="sr-only z-50 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">跳到主内容</a>
+     <AppSidebar page={page} connected={connected} pendingProjectApplyCount={projectPendingApplyList.length} onNavigate={navigate} />
+     <main ref={mainContentRef} id="main-content" tabIndex={-1} aria-labelledby="page-heading" aria-busy={busy || (page === "sessions" && (sessionFileReadState.phase === "loading" || ["loading", "searching", "loading_more"].includes(sessionReadState.phase)))} className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+-      <header className="sticky top-0 z-20 flex min-h-20 items-center justify-between border-b bg-card/95 px-4 shadow-sm backdrop-blur sm:px-8"><div><p className="text-xs text-muted-foreground">工作区 <span aria-hidden="true">/</span> {pageLabel}</p><h1 id="page-heading" className="mt-1 text-xl font-semibold tracking-tight">{pageLabel}</h1></div><div className="flex items-center gap-2"><span role="status" aria-live="polite" className="hidden items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-xs text-muted-foreground sm:flex"><span aria-hidden="true" className={`size-1.5 rounded-full ${runtime?.listening ? "bg-emerald-500" : connected ? "bg-primary" : "bg-amber-500"}`} />{runtime?.listening ? "路由监听中" : connected ? "本地已连接" : "等待连接"}</span><Button variant="outline" disabled={busy || dirty} onClick={() => void refresh()} aria-label={busy ? "正在刷新实际状态" : "刷新实际状态"}><RefreshCw className={busy ? "animate-spin" : ""} size={16} aria-hidden="true" /><span className="hidden sm:inline">刷新</span></Button></div></header>
+-      <p className="sr-only" role="status" aria-live="polite">{busy ? "正在处理当前操作，请稍候。" : ""}</p>
++      <header className="sticky top-0 z-20 flex min-h-20 items-center justify-between border-b bg-card/95 px-4 shadow-sm backdrop-blur sm:px-8"><div><p className="text-xs text-muted-foreground">工作区 <span aria-hidden="true">/</span> {pageLabel}</p><h1 id="page-heading" className="mt-1 text-xl font-semibold tracking-tight">{pageLabel}</h1></div><div className="flex items-center gap-2"><span role="status" aria-live="polite" className="hidden items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-xs text-muted-foreground sm:flex"><span aria-hidden="true" className={`size-1.5 rounded-full ${runtime?.listening ? "bg-emerald-500" : connected ? "bg-primary" : "bg-amber-500"}`} />{runtime?.listening ? "路由监听中" : connected ? "本地已连接" : "等待连接"}</span><Button variant="outline" disabled={busy || dirty} onClick={() => void refresh()} aria-label={isRefreshing ? "正在刷新实际状态" : "刷新实际状态"}><RefreshCw className={isRefreshing ? "animate-spin motion-reduce:animate-none" : ""} size={16} aria-hidden="true" /><span className="hidden sm:inline">刷新</span></Button></div></header>
++      <p className="sr-only" role="status" aria-live="polite">{isOperationBusy ? "正在处理当前操作，请稍候。" : isRefreshing ? "正在读取实际状态，可切换页面。" : ""}</p>
+       {notice && <Alert aria-live="polite" className="mx-4 mt-5 w-auto sm:mx-8"><CircleAlert size={17} aria-hidden="true" className="text-primary" /><AlertDescription className="flex items-start justify-between gap-3"><span className="min-w-0 break-all leading-6">{notice}</span><Button variant="ghost" className="-mr-2 -mt-1 size-11 shrink-0 px-0" aria-label="关闭提示" onClick={() => setNotice("")}><X size={15} aria-hidden="true" /></Button></AlertDescription></Alert>}
+       {runtime?.logCollectionIncomplete && <Alert variant="destructive" className="mx-4 mt-5 w-auto sm:mx-8"><AlertTitle>路由统计不完整</AlertTitle><AlertDescription>存在采集缺口或曾异常中断，不能视为完整账单。{runtime.logWriteFailures > 0 && `本次运行有 ${runtime.logWriteFailures} 次采集或健康状态写入失败。`}</AlertDescription></Alert>}
+       {runtime?.restoreIntentPending && !runtime.listening && <Alert className="mx-4 mt-3 w-auto border-amber-500/60 bg-amber-500/5 sm:mx-8"><AlertTitle>路由恢复意图待处理</AlertTitle><AlertDescription>检测到上次路由接管的恢复意图，但当前回环服务未监听；请检查端口或恢复错误后重试。</AlertDescription></Alert>}
+@@ -1986,7 +1988,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+ 
+     {toolConfig && <ToolConfigDialog config={toolConfig} onDirty={setToolConfigDirty} onClose={() => { setToolConfig(undefined); setToolConfigDirty(false); }} onSaved={() => { setToolConfig(undefined); setToolConfigDirty(false); void refresh(); }} />}
+     <RouteErrorBoundary routeKey={routeSessionID ?? "session-viewer"}><Suspense fallback={routeSessionID ? <div role="status" aria-live="polite" className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-6 text-sm text-muted-foreground">正在加载会话详情…</div> : null}>{routeSessionID && <SessionViewer sessionID={routeSessionID} onClose={() => routerNavigate(pagePathMap.sessions)} onNotice={setNotice} deleteDisabled={!connected || busy} onDelete={() => leave(() => routerNavigate(sessionDeleteSelectionPath([routeSessionID])))} />}</Suspense></RouteErrorBoundary>
+-    {closePreparationFailure && <Dialog title="退出前恢复失败" closeDisabled={busy} onClose={() => setClosePreparationFailure(undefined)}><Alert variant="destructive" role="alert"><AlertTitle>退出前恢复未完成</AlertTitle><AlertDescription className="break-words">{closePreparationFailure.message}</AlertDescription></Alert><p className="mt-3 text-sm leading-6 text-muted-foreground">Agent Dock 会继续保持本地路由运行。强制退出会保留待恢复状态，但工具配置可能仍指向本机路由；请先重试恢复。{closeWaitSeconds > 0 ? ` ${closeWaitSeconds} 秒后可选择强制退出。` : "现在可以选择强制退出。"}</p><div className="mt-6 flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={busy} onClick={() => setClosePreparationFailure(undefined)}>返回应用</Button><Button disabled={busy} onClick={() => closePreparationRetryRef.current?.()}>{busy ? "正在恢复…" : "重试恢复并退出"}</Button><Button variant="destructive" disabled={busy || closeWaitSeconds > 0} onClick={() => {
++    {closePreparationFailure && <Dialog title="退出前恢复失败" closeDisabled={isOperationBusy} onClose={() => setClosePreparationFailure(undefined)}><Alert variant="destructive" role="alert"><AlertTitle>退出前恢复未完成</AlertTitle><AlertDescription className="break-words">{closePreparationFailure.message}</AlertDescription></Alert><p className="mt-3 text-sm leading-6 text-muted-foreground">Agent Dock 会继续保持本地路由运行。强制退出会保留待恢复状态，但工具配置可能仍指向本机路由；请先重试恢复。{closeWaitSeconds > 0 ? ` ${closeWaitSeconds} 秒后可选择强制退出。` : "现在可以选择强制退出。"}</p><div className="mt-6 flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={isOperationBusy} onClick={() => setClosePreparationFailure(undefined)}>返回应用</Button><Button disabled={isOperationBusy} onClick={() => closePreparationRetryRef.current?.()}>{isOperationBusy ? "正在恢复…" : "重试恢复并退出"}</Button><Button variant="destructive" disabled={isOperationBusy || closeWaitSeconds > 0} onClick={() => {
+       if (!closePreparationFailure || closeWaitSeconds > 0) return;
+       closeGuardRef.current.allowClose = true;
+       void api.closeWindow().then(() => setClosePreparationFailure(undefined)).catch((error: unknown) => {
+@@ -1995,7 +1997,7 @@ function AgentDockWorkspace({ routePage, routeSessionID, routeProjectID, routePr
+       });
+     }}>{closeWaitSeconds > 0 ? `等待 ${closeWaitSeconds} 秒` : "强制退出"}</Button></div></Dialog>}
+     {confirm && <Dialog title={confirm.title} onClose={() => setConfirm(undefined)}><p className="text-sm leading-6 text-muted-foreground">{confirm.description}</p><div className="mt-6 flex justify-end gap-2"><Button variant="outline" onClick={() => setConfirm(undefined)}>取消</Button><Button variant="destructive" onClick={confirm.action}>确认</Button></div></Dialog>}
+-    <DialogPrimitiveRoot open={navigationBlocker.state === "blocked" && !busy} onOpenChange={(open) => { if (!open && navigationBlocker.state === "blocked") navigationBlocker.reset(); }}><DialogContent className="[&_:focus-visible]:outline-2 [&_:focus-visible]:outline-solid [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-ring"><DialogHeader><DialogTitle>离开当前页面</DialogTitle><DialogDescription>当前修改尚未保存。继续离开会丢弃草稿；取消后可继续编辑。</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" autoFocus onClick={() => { if (navigationBlocker.state === "blocked") navigationBlocker.reset(); }}>继续编辑</Button><Button variant="destructive" disabled={busy} onClick={() => { if (navigationBlocker.state === "blocked" && !closeGuardRef.current.busy) { discardDraft(); navigationBlocker.proceed(); } }}>丢弃并离开</Button></DialogFooter></DialogContent></DialogPrimitiveRoot>
++    <DialogPrimitiveRoot open={navigationBlocker.state === "blocked" && !isOperationBusy} onOpenChange={(open) => { if (!open && navigationBlocker.state === "blocked") navigationBlocker.reset(); }}><DialogContent className="[&_:focus-visible]:outline-2 [&_:focus-visible]:outline-solid [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-ring"><DialogHeader><DialogTitle>离开当前页面</DialogTitle><DialogDescription>当前修改尚未保存。继续离开会丢弃草稿；取消后可继续编辑。</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" autoFocus onClick={() => { if (navigationBlocker.state === "blocked") navigationBlocker.reset(); }}>继续编辑</Button><Button variant="destructive" disabled={isOperationBusy} onClick={() => { if (navigationBlocker.state === "blocked" && !closeGuardRef.current.busy) { discardDraft(); navigationBlocker.proceed(); } }}>丢弃并离开</Button></DialogFooter></DialogContent></DialogPrimitiveRoot>
+   </div>;
+ }
+ 

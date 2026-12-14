@@ -1,0 +1,75 @@
+日期：2026-10-18
+范围：I52 双向逐项合并、完整归档冻结、本机联合提交、条件远端发布及原操作恢复；关联 T3/T4/M16/T19。
+
+设计与实现
+- 先在实现方案 §20.2 I52 明确保留式合并、来源/最终摘要授权、父子登记、冻结和提交顺序、取消/放弃及恢复边界。
+- Domain：domain/sync_execution.rs。Application：application/sync_execution_service.rs。Repository：repository/sync_execution_repository.rs。
+- 复用 I42 的逐项审查、加密恢复点、资源暂存和联合提交，及 I28/I29/I48 的 WebDAV/S3 发布状态机与固定 outgoing 归档。
+- 父与本机导入子同一个 SQLite 事务登记，保存全部子身份和完整不可变计划；登记失败不产生部分父子任务。
+- 最终快照先 rebase 并校验审查返回的 content SHA-256，再编码一次完整 ADSN/1；完整计划/正文秘密检查后私有创建、fsync、原子封存及读回核验。
+- 归档冻结之前不能应用本机；只有真实本机联合提交收据与冻结元数据一致，才可登记远端子或领取发布租约。
+- 按原强 ETag 条件更新索引；恢复不重新编码归档，不将本机后续编辑加入原任务，不自动回滚已提交本机结果。
+- 目标预约仅豁免从已核验父计划解析的明确子 ID。远端子持久保存父 ID，丢失/改变反向关联不能绕过门禁。
+- 取消先与真实子提交边界串行裁决，拒绝时不取消运行 Token；远端网络使用独立 Token，不强行中断原子写入。
+- 放弃方向先持久保存；未知远端结果不能放弃。活动父的 incoming/outgoing 禁止清理，父终态落库失败继续保护恢复依据。
+- 启动只分类中断，不自动联网；继续只接受原操作 ID，准备阶段需要同哈希原下载 ZIP。
+- 主窗口新增 sync_merge_review、sync_execute_v2、sync_execution_resume/status/pending/abandon；审查/执行/恢复使用 JSON ≤4 MiB 与归档 ≤64 MiB 的有界参数帧。
+- 独立 /sync/run 使用现有第三方 shadcn/ui、主题令牌与 React Router；原 /sync/pull、/sync/import 及快照上传入口继续各自承担原职责。
+- 旧 sync_execute 保留 unsupported_version，错误明确说明旧请求缺少来源、逐项选择和合并授权，提示使用 V2。
+
+后端实际验证
+位置：src-tauri/src/tests/webdav_http/snapshot/pull/bidirectional.rs。
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib bidirectional
+首批结果：11 passed，0 failed；之后新增 S3 两项均随完整回归再次通过。
+1. 真实本机提交后条件远端发布；冻结完整合并 ZIP；后续本机修改保留；同 ID 重放不联网。
+2. 全部保留本机仍产生真实零变更联合提交收据，并上传所选本机内容。
+3. 合并摘要变化或缺少上传确认，拒绝登记任务。
+4. 导入子登记 SQL ABORT 时父子一起回滚。
+5. 完整 outgoing 已发布但冻结检查点失败，可核验恢复；冻结前直接调用本机恢复或远端 prepare 均拒绝。
+6. 远端 head 冲突只读取，不 PUT；本机已提交保留，父失败且两端结果可分别查询。
+7. 远端写入前取消传播到真实子边界，不发出新请求，保留本机提交。
+8. archive PUT 结果未知，重开数据库后读取原归档核对并继续；不重新编码或重复 PUT 归档。
+9. 两端完成但父收据 SQL ABORT，incoming/outgoing 仍受保护；重开后只核对原收据，保留后续本机修改。
+10. 远端子缺失父关联不能 claim；子处于不可取消阶段时拒绝父取消，两者 cancelRequested 均不改变。
+11. 冻结归档缺失时在本机应用前停止；显式放弃保留原元数据并释放预约。
+
+位置：src-tauri/src/tests/s3_http/snapshot/bidirectional.rs。
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib s3_bidirectional
+结果：2 passed，0 failed。
+1. 官方 S3 SDK 经过真实隔离 HTTP 完成下载、合并及两端提交；归档 PUT 正文等于原冻结 ZIP，If-None-Match/If-Match 和 checksum 均参与 AWS4 签名，读回核验后才 completed。
+2. 官方 SDK archive PUT 结果未知时父为 recovery_required；恢复原发布 ID，读回已有归档后更新索引，不重复 PUT 归档，不重放本机导入，保留之后本机编辑。
+后端夹具使用真实 SQLite、文件、HTTP 请求与内存密钥链，不使用真实公网账号、Tauri WebView 或系统密钥链。
+
+完整回归与工程检查
+命令：cargo test --manifest-path src-tauri/Cargo.toml --lib
+结果：673 项；669 passed，4 ignored，0 failed；测试运行 74.05 秒。
+命令：cargo check --manifest-path src-tauri/Cargo.toml
+结果：通过，保留 12 条既有 dead-code 警告。
+命令：cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+结果：通过。
+命令：npm run build
+结果：通过；2096 modules；保留既有主 chunk 大于 500 kB 提示。
+命令：git diff --check
+结果：通过，保留既有 LF/CRLF 提示；此项仅覆盖 Git 已追踪差异，Rust 格式检查另覆盖已注册的新增模块。
+
+浏览器组件验证（API 替身，不是真实 Tauri IPC）
+- 正常应用直接进入 #/sync/run，标题与导航为“双向同步”，显示四步流程，不出现本地归档选择入口。
+- 临时挂载真实 PortableImportPage，替换现有类型化 API；未向产品源码加入测试替身或模拟成功接口。
+- 真实组件经过目标选择、读取远端版本、确认下载、预览、全部保留本机、审查合并，零变更选择可以继续。
+- 三项确认分别为来源、远端替换和自由内容无凭据；勾选 0/1/2 项时执行禁用，3 项齐全才启用。未确认前 execute 调用数为 0。
+- 确认后 execute 调用一次；父 ID 与导入子 ID 不同；传入 remoteSource.download 与原下载请求完全相同，最终内容摘要等于审查返回值。
+- 返回本机有收据/远端 uploading_archive 时显示“本机已应用，远端待确认”，不显示“双向同步已完成”；未知远端的放弃按钮禁用。
+- 恢复弹窗确认前 API 调用为 0；Escape 关闭并将焦点归还“继续原同步”。确认后使用原父 ID，已提交本机不要求重新选归档。
+- 远端 archiveWriteStarted=true 时“取消当前任务”禁用；恢复请求未结束时两个弹窗按钮禁用，Escape 不能关闭；busy 时 dirty=true。
+- 只有父 completed、本机真实收据、远端 completed 同时存在时展示完成，dirty=false；确认后关闭弹窗。
+- 390px viewport：正常/身份展开时 clientWidth=scrollWidth=375；弹窗滚动锁时均为 390，无横向溢出。
+- Canvas 将实际计算色转为 sRGB 并叠加祖先背景后计算文本对比度：完整完成页面浅色 47 处文字最低 4.622:1；部分完成状态卡 19 处文字浅色最低 4.742:1、暗色最低 6.939:1，无低于 4.5:1 的文字组合。本检查不能替代真实 WebView 与全部交互状态的无障碍验收。
+- 临时组件已卸载，页面重新加载恢复实际 API 与正常应用。
+- 使用本地 typeui-fundamentals 规范；当前会话没有可调用 TypeUI MCP 工具，未声称调用 MCP。
+
+验收边界与后续工作
+- T3/T4/M16/T19 均保持“未完成”，只追加本增量设计/实现/验证证据，77 个稳定验收编号未增加或重编号。
+- 真实公网 WebDAV/S3 服务端的条件写入/一致性、TLS/DNS、账号、Tauri IPC、系统密钥链、真实进程崩溃和 macOS/Linux 未验证。
+- 本次保留式合并不传播删除；没有 tombstone 时快照缺失不被解释为删除指令。
+- 未登记远端发布子之前已冻结、随后放弃的父 outgoing 仍保留，不在现有远端发布归档列表中；其显式清理尚未实现，不能声称覆盖全部本机残留。
+- 未关联 incoming、恢复点生命周期、远端残留与跨设备关联等其他待交付内容继续按原验收表推进；本轮通过不表示完整项目或云同步整项交付。

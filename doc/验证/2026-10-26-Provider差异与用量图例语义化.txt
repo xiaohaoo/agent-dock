@@ -1,0 +1,18 @@
+# Provider 差异与用量图例语义化
+
+## 变更
+
+- `src/components/provider-form.tsx`：未保存配置差异改为 `section[aria-labelledby]`，使用可见标题“未保存配置差异”。
+- `src/components/usage-visualization.tsx`：热力图图例增加 `role="group"` 和已有 `aria-label`。
+
+## 验证
+
+```text
+npm run build
+```
+
+结果：TypeScript 检查和 Vite 生产构建通过；保留既有主 chunk 超过 500 kB 警告。
+
+## 边界
+
+真实桌面屏幕阅读器、图表键盘交互、Tauri/WebView 和 macOS/Linux 尚未验证。

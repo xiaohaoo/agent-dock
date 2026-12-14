@@ -1,0 +1,7 @@
+# shadcn/ui 总览卡片验证（2026-10-16）
+
+- 总览页的 Provider、工具发现和本地路由统计改用 shadcn `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardContent`。
+- “开始配置”和“深度链接导入”入口使用同一套 Card 结构，保留原有按钮、预览确认和禁用条件。
+- 不改变数据读取、深度链接预览或导入业务逻辑；Badge 继续用于预览门禁状态。
+- `npm run build` 通过，`git diff --check` 通过。
+- 真实 Tauri 窗口、屏幕阅读器、触控设备和 200% 缩放未验证。

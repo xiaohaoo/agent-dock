@@ -1,0 +1,90 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I62、§22.12、§22.13.2；需求 T6/T8、P3/P6/P9/T14 的部分范围。
+整体开发和各整项需求状态不提升。
+
+一、问题与范围
+真实 npm 安装同时生成 gemini、gemini.cmd、gemini.ps1；Windows 原实现会把 POSIX 脚本和 .cmd 误计为两个安装。
+版本检查仅终止 .cmd 父进程不能保证 Node 后代退出；后代继承输出管道时读取线程可能无法结束。
+普通 spawn 后再绑定 Job 仍存在快速派生后代的竞态，因此最终实现先挂起启动，绑定 Job 后恢复初始线程。
+界面原先只展示路径哈希，用户无法核对重复安装；本次增加仅用于本机展示的实际入口路径。
+
+二、依据
+官方精确包：@google/gemini-cli@0.64.0，隔离目录 .playwright-mcp/gemini-cli-0.64.0。
+原生入口 bundle/gemini.js SHA256：ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f。
+未更改工程依赖、用户 PATH、现有原生认证文件或系统安装。
+Microsoft 官方来源本次直接抓取 HTTP 200：
+https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects
+https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags
+https://learn.microsoft.com/en-us/windows/win32/api/tlhelp32/nf-tlhelp32-thread32first
+https://learn.microsoft.com/en-us/windows/win32/api/tlhelp32/ns-tlhelp32-threadentry32
+https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-resumethread
+Job Objects：关闭启用 JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE 的最后句柄，终止关联进程和子 Job 中的进程。
+Process Creation Flags：CREATE_SUSPENDED 的初始线程在 ResumeThread 前不运行。
+THREADENTRY32：dwSize 必须初始化，th32OwnerProcessID 用于匹配持有的子进程；只接受唯一初始线程。
+ResumeThread：返回先前挂起计数；本实现只接受 1，其他结果终止本次进程并返回稳定错误。
+Rust 1.97.1 标准库初始线程句柄/原始启动属性仍为 unstable，本次没有启用 nightly 特性。
+
+三、实现
+src-tauri/src/domain/cli.rs：Windows 固定 .exe/.cmd，Unix 固定无扩展名；View 增加 displayPath、launcherKind。
+src-tauri/src/platform/cli.rs：只扫描绝对 PATH，canonical 真实目标去重，保留实际入口执行语义。
+不同真实目标仍报告 duplicate，不因版本相同或显式选检而解除配置写入门禁。
+Windows 版本进程使用 CREATE_SUSPENDED | CREATE_NO_WINDOW，私有 Job 绑定后查找唯一初始线程并恢复。
+创建/配置/绑定/枚举/恢复失败均失败关闭；退出/超时先关闭 Job，再 join 有界输出读取线程。
+固定参数 --version，生产超时仍 30 秒，stdout/stderr 各最多 1 MiB，不拼接 shell 命令文本。
+src-tauri/Cargo.toml：既有 windows-sys 仅增加 JobObjects 和 Diagnostics_ToolHelp feature，未新增 package。
+src-tauri/src/tests/cli_contract.rs、tests/gemini_config.rs 和 platform/cli.rs 内的进程测试补齐对应断言。
+scripts/verify-gemini-native.mjs 使用真实 npm wrapper、显式调用 ignored 测试，再观察原生请求。
+
+四、最终 Windows 原生联合结果
+最终 test exe：src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe。
+node scripts/verify-gemini-native.mjs <上述 Gemini JS 绝对路径> <最终 test exe 绝对路径>：exit 0。
+最终隔离目录：.playwright-mcp/gemini-native-BlIg5K。
+唯一 PATH 包含重复目录、带 .. 的目录别名、相对项和空项，npm 三类 wrapper 都真实存在。
+结果：candidateCount=1、version=0.64.0、detected=true。
+增加第二物理 .cmd 发现夹具后：candidateCount=2、version=null；该夹具不是完整安装成功的替代证据。
+明确选择合法原候选可只读获得 0.64.0，自动 version_for_tool 仍返回未知；第二候选和 cwd marker 均未执行。
+唯一/重复两分支均：readOnly、secretRedacted、productionWriteRefused、originalUnchanged、noPendingOrCredentialsCreated=true。
+进程测试使用真实 Node：
+{"suspendedUntilJobAssigned":true,"timeoutEnforced":true,"timeoutNodeReaped":true,"parentExitDescendantReaped":true,"pipesClosedWithinBudget":true}
+挂起 Node 在等待 100ms 后未写启动 marker；绑定并恢复后 IsProcessInJob=true、正常写 marker 后退出。
+1 秒预算的慢 Node 返回 timeout；父退出但后代持有 stdout/stderr 的 Node 树正常回收，输出线程按预算结束。
+回收判定查询实际 PID 的退出状态；OpenProcess 失败只有 ERROR_INVALID_PARAMETER 才视为该 PID 已不存在。
+原生四阶段：user-env、inherited-env、project-env 均 exit0、固定文本匹配、各一次 streamGenerateContent 请求。
+实际路径 /v1beta/models/gemini-2.5-flash:streamGenerateContent，x-goog-api-key 匹配，未带 Bearer、未请求工具调用。
+enforced-auth-conflict：exit41、上游请求数0。没有访问真实远程模型或执行 CLI 生成的工具操作。
+这些回环 SSE 是原生配置读取观察夹具，不是宣称真实 Provider 账号请求通过。
+
+五、既有直连生产链回归
+最终 test exe 同时重跑两个已有原生联合脚本，均 exit0：
+Claude：.playwright-mcp/claude-native-IOGsNJ；精确版本2.1.220；/v1/messages 模型/API Key匹配，无 Bearer。
+Codex：.playwright-mcp/codex-native-hm7GkA；精确版本0.162.1；/v1/responses 模型/Bearer匹配，原 auth.json 不变。
+均先验证重复来源只读且拒写，目标不变、pendingCount=0。
+唯一来源下，真实 SystemCredentialStore、正式契约、生产 ProviderSwitchService 和文件/SQLite 联合提交：committed。
+两个 ADBK 恢复点均解密为原始字节，DB/WAL 不含随机合成 Key，测试专属凭据清理后确认不存在。
+未传入模拟生产成功状态，没有修改现有用户原生配置。
+
+六、界面与交互
+src/components/cli-discovery-panel.tsx：直接使用现有第三方 shadcn/ui Card、Badge、Button；Tailwind 和统一主题令牌。
+src/components/agent-dock-workspace.tsx 的设置路由引用该组件；未把其他页面合并，也未增加语义化 CSS 类。
+实际候选绝对路径可换行显示；入口标签区分 .exe/.cmd/Unix，不从入口扩展名推断 npm/稳定版渠道。
+后端仍只接收 opaque candidatePathId，重新发现后执行；displayPath 不作为执行输入，不写日志/导出/前端持久化。
+长中文/空格路径、单安装、重复候选、未发现状态由真实组件呈现；回调夹具仅用于浏览器交互，不替代 Tauri IPC。
+隔离页面 .playwright-mcp/cli-panel-test.html，复用已运行的本工程 Vite 127.0.0.1:1420，未停止用户服务。
+最终测量 .playwright-mcp/cli-panel-verification.json：
+light 1100px/390px：44个可见文字节点，最低对比度4.741667；dark 1100px/390px：44节点，最低6.938930。
+四种组合均 document.scrollWidth=viewportWidth，最小按钮高度44px，无横向溢出。
+计算使用实际 computedStyle 与 Canvas 转换后的 sRGB/WCAG公式；为稳定取样只在测试页禁用过渡与动画。
+候选1键盘Enter后回调恰好为 [gemini_cli, fixture-cmd]，busy期间全局检查禁用，结束后对应候选显示0.64.0。
+焦点在候选按钮，实际样式有3px焦点环；最终浏览器 console error 0。
+截图 .playwright-mcp/cli-panel-light-1100.png、cli-panel-light-390.png、cli-panel-dark-1100.png、cli-panel-dark-390.png。
+真实完整桌面 IPC、辅助阅读器及其他页面不在本组件夹具的验证范围。
+
+七、检查与边界
+本增量完整 cargo test --offline --lib --quiet：736 tests，728 passed、0 failed、8 ignored，86.63秒。
+该全量结果在最终展示字段/挂起启动收尾前取得；最终 cargo test --offline --lib cli --quiet：8 passed、0 failed、1 ignored。
+最终相关 ignored 测试已通过上述三个原生脚本显式执行；其他未执行的 ignored 项不计为通过。
+最终 cargo check --offline、cargo fmt --all -- --check、node --check scripts/verify-gemini-native.mjs、git diff --check：通过。
+有12条既有dead_code和Git换行提示；npm run build在前端最终修改后通过，仍有既有主chunk超过500KiB提示。
+最终需求追踪检查：需求77、记录77，无缺失/额外/重复编号；14项已完成但未验证、63项未完成，不提升整个T6/T8等状态。
+未完成：最新版本/渠道来源、CLI安装升级、Unix进程组超时回收、WSL工具执行归属、Gemini settings认证协调及多文件安全切换。
+未验证：真实Provider账号/费用、完整Tauri桌面操作、macOS/Linux运行、全部安装别名/网络卷与跨设备凭据恢复。

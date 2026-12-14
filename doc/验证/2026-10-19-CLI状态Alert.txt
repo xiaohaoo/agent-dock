@@ -1,0 +1,15 @@
+I159 CLI 管理状态反馈
+日期：2026-10-19
+
+范围
+- `src/components/cli-page.tsx` 与 `src/components/cli-discovery-panel.tsx` 的 CLI 版本审查、任务读取、状态查询和候选核实反馈。
+- 使用第三方 shadcn/ui `Alert`、`AlertTitle` 和 `AlertDescription`，保留操作 ID、后台轮询、取消、恢复、候选核对和错误码。
+- 不改变 CLI 版本查询、安装、升级、恢复和受管选用 API。
+
+验证结果
+- `npm run build`：通过。Vite 保留既有主 chunk 超过 500 kB 的提示。
+- `git diff --check`：通过。
+
+边界与未验证
+- 未验证真实 Tauri IPC、官方网络、Windows 原生进程、桌面 WebView、屏幕阅读器、触控设备及 macOS/Linux 主题渲染。
+- T6/T7/T8 继续按逐项验收记录保持原状态。

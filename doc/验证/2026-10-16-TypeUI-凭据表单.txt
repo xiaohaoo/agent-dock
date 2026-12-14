@@ -1,0 +1,17 @@
+验证日期：2026-10-16
+
+范围：Provider 与 MCP 凭据编辑弹窗的敏感输入语义、确认操作和触达尺寸。
+
+实现位置：`src/components/credential-editor.tsx`、`src/components/mcp-credential-editor.tsx`。
+
+变更：
+- Provider 凭据组、操作、API Key、OAuth Token 和确认复选框补齐稳定 ID 与显式标签关联；下拉框统一最小触达高度。
+- MCP 每个凭据槽位的操作选择器和一次性密码输入补齐稳定 ID、槽位/类型辅助关联及隐藏标签；确认复选框统一触达高度。
+- 保留 `type=password`、`autoComplete=off`、输入句柄上传后立即清空、密钥链状态机和 pending 重试逻辑，不把敏感值写入状态或日志。
+
+验证结果：
+- `npm run build`：通过；
+- `git diff --check`：通过；
+- `cargo test --offline --lib --quiet`：265 项中 261 项通过、4 项忽略、0 项失败。
+
+边界：未进行真实桌面密钥链交互、屏幕阅读器、触控设备和 200% 缩放实机验证。

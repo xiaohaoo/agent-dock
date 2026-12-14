@@ -1,0 +1,45 @@
+Agent Dock I367：Gemini Native 原生 JSON 入站路由
+日期：2026-10-30
+关联需求：P4/R2/R7/R8；设计位置：实现方案§11.3 I367、§13.3、§20.2/20.3 D04。
+
+一、实现与合同
+1. Runtime 精确识别 /agent-dock/{tool}/v1beta/models/{model}:generateContent，工具契约必须登记 /v1beta/models/{model}:generateContent；只支持 POST/application/json/10MiB。模型为1～200字节ASCII字母数字、点、下划线、连字符，排除点目录、路径、编码转义和查询。可选 body.model 必须等于 models/{路径模型}，上游删除该内部字段并使用选中Provider模型构造原生路径。
+2. 仅 Gemini Native→Gemini Native generateContent 非流式 JSON。沿用现有 Runtime 的工具鉴权、Provider 选择/资格、网络许可、凭据读取、重试边界、超时、取消、停服和日志队列。没有新增依赖、迁移、IPC、前端或正式工具路由资格；原生SSE、Gemini入站跨协议仍未完成。
+3. 请求按已登记白名单逐项校验：contents、文本systemInstruction、functionDeclarations、functionCallingConfig、generationConfig、safetySettings及可选model。保留原生文本/图片、函数调用/结果历史、thought/thoughtSignature和顺序。Content.role可省略/空，非空仅user/model；系统提示不接受system。函数名共同子范围为ASCII字母数字/下划线/连字符，1～128字节，点和冒号暂不开放；allowedFunctionNames仅ANY/VALIDATED模式。
+4. 生成配置仅单候选、正整数int32输出上限/topK、temperature[0,2]、topP[0,1]、最多5个停止串、已登记输出MIME/schema与thinkingConfig，不注入默认值。未知/有状态输入、双义内容、不合法类型、签名、非图片inlineData、原生SSE路径和查询明确拒绝。结构化输出对象只按原字段原样转发，不转换schema、不推断新别名或承诺全部schema特性。
+5. 响应完整有界读取、JSON/单候选/终态/内容块和计数校验后，才发布上游原始字节。STOP/MAX_TOKENS成功；已登记安全/失败终态或明确promptFeedback.blockReason保持原生200正文，但日志is_success=0/upstream_rejected。缺失/未知终态、畸形内容、双义part、坏签名、错误或计数矛盾在成功发布前拒绝；响应后不重试。附加顶层/候选元数据保留。
+6. 使用独立NativeResponse measurement，不经过Chat再构造：input仅显式prompt减显式cache；缺usage/缓存不补零，cache_write未知。所有计数要求非负整数且不超过i64；显式总数至少覆盖已知prompt/candidate/thought/tool-use之和，四项齐备时必须相等。非零思考/工具提示保留原文，unsupported_pricing始终true，费用未知。
+7. 错误沿用Agent Dock的error.code/message/request_id，不声明google.rpc.Status或SDK兼容；上游错误正文不透传到错误或日志。
+
+二、外部证据与待决边界
+实际读取：https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta
+保存：doc/验证/2026-10-30-Gemini-Native-generateContent-discovery.json
+SHA256：F4159191C00BAD5DC2FA886510F42CFCCBF5D78FAA477719BECBA15C7A9C9D07
+该文件为56092字节的方法及所用schema摘录，非完整discovery文档。内容包括GenerateContentRequest/Response、Candidate、Content、Part、UsageMetadata、PromptFeedback、函数工具、GenerationConfig/ThinkingConfig、图片与安全设置。
+Content.role官方说明为user/model且可省略/空；FunctionDeclaration与FunctionCall的名称字符描述不同，本轮仅采用共同子范围；allowedFunctionNames官方限定ANY/VALIDATED。
+responseSchema已弃用并推荐response_format；responseJsonSchema的内部字段描述自引用，_responseJsonSchema详细描述也已弃用。仅传递已登记responseSchema/responseJsonSchema对象（互斥且显式application/json），不据歧义改名；_responseJsonSchema、responseFormat/response_format等返回unsupported_format。具体SDK/模型能力与新的格式继续D04待核实。GenerationConfig采样可能被新模型忽略，不推断模型别名能力。
+
+三、验收样例与回归
+新增8项协议单元测试：精确路径/非法模型；原生图片、函数历史、签名、完整生成配置；未知/有状态/双义输入拒绝；Content角色、128字节函数名边界与模式；畸形响应内容/签名/未知块；终态与明确原生拦截；缺失usage/cache的未知值；负数/类型/溢出/缓存及总数矛盾。
+新增4项实际TCP回环HTTP测试，使用隔离SQLite、合成Gemini上游及内存凭据替身：
+- 六种原始正文（成功、缺usage、缺cache、思考/工具提示、安全拦截与候选失败）精确字节相等、原生请求字段/路径保留；SQLite请求模型model-a与实际上游返回model-a-actual分开，四条已知input10/cache2/output4、两条input NULL、全部cache_write/cost NULL，两个原生失败终态记200失败。
+- 十种坏上游：缺终态、未知终态、缓存越界、总数矛盾、错误text类型、截断JSON、JSON错误、超限、错误MIME和传输中断。全部不发布成功、不重试、错误脱敏，检查最终尝试和SQLite零成功日志。
+- 五类非法请求及查询/非法路径/SSE路径/跨协议拒绝、缺路由认证和正式生产契约门禁；拒绝请求不调用上游，正式codex/gemini_cli仍unsupported_version。
+- 响应等待超时、客户端取消和停服释放上游，保持三条unknown/cancelled及两条cancelled错误归属，不重试。
+这些本机合成证据不等于真实账号、SDK/CLI或生产密钥链联合验收。
+
+四、验证记录
+首次：.playwright-mcp/gemini-I367-native-first.log，20通过/4失败/1既有真实环境忽略。失败来自新增HTTP夹具使用未绑定的client-model（路由返回route_not_found）及仅改auth_mode却未补keychain引用违反SQLite CHECK。改为已配置model-a，认证夹具补齐引用，未改变产品行为迎合测试。
+第二轮：.playwright-mcp/gemini-I367-regression-second.log，90通过/0失败/0忽略，执行15.46秒；随后进一步校准Content.role/函数名/调用模式，并增强响应Part校验，新增两项单元及坏正文HTTP样例。
+最终：在src-tauri执行cargo test --offline -j 1 --lib -- router::protocols tests::routing_chat_stream chat_stream_options_validate_types_scope_and_protocol_capabilities --nocapture。退出码0，92通过/0失败/0忽略/1502过滤；编译2分55秒，执行13.47秒。新增12项均通过。日志：.playwright-mcp/gemini-I367-regression-final.log。
+生产：cargo check --offline -j 1 --lib，退出码0，37.41秒，保留28条既有告警。日志：.playwright-mcp/gemini-I367-production-check.log。测试构建保留1条既有告警，不做无关清理。
+所有Cargo串行，RUSTFLAGS=-C codegen-units=256 -C debuginfo=0 -C opt-level=0、CARGO_INCREMENTAL=0、CARGO_BUILD_JOBS=1，离线无新下载。
+文档更新脚本首次调用WindowsApps的python.exe失败，未执行或写文件；随后使用既有Node完成限定行更新，不计作成功验证。
+最终cargo fmt --all -- --check与git diff --check均退出码0，后者仅既有LF/CRLF提示。日志：.playwright-mcp/gemini-I367-fmt-final.log、.playwright-mcp/gemini-I367-diff-final.log。需求§9.2的77项稳定编号与前置需求清单一致，无缺失/额外/重复；P4/R2/R7/R8补入I367设计及证据后，199处本地证据链接全部存在，整项状态保持。日志：.playwright-mcp/gemini-I367-traceability-final.log。
+
+五、交付限制
+已完成且已验证：上述Windows本机协议/HTTP/SQLite子范围。
+已完成但未验证：真实Provider/SDK/CLI、Tauri/WebView、系统密钥链与非Windows联合。
+未完成或受D04门禁约束：Gemini原生SSE、Gemini入站跨协议、正式Gemini CLI接管、完整schema/模型兼容与其他未登记格式。
+I356 release/便携包未重建。无前端变更，未重复UI构建或桌面验收。
+全部77项整体状态保持，不以本轮局部回归代替逐项全量验收；整体开发目标保持active。

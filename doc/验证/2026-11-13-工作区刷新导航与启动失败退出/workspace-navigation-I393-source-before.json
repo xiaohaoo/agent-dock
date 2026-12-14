@@ -1,0 +1,7 @@
+{
+  "sourcePath": "src/components/agent-dock-workspace.tsx",
+  "sha256": "7e4488910b876aaf96e04cb1c106ec8650197c6862e671f8067c69a410dfc4b0",
+  "baseline": ".playwright-mcp/workspace-baseline-I393.tsx",
+  "baselineSha256": "c7f1fa44cad942ec4e4a8558049e7cc713ab140df78b1d2d3fa5fd57537822c3",
+  "transformation": "Only resolve relative module imports to original absolute /src/ paths for fixture mounting"
+}

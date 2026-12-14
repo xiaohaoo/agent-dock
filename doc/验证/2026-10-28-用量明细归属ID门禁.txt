@@ -1,0 +1,18 @@
+# 用量明细归属 ID 门禁
+
+日期：2026-10-28
+
+## 变更
+
+`repository/usage_repository.rs` 的用量日志读取保留 `provider_id` 和 `session_id` 的 `NULL` 缺失语义，并对所有非空值严格解析 UUID。损坏值现在返回脱敏数据库内部错误，不再被静默转换为 `None`。
+
+## 验证
+
+- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`：通过。
+- `cargo test --manifest-path src-tauri/Cargo.toml --offline --lib usage_request --quiet`：9 passed / 0 failed / 0 ignored。
+- 新增回归：`usage_details_rejects_corrupt_optional_identity_instead_of_dropping_attribution`，分别覆盖 `session_id` 和 `provider_id` 损坏值。
+- `git diff --check`：通过（仅有工作区既有换行风格告警，无 whitespace error）。
+
+## 边界
+
+本证据覆盖用量明细列表读取；真实生产 SQLite 损坏恢复、Tauri/WebView、桌面无障碍、外部 Provider 和 macOS/Linux 联合未验证。

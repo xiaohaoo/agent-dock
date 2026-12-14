@@ -1,0 +1,14 @@
+Agent Dock I187 路由状态与重启提示
+日期：2026-10-21
+关联需求：A6；唯一验收入口：需求开发.md第9章。
+
+修改
+- 路由页读取 `ToolBindingView.nativeProjectionPending`、`restartRequired` 和运行状态，使用 shadcn/ui Card 显示内部状态与原生状态的边界。
+- `nativeProjectionPending=true` 时显示待原生投影，不显示内部模式已在工具中生效；`restartRequired=true` 时显示需要重启并提示回工具配置页确认。
+- 聚合独立路由和普通路由页共用该提示；工具配置页原有的状态Badge与提示继续保留。
+- `RoutePage` 支持多个路径，确保 `/routing` 与 `/routing/aggregation` 都挂载同一权威状态组件。
+
+验证
+- `npm run build` 通过，日志 `.playwright-mcp/i187-a6-build.txt`。
+- 未执行真实Tauri/WebView点击、重启前后状态读取、Claude Code/Codex原生配置投影或其他平台联合；构建结果不替代这些验收。
+- Claude Code 2.1.220、Codex 0.162.1契约中 `aggregation=unsupported`，本轮未开放原生模型目录或投影。

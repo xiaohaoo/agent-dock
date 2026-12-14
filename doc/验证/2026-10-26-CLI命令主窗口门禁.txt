@@ -1,0 +1,25 @@
+验证主题：CLI 命令主窗口门禁（I278）
+验证日期：2026-10-26
+
+实现位置：
+- src-tauri/src/commands/cli.rs
+
+实现结论：
+- cli_list、cli_check_update、cli_install、cli_update 均接收 WebviewWindow。
+- 四个入口在访问数据库、PATH 发现、本机版本探测或安装/升级参数处理前调用 require_snapshot_window。
+- 非 main 窗口统一返回 invalid；主窗口行为和前端 api 调用参数保持兼容。
+- 受管 Codex 任务与 CLI 批次命令此前已具备相同门禁，本次未改变其业务状态机。
+
+验证命令及结果：
+- cargo test --offline cli_batch --lib
+  - 16 项通过，1 项忽略，0 失败。
+  - 覆盖批次审查、显式确认、取消、恢复、失败、跨进程锁、无更新证据、不支持项和历史分页。
+- git diff --check
+  - 通过；仅保留既有 LF/CRLF 提示。
+- cargo fmt -- --check
+  - 仓库已有多文件格式差异，检查未通过；本增量文件未出现在 rustfmt 差异列表中，未执行全仓格式化。
+
+未验证边界：
+- 未启动真实 Tauri/WebView 验证非主窗口 IPC。
+- 未执行真实 PATH CLI 进程、外部下载、系统密钥链或 macOS/Linux 联合验证。
+- 既有 Hermes write_memory dead_code 警告仍存在。

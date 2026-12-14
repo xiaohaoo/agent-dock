@@ -1,0 +1,48 @@
+warning: function `write_memory` is never used
+   --> src\platform\hermes.rs:162:8
+    |
+162 | pub fn write_memory(
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tauri-app` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+     Running unittests src\lib.rs (src-tauri\target\debug\deps\tauri_app_lib-57e20c591cf7db84.exe)
+
+running 32 tests
+test tests::config_operation::config_pending_rollback_removes_file_created_by_failed_publish ... ok
+test tests::config_operation::config_pending_tracks_file_phases_and_requires_recovery_before_completion ... ok
+test tests::config_operation::config_pending_is_idempotent_and_rejects_reused_operation_id ... ok
+test tests::config_operation::config_pending_completion_persists_result_and_removes_recovery_rows ... ok
+test tests::config_operation::publication::rebase_rejects_unverified_contract_before_backup_or_file_mutation ... ok
+test tests::config_operation::publication::rebase_rejects_changed_secret_even_though_both_ui_snapshots_are_redacted ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_rejects_mismatched_single_tool_owner_and_invalid_project_fields ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_persists_project_owner_and_distinct_file_tools_without_body ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_rejects_normalized_duplicate_target_and_file_budget_before_registration ... ok
+test tests::config_operation::publication::direct_publication_cannot_edit_fields_of_an_unverified_routing_mode ... ok
+test tests::config_operation::config_pending_rollback_restores_encrypted_original_file ... ok
+test tests::config_operation::interrupted_config_pending_is_marked_for_recovery_on_next_start ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_generic_completion_cannot_report_project_native_success ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_checks_native_takeover_for_all_file_tools ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_rejects_same_id_with_changed_owner_or_file_tool_even_with_same_hash ... ok
+test tests::config_operation::config_pending_rollback_acquires_all_targets_before_restoring_any_file ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_v9_migration_preserves_pending_files_indexes_foreign_keys_and_prior_backup ... ok
+test tests::config_operation::publication::pending_target_reservation_blocks_another_tool_and_the_original_pending_replay ... ok
+test tests::config_operation::publication::rebase_keychain_failure_leaves_external_content_and_can_finish_without_file_rollback ... ok
+test tests::config_operation::publication::rebase_checkpoint_sql_failure_does_not_prepare_or_publish_a_second_target_generation ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_rebase_uses_each_file_backup_and_keeps_all_sources_on_failure ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_restore_points_are_encrypted_and_isolated_by_file_tool ... ok
+test tests::config_operation::publication::rebase_commits_preserved_unknown_fields_and_keeps_original_encrypted_restore_point ... ok
+test tests::config_operation::publication::rebase_publish_interruption_reopens_and_rolls_back_to_accepted_external_baseline ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_partial_publish_restart_and_repeated_rollback_restore_all_files ... ok
+test tests::config_operation::publication::rebase_cleanup_removes_only_superseded_rollback_and_preserves_both_recovery_baselines ... ok
+test tests::config_operation::publication::rebase_exhausts_three_attempts_without_overwriting_last_external_change ... ok
+test tests::config_operation::publication::rebase_final_receipt_sql_failure_keeps_exact_published_hash_and_new_rollback_point ... ok
+test tests::config_operation::publication::third_attempt_interruption_uses_the_last_accepted_baseline_for_rollback ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_reserves_every_tool_and_project_in_both_registration_orders ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_rejects_changed_file_owner_or_restore_operation_before_touching_targets ... ok
+test tests::config_operation::multi_tool::config_multi_tool_pending_completion_failure_keeps_immediately_retryable_recovery_and_original_files ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 1432 filtered out; finished in 9.24s
+

@@ -1,0 +1,113 @@
+日期：2026-10-18
+对应决议：实现方案 §20.2 I64、§8/9/17/22.7；需求 P3/P6/P7/P8/P9/P14/T13/T14 的限定子范围。
+整体开发未完成，77 个稳定编号的整项验收状态不提升。
+原始目标78项与当前77个唯一编号的差异另登记I65，未补造编号或以集合核对代替缺失需求的范围结论。
+
+一、本次开放范围
+Windows 本机固定磁盘、唯一来源 Gemini CLI 精确 0.64.0、Gemini Native + API Key。
+只处理已存在的用户 .gemini/.env 和同目录 settings.json，不初始化缺失文件。
+GEMINI_CLI_HOME 是用户 home 根；未设置时按既有原生规则解析用户目录。
+选择和执行均经正式编译契约 v3、实际 CLI 版本/安装唯一性、Provider/revision/绑定/模型校验。
+此子范围在下述正式服务、系统密钥链和原生 CLI 联合验证后开放；不是全部 Gemini 能力验收。
+通用非敏感单文件补丁继续只读/拒写，必须经已有 /providers/switch 专用页面审查两文件后确认。
+主地址、模型、Key 写入 .env；认证选择在 settings.json 改成 security.auth.selectedType=gemini-api-key。
+原选择允许缺失或六个原生枚举；enforcedType 仅缺失或 gemini-api-key，useExternal 仅缺失或 false。
+拒绝未知/非字符串认证、冲突强制认证、外部认证，不清除用户约束。
+settings 只接受无重复键的严格 JSON 对象；原生支持注释，但本次明确拒绝 JSONC、尾逗号和任意层重复键。
+其他 JSON 值保留语义；已是 API Key 选择时保留整个原始字节，不为排版创建新备份。
+.env 存在 GEMINI_API_KEY_AUTH_MECHANISM、GEMINI_CLI_CUSTOM_HEADERS、GOOGLE_GENAI_API_VERSION、
+GOOGLE_GENAI_USE_GCA 或 GOOGLE_GENAI_USE_VERTEXAI 时拒绝投影，不静默忽略其他认证/Header/协议覆盖。
+项目/系统设置、启动参数、继承环境与已运行进程仍可能覆盖用户配置；页面明确需要重启和用户作用域。
+
+二、实现位置与事务
+src-tauri/contracts/tools/gemini_cli.toml：正式 v3、精确版本、Gemini Native API Key profile 和固定伴随契约。
+config/contract.rs：伴随声明只接受 Gemini 已核实的 kind/path ID/路径模板，不接受前端物理路径。
+config/gemini_auth.rs：严格 JSON 递归重复键拒绝、认证保护、固定选择投影与有限字段预览。
+platform/tool_paths.rs：固定用户 settings 路径解析；生产执行由同一个已解析用户目录确定两个文件。
+domain/provider_switch.rs、src/api.ts：预览回填 companionHashList，执行必须携带已审查的伴随哈希。
+空 companionHashList 在序列化时省略，历史单文件请求/收据摘要保持兼容；无伴随工具拒绝额外前置条件。
+application/provider_switch_service.rs：所有直连工具复用 I63 的同一发布核心，无平行 Gemini 发布算法。
+凭据锁→备份锁→按规范化身份排序持有全部目标锁到数据库终态。
+读取完整文件组、投影并持久登记完整 pending，逐文件验证/生成首写及本代回滚 ADBK，再全部暂存/fsync。
+全部准备及基线复核后逐文件原子发布；非受管变化最多三代重算，保护字段变化/部分发布/不确定结果不重试。
+消费实际发布索引/不确定索引，失败保留同一操作恢复依据；不宣称多个路径同时原子可见。
+repository/provider_switch_repository.rs：完整文件收据集合核对、稳定 path ID 映射、逐文件首写索引和 has_change 校验。
+两份 tool_snapshots、tool_bindings、tool_provider_bindings 和成功收据在同一 SQLite COMMIT 提交。
+遗漏、多余、重复目标、错误哈希、错备份归属、伪造无变化标记均在提交前拒绝。
+现有 Claude/Codex 单文件接口仍可用；无变化不写文件/不新增恢复点，历史结果优先返回，不重放投影。
+config/writer/group.rs 只借用 config_format/managed_fields，伴随 JSON 不伪造另一份完整工具契约。
+application/tool_service.rs、config/reader.rs：伴随工具不能通过通用单文件补丁绕过认证协调。
+
+三、13 项新增普通测试（tests/gemini_direct.rs）
+1. 预览同时固定两份哈希，只返回有限受管字段；四份密文恢复点、两份快照与绑定提交，历史请求幂等。
+2. 缺失、过期或越界伴随前置条件不写目标，不登记 pending。
+3. settings 文件缺失拒绝，不创建文件。
+4. 未知认证/类型/强制约束/外部认证和 JSONC/尾逗号/任意层重复键拒绝，错误不带未知认证正文。
+5. 冲突认证及五种 .env 认证/Header/协议覆盖在备份和 pending 前拒绝。
+6. 首文件发布后篡改第二暂存，保留原操作；未知暂存拒绝清理，夹具移除其注入内容后可回滚两份原文。
+7. 第二快照 SQL 失败，绑定与全部快照一起撤销；释放实例锁、重开同一持久库后可恢复两文件。
+8. 第二文件未知字段变化，全组第二代重算后保留外部字段，首写恢复点不替换。
+9. 准备时认证选择改变，完整指纹停止发布第一文件，不覆盖外部新设置。
+10. 认证已一致时 settings 原字节不变，不生成该文件备份，但登记真实核验快照。
+11. 空伴随集合省略的历史请求兼容和通用读取只读。
+12. 新操作确认相同连接/认证时两文件原字节、首写 ID 不变，不新增密文。
+13. Repository 完整收据边界：遗漏/多余/重复/错哈希/错首写归属/伪造变化全部拒绝，合法集合可联合提交。
+上述普通测试使用真实文件/SQLite/ADBK 和 MemoryCredentialStore；不以替身证明系统密钥链能力。
+
+四、最终实际检查
+cargo test --offline --lib --quiet：766 tests，757 passed、0 failed、9 ignored，87.38秒。
+新增 13 项普通测试随该次完整回归全部通过；早期失败夹具修正与旧能力断言更新不作为成功证据。
+cargo check --offline：通过，12 条既有 dead_code 提示；I63 两条尚未消费的字段提示已因正式接线消除。
+cargo fmt --all -- --check：通过。git diff --check：通过。
+npm run build：通过；保留既有主包 >500kB 提示，不做无关拆包。
+node --check scripts/verify-gemini-native.mjs：通过。
+没有新增依赖、迁移、生产业务模拟接口或自定义语义 CSS 类。
+
+五、真实系统密钥链 + 正式生产服务 + 原生 CLI
+最终 test exe：src-tauri/target/debug/deps/tauri_app_lib-b4b8232c5c39a9e6.exe。
+node scripts/verify-gemini-native.mjs <官方 npm JS 绝对路径> <上述 test exe>：exit0。
+最终隔离目录：.playwright-mcp/gemini-native-S5YvUL。
+CLI 来自隔离官方 npm @google/gemini-cli@0.64.0，真实 .bin wrapper 及 Node，不修改用户 PATH/认证目录。
+显式 ignored tests::gemini_direct::windows_gemini_production_switch_uses_native_keychain_and_both_user_files 通过。
+从 OAuth 选择/旧 .env 开始，ProviderService + CredentialInputStore/CredentialService 保存随机测试 Key 至真实 SystemCredentialStore。
+通过正式 ProviderSwitchService::preview/execute、正式版本和路径门禁发布两个同目录文件。
+committed，pending=0，snapshotCount=2，encryptedBackupCount=4，四份密文解密原文匹配。
+其他 settings 保留；DB/WAL 不含本次随机 Key；本次测试专属密钥清理后逐条确认不存在。
+原生 CLI 随后自动读取这两份刚发布文件：exit0，固定观察文本匹配，实际请求
+/v1beta/models/gemini-2.5-flash:streamGenerateContent，x-goog-api-key 匹配，无 Bearer，不要求工具调用。
+同脚本保留 user-env/inherited-env/project-env 三阶段，均 exit0、模型/认证匹配；
+enforced-auth-conflict：exit41、requestCount=0，未伪装成功。
+唯一来源版本0.64.0；重复独立 wrapper：version=null，专用直连拒绝、通用补丁拒绝、目标不变、pending=0。
+版本进程挂起绑定 Job 后执行、超时/父退出后的 Node 后代回收显式通过。
+包代码核对：contentGenerator 原生六枚举、Header/环境读取、用户设置 JSON.parse(strip-json-comments)、环境模型优先级。
+bundle/gemini.js SHA256 ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f
+bundle/chunk-NR7L3FXV.js SHA256 d566e81b1df8d4d44a91bf7aeea96a58ec0e6c8934fa424315ef060507dcbb8c
+bundle/chunk-FLKY6NH5.js SHA256 f6a4ddd46350dad40515218069d369aaa0025f194c552400b69925b941098bc8
+bundle/gemini-IPXWMEB5.js SHA256 76b64715b6ffcb14730bf7e6c2ab0949edad4e0c8257df033f5556ec2f0fbd93
+官方文档来源沿用 I61，不以 npm 内部实现推断其他版本。
+
+因所有 Provider 直连已复用组核心，另对同一最终二进制执行 Claude/Codex 原生联合回归：
+Claude .playwright-mcp/claude-native-Bm9Is4，2.1.220，exit0，生产密钥链/两密文恢复点/DB不含Key/清理通过；
+原生 /v1/messages 模型/API Key 匹配，无Bearer；重复来源门禁通过。
+Codex .playwright-mcp/codex-native-fuwzvy，0.162.1，exit0，生产密钥链/两密文恢复点/DB不含Key/清理通过；
+原生 /v1/responses 模型/Bearer 匹配，原 auth.json 不变；重复来源门禁通过。
+所有原生请求仅指向本机回环观察服务，不访问真实模型账号，不执行生成的工具操作。
+
+六、真实前端组件观察
+src/components/provider-direct-page.tsx 继续在独立 /providers/switch 路由使用第三方 shadcn/ui Table/Card/Badge/Dialog。
+按 .env 连接配置和 settings.json 认证设置分组，各自变化计数/哈希，显示重启及用户作用域。
+应用项目 typeui-fundamentals 规范；本轮无可调用 TypeUI MCP，未声称调用其远端设计功能。
+.playwright-mcp/gemini-direct-ui.html/.jsx 是真实组件+浏览器 API 回调夹具，仅用于 UI，不替代 IPC/原生业务证据。
+深浅色1100px和390px预览各86个可见文字节点，最低对比度4.741667/6.938930；各按钮（不含checkbox）至少44px。
+390px用 DevTools viewport emulation，innerWidth390、clientWidth375、scrollWidth375；1100px clientWidth1085、scrollWidth1085。
+无整页横向溢出；宽表保留容器滚动和字段换行。普通窗口resize下限500的中间结果未当作390px证据。
+截图：.playwright-mcp/gemini-direct-390-light.png、gemini-direct-390-dark.png。
+键盘 Enter 生成预览后焦点到差异标题；勾选前提交禁用，Space 勾选后可打开二次确认，对话框先聚焦返回检查。
+Escape 返回不执行；再次确认后只调用一次，原样携带主哈希和 companionHashList，成功后dirty=false、焦点到结果标题。
+认证值隐藏，未向DOM写入真实或合成Key正文。
+
+七、仍未完成/未验证
+未完成：缺失配置初始化、Gemini OAuth切换/路由及其他未开放工具；完整项目/系统覆盖管理等全部剩余需求。
+未验证：真实上游账号和费用、完整Tauri桌面IPC、这条双文件产品链的真实进程强退、macOS/Linux/WSL/共享盘。
+重开数据库测试不是无析构进程退出；浏览器夹具不是桌面业务验收；回环SSE不是完整协议/真实模型验收。
+外部不参与锁的进程仍可能在最后核对后替换目标，跨文件不同时原子可见；边界沿用I63，不扩大安全保证。

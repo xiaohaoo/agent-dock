@@ -1,0 +1,52 @@
+{
+  "officialRelease": true,
+  "repositoryProfile": true,
+  "sourceBuildUnchanged": true,
+  "build": {
+    "startedAt": "2026-11-13T05:38:46.2083230Z",
+    "finishedAt": "2026-11-13T05:56:32.1281373Z",
+    "buildExitCode": 0,
+    "sourceCheckExitCode": 0,
+    "profile": "repository release, codegen-units=1,lto=true,opt-level=3,panic=abort,strip=true",
+    "command": "npm run tauri build -- --no-bundle",
+    "cargoOffline": true,
+    "cargoBuildJobs": 1,
+    "previousBinarySha256": "3d424cdf950af8bc8ec463991156fb43fad71ae3be894fa5d587ce5105259f3d",
+    "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0"
+  },
+  "directoryList": [
+    {
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-windows-0.1.0-20261113-I394",
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+      "bytes": 30191104,
+      "machine": "PE AMD64",
+      "manifest": {
+        "format": "agent-dock-portable",
+        "version": "0.1.0",
+        "executable": "Agent Dock.exe",
+        "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+        "configDirectory": "config",
+        "containsCredentials": false
+      },
+      "manifestSha256": "20d291c4595d376727507c0f01591347a22de25c0c32eb7c962b7e8e55cf41b3",
+      "configEmptyAtPackaging": true
+    },
+    {
+      "root": "C:\\Users\\Yuwan\\Documents\\Codespace\\agent-dock\\dist-portable-smoke-I394-20261113",
+      "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+      "bytes": 30191104,
+      "machine": "PE AMD64",
+      "manifest": {
+        "format": "agent-dock-portable",
+        "version": "0.1.0",
+        "executable": "Agent Dock.exe",
+        "executableSha256": "4811144430cfdefb39a9af217f3a25579553cb57f6f641c3418c232660860ba0",
+        "configDirectory": "config",
+        "containsCredentials": false
+      },
+      "manifestSha256": "20d291c4595d376727507c0f01591347a22de25c0c32eb7c962b7e8e55cf41b3",
+      "configEmptyAtPackaging": true
+    }
+  ],
+  "repeatPackagingRefused": true
+}

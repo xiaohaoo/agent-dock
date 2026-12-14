@@ -1,0 +1,64 @@
+I365 Messages → Gemini Native 非流式 JSON 路由（2026-10-30）
+
+关联与边界
+
+- 关联需求 P4/R2/R7/R8；设计位置：实现方案§11.3 I365、§13.3、§20.2 D04。唯一验收入口仍为需求开发§9，局部结果不替代全部 77 项验收。
+- 延续 I363/I364 的原生 Messages 校验、Chat 中间格式及现有 Gemini adapter；接入现有 Runtime，不增加 IPC、依赖、数据库迁移或正式工具资格。
+- 输入：非流式 /v1/messages；支持 system/文本、用户 base64 图片、函数工具历史/文本结果、工具选择、temperature 与 max_tokens→maxOutputTokens。Gemini 目标使用 generateContent。
+- 明确拒绝：stream=true、thinking、签名历史、top_k、top_p、非空 stop_sequences、assistant prefill、错误/图片工具结果，以及 disable_parallel_tool_use=true。后者没有本路径已确认的等价参数；false 不伪造 Gemini 字段。top_p 不沿用共用编码器的同名转发，因为原生字段是 topP 且模型支持范围尚未在本路径确认。
+- 输出：单候选、model 角色、文本及对象参数函数调用；STOP 文本/工具、MAX_TOKENS 分别映射 end_turn/tool_use/max_tokens。拒绝思考、签名、额外内容/用量、双义 part、调用后文本和非法候选索引，不通过中间格式静默丢失或重排。非字符串 responseId/modelVersion 不回退为请求字段。
+- 错误、截断、缺失用量、未知缓存及不支持语义在成功正文发布前失败；沿用稳定错误、脱敏、资格/网络/凭据、取消/超时/停服和已响应不重试边界。
+
+官方计量来源
+
+- 来源：https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta
+- 核实日期：2026-10-30；通过 PowerShell Invoke-RestMethod 实际读取 Google 官方 v1beta discovery 的 schemas.UsageMetadata。本轮不将受 403 限制的其他网页计作读取成功。
+- 保存摘录：doc/验证/2026-10-30-Gemini-UsageMetadata.json
+- SHA256：35F915C750EFCEF2D26083916C52724AB36715C9DBA0C4A0A41A1BBB25ECA43E
+- promptTokenCount："Number of tokens in the prompt. When `cached_content` is set, this is still the total effective prompt size meaning this includes the number of tokens in the cached content."
+- cachedContentTokenCount："Number of tokens in the cached part of the prompt (the cached content)"
+- totalTokenCount："Total token count for the generation request (prompt + tool-use prompt + thoughts + response candidates)."
+- 公开模式证据仅确认字段含义；不代表真实账号、Gemini 模型目录、SDK、原生 CLI 或生产路由资格通过。
+
+计量合同与样例
+
+- ChatUsageObserver 先检查单 choice、终态、模型、输出和总数一致性；随后 gemini_measurement 从原始 usageMetadata 计算普通输入，输出及模型沿用观察器，不从重建 Messages 再反算。
+- prompt=12、cached=2、output=4、total=16：Messages 普通输入10、缓存读2、输出4；SQLite 保持相同计量。cached=0 时普通输入12。
+- cachedContentTokenCount 必须显式有效，非负且不大于 prompt 总数；缺失/null/-1/13/字符串均拒绝，不补零。
+- cache_write_tokens 与完整费用保持未知；Messages 不写 cache_creation_input_tokens，SQLite cache_write_tokens/cost_nano_usd 保持 NULL，不伪造免费或完整费用。
+- 非零 thoughtsTokenCount、未映射 toolUsePromptTokenCount/其他用量字段拒绝；不开放隐含思考或额外费用类别。
+
+代码位置
+
+- src-tauri/src/router/protocols/messages_bridge.rs：decode_request、decode_response、gemini_measurement、encode_json。
+- src-tauri/src/application/routing_runtime.rs：Messages 跨协议 JSON 分支；同一 bridge_measurement 用于输出和 SQLite 记账。
+- src-tauri/src/router/protocols/messages_bridge/tests.rs：请求投影、工具历史、缓存/语义边界单元测试。
+- src-tauri/src/tests/routing_chat_stream/messages_bridge.rs：Gemini 合成 JSON、HTTP、零上游拒绝与 SQLite 断言。
+- src-tauri/src/tests/routing_chat_stream.rs：Gemini JSON 夹具分派。
+- src-tauri/src/tests/routing_chat_stream/messages_native.rs：Gemini 目标非流式旧拒绝由限定合同替代，流式仍拒绝。
+
+验证环境与命令
+
+- Windows 本机，离线 Cargo；合成回环 HTTP 上游和内存凭据替身，未使用真实 Gemini 账号、生产配置目录或系统密钥链。
+- RUSTFLAGS='-C codegen-units=256 -C debuginfo=0 -C opt-level=0'；CARGO_INCREMENTAL=0；CARGO_BUILD_JOBS=1。此前默认构建内存不足，保持低内存参数。
+- cargo check --offline -j 1 --tests：首次完整检查通过，6m34s；28 条既有 lib 告警和1条 lib test 告警保留。日志 .playwright-mcp/messages-I365-check.log。
+- cargo test --offline -j 1 --lib messages_bridge -- --nocapture：15通过、0失败、0忽略，5.26秒；日志 .playwright-mcp/messages-I365-tests-final2.log。包含本轮新增 Gemini 协议单元2项、Gemini HTTP1项，其余为既有桥接回归。
+- cargo test --offline -j 1 --lib router::protocols -- --nocapture：52通过、0失败、0忽略，0.94秒；日志 .playwright-mcp/messages-I365-protocol-regression-final2.log。
+- cargo test --offline -j 1 --lib tests::routing_chat_stream -- --nocapture：23通过、0失败、0忽略，12.18秒；日志 .playwright-mcp/messages-I365-http-regression-final2.log。两组协议/HTTP 回归合计75个不同测试；Bridge15为其中子集，不重复累计。
+- 最新 cargo check --offline -j 1 --tests：通过，1m19s，保留既有28条lib告警和1条lib test告警；日志 .playwright-mcp/messages-I365-check-final2.log。
+- cargo fmt --check：通过，日志 .playwright-mcp/messages-I365-fmt-final2.log。git diff --check通过，仅保留既有LF/CRLF提示，日志 .playwright-mcp/messages-I365-diff-final2.log。
+- 需求§9.2的77个稳定编号与原需求表一致，无缺失或重复；193处证据链接全部可达，I365仅追加P4/R2/R7/R8；日志 .playwright-mcp/messages-I365-traceability-final2.log。
+- 无前端改动，未重复前端构建或UI测试；I356的release/便携包未重建，本轮代码不在该旧发布产物中。
+
+失败与修正
+
+- 初次 Bridge 测试虽显示15通过，但 Chat error_json 夹具对不存在的 choices[0] 下标访问引起后台 panic；改为显式 get_mut/as_array_mut/first_mut，不再把夹具 panic 当上游传输失败。初次日志 .playwright-mcp/messages-I365-tests.log 保留。
+- 前次修正后 Bridge15、协议52、HTTP23通过，分别见 .playwright-mcp/messages-I365-tests-final.log、messages-I365-protocol-regression.log、messages-I365-http-regression.log；后续 top_p 拒绝及顺序/身份断言加入后，以最新回归为最终依据。
+- 文档脚本首次调用 python 命中 WindowsApps 的失效入口，没有修改文档；改用 PowerShell/.NET 精确更新需求§9.2的四行，未引入运行依赖。
+
+验收状态
+
+- 已完成且已验证（本机子范围）：上述限定 JSON 桥接、独立 Gemini 缓存计量、明确拒绝及现有生命周期回归。HTTP 验证文本/工具/length 三次成功、九次坏上游失败和三次零上游拒绝；SQLite 断言三次成功均为普通输入10/输出4/缓存读2/缓存写NULL/费用NULL、首次尝试及最终归属。
+- 已完成但未验证：真实 Gemini Provider/SDK/CLI、Tauri/WebView、系统密钥链及 macOS/Linux 联合；当前未提供真实账号或这些平台环境。
+- 未完成：Messages 跨协议流式、签名 thinking 与 stop_sequence 无损转换。
+- 受待决事项约束：D04 的其余协议组合/模型兼容、真实工具生产资格及其他平台证据；本轮不解除这些门禁，不提升关联需求或全部77项整项状态。

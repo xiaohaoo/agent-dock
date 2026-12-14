@@ -1,0 +1,14 @@
+{"sessionId":"11111111-1111-4111-8111-000000000001","projectHash":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","startTime":"2026-10-18T03:37:12.506Z","lastUpdated":"2026-10-18T03:37:12.506Z","kind":"main"}
+{"id":"22222222-2222-4222-8222-000000000001","timestamp":"2026-10-18T03:37:12.507Z","type":"user","content":[{"text":"<session_context>\n合成工具上下文\n</session_context>"}]}
+{"$set":{"lastUpdated":"2026-10-18T03:37:12.508Z"}}
+{"id":"22222222-2222-4222-8222-000000000002","timestamp":"2026-10-18T03:37:12.518Z","type":"user","content":[{"text":"configuration fixture"}]}
+{"$set":{"lastUpdated":"2026-10-18T03:37:12.519Z"}}
+{"id":"22222222-2222-4222-8222-000000000003","timestamp":"2026-10-18T03:37:12.566Z","type":"gemini","content":"agent-dock-native-fixture-ok","thoughts":[{"subject":"","description":"Synthetic session reasoning.","timestamp":"2026-10-18T03:37:12.566Z"}],"tokens":{"input":10,"output":3,"cached":4,"thoughts":2,"tool":0,"total":15},"model":"gemini-2.5-flash"}
+{"$set":{"lastUpdated":"2026-10-18T03:37:12.566Z"}}
+{"$set":{"sessionId":"11111111-1111-4111-8111-000000000001"}}
+{"$patch":{"updates":[{"id":"22222222-2222-4222-8222-000000000003","content":[{"text":"Synthetic session reasoning.","thought":true},{"text":"agent-dock-native-fixture-ok"}]}]}}
+{"$set":{"lastUpdated":"2026-10-18T03:37:14.410Z"}}
+{"id":"22222222-2222-4222-8222-000000000004","timestamp":"2026-10-18T03:37:14.416Z","type":"user","content":[{"text":"configuration fixture resumed"}]}
+{"$set":{"lastUpdated":"2026-10-18T03:37:14.417Z"}}
+{"id":"22222222-2222-4222-8222-000000000005","timestamp":"2026-10-18T03:37:14.456Z","type":"gemini","content":"agent-dock-native-fixture-ok","thoughts":[{"subject":"","description":"Synthetic session reasoning.","timestamp":"2026-10-18T03:37:14.456Z"}],"tokens":{"input":10,"output":3,"cached":4,"thoughts":2,"tool":0,"total":15},"model":"gemini-2.5-flash"}
+{"$set":{"lastUpdated":"2026-10-18T03:37:14.457Z"}}

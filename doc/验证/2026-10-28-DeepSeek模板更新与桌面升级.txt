@@ -1,0 +1,61 @@
+I360 DeepSeek 模板更新与真实桌面升级（2026-10-28）
+
+关联需求：P1/P2/P14。设计位置：实现方案 §7.2 I360、§20.2 D02、§22.15。
+本记录只验收本次模板更新和 Windows 桌面子范围，不替代 77 项逐项验收。
+
+官方目录来源（公开文档，不使用账号或凭据，两次读取均 HTTP 200）：
+https://api-docs.deepseek.com/zh-cn/
+原始 HTML：.playwright-mcp/preset-I360-deepseek-introduction.html
+SHA256：659e6fa1ac5376505a386754c917c14989278c3de2231b6101f60a74acd8505c
+https://api-docs.deepseek.com/zh-cn/quick_start/pricing
+原始 HTML：.playwright-mcp/preset-I360-deepseek-models.html
+SHA256：556097caba8adfeeed6455714bffd731c7f60db520fcee06a922eba5840663a3
+摘录和来源报告：.playwright-mcp/preset-I360-official-source.json。
+两页均列出 deepseek-flash / deepseek-v4-pro、OpenAI 地址 https://api.deepseek.com。
+价格使用人民币并区分时段，本次不导入未经核实的固定美元价格；公开文档中其他协议/功能的支持描述不自动授予路由兼容性。
+
+实现：
+domain/preset.rs 将当前目录和不可变种子 0 历史基线分开。仅 DeepSeek 递增至 1，模型改为官方上述两项，note 记录非敏感来源；其他预设、名称、地址、协议和认证类型保持。
+repository/provider_preset_repository.rs 对旧普通新增收据使用完整历史模板重建摘要并只读重放，不从新模板猜旧字段，不补造来源；I359 语义创建收据跨种子重放保持历史结果。
+tests/provider_presets.rs 将通用升级夹具改为相对当前版本递增，引用测试使用实际模型；新增正式目录更新/用户保护、旧模型引用回滚和非法旧收据重放 3 项，并用真实旧桌面收据的固定摘要保护 DeepSeek 历史完整基线。
+未新增依赖、数据库迁移、网络更新源或前端替身；沿用 I359 的真实确认页面及正式应用服务。
+
+后端和构建：
+cargo test --offline --lib provider_presets -- --test-threads=4：13 通过，0 失败，运行 3.17 秒；编译 1m20s。
+最后补入历史摘要断言并格式化后，cargo test --offline --lib provider_ -- --test-threads=4：115 通过、0 失败、1 项既有子进程测试忽略，运行 39.62 秒，包含全部预设测试。
+cargo test --offline --lib portable_metadata -- --test-threads=4：20 通过，0 失败，7.00 秒。
+日志：.playwright-mcp/preset-I360-tests.log、preset-I360-provider-regression.log、preset-I360-portable-regression.log。
+更新前后均执行 npm run tauri build -- --debug --no-bundle（CARGO_NET_OFFLINE=true，执行完恢复环境变量）；beforeBuildCommand 实际执行 tsc/Vite，桌面嵌入 dist，无需 Vite 开发服务器。Rust dev 构建分别 3m02s、1m59s，保留既有 dead_code/linker 和 Vite chunk 提示。
+日志：.playwright-mcp/preset-I360-baseline-build-retry.log、preset-I360-upgrade-build.log。
+首个构建误将 --offline 传给 Tauri CLI 被参数校验拒绝，未构建；随后改用 Cargo 环境选项。一次 rustfmt 命令在 src-tauri 工作目录重复了路径前缀，未格式化；随后在项目根正确格式化并执行最终检查。
+3 个变更 Rust 文件最终 rustfmt --check 和 git diff --check 通过；后者保留既有行尾转换提示。需求编号及证据链接核对见最终交付 JSON。
+
+真实 Windows 桌面（没有 API 替身，没有数据库种子夹具）：
+独立目录 dist-portable-smoke-I360-preset-20261028，与 I356/I357 隔离。
+更新前 exe SHA256：16318c038ceb77fcc44bbd36f6c3cefa67dc41fafac5f7b1655aeb1dc862c0bd。
+更新后 exe SHA256：292dcf5ce38034af9727ce656d373ade0cd5d89f309213d64ccd0a9a5ea08efc。
+启动脚本 .playwright-mcp/preset-I360-start.ps1 实际用 PowerShell 7 执行；首次通过 Windows PowerShell 5 调用因无 BOM 中文脚本解析失败，未启动程序。
+三个进程为 baseline 63872、upgrade 36920、restart 28968；均验证实际 WebView2 使用测试目录 config/webview，没有缓存环境覆盖，均正常关闭。启动报告 preset-I360-{baseline,upgrade,restart}-launch.json。
+
+更新前真实构建通过正式 IPC 创建两条 DeepSeek 种子 0 连接；第二条在真实编辑页保存自定义名称/模型，并检查 0→0 最新状态。另经普通 provider_create IPC 生成旧格式收据样例，该样例不是从历史旧二进制创建，但收据格式与历史普通新增一致；该连接无来源。
+最初脚本在已成功保存后因重复 h1/h2 选择器中断，改为精确 h2；未重复创建连接，而是通过只读 SQLite 收据和正式 IPC 接续验证。首次数据库检查误用不存在的列被拒绝，按实际 schema 修正为 owner_id/cursor_json 后只读记录。失败输出保留于会话，首轮脚本结果另存 preset-I360-baseline-first-result.json；实际基线为 preset-I360-baseline-desktop.json 和 preset-I360-baseline-database.json。
+
+更新后的实际页面与 IPC：
+1. 正式目录返回种子 1、新模型与官方来源文字；旧连接可预览 0→1，未勾选不能确认，预览不改修订。
+2. Space 勾选确认后系统模型更新，详情精确重读到 revision 1、新模型，再检查为 1→1 最新。
+3. 自定义连接预览后经正式 IPC 修改禁用状态，使原预览过期；确认稳定拒绝，页面显示失败及原操作 ID，重试不换 ID、不改库。重新加载后重新预览并确认成功。
+4. 自定义名称、模型和禁用状态保留，来源推进至 1，revision 为 3；未错误授予核验状态或路由资格。
+5. 旧普通创建收据和 I359 语义创建收据在新版重放返回原结果，当前已升级连接不回退；无来源连接详情只读提示，不出现更新确认。
+6. 新版真实预设对话框搜索 DeepSeek 并添加，保存的模型已为正式种子 1。
+7. 正常退出并冷启动，四条连接、模型、名称、禁用状态、来源版本与永久用户字段均保留；两个已更新连接实际页面均显示 1→1，用户来源为 models/name。
+脚本：preset-I360-baseline-audit.js、preset-I360-upgrade-audit.js、preset-I360-restart-audit.js。
+报告：preset-I360-upgrade-desktop.json、preset-I360-restart-desktop.json。
+实际截图 preset-I360-desktop.png、preset-I360-user-fields.png 已查看；长内容截图包含桌面粘性页头，不将该截图当作额外的全尺寸布局/无障碍验收。
+
+清理及状态：
+通过正式删除 IPC 仅清理上述四条测试连接，明确 confirm=true；未删除测试目录、历史构建或收据。最终三个测试进程均不存在，无本轮开发服务器。
+只读 Node SQLite 检查脚本 preset-I360-database-audit.cjs，报告 preset-I360-upgrade-database.json / preset-I360-final-database.json；schema 10、integrity_check=ok，升级后 3 条来源为 1、1 条无来源，最终 providers=0，request_logs/provider_credentials/pending_operations 均 0。
+已完成且已验证：正式 DeepSeek 模板目录、旧摘要兼容、上述后端事务回归、Windows 真实桌面更新/失败/重启子范围。
+已完成但未验证：真实账号推理、协议语义、原生工具投影、macOS/Linux、桌面读屏及大数据集。
+未完成/待决：其他预设目录、真实协议/账号兼容和完整跨平台范围仍按 D02/D03/D04 门禁推进。
+未发起真实上游推理、未提交真实凭据或工具原生配置；没有重建或替换 I356 release/便携发布目录。本次两份 debug exe 仅为隔离桌面验收构建。P1/P2/P14 及全部 77 项整项状态保持，整体目标继续 active。

@@ -1,0 +1,11 @@
+验证目标：OpenAI Chat 请求在 Gemini Native 上的 function tool 请求与非流式响应可以往返映射，工具参数不被静默丢弃。
+
+实现位置：
+- `src-tauri/src/router/protocols/adapters.rs`：Gemini `functionDeclarations`、`toolConfig`、`functionCall`、`functionResponse` 与 Chat `tool_calls` 的双向映射；流式单次 functionCall 也转换为 Chat SSE 工具增量。
+
+验证命令：
+`cargo test --offline --lib adapters -- --nocapture`
+
+结果：13 passed，0 failed。测试覆盖工具声明、自动选择、assistant 工具调用、tool 结果关联、非流式响应及单次流式 functionCall 转换。
+
+限制：Gemini 交错/重复 functionCall 增量、图片、Thinking 和生产工具版本契约仍保持明确失败或门禁状态，不能以隔离适配器测试替代真实版本核实。

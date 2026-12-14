@@ -1,0 +1,72 @@
+I400 Gemini项目联合发布与恢复
+日期：2026-11-15
+
+I400 Gemini项目联合原生验收结果（2026-11-15）：未修改生产行为、外部工具契约、依赖或迁移，补充固定Windows/Gemini CLI0.64.0/Node22与系统密钥链联合链。ProjectService生产预览/发布/续交/回滚五阶段通过，13次本机合成模型请求、4次实际MCP调用，从发布中文资源读取结果回流；真实CLI激活Skill，原用户与受管GEMINI.md及Provider模型/认证均观察到。确认后外改拒绝，SQL完成失败后关库重开原ID续交/重放；删除中断回滚重建中文目录及空文件，禁用不注入，再启用恢复。.env/settings.json未受管内容保留，两个原始首写点由真实密钥链解密逐字节一致。独立SQLite/WinCred审计23随机引用不存在、pending0、22加密备份，应用树56文件无两种合成凭据。项目默认并发回归184通过/0失败/3忽略（412.06秒，非全库）。前五轮因测试预置core白名单/MCP授权模式和名称识别失败超时，全部保留并审计清理；固定包源码核对后只修正驱动，不修改产品权限。真实Tauri窗口、账号/公网、macOS/Linux、默认目录和设备断电未验证；I378历史间歇失败根因及其他待决保持，全部77项整项状态不提升。I399正式便携产物保持，见[Gemini项目联合发布与恢复](验证/2026-11-15-Gemini项目联合发布与恢复.txt)。
+
+实现与验收入口
+- src-tauri/src/tests/project_snapshot/project_projection/native_gemini.rs：生产ProjectService/ToolService/系统密钥链联合，SQL触发器只注入隔离库完成事务失败。起点工具绑定为夹具插入，Provider凭据与MCP/Prompt/Skill由正式服务创建；不是端到端Tauri产品验收。
+- scripts/verify-native-gemini-project.mjs：摘要固定官方入口与Node22，隔离原生目录/PATH，合成上游实际发起activate_skill与只读MCP，验证结果回流。预置权限只属于测试目录；产品投影不增加权限。
+- native_support.rs：增加精确Gemini版本断言；旧Claude/Codex断言保持。
+
+命令
+- cargo test --manifest-path src-tauri/Cargo.toml --offline --lib --no-run -j 1
+- Node22 scripts/verify-native-gemini-project.mjs <测试程序> <固定官方Gemini入口>
+- <同一测试程序> project_snapshot（默认并发，187项含3忽略；以原始终态为准）
+- py .playwright-mcp/project-gemini-I400-audit.py <每轮隔离目录>
+
+最终测试程序SHA256：5c54ccde97b3d2b5f7a2fe28b3f623342160fb88018bbf71d9ee1170fd9b05a2
+Gemini入口SHA256：ab113d84c8f1692fd6c95081366718897876d8664328c7bf0ccf9437d688145f
+Node22SHA256：471961cb355311c9a9dd8ba417eca8269ead32a2231653084112554cda52e8b3
+678份原工程与新增测试/脚本摘要在归档时复核一致；生产代码相对I399未改变。
+
+失败事实
+前五轮均失败，第一轮无请求观测，后续诊断证明模型/认证/Prompt/Skill已生效，MCP完成initialize/tools/list但被测试tools.core白名单的默认deny过滤。tools.allowed使用mcp_*_probe等中间通配在该固定运行时不匹配；autoAllowInHeadless低于core限制优先级。最终测试只在隔离配置预置mcp_*，MCP工具使用短名称probe，避免驱动依赖工具名称截断规则。未经验证的长名称调用行为不作结论。原生system.json安全警告沿既有I125限制，未声称系统设置被接受。前五轮7个随机引用均独立审计不存在；最终23个不存在。启动Python命令别名不可用一次，后用现有py启动器，不影响生产代码。
+
+证据附件
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1-report.json sha256=b53119eb989b20e33fe024ae74f2a62d13942999a0d060cd4c4207408915bf9d
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1-backend-output.txt sha256=5baa50d83c64dd80d45405ab63e1ab3566579a86b93f81cc8c805306f33651dc
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1-independent-audit.json sha256=83a0813ad0b2b309596cfff0f2f8f89f1eb0beaa9a38ffd16ee8dcba7789c80a
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run1.log sha256=f361c68b696086e5b61afa384fccb2e54b89e5490bcebf2a9e2ffdf5ae8c9edc
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-report.json sha256=5cc950a63c8f56b7e5576cb62271e7fc5f37dbb5c4cb8871988a5ec3e354baac
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-backend-output.txt sha256=84c767773f48b6dafe7acd5ccc14e735ce7e3f25c9d9da46b65cd5dfbee60a10
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-independent-audit.json sha256=76a7814cdb92302e9e4fe594c4afde10a7d13f7edb4e935b4f90f29a6d925394
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2-request-report.json sha256=43ecda3b10e7347e67f0a30eb10b06d53a110cd2ad091adc66feb14fb73a131a
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run2.log sha256=09c97f23998da93610e8a177ee38a0c17c680a473714eb0e6e9a705b793c38a8
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-report.json sha256=f1492aa38e592d10e5d100ad36dbec51b6a5e198ff3459ca52eee6315c94c5df
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-backend-output.txt sha256=c57426111b7ef66a6191ba09452213603e83f28a84ab129782010e4cd8412dec
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-independent-audit.json sha256=d057f60ce4209421f77d2f1afb1ed42b89fc4ecdbbd0ed375f93d29c1a2c403c
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-request-report.json sha256=43ecda3b10e7347e67f0a30eb10b06d53a110cd2ad091adc66feb14fb73a131a
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3-mcp-events.jsonl sha256=f7dc13e056e1e936e19d5d7be98c7a80ab9bd7dc5ca836ae8f3426befa71854c
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run3.log sha256=239ab1d41835f4fcdf70dc1b6feed7f3b5f6872026129e781b764a4407ac7143
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-report.json sha256=80d6a3d3b22b91437b6d282c07e848715a3645a58320a1952a071cadded79ea3
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-backend-output.txt sha256=9abc3e23c850a92eb2900ce24e558f1d799bb628efda6d5403a70981df17b4e6
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-independent-audit.json sha256=91e0aa1df2f9df8b2afb1cf0cd98d1158fc0620b7e2199ff0eab5ebc89dd66f5
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-request-report.json sha256=43ecda3b10e7347e67f0a30eb10b06d53a110cd2ad091adc66feb14fb73a131a
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4-mcp-events.jsonl sha256=6c33b7e8712318411b112e8c8437d7b61d5e40598e1cace2909103378bbf2fa1
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run4.log sha256=11265b2b4d7acb76d97148836cf0ff0305dde50b51c05e72302466e6f2e971fa
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-report.json sha256=57c8ffc66b847eeff68c4e251011c22a1eff79553ddd9c76fcdc0adae31c504f
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-backend-output.txt sha256=9d45627cd42b0d00064a8185ba08306406b68fc326e4c8c42f49bc39898e0533
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-independent-audit.json sha256=27d29c7e33226301b4ae46e2d55a8e491fae499485854e32588fef38b645b608
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-request-report.json sha256=72eabccd3acd64628c8ddb433644dbf0cdb513b3765edfb67b794184d8421f6e
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5-mcp-events.jsonl sha256=6c33b7e8712318411b112e8c8437d7b61d5e40598e1cace2909103378bbf2fa1
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run5.log sha256=063da547cf67e2986653537899fc2831a3a21f0e784a86983a49e2f74c73ba5b
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-report.json sha256=ab555d7a22484d38e52e8a4b2851ccf9dcb7d6cd2a9c5198b5612f8a850e6521
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-backend-output.txt sha256=52643d5ff246f49de5c57f3410b4aa53a309543902ed141e670a6b4eb7b32f71
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-backend-report.json sha256=696b9cdacd2bd9eb57fe20ccaeccc120f54f0e262013be509705838d8d5ca98d
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-independent-audit.json sha256=ffddc6d7d170f5614d92e5f93b73810cd1e6b7873e3cf5656e47b9740b343e89
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-request-report.json sha256=9d7acd9bf2709959cd2b5bd0bbb1caea27de403ab5d0524efcd2c5f73a351594
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-mcp-calls.jsonl sha256=84ca6148cf501a0ca480c85d815e87262ad35c06787b657d25aec54449ba6a15
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6-mcp-events.jsonl sha256=b617c8c39a236b34f872752eab5b8f95e770ffd6dda2ed1e9298cb18d52a231f
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/run6.log sha256=5c6493fd7df3a5807b2db59d0b6cd7515ebac7bd1da0192ab867cd382448de92
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/project_projection.rs sha256=5fb42489d7a7974667bffc2dc944cb090f90dea9dbe2fc3c339e0dd133cb1832
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/native_support.rs sha256=a1d517ed06fd2bbccae4c1bc307a3981ab55e76b6de34fd123d42280c7c21e6a
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/native_gemini.rs sha256=b9b92d36c0c2bdeca10bb7492bf63563425aa96780dace5c53fa8d6aa93ee451
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/verify-native-gemini-project.mjs sha256=6c34d654403d117f62fe422def251d5f1e7f6e62ccf13027aeec849229a4e9c5
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/gemini_cli.toml sha256=8c8f9884954def54617f52018f1850ed1c18fee77cec20fee5a3febf04017191
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/source-inventory.json sha256=03cea3226aa412243391e3c063ee306c009735f9a296915fdf80c16596ef44c4
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/independent-audit.py sha256=dcbe9190f2f8ad8f82b74c57161cda15c26587593960988bc35a019c7e1535f5
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/regression.log sha256=be82140cedaa34fdb7f8ae183a560e3f699a059f4a175c0039fd809897570a8b
+doc/验证/2026-11-15-Gemini项目联合发布与恢复/compile.log sha256=7082a3d7e4b924ede38a62845f5690c5610d7d59e135109c473a1cb5be763b8e
+
+不归档原始认证配置、模型请求、SQLite数据库或加密备份；清理密钥链后夹具密文不可再解密，解密证明来自清理前正式断言。
+真实账号/公网、Tauri窗口、macOS/Linux和其他全范围未验；I378本次通过不关闭历史间歇失败根因待决。

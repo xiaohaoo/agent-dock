@@ -1,0 +1,11 @@
+# Codex rollout JSONL 信封解析（2026-10-17）
+
+- 本机只读核验得到 Codex CLI `0.160.1`；`%USERPROFILE%\\.codex\\sessions\\YYYY\\MM\\DD\\rollout-*.jsonl` 文件的顶层结构为 `timestamp`、`ordinal`、`type`、`payload`。
+- `payload` 事件包含 `task_started`、`message`、`item_completed`、`token_count`、`reasoning`、`task_complete` 等类型；`item_completed.item.type` 可为 `AgentMessage` 或 `UserMessage`。
+- `session_index_service::parse_event` 现在会在保留完整脱敏元数据的前提下解包 `payload`，读取 `thread_id`、`AgentMessage/UserMessage` 的 `output_text`/`input_text` 内容，并把 `reasoning` 归类为 thinking；未识别事件仍保留为 event，不猜测轮次或失败语义。
+- 新增 `parser_unwraps_codex_rollout_payload_and_keeps_thread_identity` 固定夹具测试；`cargo test --offline --lib application::session_index_service::tests --quiet` 为 5 项通过，`cargo fmt --all -- --check` 通过。
+- 该增量只改善固定会话目录通用 JSONL 索引器。Codex 原生目录发现、版本契约、完整 token_count 映射和生产桌面扫描仍未开放，因此 U1/S1 继续保持未完成。
+- 解析器仅在存在 Codex rollout `ordinal` 信封字段时解包 `payload`；普通 JSONL 的同名业务字段不会被误当作 Codex 外层，回归测试仍 5 项通过。
+- 时间字段现在接受完整 RFC3339 的 `Z`/数值时区并转换为 UTC 毫秒，同时拒绝不存在的日期（例如非闰年 2 月 29 日和 4 月 31 日）；`application::session_index_service::tests` 共 6 项通过，`cargo fmt --all -- --check` 通过。该校验仍只覆盖通用解析器，不代表原生工具时间字段契约已核实。
+- 根据本机 rollout 的 `response_item` 结构，`function_call`、`function_call_output` 和 `reasoning.summary` 现在分别保留受限字符串正文并分类为工具调用、工具结果和 thinking；未识别事件仍保留原类型。定向测试共 7 项通过，未读取或写入本机日志正文。
+- 回归结果：`cargo test --offline --lib --quiet` 为 319 项测试，315 项通过、4 项忽略、0 项失败；`cargo fmt --all -- --check`、`npm run build` 和 `git diff --check` 通过。前端页面仍通过 React Router 的独立路径和懒加载 chunk 提供，生产工具原生契约门禁不变。

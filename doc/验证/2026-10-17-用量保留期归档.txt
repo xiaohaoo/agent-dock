@@ -1,0 +1,23 @@
+验证目标：确认用量请求明细按 30 天保留期归档，归档维度完整，未结束或跨越保留期的逻辑请求不被删除，重复执行不重复计费。
+
+实现位置：
+- `src-tauri/src/repository/usage_repository.rs`
+  - `refresh_usage_daily_rollups` 仅重建保留期内的历史日明细，并按 UTC 日期、工具、来源、Provider、请求模型、实际模型和计价模型分组。
+  - `archive_expired_usage` 在单个 SQLite 事务中筛选所有尝试早于 30 天且存在最终尝试的逻辑请求，写入 `usage_daily_rollups` 后删除对应 `request_logs`；通过 `usage_archive_attempts` 记录已进入汇总的尝试，避免查询刷新与后台归档交错时重复累计；不删除 `usage_dedup`。
+- `src-tauri/migrations/0007_add_usage_cache_unknown_rollups.sql` 为日汇总补充缓存未知样本计数，v5/v6 数据库升级到 v7 保留原有数据。
+- `src-tauri/src/lib.rs`
+  - 启动和 60 秒后台周期均先归档再刷新近期汇总。
+- `src-tauri/src/tests.rs`
+  - `usage_archive_removes_only_expired_complete_requests_and_preserves_dimensions` 覆盖过期完整请求、活动请求、跨 cutoff 请求、近期请求、Provider/模型维度及重复归档。
+  - `session_search_and_usage_summary_preserve_unknown_values`、`usage_output_rate_excludes_logical_requests_with_missing_attempt_usage` 验证归档摘要合并前后的筛选参数、部分尝试未知 Token 保留已知汇总值，以及输出速率排除不完整逻辑请求。
+
+验证结果：
+- `cargo test --offline --lib usage_archive_removes_only_expired_complete_requests_and_preserves_dimensions -- --nocapture`：1 项通过。
+- `cargo test --offline --lib migration -- --nocapture`：4 项迁移相关测试通过，含 v5 到 v7 升级。
+- `cargo test --offline --lib --quiet`：326 项测试，322 项通过、4 项按既有约定忽略、0 项失败。
+- 用量相关定向回归 `cargo test --offline --lib usage_ -- --nocapture`：13 项通过；摘要筛选、归档维度、重复归档、未知 Token 和非整日趋势边界均通过。
+- 归档测试确认过期完整请求的明细被删除，活动和跨保留期请求保留，Provider/模型维度可筛选，重复归档不增加汇总计数。
+- 摘要查询会合并日汇总与尚未归档的明细；整日查询在存在已归档记录时使用 rollup，仍保留当前明细的请求、尝试、成功率、Token、费用、耗时、首字节和输出速率样本。
+- `usage_summary_merges_archived_rollups_and_live_details` 验证同一 Provider/模型下归档请求与保留期内明细合并后请求数、尝试数、成功数及 Token 汇总不丢失。
+
+限制：真实桌面运行期间的长期保留期调度、大规模历史库性能和真实工具日志来源尚未验证；这不代表 U3/U6 的全部需求已完成。
